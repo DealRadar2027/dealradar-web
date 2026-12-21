@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DealRadar</title>
+<meta name="description" content="Søg og filtrer i danske selskabers nyeste regnskaber: bruttofortjeneste, vækst, resultat, egenkapital og ansatte i t.dkk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* ======= INDSTILLINGER: ret kun disse to linjer ======= */
+const SUPABASE_URL = "https://dczaokqolbcdsktqnjzk.supabase.co";
+const SUPABASE_KEY = "INDSÆT_DIN_PUBLISHABLE_NØGLE_HER";   // starter med sb_publishable_
+/* ===================================================== */
+</script>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#0b0c0d,#eef1f3);
+  --muted:light-dark(#4c565f,#9aa4ad);--line:light-dark(#c2c9cf,#2e343a);--red:#e8251a;--up:light-dark(#0b7a3b,#4cc77f);
+  --head:#0b0c0d;--headink:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+header{background:var(--head);color:var(--headink)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.top{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;padding-block:28px 24px}
+h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.02em}
+h1 span{color:var(--red)}
+.sub{color:#b9c2ca;margin:8px 0 0;max-width:60ch}
+.big{display:flex;gap:28px;flex-wrap:wrap}
+.big div{display:grid}
+.big b{font:700 clamp(28px,4vw,40px)/1 "Inter Tight",sans-serif}
+.big small{color:#b9c2ca;font-size:13px}
+form{background:var(--panel);border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px;padding:18px 0}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:6px}
+input,select{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,th button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wide{grid-column:span 2}
+@media(max-width:420px){.wide{grid-column:auto}}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;align-self:end;min-height:44px}
+.chk input{width:20px;min-height:20px;height:20px;accent-color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 0 18px}
+.btn{border:0;background:var(--red);color:#fff;font-weight:600;padding:0 18px;cursor:pointer}
+.ghost{border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 14px;cursor:pointer}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.presets button{min-height:36px;font-size:14px;padding:0 12px}
+main{padding-block:20px 40px}
+.status{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 12px;color:var(--muted);font-size:14px}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:200px}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--panel);position:sticky;top:0}
+th button{all:unset;cursor:pointer;padding:4px 0}
+th button[aria-sort]{color:var(--ink)}
+td.n{font-variant-numeric:tabular-nums}
+td .meta{display:block;color:var(--muted);font-size:12px}
+.pos{color:var(--up);font-weight:600}.neg{color:var(--red);font-weight:600}
+tbody tr:hover{background:light-dark(#f1f4f6,#252a2f)}
+.more{display:flex;justify-content:center;margin:16px 0}
+.note{color:var(--muted);font-size:13px;margin-top:20px}
+.err{background:var(--red);color:#fff;padding:14px 16px;border-radius:8px;margin-bottom:12px}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:13px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div>
+      <h1>Deal<span>Radar</span></h1>
+      <p class="sub">Danske selskabers nyeste regnskab, opdateret hver nat. Alle beløb i t.dkk.</p>
+    </div>
+    <div class="big" aria-live="polite">
+      <div><b id="kAntal">–</b><small>selskaber matcher</small></div>
+      <div><b id="kMedian">–</b><small>median vækst i bruttofortjeneste</small></div>
+    </div>
+  </div>
+</header>
+
+<form id="f" autocomplete="off">
+  <div class="wrap">
+    <div class="grid">
+      <label class="wide">Navn eller CVR-nummer<input id="q" type="search" placeholder="Fx 'stål' eller 12345678"></label>
+      <label>Min. bruttofortj. (t.dkk.)<input id="minBrutto" type="number" inputmode="numeric" step="100"></label>
+      <label>Maks. bruttofortj. (t.dkk.)<input id="maxBrutto" type="number" inputmode="numeric" step="100"></label>
+      <label>Min. vækst (%)<input id="minVaekst" type="number" inputmode="numeric"></label>
+      <label>Min. ansatte<input id="minAns" type="number" inputmode="numeric" min="0"></label>
+      <label>Maks. ansatte<input id="maxAns" type="number" inputmode="numeric" min="0"></label>
+      <label>Min. resultat (t.dkk.)<input id="minRes" type="number" inputmode="numeric" step="100"></label>
+      <label>Min. egenkapital (t.dkk.)<input id="minEk" type="number" inputmode="numeric" step="100"></label>
+      <label>Regnskabsklasse
+        <select id="klasse"><option value="">Alle</option><option>B</option><option>C</option><option>D</option></select>
+      </label>
+      <label>Periode slut fra<input id="fra" type="date"></label>
+      <label class="chk"><input id="positiv" type="checkbox"> Kun overskud</label>
+    </div>
+    <div class="bar">
+      <button class="btn" type="submit">Søg</button>
+      <button class="ghost" type="button" id="nulstil">Nulstil</button>
+      <button class="ghost" type="button" id="csv">Hent CSV</button>
+      <div class="presets" aria-label="Hurtige søgninger">
+        <button class="ghost" type="button" data-p="vaekst">Vækstselskaber</button>
+        <button class="ghost" type="button" data-p="generation">Modne og solide</button>
+        <button class="ghost" type="button" data-p="store">Største</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<main class="wrap">
+  <div id="fejl"></div>
+  <div class="status"><span id="info">Henter…</span><span>Klik på en kolonne for at sortere</span></div>
+  <div class="scroll">
+    <table>
+      <thead><tr id="hoved"></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="more"><button class="ghost" type="button" id="flere" hidden>Vis 100 mere</button></div>
+  <p class="note">Kilde: Erhvervsstyrelsens offentliggjorte årsrapporter (XBRL). Der vises kun hvert selskabs nyeste regnskab. Små selskaber oplyser ofte ikke omsætning, men kun bruttofortjeneste.</p>
+</main>
+<footer><div class="wrap">DealRadar · data fra regnskaber.virk.dk</div></footer>
+
+<script>
+{
+const COLS = [
+  ["navn","Selskab"],["brutto","Bruttofortj."],["brutto_forrige","Sidste år"],["vaekst","Vækst"],
+  ["resultat","Resultat"],["egenkapital","Egenkapital"],["ansatte","Ansatte"],["omsaetning","Omsætning"],
+  ["periode_slut","Periode slut"]
+];
+const SELECT = "cvr_nummer,navn,klasse,periode_slut,offentliggjort,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte,link";
+const PAGE = 100;
+const $ = id => document.getElementById(id);
+const FIELDS = ["q","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","minEk","klasse","fra","positiv"];
+const PRESETS = {
+  vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
+  generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
+  store:{minBrutto:50000}
+};
+let sort = {col:"brutto",dir:"desc"}, offset = 0, rows = [], total = 0, ctrl;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n == null ? "" : Number(n).toLocaleString("da-DK");
+const dato = d => d ? d.split("-").reverse().join(".") : "";
+
+function readForm(){
+  const o = {};
+  for (const id of FIELDS){ const e = $(id); o[id] = e.type === "checkbox" ? e.checked : e.value.trim(); }
+  return o;
+}
+function writeForm(o){
+  for (const id of FIELDS){ const e = $(id); if (e.type === "checkbox") e.checked = !!o[id]; else e.value = o[id] ?? ""; }
+}
+
+function buildQuery(f){
+  const p = new URLSearchParams();
+  p.set("select", SELECT);
+  const q = f.q;
+  if (q){
+    const cvr = q.replace(/\s/g,"");
+    if (/^\d{8}$/.test(cvr)) p.append("cvr_nummer","eq."+cvr);
+    else p.append("navn","ilike.*"+q.replace(/[*,()]/g," ")+"*");
+  }
+  const num = (k, col, op) => { if (f[k] !== "" && !isNaN(f[k])) p.append(col, op+"."+Number(f[k])); };
+  num("minBrutto","brutto","gte"); num("maxBrutto","brutto","lte");
+  num("minVaekst","vaekst","gte");
+  num("minAns","ansatte","gte"); num("maxAns","ansatte","lte");
+  num("minRes","resultat","gte"); num("minEk","egenkapital","gte");
+  if (f.klasse) p.append("klasse","eq."+f.klasse);
+  if (f.fra) p.append("periode_slut","gte."+f.fra);
+  if (f.positiv) p.append("resultat","gt.0");
+  p.set("order", `${sort.col}.${sort.dir}.nullslast`);
+  return p;
+}
+
+async function api(params, extra = {}){
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/radar?${params}`, {
+    headers:{apikey:SUPABASE_KEY, ...extra}, signal: ctrl?.signal
+  });
+  if (!r.ok){
+    let msg = r.status + " " + r.statusText;
+    try { const j = await r.json(); msg = j.message || j.hint || msg; } catch {}
+    throw new Error(msg);
+  }
+  return r;
+}
+
+async function load(reset){
+  if (!SUPABASE_KEY.startsWith("sb_publishable_") && !SUPABASE_KEY.startsWith("eyJ")){
+    showErr("Siden mangler den offentlige Supabase-nøgle. Indsæt den øverst i index.html (linjen SUPABASE_KEY).");
+    $("info").textContent = ""; return;
+  }
+  ctrl?.abort(); ctrl = new AbortController();
+  if (reset){ offset = 0; rows = []; }
+  $("info").textContent = "Henter…"; showErr("");
+  const p = buildQuery(readForm());
+  p.set("limit", PAGE); p.set("offset", offset);
+  try{
+    const r = await api(p, reset ? {Prefer:"count=exact"} : {});
+    const data = await r.json();
+    if (reset){
+      const cr = r.headers.get("content-range") || "";
+      total = Number(cr.split("/")[1]) || data.length;
+      median();
+    }
+    rows = rows.concat(data); offset += data.length;
+    render();
+  }catch(e){
+    if (e.name === "AbortError") return;
+    showErr("Kunne ikke hente data: " + e.message);
+    $("info").textContent = "";
+  }
+  try { localStorage.setItem("dealradar", JSON.stringify({f:readForm(), sort})); } catch {}
+}
+
+async function median(){
+  $("kMedian").textContent = "–";
+  if (!total) return;
+  const p = buildQuery(readForm());
+  p.set("select","vaekst"); p.append("vaekst","not.is.null");
+  p.set("order","vaekst.asc");
+  try{
+    const r = await api(p, {Prefer:"count=exact", Range:"0-0"});
+    const n = Number((r.headers.get("content-range")||"").split("/")[1]);
+    if (!n) return;
+    p.set("offset", Math.floor((n-1)/2)); p.set("limit", 1);
+    const m = await (await api(p)).json();
+    if (m[0]) $("kMedian").textContent = (m[0].vaekst > 0 ? "+" : "") + m[0].vaekst + " %";
+  }catch{}
+}
+
+function head(){
+  $("hoved").innerHTML = COLS.map(([c,t]) => {
+    const on = sort.col === c;
+    return `<th scope="col"><button type="button" data-c="${c}" ${on ? `aria-sort="${sort.dir === "asc" ? "ascending" : "descending"}"` : ""}>${t}${on ? (sort.dir === "asc" ? " ▲" : " ▼") : ""}</button></th>`;
+  }).join("");
+}
+
+function render(){
+  head();
+  $("kAntal").textContent = fmt(total);
+  $("info").textContent = total ? `Viser ${fmt(rows.length)} af ${fmt(total)}` : "Ingen selskaber matcher filtrene.";
+  $("rows").innerHTML = rows.map(r => {
+    const v = r.vaekst;
+    const vt = v == null ? "" : `<span class="${v >= 0 ? "pos" : "neg"}">${v > 0 ? "+" : ""}${fmt(v)} %</span>`;
+    const res = r.resultat == null ? "" : `<span class="${r.resultat < 0 ? "neg" : ""}">${fmt(r.resultat)}</span>`;
+    const navn = r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.navn || "Ukendt")}</a>` : esc(r.navn || "Ukendt");
+    return `<tr>
+      <td>${navn}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}</span></td>
+      <td class="n">${fmt(r.brutto)}</td><td class="n">${fmt(r.brutto_forrige)}</td><td class="n">${vt}</td>
+      <td class="n">${res}</td><td class="n">${fmt(r.egenkapital)}</td><td class="n">${fmt(r.ansatte)}</td>
+      <td class="n">${fmt(r.omsaetning)}</td><td class="n">${esc(dato(r.periode_slut))}</td></tr>`;
+  }).join("");
+  $("flere").hidden = rows.length >= total;
+}
+
+function showErr(t){ $("fejl").innerHTML = t ? `<div class="err" role="alert">${esc(t)}</div>` : ""; }
+
+async function csv(){
+  const b = $("csv"); b.disabled = true; b.textContent = "Henter…";
+  try{
+    const all = [];
+    for (let off = 0; off < Math.min(total, 10000); off += 1000){
+      const p = buildQuery(readForm()); p.set("limit",1000); p.set("offset",off);
+      all.push(...await (await api(p)).json());
+    }
+    const cols = SELECT.split(",");
+    const cell = v => v == null ? "" : /[";\n]/.test(String(v)) ? `"${String(v).replace(/"/g,'""')}"` : String(v);
+    const txt = "\ufeff" + [cols.join(";"), ...all.map(r => cols.map(c => cell(r[c])).join(";"))].join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([txt], {type:"text/csv;charset=utf-8"}));
+    a.download = `dealradar-${new Date().toLocaleDateString("sv-SE")}.csv`;
+    document.body.append(a); a.click(); a.remove();
+  }catch(e){ showErr("CSV fejlede: " + e.message); }
+  b.disabled = false; b.textContent = "Hent CSV";
+}
+
+$("f").addEventListener("submit", e => { e.preventDefault(); load(true); });
+$("nulstil").addEventListener("click", () => { writeForm({}); sort = {col:"brutto",dir:"desc"}; load(true); });
+$("flere").addEventListener("click", () => load(false));
+$("csv").addEventListener("click", csv);
+document.querySelector(".presets").addEventListener("click", e => {
+  const k = e.target.dataset?.p; if (!k) return;
+  writeForm(PRESETS[k]); sort = {col: k === "vaekst" ? "vaekst" : "brutto", dir:"desc"}; load(true);
+});
+$("hoved").addEventListener("click", e => {
+  const c = e.target.closest("button")?.dataset.c; if (!c) return;
+  sort = sort.col === c ? {col:c, dir: sort.dir === "desc" ? "asc" : "desc"} : {col:c, dir: c === "navn" ? "asc" : "desc"};
+  load(true);
+});
+
+try {
+  const s = JSON.parse(localStorage.getItem("dealradar") || "null");
+  if (s){ writeForm(s.f || {}); if (s.sort) sort = s.sort; } else writeForm(PRESETS.vaekst), sort = {col:"vaekst",dir:"desc"};
+} catch { writeForm(PRESETS.vaekst); }
+head();
+load(true);
+}
+</script>
+</body>
+</html>
