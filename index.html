@@ -580,7 +580,7 @@ async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
   const E = $("ejere"), top = "<h3>Ejere og ledelse</h3>";
   E.innerHTML = top + '<p class="note">Henter fra CVR…</p>';
   try{
-    const s = await fetch(`${SUPABASE_URL}/functions/v1/ejere?cvr=${r.cvr_nummer}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
+    const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?cvr=${r.cvr_nummer}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
     if (!s.ok) throw 0;
     const d = await s.json();
     if (!her()) return;
