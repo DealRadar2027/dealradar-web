@@ -311,9 +311,10 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <div class="baand"><div><strong>Vil du følge en virksomhed?</strong><p>Opret en gratis bruger. Så kan du gemme virksomheder, skrive noter og følge op.</p></div><a href="#raadgiver">Opret dig gratis</a></div>
   <details><summary>Sådan laver vi listerne</summary>
     <p class="note">Listerne bygger på hver virksomheds nyeste regnskab hos Erhvervsstyrelsen. Kun virksomheder med mindst 1 ansat er med. Holdingselskaber er ikke med. Under "Alle brancher" er banker, finansselskaber og ejendomsselskaber heller ikke med.</p>
+    <p class="note"><b>Hele koncernen</b> betyder, at tallene dækker virksomheden og alle dens datterselskaber. Et datterselskab kan også stå på listen med sit eget regnskab.</p>
     <p class="note"><b>Vækst i resultat</b> kræver mindst 250.000 kr. i overskud året før. En stor vækst kan skyldes en enkelt begivenhed, fx et salg.</p>
     <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle værdier. Den kræver mindst 3 ansatte og en balance på mindst 5 mio. kr.</p>
-    <p class="note">Virksomheden er placeret dér, hvor den har adresse i CVR. Regnskaber i anden valuta, eller med tal der ser forkerte ud, er ikke med. Listerne er ikke en kreditvurdering.</p>
+    <p class="note">Virksomheden er placeret dér, hvor den har adresse i CVR. Regnskaber med tal, der ser forkerte ud, er ikke med. Er regnskabet i fx euro eller dollar, er det regnet om til kroner med Den Europæiske Centralbanks kurser. Listerne er ikke en kreditvurdering.</p>
     <p class="note">Kort: Danmarks Administrative Geografiske Inddeling, forenklet.</p>
   </details>
 </main>
@@ -424,7 +425,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <details><summary>Hvad betyder mærkerne og tallene?</summary>
   <p class="note"><b>Reklamebeskyttet</b> betyder, at virksomheden i CVR har sagt nej tak til reklame. Du kan søge, se og gemme den som alle andre. Den kommer ikke med i CSV-filen. CSV-filen har højst 10.000 selskaber.</p>
   <p class="note"><b>Tjek tal</b> betyder, at beløbene i regnskabet ser forkerte ud, fx 1.000 gange for store. De er derfor skjult. Tryk på navnet, og åbn regnskabet for at se de rigtige tal.</p>
-  <p class="note"><b>Regnskab i EUR</b> (eller en anden valuta) betyder, at regnskabet ikke er i kroner. Beløbene er skjult, så de ikke bliver forvekslet med kroner. Væksten i procent er rigtig nok at bruge.</p>
+  <p class="note"><b>Omregnet fra euro</b> (eller en anden valuta) betyder, at regnskabet ikke er i kroner. Vi har regnet beløbene om med Den Europæiske Centralbanks kurser. De er cirkatal.</p>
   <p class="note">Kilde: CVR og Erhvervsstyrelsens offentliggjorte årsrapporter (XBRL). Der vises kun hvert selskabs nyeste regnskab. Små selskaber oplyser ofte ikke omsætning, men kun bruttofortjeneste.</p>
   </details>
 </main>
@@ -650,7 +651,12 @@ function head(){
 const bel = t => t == null ? "" : kr(t);   // tomt felt i listen, når beløbet ikke er oplyst
 
 const val = r => /^[A-Z]{3}$/.test(r.valuta || "") ? r.valuta : "";   // tom, når regnskabet er i kroner
-const valMaerke = r => val(r) ? `<span class="rb tt" title="Beløbene er ikke i kroner og er derfor skjult. Åbn regnskabet for at se dem.">Regnskab i ${val(r)}</span>` : "";
+const VALUTA = {EUR:"euro", USD:"dollar", GBP:"pund", SEK:"svenske kroner", NOK:"norske kroner", CHF:"schweizerfranc", CAD:"canadiske dollar"};
+const omregnet = r => val(r) && (r.resultat != null || r.egenkapital != null);   // uden en kurs er beløbene skjult
+const valTekst = v => VALUTA[v] || v;
+const valMaerke = r => val(r) ? `<span class="rb ro" title="${omregnet(r) ? "Omregnet til kroner med Den Europæiske Centralbanks kurser." : "Beløbene er ikke i kroner og er derfor skjult."}">${omregnet(r) ? "Omregnet fra " : "Regnskab i "}${esc(valTekst(val(r)))}</span>` : "";
+// Resultatet året før. Er regnskabet i en anden valuta, bliver det omregnet med samme kurs som i år
+const resultatFoer = (r, g) => g.resultat_forrige == null || g.periode_slut !== r.periode_slut ? null : !val(r) ? g.resultat_forrige : g.resultat ? r.resultat * g.resultat_forrige / g.resultat : null;
 
 function render(){
   head();
@@ -718,17 +724,17 @@ const lignLi = r => `<li><span><a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "
 
 // Regnskabet i almindelige ord. Kun fakta fra tallene, ingen vurdering.
 function kortFortalt(r, g, soli, likv){
-  if (r.tjek_tal || val(r) || r.resultat == null) return "";
-  const u = [], nu = r.resultat, f = g.resultat_forrige, ord = v => v < 0 ? "underskud" : "overskud";
+  if (r.tjek_tal || r.resultat == null) return "";
+  const u = [], nu = r.resultat, f = resultatFoer(r, g), ord = v => v < 0 ? "underskud" : "overskud";
   let t = nu === 0 ? "Virksomheden gik i nul." : `Virksomheden fik et ${ord(nu)} på <b>${esc(kr(Math.abs(nu)))}</b> efter skat.`;
-  if (f != null && g.periode_slut === r.periode_slut){
+  if (f != null){
     if (f > 0 && nu > 0){ const p = Math.round(100 * (nu - f) / f); t += Math.abs(p) < 1 ? " Det er næsten det samme som året før." : p > 900 ? ` Året før var det ${esc(kr(f))}` : ` Det er ${fmt(Math.abs(p))} % ${p > 0 ? "mere" : "mindre"} end året før.`; }
     else if (f) t += ` Året før var det et ${ord(f)} på ${esc(kr(Math.abs(f)))}`;
   }
   u.push(t);
   if (soli != null) u.push(soli < 0 ? "Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ." : soli >= 99.5 && soli <= 100 ? "Næsten alt er virksomhedens eget. Den har stort set ingen gæld." : soli <= 100 ? `Af hver 100 kr. i værdier er <b>${fmt(Math.round(soli))} kr.</b> virksomhedens egne. Resten er lån og anden gæld.` : "");
   if (likv > 0 && likv <= 1000) u.push(`For hver 100 kr., der snart skal betales, har den <b>${fmt(Math.round(likv))} kr.</b> i penge, varer og beløb, den har til gode.`);
-  if (r.ansatte > 0) u.push(`Den har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}.`);
+  if (r.ansatte > 0) u.push(r.klasse === "IFRS" ? `Selve selskabet har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}. Datterselskaberne er ikke talt med.` : `Den har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}.`);
   return `<h3>Kort fortalt</h3><div class="boks kf"><ul>${u.filter(Boolean).map(x => `<li>${x}</li>`).join("")}</ul></div>`;
 }
 async function visFirma(cvr){
@@ -748,7 +754,7 @@ async function visFirma(cvr){
   if (!r){ F.innerHTML = top + `<h2>Ikke fundet</h2><p>CVR ${esc(cvr)} er ikke blandt de aktive selskaber.</p>`; return; }
   document.title = `${r.navn || "Ukendt"} · Regnskabskompasset`;
   const t = (navn, v, k = "") => `<div><small>${navn}</small><b class="${k}">${esc(v)}</b></div>`;
-  const skjult = r.tjek_tal || val(r), kb = v => v == null && skjult ? "Skjult" : kr(v);
+  const skjult = r.tjek_tal || val(r), kb = v => v == null && skjult && !omregnet(r) ? "Skjult" : kr(v);
   // Nøgletal i procent. Skjules, når tallene ser forkerte ud
   const andel = (a, b) => a == null || !(b > 0) ? null : 100 * a / b;
   const grad = v => r.tjek_tal ? "Skjult" : v == null ? "Ikke oplyst" : v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %";
@@ -761,7 +767,8 @@ async function visFirma(cvr){
     <p class="fakta">CVR ${esc(r.cvr_nummer)}${r.form ? " · " + esc(r.form) : ""}<br>${esc(r.branche || "Branche ikke oplyst")}<br>${esc(sted)}${r.startdato ? " · startet " + esc(dato(r.startdato)) : ""}</p>
     ${r.reklamebeskyttet ? '<p><span class="rb ro">Reklamebeskyttet</span> Virksomheden har i CVR sagt nej tak til reklame.</p>' : ""}
     ${r.tjek_tal ? '<p><span class="rb tt">Tjek tal</span> Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.</p>' : ""}
-    ${val(r) ? `<p>${valMaerke(r)} Beløbene er ikke i kroner og er derfor skjult. Åbn regnskabet for at se dem.</p>` : ""}
+    ${val(r) ? `<p>${valMaerke(r)} ${omregnet(r) ? `Regnskabet er i ${esc(valTekst(val(r)))}. Vi har regnet beløbene om til kroner, så de er cirkatal.` : "Beløbene er ikke i kroner og er derfor skjult. Åbn regnskabet for at se dem."}</p>` : ""}
+    ${r.klasse === "IFRS" ? '<p><span class="rb ro">Hele koncernen</span> Tallene dækker virksomheden og alle dens datterselskaber.</p>' : ""}
     <div class="knapper">
       <button class="btn" type="button" id="gem">${gemTekst()}</button>
       <button class="ghost" type="button" id="del">Del link</button>
@@ -987,10 +994,10 @@ async function hentPaaListe(){   // så søgningen kan vise, hvad der allerede e
 }
 // Spørgsmål til mødet ud fra tallene. Åbne spørgsmål, ingen vurdering af virksomheden.
 function spoergsmaal(r){
-  const {g, soli, likv} = r.ark, u = [], nu = r.resultat, f = g.resultat_forrige;
-  if (!r.tjek_tal && !val(r)){
-    if (nu < 0) u.push("Året gav underskud. Hvad var årsagen, og hvad er planen?");
-    else if (f > 0 && nu < .9 * f) u.push("Resultatet er lavere end året før. Hvad har ændret sig?");
+  const {g, soli, likv} = r.ark, u = [], nu = r.resultat, f = resultatFoer(r, g);
+  if (!r.tjek_tal){
+    if (nu != null && nu < 0) u.push("Året gav underskud. Hvad var årsagen, og hvad er planen?");
+    else if (nu != null && f > 0 && nu < .9 * f) u.push("Resultatet er lavere end året før. Hvad har ændret sig?");
     else if (f > 0 && nu > 1.25 * f) u.push("Resultatet er vokset meget. Hvad ligger bag, og kan det fortsætte?");
     if (soli != null && soli < 20) u.push(`Soliditetsgraden er ${fmt(Math.round(soli))} %. Hvad er jeres mål for egenkapitalen?`);
     if (likv != null && likv < 100) u.push("Den kortfristede gæld er større end omsætningsaktiverne. Er der perioder, hvor pengene er stramme?");
@@ -1162,7 +1169,7 @@ async function visTop(){
     $("tAntal").textContent = l ? `${MAAL[valg.m]}. ${l.n > valg.n ? `Top ${valg.n} af ` : ""}${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"}` : "";
     $("tFlere").hidden = !(l?.n > 10); $("tFlere").textContent = valg.n === 100 ? "Vis kun top 10" : l?.n > 100 ? "Vis top 100" : `Vis alle ${l?.n}`;
     const max = l?.t[0]?.[1] || 1;
-    $("tListe").innerHTML = l ? l.t.map(([i, v], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span><a href="#${c[0]}">${esc(c[1])}</a><small>${esc(c[2])}${c[3] ? " · Reklamebeskyttet" : ""}</small><span class="s" style="width:${Math.max(2, 100 * v / max)}%"></span></span><span class="v">${esc(maalTekst(valg.m, v))}</span></li>`; }).join("")
+    $("tListe").innerHTML = l ? l.t.map(([i, v], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span><a href="#${c[0]}">${esc(c[1])}</a><small>${esc([c[2], c[3] && "Reklamebeskyttet", c[4] && "Hele koncernen", c[5] && "Omregnet fra " + valTekst(c[5])].filter(Boolean).join(" · "))}</small><span class="s" style="width:${Math.max(2, 100 * v / max)}%"></span></span><span class="v">${esc(maalTekst(valg.m, v))}</span></li>`; }).join("")
       : "<li style='display:block'>Ingen virksomheder opfylder kravene her. Prøv et større område.</li>";
     const r = (await hentTop("alle")).raketter || [];
     $("raketter").hidden = !r.length;
