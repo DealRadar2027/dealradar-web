@@ -190,6 +190,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <div class="more"><button class="ghost" type="button" id="flere" hidden>Vis 100 mere</button></div>
   <p class="note"><b>Reklamebeskyttet</b> betyder, at selskabet ikke må kontaktes med reklame. De selskaber kommer aldrig med i CSV-filen. CSV-filen har højst 10.000 selskaber.</p>
   <p class="note"><b>Tjek tal</b> betyder, at beløbene i regnskabet ser forkerte ud, fx 1.000 gange for store. De er derfor skjult. Tryk på navnet, og åbn regnskabet for at se de rigtige tal.</p>
+  <p class="note"><b>Regnskab i EUR</b> (eller en anden valuta) betyder, at regnskabet ikke er i kroner. Beløbene er skjult, så de ikke bliver forvekslet med kroner. Væksten i procent er rigtig nok at bruge.</p>
   <p class="note">Kilde: CVR og Erhvervsstyrelsens offentliggjorte årsrapporter (XBRL). Der vises kun hvert selskabs nyeste regnskab. Små selskaber oplyser ofte ikke omsætning, men kun bruttofortjeneste.</p>
 </main>
 <footer><div class="wrap">DealRadar · data fra CVR og regnskaber.virk.dk</div></footer>
@@ -399,6 +400,9 @@ function head(){
 
 const bel = t => t == null ? "" : kr(t);   // tomt felt i listen, når beløbet ikke er oplyst
 
+const val = r => /^[A-Z]{3}$/.test(r.valuta || "") ? r.valuta : "";   // tom, når regnskabet er i kroner
+const valMaerke = r => val(r) ? `<span class="rb tt" title="Beløbene er ikke i kroner og er derfor skjult. Åbn regnskabet for at se dem.">Regnskab i ${val(r)}</span>` : "";
+
 function render(){
   head();
   $("kAntal").textContent = total === null ? "…" : fmt(total);
@@ -410,7 +414,7 @@ function render(){
     const rb = r.reklamebeskyttet ? '<span class="rb" title="Selskabet må ikke kontaktes med reklame">Reklamebeskyttet</span>' : "";
     const sted = [r.postnr, r.bynavn].filter(Boolean).join(" ");
     const navn = `<a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "Ukendt")}</a>`;
-    const tt = r.tjek_tal ? '<span class="rb tt" title="Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.">Tjek tal</span>' : "";
+    const tt = r.tjek_tal ? '<span class="rb tt" title="Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.">Tjek tal</span>' : valMaerke(r);
     const kort = [r.brutto == null ? "" : `Brutto ${bel(r.brutto)}`, vt, r.ansatte == null ? "" : `${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}`].filter(Boolean).join(" · ");
     return `<tr>
       <td>${navn} ${rb}${tt}${kort ? `<span class="kort">${kort}</span>` : ""}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}</span></td>
@@ -435,7 +439,7 @@ async function csv(){
       all.push(...side);
       if (side.length < 1000) break;
     }
-    const cols = [...SELECT.split(","), "tjek_tal"];
+    const cols = [...SELECT.split(","), "tjek_tal", "valuta"];
     const cell = v => v == null ? "" : /[";\n]/.test(String(v)) ? `"${String(v).replace(/"/g,'""')}"` : String(v);
     const txt = "\ufeff" + [cols.join(";"), ...all.map(r => cols.map(c => cell(r[c])).join(";"))].join("\n");
     const a = document.createElement("a");
@@ -479,6 +483,7 @@ async function visFirma(cvr){
   if (!r){ F.innerHTML = top + `<h2>Ikke fundet</h2><p>CVR ${esc(cvr)} er ikke blandt de aktive selskaber.</p>`; return; }
   document.title = `${r.navn || "Ukendt"} · DealRadar`;
   const t = (navn, v, k = "") => `<div><small>${navn}</small><b class="${k}">${esc(v)}</b></div>`;
+  const skjult = r.tjek_tal || val(r), kb = v => v == null && skjult ? "Skjult" : kr(v);
   const fv = v => v == null ? "" : v < 0 ? "neg" : "pos";
   const sted = [r.postnr, r.bynavn].filter(Boolean).join(" ");
   const gemTekst = () => gemte().includes(r.cvr_nummer) ? "★ Gemt" : "☆ Gem";
@@ -487,6 +492,7 @@ async function visFirma(cvr){
     <p class="fakta">CVR ${esc(r.cvr_nummer)}${r.form ? " · " + esc(r.form) : ""}<br>${esc(r.branche || "Branche ikke oplyst")}<br>${esc(sted)}${r.startdato ? " · startet " + esc(dato(r.startdato)) : ""}</p>
     ${r.reklamebeskyttet ? '<p><span class="rb">Reklamebeskyttet</span> Selskabet må ikke kontaktes med reklame.</p>' : ""}
     ${r.tjek_tal ? '<p><span class="rb tt">Tjek tal</span> Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.</p>' : ""}
+    ${val(r) ? `<p>${valMaerke(r)} Beløbene er ikke i kroner og er derfor skjult. Åbn regnskabet for at se dem.</p>` : ""}
     <div class="knapper">
       <button class="btn" type="button" id="gem">${gemTekst()}</button>
       <button class="ghost" type="button" id="del">Del link</button>
@@ -496,8 +502,8 @@ async function visFirma(cvr){
     <h3>${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Nøgletal"}</h3>
     ${r.periode_slut ? "" : "<p>Vi har ikke et regnskab for selskabet endnu.</p>"}
     <div class="tal">
-      ${r.periode_slut ? t("Bruttofortjeneste", kr(r.brutto)) + t("Året før", kr(r.brutto_forrige)) + t("Vækst", pct(r.vaekst), fv(r.vaekst))
-        + t("Resultat", kr(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kr(r.egenkapital), r.egenkapital < 0 ? "neg" : "") + t("Omsætning", kr(r.omsaetning)) : ""}
+      ${r.periode_slut ? t("Bruttofortjeneste", kb(r.brutto)) + t("Året før", kb(r.brutto_forrige)) + t("Vækst", pct(r.vaekst), fv(r.vaekst))
+        + t("Resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "") + t("Omsætning", kb(r.omsaetning)) : ""}
       ${t("Ansatte", r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte))}
     </div>
     <div id="bran"></div><div id="lign"></div>`;
