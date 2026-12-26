@@ -213,6 +213,11 @@ details .note{margin:0 0 12px}
 .raket b{display:block;font:700 26px/1.15 "Inter Tight",sans-serif;color:var(--up);margin:6px 0}
 .raket a{font-weight:600;text-decoration:none;overflow-wrap:anywhere}
 .find{display:flex;gap:10px;max-width:640px;margin-top:12px}
+.forslag{position:relative;flex:1;min-width:0}.forslag input{width:100%}
+.forslag ul{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0b132b33;max-height:min(420px,60vh);overflow:auto}
+.forslag li{padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px;font-size:16px;line-height:1.3;font-weight:500;overflow-wrap:anywhere}
+.forslag li small{display:block;color:var(--muted);font-size:14px;font-weight:400}.forslag li[aria-selected=true],.forslag li:hover{background:var(--blaabund)}
+.forslag li.mente{cursor:default;min-height:0;padding:8px 12px 2px;color:var(--muted);font-size:14px;background:none}
 .find input{flex:1;background:var(--panel)}
 .baand{background:var(--head);color:#fff;border-radius:var(--r);padding:22px;margin-top:36px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
 .baand p{margin:4px 0 0;color:#b6c1dc;max-width:60ch}.baand strong{font-size:20px}
@@ -274,7 +279,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 <main class="wrap" id="forside" hidden>
   <div class="dinboks"><h2>Hvilket nummer er din virksomhed?</h2>
     <p>Se, hvor den ligger i din kommune, og del det med andre.</p>
-    <form class="find" id="find"><input id="findq" type="search" aria-label="Navn eller CVR" placeholder="Navn eller CVR"><button class="btn" type="submit">Søg</button></form></div>
+    <form class="find" id="find"><input id="findq" type="search" aria-label="Navn eller CVR" placeholder="Skriv navn eller CVR"><button class="btn" type="submit">Søg</button></form></div>
   <h2>Hvem er størst i dit område?</h2>
   <p class="intro">Vælg din branche og dit område. Så ser du top 10, og du kan folde ud til top 100.</p>
   <div class="valg">
@@ -668,6 +673,8 @@ const resultatFoer = (r, g) => g.resultat_forrige == null || g.periode_slut !== 
 function render(){
   head();
   $("info").textContent = rows.length ? `Viser ${fmt(rows.length)}` + (total === null ? "" : ` af ${fmt(total)}`) : "Ingen selskaber matcher filtrene.";
+  const mq = rows.length ? "" : $("q").value.trim();
+  if (mq) hentForslag(mq).then(l => { if (l.length && !rows.length && $("q").value.trim() === mq) $("info").innerHTML = "Ingen selskaber matcher filtrene. Mente du " + l.slice(0, 3).map(r => `<a href="#${esc(r.cvr)}">${esc(r.navn)}</a>`).join(", ") + "?"; }).catch(() => {});
   $("rows").innerHTML = rows.map(r => {
     const v = r.vaekst;
     const vt = v == null ? "" : `<span class="${v >= 0 ? "pos" : "neg"}">${v > 0 ? "+" : ""}${fmt(v)} %</span>`;
@@ -1247,6 +1254,59 @@ $("tDel").onclick = async () => {
   try{ if (navigator.share) await navigator.share({title:$("tTitel").textContent, url}); else { await navigator.clipboard.writeText(url); $("tDel").textContent = "Link kopieret"; } }catch{}
 };
 $("find").addEventListener("submit", e => { e.preventDefault(); const q = $("findq").value.trim(); if (!q) return; nyt = null; kunNye = false; writeForm({q}); listeHentet = false; listeTop = 0; location.hash = "#soeg"; });
+
+/* Forslag, mens man skriver. Virker også, hvis funktionen "forslag" ikke er lagt i Supabase endnu, men så uden stavefejl. */
+let harForslag = true;
+async function hentForslag(q, signal){
+  if (harForslag){
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/forslag?` + new URLSearchParams({tekst:q}), {headers:{apikey:SUPABASE_KEY}, signal});
+    if (r.ok) return r.json();
+    if (r.status !== 404) return [];
+    harForslag = false;
+  }
+  const c = q.replace(/\s/g, ""), p = new URLSearchParams({select:"cvr:cvr_nummer,navn,bynavn,branche", limit:7});
+  if (/^\d{3,8}$/.test(c)){ p.append("cvr_nummer", "gte." + c.padEnd(8, "0")); p.append("cvr_nummer", "lte." + c.padEnd(8, "9")); }
+  else if (rens(q).length < 2) return [];
+  else p.append("navn", "ilike." + rens(q) + "*");
+  return (await api(p, {}, "radar_alle", signal)).json();
+}
+function forslagTil(input){
+  const boks = document.createElement("div"), ul = document.createElement("ul"), gemt = new Map();
+  boks.className = "forslag"; input.replaceWith(boks); boks.append(input, ul);
+  ul.id = input.id + "Forslag"; ul.hidden = true; ul.setAttribute("role", "listbox"); ul.setAttribute("aria-label", "Forslag");
+  for (const [k, v] of Object.entries({role:"combobox", "aria-autocomplete":"list", "aria-expanded":"false", "aria-controls":ul.id, autocomplete:"off", autocapitalize:"off", spellcheck:"false"})) input.setAttribute(k, v);
+  let l = [], valgt = -1, ur, stop;
+  const luk = () => { clearTimeout(ur); stop?.abort(); ul.hidden = true; valgt = -1; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
+  const aabn = r => { luk(); input.blur(); location.hash = "#" + r.cvr; };
+  const marker = n => {
+    valgt = n; const li = [...ul.querySelectorAll("[role=option]")];
+    li.forEach((x, i) => x.setAttribute("aria-selected", i === n));
+    if (li[n]){ input.setAttribute("aria-activedescendant", li[n].id); li[n].scrollIntoView({block:"nearest"}); } else input.removeAttribute("aria-activedescendant");
+  };
+  const vis = x => {
+    l = x; if (!l.length || document.activeElement !== input) return luk();
+    ul.innerHTML = (l[0].gaet ? '<li class="mente" role="presentation">Mente du en af de her?</li>' : "") + l.map((r, i) =>
+      `<li role="option" id="${ul.id}${i}" data-i="${i}" aria-selected="false">${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`).join("");
+    ul.hidden = false; valgt = -1; input.setAttribute("aria-expanded", "true"); input.removeAttribute("aria-activedescendant");
+  };
+  const hent = async () => {
+    const q = input.value.trim(); stop?.abort();
+    if (q.length < 2) return luk();
+    if (gemt.has(q)) return vis(gemt.get(q));
+    const c = stop = new AbortController();
+    try { const x = await hentForslag(q, c.signal); gemt.set(q, x); if (input.value.trim() === q && !c.signal.aborted) vis(x); } catch(e){ if (e.name !== "AbortError") luk(); }
+  };
+  input.addEventListener("input", () => { clearTimeout(ur); ur = setTimeout(hent, 180); });
+  input.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !ul.hidden){ e.preventDefault(); luk(); }
+    else if (e.key === "Enter"){ if (!ul.hidden && l[valgt]){ e.preventDefault(); aabn(l[valgt]); } else luk(); }
+    else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !ul.hidden){ e.preventDefault(); marker(e.key === "ArrowDown" ? (valgt + 1) % l.length : (valgt <= 0 ? l.length : valgt) - 1); }
+  });
+  input.addEventListener("blur", luk);
+  ul.addEventListener("mousedown", e => e.preventDefault());
+  ul.addEventListener("click", e => { e.preventDefault(); const x = e.target.closest("[data-i]"); if (x) aabn(l[x.dataset.i]); });
+}
+forslagTil($("findq")); forslagTil($("q"));
 
 const TITEL = document.title;
 addEventListener("hashchange", vis);
