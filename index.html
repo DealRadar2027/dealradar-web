@@ -111,16 +111,8 @@ form.gs{position:static;background:none;border:0;box-shadow:none;display:flex;ga
 .felter button{font:inherit;font-size:14px;line-height:1.3;color:inherit;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer}
 .felter b{display:block;font-size:26px}
 .felter .haster{border:2px solid light-dark(#2450e0,#5fe0bd)}
-.ark ul{padding-left:20px;margin:8px 0 14px}.ark li{margin:4px 0}
-@media print{
-  :root{color-scheme:light}
-  body{background:#fff}
-  body>header,footer,.faner,.tilbage,.knapper,#mit button,#mit label,#mit .note,#mit .logknap,#mit .svar,#lign,details,#mit .logind>p:not(.ark p){display:none!important}
-  .tal,.kf,.boks,.ark,.note1{break-inside:avoid}
-  #firma{padding:0}
-  .tal{grid-template-columns:repeat(4,1fr)!important;gap:8px}.tal div{padding:8px 10px}.tal b{font-size:16px!important}
-  h3{margin-top:18px}
-}
+.ark{margin-top:14px}.ark summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.spm{display:grid;gap:8px}.spm button{font:inherit;text-align:left;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px;min-height:44px;cursor:pointer}.spm button:disabled{opacity:.5;cursor:default}
 .rb.ro{color:var(--muted);background:light-dark(#e9edf5,#2a3350)}
 .rb{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:99px;color:var(--red);background:light-dark(#fdecec,#43222b);font-size:12px;font-weight:600;white-space:nowrap;vertical-align:middle}
 th:nth-child(2){text-align:left}
@@ -1029,14 +1021,19 @@ async function mit(r, her){   // boksen med noter på selskabets side
     ${k.aarsag === "overblik" ? `<p class="note" style="margin:8px 0 0">Virksomheden har sagt nej tak til reklame. Kender I allerede hinanden, så vælg det her. Så kan du også notere kontakt og møder.</p>
     <label style="margin-top:8px">Forhold til virksomheden<select id="grund">${Object.entries(AARSAG).map(([v, t]) => `<option value="${v}" ${v === k.aarsag ? "selected" : ""}>${t}</option>`).join("")}</select></label>`
     : `<p style="margin:14px 0 0">Hvad skete der?</p><div class="logknap" id="type" role="group" aria-label="Hvad skete der?">${Object.entries(LOG).map(([v, t]) => `<button type="button" data-t="${v}" aria-pressed="false">${t}</button>`).join("")}</div>`}
+    ${k.aarsag === "overblik" ? "" : `<details class="ark"><summary>Forbered mødet</summary><p class="note">Tryk på et spørgsmål. Så kommer det ned i noten, og du kan skrive svaret.</p><div class="spm" id="spm">${spoergsmaal(r).map(x => `<button type="button">${esc(x)}</button>`).join("")}</div></details>`}
     <label style="display:block;margin-top:12px">Note<textarea id="note" maxlength="4000"></textarea></label>
     <p class="note" style="margin:4px 0 10px">Skriv kun det, der er nødvendigt. Ingen CPR-numre eller følsomme oplysninger.</p>
     <button class="btn" type="button" id="gemnote">Gem</button><p class="svar" role="status"></p>
     <label style="margin:6px 0 14px;max-width:260px">Følg op den<input id="opf" type="date" value="${esc(k.opfoelg || "")}"></label>
     ${k.kunde_noter.map(n => `<div class="note1"><small>${esc(new Date(n.oprettet).toLocaleString("da-DK", {dateStyle:"medium", timeStyle:"short"}))}</small>${logMaerke(n.type)}${n.type && n.tekst ? "\n" : ""}${esc(n.tekst || "")}<br><button class="link" type="button" data-slet="${n.id}">Slet</button></div>`).join("")}
-    ${k.aarsag === "overblik" ? "" : `<div class="ark"><p style="margin:16px 0 0"><b>Forslag til spørgsmål på mødet</b></p><ul>${spoergsmaal(r).map(x => `<li>${esc(x)}</li>`).join("")}</ul><button class="ghost" type="button" id="print">Print mødeark</button></div>`}
     <button class="link" type="button" id="af">Fjern fra min liste</button></div>`;
-  if ($("print")) $("print").onclick = () => print();
+  if ($("spm")) $("spm").onclick = e => {
+    if (e.target.tagName !== "BUTTON") return;
+    const n = $("note"), ny = (n.value.trim() ? n.value.trimEnd() + "\n\n" : "") + e.target.textContent + "\n";
+    if (ny.length > 4000){ fejl("Noten er fuld. Gem den først."); return; }
+    n.value = ny; e.target.disabled = true; n.style.height = Math.min(400, n.scrollHeight + 30) + "px"; n.focus(); n.setSelectionRange(ny.length, ny.length);
+  };
   let type = null;
   if ($("type")) $("type").onclick = e => { const t = e.target.dataset.t; if (!t) return; type = type === t ? null : t; for (const b of $("type").children) b.setAttribute("aria-pressed", b.dataset.t === type); };
   if ($("grund")) $("grund").onchange = async e => { try { await min("kunder?id=eq." + k.id, "PATCH", {aarsag:e.target.value}); if (her()) mit(r, her); } catch { fejl("Det blev ikke gemt. Prøv igen."); } };
