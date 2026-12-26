@@ -517,7 +517,9 @@ async function igen(fn){
 }
 
 async function antal(p, signal){
-  const r = await igen(() => api(p, {Prefer:"count=exact", Range:"0-0"}, undefined, signal));
+  // uden krav er det alle selskaber: brug databasens eget overslag i stedet for at tælle dem hver gang
+  const alle = [...p.keys()].every(k => ["select","order","limit","offset"].includes(k));
+  const r = await igen(() => api(p, {Prefer:alle ? "count=planned" : "count=exact", Range:"0-0"}, undefined, signal));
   return Number((r.headers.get("content-range")||"").split("/")[1]);
 }
 
