@@ -199,6 +199,11 @@ details .note{margin:0 0 12px}
 #mit textarea,#mit select{width:100%;font:inherit;color:var(--ink);background:var(--felt);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 #mit textarea{min-height:90px;resize:vertical}
 .note1{border-top:1px solid var(--line);padding:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.logknap{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.logknap button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
+.logknap button[aria-pressed=true]{background:light-dark(#2450e0,#3f66f0);border-color:transparent;color:#fff}
+.maerke{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;font-weight:600;background:var(--blaabund);color:var(--blaatekst)}
+.maerke.kunde{color:var(--up);background:light-dark(#e2f5ec,#173a2e)}.maerke.nu{color:var(--red);background:light-dark(#fdecec,#43222b)}
 .link{all:unset;cursor:pointer;color:var(--blaatekst);text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}
 .link:focus-visible{outline:2px solid var(--blaa)}
 @media(max-width:700px){
@@ -282,6 +287,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <section id="mine" hidden>
     <h2 style="font-size:clamp(28px,5vw,44px)">Mine virksomheder</h2>
     <p class="intro" id="mineInfo"></p>
+    <div class="logknap" id="mineFilter" role="group" aria-label="Vis" hidden></div>
     <ul class="minliste" id="mineListe"></ul>
     <p><a class="btn" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:10px;text-decoration:none">Find flere</a></p>
     <p class="note">Logget ind som <span id="mineMail"></span>. <button class="link" type="button" id="logud">Log ud</button></p>
@@ -797,6 +803,10 @@ const LOGIN = "dealradar_login", KODE = "dealradar_kode";
 const laes = n => { try { return JSON.parse(localStorage.getItem(n)); } catch { return null; } };
 const login = () => laes(LOGIN);
 const AARSAG = {kunde:"Er allerede kunde", kontakt:"Har selv bedt om kontakt", overblik:"Kun til overblik, ikke til salg"};
+const LOG = {forsoegt:"Ringet, intet svar", talt:"Talt sammen", moede:"Møde booket", kunde:"Blevet kunde", nej:"Nej tak"};
+const iDag = () => new Date().toLocaleDateString("sv-SE");   // åååå-mm-dd
+const logMaerke = t => t ? `<span class="maerke ${t === "kunde" ? "kunde" : ""}">${LOG[t]}</span>` : "";
+const opfMaerke = d => d ? `<span class="maerke ${d <= iDag() ? "nu" : ""}">Følg op ${esc(dato(d))}</span>` : "";
 async function auth(sti, body, extra = {}){
   const r = await fetch(`${SUPABASE_URL}/auth/v1/${sti}`, {method:"POST", headers:{apikey:SUPABASE_KEY, "Content-Type":"application/json", ...extra}, body:JSON.stringify(body)});
   const j = await r.json().catch(() => ({}));
@@ -853,29 +863,40 @@ async function fraMail(){   // brugeren kommer fra linket i mailen
     gemLogin(await auth("token?grant_type=pkce", {auth_code:code, code_verifier:kode}));
   }catch{ $("logindSvar").textContent = kode ? "Linket virker ikke længere. Få et nyt." : "Åbn linket i den samme browser, som du bad om det i. Eller få et nyt her."; }
 }
+let mine = [], mineVis = "alle";
+const MINE = {alle:["Alle", () => true], nu:["Følg op nu", x => x.opfoelg && x.opfoelg <= iDag()], uden:["Ikke kontaktet", x => !x.status], moede:["Møde booket", x => x.status === "moede"], kunde:["Kunder", x => x.status === "kunde"]};
 async function visMine(){
   visLogin();
   if (!login()) return;
-  $("mineMail").textContent = login().mail; $("mineInfo").textContent = "Henter…"; $("mineListe").innerHTML = "";
+  $("mineMail").textContent = login().mail; $("mineInfo").textContent = "Henter…"; $("mineListe").innerHTML = ""; $("mineFilter").hidden = true;
   try{
-    const k = await min("kunder?select=id,cvr,aarsag,oprettet,kunde_noter(tekst,oprettet)&order=oprettet.desc&kunde_noter.order=oprettet.desc&kunde_noter.limit=1&limit=1000");
+    const k = await min("kunder?select=id,cvr,aarsag,opfoelg,oprettet,kunde_noter(type,tekst,oprettet)&order=oprettet.desc&kunde_noter.order=oprettet.desc&kunde_noter.limit=30&limit=1000");
     const navne = {};
     for (let i = 0; i < k.length; i += 100)
       for (const x of await hent({select:"cvr_nummer,navn,branche,postnr,bynavn,reklamebeskyttet", cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`})) navne[x.cvr_nummer] = x;
-    $("mineInfo").textContent = k.length ? `${fmt(k.length)} virksomhed${k.length === 1 ? "" : "er"}. Kun du kan se listen og dine noter.` : "Listen er tom. Find en virksomhed, og tryk på \"Gem på min liste\".";
-    $("mineListe").innerHTML = k.map(x => { const r = navne[x.cvr], n = x.kunde_noter[0];
-      return `<li><a href="#${x.cvr}">${esc(r?.navn || "CVR " + x.cvr)}</a> ${r?.reklamebeskyttet ? '<span class="rb">Reklamebeskyttet</span>' : ""}
-        <span class="meta">${r ? esc([r.branche, [r.postnr, r.bynavn].filter(Boolean).join(" ")].filter(Boolean).join(" · ")) : "Ikke længere aktiv i CVR"}${x.aarsag ? "<br>" + esc(AARSAG[x.aarsag]) : ""}</span>
-        ${n ? `<p>${esc(n.tekst.length > 140 ? n.tekst.slice(0, 140) + "…" : n.tekst)}</p><span class="meta">Seneste note ${esc(dato(n.oprettet.slice(0, 10)))}</span>` : ""}</li>`; }).join("");
+    mine = k.map(x => ({...x, r:navne[x.cvr], status:x.kunde_noter.find(n => n.type)?.type, note:x.kunde_noter.find(n => n.tekst)}))
+      .sort((a, b) => (a.opfoelg || "9999").localeCompare(b.opfoelg || "9999"));   // dem, der skal følges op på, først
+    tegnMine();
   }catch{ if (login()) $("mineInfo").textContent = "Listen kunne ikke hentes. Prøv igen om lidt."; }
 }
+function tegnMine(){
+  const vis = mine.filter(MINE[mineVis][1]);
+  $("mineInfo").textContent = mine.length ? `${fmt(mine.length)} virksomhed${mine.length === 1 ? "" : "er"}. Kun du kan se listen og dine noter.` : "Listen er tom. Find en virksomhed, og tryk på \"Gem på min liste\".";
+  $("mineFilter").hidden = !mine.length;
+  $("mineFilter").innerHTML = Object.entries(MINE).map(([k, [t, f]]) => `<button type="button" data-v="${k}" aria-pressed="${k === mineVis}">${t} (${mine.filter(f).length})</button>`).join("");
+  $("mineListe").innerHTML = vis.length || !mine.length ? vis.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a> ${x.r?.reklamebeskyttet ? '<span class="rb">Reklamebeskyttet</span>' : ""}
+      <span class="meta">${x.r ? esc([x.r.branche, [x.r.postnr, x.r.bynavn].filter(Boolean).join(" ")].filter(Boolean).join(" · ")) : "Ikke længere aktiv i CVR"}${x.aarsag ? "<br>" + esc(AARSAG[x.aarsag]) : ""}</span>
+      ${x.status || x.opfoelg ? `<p>${logMaerke(x.status)} ${opfMaerke(x.opfoelg)}</p>` : ""}
+      ${x.note ? `<p>${esc(x.note.tekst.length > 140 ? x.note.tekst.slice(0, 140) + "…" : x.note.tekst)}</p>` : ""}</li>`).join("") : "<li>Ingen virksomheder her lige nu.</li>";
+}
+$("mineFilter").onclick = e => { const v = e.target.dataset.v; if (v){ mineVis = v; tegnMine(); } };
 async function mit(r, her){   // boksen med noter på selskabets side
   if (!login()) return;
   const M = $("mit"), cvr = r.cvr_nummer, top = "<h3>Min liste og noter</h3>";
   $("gem").hidden = true;   // med login bruges listen i stedet for "Gem" i browseren
   const fejl = t => { const p = M.querySelector(".svar"); if (p) p.textContent = t; };
   let k;
-  try { k = (await min(`kunder?select=id,aarsag,kunde_noter(id,tekst,oprettet)&cvr=eq.${cvr}&kunde_noter.order=oprettet.desc`))[0]; }
+  try { k = (await min(`kunder?select=id,aarsag,opfoelg,kunde_noter(id,type,tekst,oprettet)&cvr=eq.${cvr}&kunde_noter.order=oprettet.desc`))[0]; }
   catch { if (her()) M.innerHTML = top + "<p>Noterne kunne ikke hentes. Prøv igen om lidt.</p>"; return; }
   if (!her()) return;
   if (!k){
@@ -892,19 +913,27 @@ async function mit(r, her){   // boksen med noter på selskabets side
     return;
   }
   M.innerHTML = `${top}<div class="logind" style="margin-top:0"><p style="margin:0">★ På din liste${k.aarsag ? ". " + esc(AARSAG[k.aarsag]) : ""}</p>
-    <label style="display:block;margin-top:12px">Ny note<textarea id="note" maxlength="4000"></textarea></label>
+    ${k.aarsag === "overblik" ? `<p class="note" style="margin:8px 0 0">Kontakt kan ikke logges, fordi virksomheden er reklamebeskyttet og kun gemt til overblik.</p>
+    <label style="margin-top:8px">Skift grund<select id="grund">${Object.entries(AARSAG).map(([v, t]) => `<option value="${v}" ${v === k.aarsag ? "selected" : ""}>${t}</option>`).join("")}</select></label>`
+    : `<p style="margin:14px 0 0">Hvad skete der?</p><div class="logknap" id="type" role="group" aria-label="Hvad skete der?">${Object.entries(LOG).map(([v, t]) => `<button type="button" data-t="${v}" aria-pressed="false">${t}</button>`).join("")}</div>`}
+    <label style="display:block;margin-top:12px">Note<textarea id="note" maxlength="4000"></textarea></label>
     <p class="note" style="margin:4px 0 10px">Skriv kun det, der er nødvendigt. Ingen CPR-numre eller følsomme oplysninger.</p>
-    <button class="btn" type="button" id="gemnote">Gem note</button><p class="svar" role="status"></p>
-    ${k.kunde_noter.map(n => `<div class="note1"><small>${esc(new Date(n.oprettet).toLocaleString("da-DK", {dateStyle:"medium", timeStyle:"short"}))}</small>${esc(n.tekst)}<br><button class="link" type="button" data-slet="${n.id}">Slet note</button></div>`).join("")}
+    <button class="btn" type="button" id="gemnote">Gem</button><p class="svar" role="status"></p>
+    <label style="margin:6px 0 14px;max-width:260px">Følg op den<input id="opf" type="date" value="${esc(k.opfoelg || "")}"></label>
+    ${k.kunde_noter.map(n => `<div class="note1"><small>${esc(new Date(n.oprettet).toLocaleString("da-DK", {dateStyle:"medium", timeStyle:"short"}))}</small>${logMaerke(n.type)}${n.type && n.tekst ? "\n" : ""}${esc(n.tekst || "")}<br><button class="link" type="button" data-slet="${n.id}">Slet</button></div>`).join("")}
     <button class="link" type="button" id="af">Fjern fra min liste</button></div>`;
+  let type = null;
+  if ($("type")) $("type").onclick = e => { const t = e.target.dataset.t; if (!t) return; type = type === t ? null : t; for (const b of $("type").children) b.setAttribute("aria-pressed", b.dataset.t === type); };
+  if ($("grund")) $("grund").onchange = async e => { try { await min("kunder?id=eq." + k.id, "PATCH", {aarsag:e.target.value}); if (her()) mit(r, her); } catch { fejl("Det blev ikke gemt. Prøv igen."); } };
+  $("opf").onchange = async e => { try { await min("kunder?id=eq." + k.id, "PATCH", {opfoelg:e.target.value || null}); fejl(e.target.value ? "Datoen er gemt." : "Datoen er fjernet."); } catch { fejl("Datoen blev ikke gemt. Prøv igen."); } };
   $("gemnote").onclick = async () => {
-    const tekst = $("note").value.trim(); if (!tekst){ fejl("Skriv en note først."); return; }
+    const tekst = $("note").value.trim() || null; if (!tekst && !type){ fejl(k.aarsag === "overblik" ? "Skriv en note først." : "Vælg, hvad der skete, eller skriv en note."); return; }
     $("gemnote").disabled = true;
-    try { await min("kunde_noter", "POST", {kunde_id:k.id, tekst}); if (her()) mit(r, her); }
-    catch { $("gemnote").disabled = false; fejl("Noten blev ikke gemt. Prøv igen."); }
+    try { await min("kunde_noter", "POST", {kunde_id:k.id, tekst, type}); if (her()) mit(r, her); }
+    catch { $("gemnote").disabled = false; fejl("Det blev ikke gemt. Prøv igen."); }
   };
   const slet = async (sti, spm) => { if (!confirm(spm)) return; try { await min(sti, "DELETE"); if (her()) mit(r, her); } catch { fejl("Det gik galt. Prøv igen."); } };
-  for (const b of M.querySelectorAll("[data-slet]")) b.onclick = () => slet("kunde_noter?id=eq." + b.dataset.slet, "Vil du slette noten?");
+  for (const b of M.querySelectorAll("[data-slet]")) b.onclick = () => slet("kunde_noter?id=eq." + b.dataset.slet, "Vil du slette det her?");
   $("af").onclick = () => slet("kunder?id=eq." + k.id, k.kunde_noter.length ? "Vil du fjerne virksomheden og slette alle dine noter om den?" : "Vil du fjerne virksomheden fra listen?");
 }
 
