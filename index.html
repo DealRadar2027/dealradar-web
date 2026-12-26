@@ -39,6 +39,7 @@ label{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
 input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:6px}
 input,select{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;width:100%}
 input:focus-visible,select:focus-visible,button:focus-visible,th button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
 .wide{grid-column:span 2}
 @media(max-width:420px){.wide{grid-column:auto}}
 .chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;align-self:end;min-height:44px}
@@ -63,6 +64,9 @@ td .meta{display:block;color:var(--muted);font-size:12px}
 .rb{display:inline-block;margin-right:6px;padding:1px 7px;border:1px solid var(--red);border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap;vertical-align:middle}
 th:nth-child(2){text-align:left}
 td.sted{text-align:left;white-space:normal;min-width:150px}
+.tt{border-color:light-dark(#8a5a00,#e0a93b)}
+.kort{display:none}
+@media(max-width:700px){.kort{display:block;font-size:13px;margin-top:2px}}
 .pos{color:var(--up);font-weight:600}.neg{color:var(--red);font-weight:600}
 tbody tr:hover{background:light-dark(#f1f4f6,#252a2f)}
 .more{display:flex;justify-content:center;margin:16px 0}
@@ -132,6 +136,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   </div>
   <div class="more"><button class="ghost" type="button" id="flere" hidden>Vis 100 mere</button></div>
   <p class="note"><b>Reklamebeskyttet</b> betyder, at selskabet ikke må kontaktes med reklame. De selskaber kommer aldrig med i CSV-filen. CSV-filen har højst 10.000 selskaber.</p>
+  <p class="note"><b>Tjek tal</b> betyder, at beløbene i regnskabet ser forkerte ud, fx 1.000 gange for store. De er derfor skjult. Tryk på navnet for at se regnskabet.</p>
   <p class="note">Kilde: CVR og Erhvervsstyrelsens offentliggjorte årsrapporter (XBRL). Der vises kun hvert selskabs nyeste regnskab. Små selskaber oplyser ofte ikke omsætning, men kun bruttofortjeneste.</p>
 </main>
 <footer><div class="wrap">DealRadar · data fra CVR og regnskaber.virk.dk</div></footer>
@@ -210,7 +215,7 @@ function visKrav(f){
 
 function buildQuery(f){
   const p = new URLSearchParams();
-  p.set("select", SELECT);
+  p.set("select", "*");
   const q = f.q;
   if (q){
     const cvr = q.replace(/\s/g,"");
@@ -352,8 +357,10 @@ function render(){
     const rb = r.reklamebeskyttet ? '<span class="rb" title="Selskabet må ikke kontaktes med reklame">Reklamebeskyttet</span>' : "";
     const sted = [r.postnr, r.bynavn].filter(Boolean).join(" ");
     const navn = link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.navn || "Ukendt")}</a>` : esc(r.navn || "Ukendt");
+    const tt = r.tjek_tal ? '<span class="rb tt" title="Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.">Tjek tal</span>' : "";
+    const kort = [r.brutto == null ? "" : `Brutto ${fmt(r.brutto)} t.dkk.`, vt, r.ansatte == null ? "" : `${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}`].filter(Boolean).join(" · ");
     return `<tr>
-      <td>${navn} ${rb}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}</span></td>
+      <td>${navn} ${rb}${tt}${kort ? `<span class="kort">${kort}</span>` : ""}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}</span></td>
       <td class="sted">${esc(r.branche)}<span class="meta">${esc(sted)}</span></td>
       <td class="n">${fmt(r.brutto)}</td><td class="n">${fmt(r.brutto_forrige)}</td><td class="n">${vt}</td>
       <td class="n">${res}</td><td class="n">${fmt(r.egenkapital)}</td><td class="n">${fmt(r.ansatte)}</td>
@@ -375,7 +382,7 @@ async function csv(){
       all.push(...side);
       if (side.length < 1000) break;
     }
-    const cols = SELECT.split(",");
+    const cols = [...SELECT.split(","), "tjek_tal"];
     const cell = v => v == null ? "" : /[";\n]/.test(String(v)) ? `"${String(v).replace(/"/g,'""')}"` : String(v);
     const txt = "\ufeff" + [cols.join(";"), ...all.map(r => cols.map(c => cell(r[c])).join(";"))].join("\n");
     const a = document.createElement("a");
