@@ -82,6 +82,12 @@ main.wrap{padding-block:16px 40px}
 .tal b{display:block;font-size:20px;line-height:1.3}
 .boks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px}
 .boks p{margin:10px 0}
+.dinboks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;margin:4px 0 26px;box-shadow:var(--skygge)}
+.dinboks h2{margin:0 0 4px}.dinboks p{margin:0 0 12px}.dinboks .find{background:none;border:0;padding:0;margin:0;box-shadow:none}
+.plads{background:linear-gradient(135deg,#101a35,#2450e0);color:#fff;border-radius:var(--r);padding:20px 18px;margin:18px 0}
+.plads small{display:block;color:#d5defa;font-size:1rem}.plads strong{display:block;font-size:2.5rem;line-height:1.15;margin:2px 0}
+.plads ul{list-style:none;margin:14px 0 0;padding:0}.plads li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin:0;border-top:1px solid rgba(255,255,255,.22);padding:9px 0}.plads li b{white-space:nowrap}
+.plads .knapper{margin:14px 0 0}.plads .knapper button{background:#fff;color:#101a35;border-color:#fff}.plads a{color:#fff}
 .lign{list-style:none;margin:0;padding:0}
 .lign li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);min-height:48px;padding:6px 0}
 .lign li:first-child{border-top:0}
@@ -266,6 +272,9 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 </header>
 
 <main class="wrap" id="forside" hidden>
+  <div class="dinboks"><h2>Hvilket nummer er din virksomhed?</h2>
+    <p>Se, hvor den ligger i din kommune, og del det med andre.</p>
+    <form class="find" id="find"><input id="findq" type="search" aria-label="Navn eller CVR" placeholder="Navn eller CVR"><button class="btn" type="submit">Søg</button></form></div>
   <h2>Hvem er størst i dit område?</h2>
   <p class="intro">Vælg din branche og dit område. Så ser du top 10, og du kan folde ud til top 100.</p>
   <div class="valg">
@@ -306,8 +315,6 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
     <div><b>Soliditetsgrad</b><p>Hvor stor en del virksomheden selv ejer. I eksemplet med huset ejer du 1 ud af 3 mio. kr. Det er 33 %.</p></div>
     <div><b>Vækst</b><p>Hvor meget tallet er vokset siden året før. Går overskuddet fra 1 til 1,5 mio. kr., er væksten 50 %.</p></div>
   </div>
-  <h3>Find din egen virksomhed</h3>
-  <form class="find" id="find" style="background:none;border:0"><input id="findq" type="search" aria-label="Navn eller CVR" placeholder="Navn eller CVR"><button class="btn" type="submit">Søg</button></form>
   <div class="baand"><div><strong>Vil du følge en virksomhed?</strong><p>Opret en gratis bruger. Så kan du gemme virksomheder, skrive noter og følge op.</p></div><a href="#raadgiver">Opret dig gratis</a></div>
   <details><summary>Sådan laver vi listerne</summary>
     <p class="note">Listerne bygger på hver virksomheds nyeste regnskab hos Erhvervsstyrelsen. Kun virksomheder med mindst 1 ansat er med. Holdingselskaber er ikke med. Under "Alle brancher" er banker, finansselskaber og ejendomsselskaber heller ikke med. De fleste store banker sender deres regnskab som PDF, og de tal kan vi ikke læse endnu.</p>
@@ -774,6 +781,7 @@ async function visFirma(cvr){
       <button class="ghost" type="button" id="del">Del link</button>
       ${/^https?:\/\//.test(link || "") ? `<a class="ghost" href="${esc(link)}" target="_blank" rel="noopener">Åbn regnskab</a>` : ""}
     </div>
+    <div id="plads"></div>
     ${kortFortalt(r, g, soli, likv)}
     <h3>${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
     ${r.periode_slut ? "" : "<p>Vi har ikke et regnskab for selskabet endnu.</p>"}
@@ -801,6 +809,7 @@ async function visFirma(cvr){
   };
   r.ark = {g, soli, likv};
   mit(r, her);
+  placering(r, her);
   ejere(r, her);
   if (r.branchekode){ branchen(r, her); lignende(r, her); }
 }
@@ -825,6 +834,55 @@ async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
   }catch{ if (her()) E.innerHTML = top + '<p class="note">Kunne ikke hentes fra CVR lige nu. Prøv igen om lidt.</p>'; }
 }
 
+// Hvilket nummer er virksomheden i sin branche? Bruger de samme tal som toplisterne
+async function placering(r, her){
+  if (r.tjek_tal || !((r.resultat > 0) || (r.egenkapital > 0))) return;
+  try{
+    await topKlar;
+    let b = null, langt = 0;
+    for (const x of await hentTop("brancher")) for (const k of x[2] || []) if ((r.branchekode || "").startsWith(k) && k.length > langt){ b = x; langt = k.length; }
+    b ??= ["alle", "Alle brancher"];
+    const d = await hentTop(b[0] + "-nr");
+    const kom = "k-" + (r.kommune || "").toUpperCase().replace("BORNHOLMS REGIONSKOMMUNE", "BORNHOLM").trim(), region = kommuner.find(k => k[0] === kom)?.[3];
+    const nr = (o, m) => {   // m: res eller ek
+      const l = d.o[o]?.[m], v = m === "res" ? r.resultat : r.egenkapital, i = l && v > 0 ? l.indexOf(v) : -1;
+      return i < 0 || l.length < 3 ? null : {o, m, nr:i + 1, n:l.length};
+    };
+    const alle = [kom, region, "dk"].filter(Boolean).flatMap(o => [nr(o, "res"), nr(o, "ek")]).filter(Boolean);
+    if (!alle.length || !her()) return;
+    // Den placering, folk helst vil se: tættest på toppen, og blandt flest når det står lige
+    const top = alle.reduce((a, x) => x.nr < a.nr || x.nr === a.nr && x.n > a.n ? x : a);
+    const hvad = {res:"årets resultat", ek:"egenkapital"}, sted = iSted(top.o);
+    $("plads").innerHTML = `<div class="plads"><small>${esc(b[1])} ${esc(sted)}</small><strong>Nr. ${fmt(top.nr)} af ${fmt(top.n)}</strong><small>Målt på ${hvad[top.m]}</small>
+      <ul>${alle.filter(x => x !== top).map(x => `<li><span>${esc(OMR[x.o])}, ${hvad[x.m]}</span><b>nr. ${fmt(x.nr)} af ${fmt(x.n)}</b></li>`).join("")}</ul>
+      <div class="knapper"><button class="ghost" type="button" id="delplads">Del placeringen</button><a class="ghost" style="background:none" href="#top/${b[0]}/${top.o}/${top.m}">Se listen</a></div></div>
+      <p class="note">Kun virksomheder med overskud eller positiv egenkapital, mindst 1 ansat og et regnskab hos os er talt med.</p>`;
+    $("delplads").onclick = async () => {
+      const k = $("delplads"), tekst = `${r.navn} er nr. ${fmt(top.nr)} af ${fmt(top.n)} ${sted} målt på ${hvad[top.m]} (${b[1]}). Hvilket nummer er din virksomhed?`, url = location.origin + location.pathname + "#" + r.cvr_nummer;
+      try{
+        const fil = new File([await pladsBillede(r.navn, b[1], sted, top, hvad[top.m])], "placering.png", {type:"image/png"});
+        if (navigator.canShare?.({files:[fil]})) await navigator.share({files:[fil], text:tekst + " " + url});
+        else if (navigator.share) await navigator.share({text:tekst, url});
+        else { await navigator.clipboard.writeText(tekst + " " + url); k.textContent = "Tekst og link er kopieret"; }
+      }catch(e){ if (e.name !== "AbortError") k.textContent = "Det lykkedes ikke. Prøv igen"; }
+    };
+  }catch{}
+}
+async function pladsBillede(navn, branche, sted, top, hvad){   // kvadratisk billede til fx Facebook og LinkedIn
+  const c = document.createElement("canvas"); c.width = c.height = 1080;
+  const x = c.getContext("2d"), f = x.createLinearGradient(0, 0, 1080, 1080);
+  f.addColorStop(0, "#101a35"); f.addColorStop(1, "#2450e0"); x.fillStyle = f; x.fillRect(0, 0, 1080, 1080);
+  x.textAlign = "center";
+  const font = (px, fed) => x.font = `${fed ? 800 : 500} ${px}px Inter, system-ui, sans-serif`;
+  const linje = (t, y, px, farve, fed) => { font(px, fed); while (px > 26 && x.measureText(t).width > 940) font(--px, fed); x.fillStyle = farve; x.fillText(t, 540, y); };
+  const ord = navn.split(" "), l = [""]; font(66, true);
+  for (const o of ord){ const n = (l.at(-1) + " " + o).trim(); if (l.length < 2 && l.at(-1) && x.measureText(n).width > 940) l.push(o); else l[l.length - 1] = n; }
+  l.forEach((t, i) => linje(t, (l.length > 1 ? 190 : 230) + i * 80, 66, "#fff", true));
+  linje("er", 370, 44, "#d5defa"); linje(`Nr. ${fmt(top.nr)}`, 590, 220, "#5fe0bd", true); linje(`af ${fmt(top.n)} ${sted}`, 690, 60, "#fff", true);
+  linje(branche, 775, 44, "#d5defa"); linje(`Målt på ${hvad}`, 835, 40, "#d5defa");
+  linje("Hvilket nummer er din virksomhed?", 960, 42, "#fff"); linje("regnskabskompasset.dk", 1020, 44, "#5fe0bd", true);
+  return new Promise((ok, nej) => c.toBlob(b => b ? ok(b) : nej(Error("billede")), "image/png"));
+}
 async function branchen(r, her){   // hvor stort er selskabet i sin branche
   if (r.brutto == null) return;
   const b = {branchekode:"eq."+r.branchekode};
@@ -1136,6 +1194,7 @@ const MAAL = {res:"Største årsresultat", ek:"Største egenkapital", vr:"Højes
 const OMR = {dk:"Hele Danmark", jylland:"Jylland", fyn:"Fyn", sjaelland:"Sjælland", "r-hovedstaden":"Region Hovedstaden", "r-midtjylland":"Region Midtjylland", "r-nordjylland":"Region Nordjylland", "r-sjaelland":"Region Sjælland", "r-syddanmark":"Region Syddanmark"};
 const valg = {b:"alle", o:"dk", m:"res", n:10};
 const topFil = {};
+const iSted = o => `i ${o === "dk" ? "hele Danmark" : OMR[o]}`.replace(/^i (Fyn|Sjælland|Bornholm|Læsø|Samsø|Fanø|Ærø|Morsø|Langeland|Lolland|Stevns)$/, "på $1");
 const hentTop = n => topFil[n] ??= fetch(TOP_URL + n + ".json").then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete topFil[n]; throw e; });
 const maalTekst = (m, v) => m === "sol" ? v.toLocaleString("da-DK") + " %" : m === "vr" ? (v >= 1000 ? `${fmt(Math.round(v / 100 + 1))} gange så stort` : `+${fmt(v)} %`) : kr(v);
 const topHash = () => valg.b === "alle" && valg.o === "dk" && valg.m === "res" && valg.n === 10 ? "#" : `#top/${valg.b}/${valg.o}/${valg.m}${valg.n === 100 ? "/100" : ""}`;
@@ -1165,7 +1224,7 @@ async function visTop(){
     const d = await hentTop(fil);
     if (Object.keys(nu).some(x => nu[x] !== valg[x])) return;
     const l = d.o[valg.o]?.[valg.m];
-    $("tTitel").textContent = `${b} i ${valg.o === "dk" ? "hele Danmark" : OMR[valg.o]}`.replace("i Fyn", "på Fyn").replace("i Sjælland", "på Sjælland").replace(/i (Bornholm|Læsø|Samsø|Fanø|Ærø|Morsø|Langeland|Lolland|Stevns)$/, "på $1");
+    $("tTitel").textContent = `${b} ${iSted(valg.o)}`;
     $("tAntal").textContent = l ? `${MAAL[valg.m]}. ${l.n > valg.n ? `Top ${valg.n} af ` : ""}${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"}` : "";
     $("tFlere").hidden = !(l?.n > 10); $("tFlere").textContent = valg.n === 100 ? "Vis kun top 10" : l?.n > 100 ? "Vis top 100" : `Vis alle ${l?.n}`;
     const max = l?.t[0]?.[1] || 1;
