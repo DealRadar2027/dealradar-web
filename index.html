@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="DealRadar">
 <meta name="theme-color" content="#111a36">
 <title>DealRadar</title>
-<meta name="description" content="Søg i alle aktive danske selskaber på branche, sted og nyeste regnskab: bruttofortjeneste, vækst, resultat, egenkapital og ansatte i t.dkk.">
+<meta name="description" content="Søg i alle aktive danske selskaber på branche, sted og nyeste regnskab: årets resultat, egenkapital, vækst og ansatte.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -94,7 +94,7 @@ td.sted{text-align:left;white-space:normal;min-width:150px}
 tbody a{color:var(--ink);font-weight:600;text-decoration-color:var(--line);text-underline-offset:3px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--blaatekst);font-weight:600;font-size:15px}
 details .note{margin:0 0 12px}
-.kort,.sorter,.sorthjaelp{display:none}
+.kort,.sorter,.sorthjaelp,.kunmobil{display:none}
 .sorthjaelp{margin:-4px 0 10px;color:var(--muted);font-size:14px}
 .sorter{align-items:center;gap:8px;width:100%;margin-bottom:10px}
 .sorter select{flex:1;background:var(--panel)}
@@ -117,6 +117,7 @@ details .note{margin:0 0 12px}
   main.wrap{padding-block:14px 32px}
   #oversigt{min-height:100svh}   /* så der altid kan rulles ned til listen */
   .sorter{display:flex}
+  .kunmobil{display:inline}
   .sorthjaelp{display:block}
   .scroll{background:none;border:0;overflow:visible;border-radius:0}
   table,tbody{display:block}
@@ -129,12 +130,13 @@ details .note{margin:0 0 12px}
   tbody td:first-child .meta{display:none}
   td.sted{margin-top:8px;color:var(--muted);font-size:15px;line-height:1.4}
   td.sted .meta{font-size:14px}
-  .kort{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;margin-top:8px}
+  .kort{display:grid;grid-template-columns:1.15fr 1.15fr .9fr;gap:8px;margin-top:8px}
   .kort small{display:block;color:var(--muted);font-size:13px}
   .kort b{display:block;font-size:17px;line-height:1.3}
   .more .ghost{width:100%}
   .knapper{display:grid;grid-template-columns:1fr 1fr}
   .knapper>*{justify-content:center}
+  #gem{grid-column:1/-1}
   .tal{grid-template-columns:1fr 1fr;gap:10px}
   .tal b{font-size:19px}
 }
@@ -207,10 +209,10 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <div class="status"><span id="info">Henter…</span><span class="kunpc" id="sortinfo"></span><button class="ghost" type="button" id="csv">Hent CSV</button></div>
   <label class="sorter">Sortér
     <select id="sorter">
-      <option value="brutto.desc">Største bruttofortjeneste</option>
-      <option value="vaekst.desc">Højeste vækst</option>
-      <option value="resultat.desc">Største resultat</option>
+      <option value="resultat.desc">Største årsresultat</option>
       <option value="egenkapital.desc">Største egenkapital</option>
+      <option value="vaekst.desc">Højeste vækst</option>
+      <option value="brutto.desc">Største bruttofortjeneste</option>
       <option value="ansatte.desc">Flest ansatte</option>
       <option value="navn.asc">Navn A-Å</option>
     </select></label>
@@ -234,8 +236,8 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 <script>
 {
 const COLS = [
-  ["navn","Selskab"],["branche","Branche og sted"],["brutto","Bruttofortj."],["brutto_forrige","Sidste år"],["vaekst","Vækst"],
-  ["resultat","Resultat"],["egenkapital","Egenkapital"],["ansatte","Ansatte"],["omsaetning","Omsætning"],
+  ["navn","Selskab"],["branche","Branche og sted"],["resultat","Årets resultat"],["egenkapital","Egenkapital"],["vaekst","Vækst"],
+  ["brutto","Bruttofortj."],["brutto_forrige","Året før"],["ansatte","Ansatte"],["omsaetning","Omsætning"],
   ["periode_slut","Periode slut"]
 ];
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte";
@@ -248,7 +250,7 @@ const PRESETS = {
   store:{minBrutto:50000},
   gemte:{gemte:true}
 };
-let sort = {col:"brutto",dir:"desc"}, offset = 0, rows = [], total = 0, sidste = true, ctrl;
+let sort = {col:"resultat",dir:"desc"}, offset = 0, rows = [], total = 0, sidste = true, ctrl;
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => n == null ? "" : Number(n).toLocaleString("da-DK");
@@ -286,8 +288,8 @@ const listerKlar = Promise.all([
 ]).catch(() => {});
 
 // Viser, hvilke krav der er slået til, så man kan se, hvorfor listen er kort
-// Alle selskaber på én gang kan kun sorteres efter største bruttofortjeneste. Resten er for tungt for databasen.
-const letSort = s => s.col === "brutto" && s.dir === "desc";
+// Alle selskaber på én gang kan kun sorteres efter største årsresultat. Resten er for tungt for databasen.
+const letSort = s => s.col === "resultat" && s.dir === "desc";
 const kanSortere = f => !!(f.q || f.branche || f.sted || f.gemte || f.minBrutto !== "" || f.minVaekst !== "");
 function visKrav(f){
   const k = [];
@@ -340,7 +342,8 @@ function buildQuery(f){
   if (f.regnskab) p.append("periode_slut","not.is.null");
   if (f.skjul) p.append("reklamebeskyttet","is.false");
   if (f.gemte) p.append("cvr_nummer", `in.(${gemte().join(",") || 0})`);
-  p.set("order", `${sort.col}.${sort.dir}.nullslast,cvr_nummer.asc`);
+  // Står to selskaber lige, afgør årets resultat, så egenkapital og så vækst rækkefølgen
+  p.set("order", [`${sort.col}.${sort.dir}.nullslast`, ...["resultat","egenkapital","vaekst"].filter(c => c !== sort.col).map(c => c + ".desc.nullslast"), "cvr_nummer.asc"].join(","));
   return p;
 }
 
@@ -366,8 +369,8 @@ async function load(reset){
   $("info").textContent = "Henter…"; showErr("");
   const f = readForm(); visKrav(f); mereTekst();
   const fri = kanSortere(f);
-  if (!fri && !letSort(sort)) sort = {col:"brutto",dir:"desc"};
-  for (const o of $("sorter").options) o.disabled = !fri && o.value !== "brutto.desc";
+  if (!fri && !letSort(sort)) sort = {col:"resultat",dir:"desc"};
+  for (const o of $("sorter").options) o.disabled = !fri && o.value !== "resultat.desc";
   $("sortinfo").textContent = fri ? "Klik på en kolonne for at sortere" : "Søg først, så kan du sortere på alle kolonner";
   $("sorthjaelp").hidden = fri;
   try{
@@ -389,7 +392,7 @@ async function load(reset){
     showErr(/timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : "Kunne ikke hente data: " + e.message);
     $("info").textContent = "";
   }
-  try { localStorage.setItem("dealradar2", JSON.stringify({f:readForm(), sort})); } catch {}
+  try { localStorage.setItem("dealradar3", JSON.stringify({f:readForm(), sort})); } catch {}
 }
 
 // Prøver én gang til, hvis databasen var for langsom. Anden gang er den som regel hurtigere.
@@ -451,13 +454,13 @@ function render(){
     const sted = [r.postnr, r.bynavn].filter(Boolean).join(" ");
     const navn = `<a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "Ukendt")}</a>`;
     const tt = r.tjek_tal ? '<span class="rb tt" title="Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.">Tjek tal</span>' : valMaerke(r);
-    const kort = [["Bruttofortj.", bel(r.brutto)], ["Vækst", vt], ["Ansatte", fmt(r.ansatte)]];
+    const kort = [["Årets resultat", res], ["Egenkapital", bel(r.egenkapital)], ["Vækst", vt]];
     const kortHtml = kort.some(x => x[1]) ? `<span class="kort">${kort.map(x => `<span><small>${x[0]}</small><b>${x[1] || "–"}</b></span>`).join("")}</span>` : "";
     return `<tr>
       <td>${navn} ${rb}${tt}${kortHtml}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}</span></td>
-      <td class="sted">${esc(r.branche)}<span class="meta">${esc(sted)}</span></td>
-      <td class="n">${bel(r.brutto)}</td><td class="n">${bel(r.brutto_forrige)}</td><td class="n">${vt}</td>
-      <td class="n">${res}</td><td class="n">${bel(r.egenkapital)}</td><td class="n">${fmt(r.ansatte)}</td>
+      <td class="sted">${esc(r.branche)}<span class="meta">${esc(sted)}${r.ansatte == null ? "" : `<span class="kunmobil">${sted ? " · " : ""}${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}</span>`}</span></td>
+      <td class="n">${res}</td><td class="n">${bel(r.egenkapital)}</td><td class="n">${vt}</td>
+      <td class="n">${bel(r.brutto)}</td><td class="n">${bel(r.brutto_forrige)}</td><td class="n">${fmt(r.ansatte)}</td>
       <td class="n">${bel(r.omsaetning)}</td><td class="n">${esc(dato(r.periode_slut))}</td></tr>`;
   }).join("");
   $("flere").hidden = sidste;
@@ -508,19 +511,24 @@ async function visFirma(cvr){
   const F = $("firma"), her = () => location.hash === "#" + cvr;
   const top = '<a class="tilbage" href="#">← Tilbage til listen</a>';
   F.innerHTML = top + "<p>Henter…</p>";
-  let r, link;
+  let r, link, g = {}, likv;
   try{
-    const [a, b] = await Promise.all([
+    const [a, b, l] = await Promise.all([
       hent({select:"*", cvr_nummer:"eq."+cvr}),
-      hent({select:"link", cvr_nummer:"eq."+cvr}, "radar").catch(() => [])
+      hent({select:"*", cvr_nummer:"eq."+cvr}, "radar").catch(() => []),
+      hent({select:"*", cvr_nummer:"eq."+cvr}, "radar_likviditet").catch(() => [])
     ]);
-    r = a[0]; link = b[0]?.link;
+    r = a[0]; g = b[0] || {}; link = g.link; likv = l.find(x => x.periode_slut === g.periode_slut)?.likviditetsgrad;
   }catch(e){ if (her()) F.innerHTML = top + '<div class="err" role="alert">Selskabet kunne ikke hentes. Prøv igen om lidt.</div>'; return; }
   if (!her()) return;
   if (!r){ F.innerHTML = top + `<h2>Ikke fundet</h2><p>CVR ${esc(cvr)} er ikke blandt de aktive selskaber.</p>`; return; }
   document.title = `${r.navn || "Ukendt"} · DealRadar`;
   const t = (navn, v, k = "") => `<div><small>${navn}</small><b class="${k}">${esc(v)}</b></div>`;
   const skjult = r.tjek_tal || val(r), kb = v => v == null && skjult ? "Skjult" : kr(v);
+  // Nøgletal i procent. Skjules, når tallene ser forkerte ud
+  const andel = (a, b) => a == null || !(b > 0) ? null : 100 * a / b;
+  const grad = v => r.tjek_tal ? "Skjult" : v == null ? "Ikke oplyst" : v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %";
+  const soli = andel(g.egenkapital, g.balance), over = andel(g.ebit, g.omsaetning);
   const fv = v => v == null ? "" : v < 0 ? "neg" : "pos";
   const sted = [r.postnr, r.bynavn].filter(Boolean).join(" ");
   const gemTekst = () => gemte().includes(r.cvr_nummer) ? "★ Gemt" : "☆ Gem";
@@ -534,15 +542,23 @@ async function visFirma(cvr){
       <button class="btn" type="button" id="gem">${gemTekst()}</button>
       <button class="ghost" type="button" id="del">Del link</button>
       ${/^https?:\/\//.test(link || "") ? `<a class="ghost" href="${esc(link)}" target="_blank" rel="noopener">Åbn regnskab</a>` : ""}
-      <a class="ghost" href="https://datacvr.virk.dk/enhed/virksomhed/${esc(r.cvr_nummer)}" target="_blank" rel="noopener">Se i CVR</a>
     </div>
-    <h3>${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Nøgletal"}</h3>
+    <h3>${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
     ${r.periode_slut ? "" : "<p>Vi har ikke et regnskab for selskabet endnu.</p>"}
     <div class="tal">
-      ${r.periode_slut ? t("Bruttofortjeneste", kb(r.brutto)) + t("Året før", kb(r.brutto_forrige)) + t("Vækst", pct(r.vaekst), fv(r.vaekst))
-        + t("Resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "") + t("Omsætning", kb(r.omsaetning)) : ""}
+      ${r.periode_slut ? t("Årets resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "")
+        + t("Vækst i bruttofortj.", pct(r.vaekst), fv(r.vaekst)) + t("Bruttofortjeneste", kb(r.brutto)) + t("Bruttofortj. året før", kb(r.brutto_forrige)) + t("Omsætning", kb(r.omsaetning)) : ""}
       ${t("Ansatte", r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte))}
     </div>
+    ${r.periode_slut ? `<h3>Nøgletal</h3>
+    <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : "")}</div>
+    <details><summary>Hvad betyder nøgletallene?</summary>
+      <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle selskabets værdier. Den viser, hvor meget selskabet selv ejer, og hvor meget der er lånt.</p>
+      <p class="note"><b>Likviditetsgrad</b> er omsætningsaktiver i procent af den kortfristede gæld. Over 100 % betyder, at selskabet har nok til at betale det, der snart forfalder.</p>
+      <p class="note"><b>Overskudsgrad</b> er det primære resultat i procent af omsætningen. Mange mindre selskaber oplyser ikke deres omsætning, og så kan den ikke regnes ud.</p>
+      <p class="note">Vi er ved at hente likviditetsgraden for alle selskaber. Den kommer på lidt efter lidt.</p>
+      <p class="note">Tallene er regnet ud fra det nyeste regnskab. De er ikke en kreditvurdering.</p>
+    </details>` : ""}
     <div id="bran"></div><div id="lign"></div>`;
   $("gem").onclick = () => { skiftGemt(r.cvr_nummer); $("gem").textContent = gemTekst(); };
   $("del").onclick = async () => {
@@ -607,10 +623,10 @@ $("rows").addEventListener("click", e => { if (e.target.closest("a")) listeTop =
 
 function tilListen(){ if (matchMedia("(max-width:700px)").matches){ document.activeElement?.blur(); $("oversigt").scrollIntoView(); } }
 $("f").addEventListener("submit", e => { e.preventDefault(); load(true); tilListen(); });
-$("nulstil").addEventListener("click", () => { writeForm({}); sort = {col:"brutto",dir:"desc"}; load(true); });
+$("nulstil").addEventListener("click", () => { writeForm({}); sort = {col:"resultat",dir:"desc"}; load(true); });
 $("logo").addEventListener("click", e => {   // forsiden: ingen krav, øverst på siden
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-  e.preventDefault(); writeForm({}); sort = {col:"brutto",dir:"desc"}; visMere(false); listeTop = 0; listeHentet = false;
+  e.preventDefault(); writeForm({}); sort = {col:"resultat",dir:"desc"}; visMere(false); listeTop = 0; listeHentet = false;
   if (location.hash.length > 1) location.hash = ""; else vis();
 });
 const EKSTRA = FIELDS.filter(id => $("ekstra").contains($(id)));
@@ -625,7 +641,7 @@ $("flere").addEventListener("click", () => load(false));
 $("csv").addEventListener("click", csv);
 document.querySelector(".presets").addEventListener("click", e => {
   const k = e.target.dataset?.p; if (!k) return;
-  writeForm(PRESETS[k]); sort = {col: k === "vaekst" ? "vaekst" : "brutto", dir:"desc"}; load(true); tilListen();
+  writeForm(PRESETS[k]); sort = {col: k === "vaekst" ? "vaekst" : "resultat", dir:"desc"}; load(true); tilListen();
 });
 $("hoved").addEventListener("click", e => {
   const c = e.target.closest("button")?.dataset.c; if (!c) return;
@@ -634,7 +650,7 @@ $("hoved").addEventListener("click", e => {
 });
 
 try {
-  const s = JSON.parse(localStorage.getItem("dealradar2") || "null");
+  const s = JSON.parse(localStorage.getItem("dealradar3") || "null");
   if (s){ writeForm(s.f || {}); if (s.sort) sort = s.sort; }
 } catch {}
 head();
