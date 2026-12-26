@@ -51,6 +51,23 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .presets button{min-height:36px;font-size:14px;padding:0 12px}
 main{padding-block:20px 40px}
 .status{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 12px;color:var(--muted);font-size:14px}
+[hidden]{display:none!important}
+.tilbage{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+#firma h2{font-size:clamp(26px,5vw,38px);margin:8px 0 6px;overflow-wrap:anywhere}
+#firma h3{font-size:18px;margin:28px 0 10px}
+.fakta{color:var(--muted);margin:0 0 12px}
+.knapper{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.knapper a{display:inline-flex;align-items:center;min-height:44px;border-radius:6px;text-decoration:none}
+.tal{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
+.tal div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tal small{display:block;color:var(--muted);font-size:13px}
+.tal b{display:block;font-size:20px;line-height:1.3}
+.boks{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 14px}
+.boks p{margin:10px 0}
+.lign{list-style:none;margin:0;padding:0}
+.lign li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);min-height:48px;padding:6px 0}
+.lign li:first-child{border-top:0}
+.lign .n{white-space:nowrap}
 .krav{margin:0 0 8px;font-weight:600;font-size:15px}
 .scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -81,7 +98,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <div class="wrap top">
     <div>
       <h1>Deal<span>Radar</span></h1>
-      <p class="sub">Alle aktive danske selskaber med nyeste regnskab, opdateret hver nat. Alle beløb i t.dkk.</p>
+      <p class="sub">Alle aktive danske selskaber med nyeste regnskab, opdateret hver nat. Beløb i listen er i t.dkk.</p>
     </div>
     <div class="big" aria-live="polite">
       <div><b id="kAntal">–</b><small>selskaber matcher</small></div>
@@ -110,6 +127,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
       <label class="chk"><input id="positiv" type="checkbox"> Kun overskud</label>
       <label class="chk"><input id="regnskab" type="checkbox"> Kun med regnskab</label>
       <label class="chk"><input id="skjul" type="checkbox"> Skjul reklamebeskyttede</label>
+      <label class="chk"><input id="gemte" type="checkbox"> Kun mine gemte</label>
     </div>
     <div class="bar">
       <button class="btn" type="submit">Søg</button>
@@ -124,7 +142,9 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   </div>
 </form>
 
-<main class="wrap">
+<main class="wrap" id="firma" hidden></main>
+
+<main class="wrap" id="oversigt">
   <div id="fejl"></div>
   <p class="krav" id="krav"></p>
   <div class="status"><span id="info">Henter…</span><span>Klik på en kolonne for at sortere</span></div>
@@ -136,7 +156,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   </div>
   <div class="more"><button class="ghost" type="button" id="flere" hidden>Vis 100 mere</button></div>
   <p class="note"><b>Reklamebeskyttet</b> betyder, at selskabet ikke må kontaktes med reklame. De selskaber kommer aldrig med i CSV-filen. CSV-filen har højst 10.000 selskaber.</p>
-  <p class="note"><b>Tjek tal</b> betyder, at beløbene i regnskabet ser forkerte ud, fx 1.000 gange for store. De er derfor skjult. Tryk på navnet for at se regnskabet.</p>
+  <p class="note"><b>Tjek tal</b> betyder, at beløbene i regnskabet ser forkerte ud, fx 1.000 gange for store. De er derfor skjult. Tryk på navnet, og åbn regnskabet for at se de rigtige tal.</p>
   <p class="note">Kilde: CVR og Erhvervsstyrelsens offentliggjorte årsrapporter (XBRL). Der vises kun hvert selskabs nyeste regnskab. Små selskaber oplyser ofte ikke omsætning, men kun bruttofortjeneste.</p>
 </main>
 <footer><div class="wrap">DealRadar · data fra CVR og regnskaber.virk.dk</div></footer>
@@ -151,13 +171,12 @@ const COLS = [
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","minEk","klasse","fra","positiv"];
+const FIELDS = ["q","branche","sted","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","minEk","klasse","fra","positiv","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
   store:{minBrutto:50000}
 };
-const links = new Map();   // CVR-nummer -> link til regnskabet
 let sort = {col:"brutto",dir:"desc"}, offset = 0, rows = [], total = 0, sidste = true, ctrl;
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -210,6 +229,7 @@ function visKrav(f){
   if (f.positiv) k.push("kun overskud");
   if (f.regnskab) k.push("kun med regnskab");
   if (f.skjul) k.push("reklamebeskyttede skjult");
+  if (f.gemte) k.push("kun mine gemte");
   $("krav").textContent = k.length ? "Krav slået til: " + k.join(" · ") : "Ingen krav. Alle selskaber er med.";
 }
 
@@ -245,13 +265,14 @@ function buildQuery(f){
   if (f.positiv) p.append("resultat","gt.0");
   if (f.regnskab) p.append("periode_slut","not.is.null");
   if (f.skjul) p.append("reklamebeskyttet","is.false");
+  if (f.gemte) p.append("cvr_nummer", `in.(${gemte().join(",") || 0})`);
   p.set("order", `${sort.col}.${sort.dir}.nullslast,cvr_nummer.asc`);
   return p;
 }
 
-async function api(params, extra = {}, kilde = "radar_alle"){
+async function api(params, extra = {}, kilde = "radar_alle", signal = ctrl?.signal){
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${kilde}?${params}`, {
-    headers:{apikey:SUPABASE_KEY, ...extra}, signal: ctrl?.signal
+    headers:{apikey:SUPABASE_KEY, ...extra}, signal
   });
   if (!r.ok){
     let msg = r.status + " " + r.statusText;
@@ -281,7 +302,6 @@ async function load(reset){
     rows = rows.concat(data); offset += data.length;
     sidste = data.length < PAGE;
     render();
-    hentLinks(data);
     if (reset){ if (total === null) taelOp(f, min); median(f, min); }
   }catch(e){
     if (e.name === "AbortError") return;
@@ -299,8 +319,8 @@ async function igen(fn){
   catch(e){ if (!/timeout/i.test(e.message)) throw e; return await fn(); }
 }
 
-async function antal(p){
-  const r = await igen(() => api(p, {Prefer:"count=exact", Range:"0-0"}));
+async function antal(p, signal){
+  const r = await igen(() => api(p, {Prefer:"count=exact", Range:"0-0"}, undefined, signal));
   return Number((r.headers.get("content-range")||"").split("/")[1]);
 }
 
@@ -309,17 +329,6 @@ async function taelOp(f, min){   // listen vises først, antallet kommer lidt ef
     const p = buildQuery(f); p.set("select","cvr_nummer"); p.delete("order");
     const n = await antal(p);
     if (min === ctrl && n){ total = n; render(); }
-  }catch{}
-}
-
-async function hentLinks(data){   // links til regnskaberne, kun for de viste selskaber
-  const nr = data.filter(r => r.periode_slut && !links.has(r.cvr_nummer)).map(r => r.cvr_nummer);
-  if (!nr.length) return;
-  try{
-    const p = new URLSearchParams({select:"cvr_nummer,link", cvr_nummer:`in.(${nr.join(",")})`});
-    for (const x of await (await api(p, {}, "radar")).json())
-      if (/^https?:\/\//.test(x.link || "")) links.set(Number(x.cvr_nummer), x.link);
-    render();
   }catch{}
 }
 
@@ -353,10 +362,9 @@ function render(){
     const v = r.vaekst;
     const vt = v == null ? "" : `<span class="${v >= 0 ? "pos" : "neg"}">${v > 0 ? "+" : ""}${fmt(v)} %</span>`;
     const res = r.resultat == null ? "" : `<span class="${r.resultat < 0 ? "neg" : ""}">${fmt(r.resultat)}</span>`;
-    const link = links.get(r.cvr_nummer);
     const rb = r.reklamebeskyttet ? '<span class="rb" title="Selskabet må ikke kontaktes med reklame">Reklamebeskyttet</span>' : "";
     const sted = [r.postnr, r.bynavn].filter(Boolean).join(" ");
-    const navn = link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.navn || "Ukendt")}</a>` : esc(r.navn || "Ukendt");
+    const navn = `<a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "Ukendt")}</a>`;
     const tt = r.tjek_tal ? '<span class="rb tt" title="Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.">Tjek tal</span>' : "";
     const kort = [r.brutto == null ? "" : `Brutto ${fmt(r.brutto)} t.dkk.`, vt, r.ansatte == null ? "" : `${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}`].filter(Boolean).join(" · ");
     return `<tr>
@@ -393,6 +401,122 @@ async function csv(){
   b.disabled = false; b.textContent = "Hent CSV";
 }
 
+/* ---------- Selskabets egen side: #CVR-nummer ---------- */
+const GEMT = "dealradar_gemte";   // gemmes kun i brugerens egen browser
+function gemte(){ try { return JSON.parse(localStorage.getItem(GEMT) || "[]").filter(Number.isInteger); } catch { return []; } }
+function skiftGemt(cvr){
+  const g = gemte(), n = g.includes(cvr) ? g.filter(x => x !== cvr) : [...g, cvr];
+  try { localStorage.setItem(GEMT, JSON.stringify(n)); } catch {}
+}
+const kr = t => {   // t er i 1.000 kr.
+  if (t == null) return "Ikke oplyst";
+  const a = Math.abs(t), d = (x, e) => x.toLocaleString("da-DK", {maximumFractionDigits:1}) + e;
+  return a >= 1e6 ? d(t/1e6, " mia. kr.") : a >= 1e3 ? d(t/1e3, " mio. kr.") : fmt(t * 1000) + " kr.";
+};
+const pct = v => v == null ? "Ikke oplyst" : `${v > 0 ? "+" : ""}${fmt(v)} %`;
+const Q = o => new URLSearchParams(o);
+const hent = async (o, kilde) => (await igen(() => api(Q(o), {}, kilde, null))).json();
+const lignLi = r => `<li><span><a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "Ukendt")}</a>${r.reklamebeskyttet ? ' <span class="rb">Reklamebeskyttet</span>' : ""}</span><span class="n">${esc(kr(r.brutto))}</span></li>`;
+
+async function visFirma(cvr){
+  const F = $("firma"), her = () => location.hash === "#" + cvr;
+  const top = '<a class="tilbage" href="#">← Tilbage til listen</a>';
+  F.innerHTML = top + "<p>Henter…</p>";
+  let r, link;
+  try{
+    const [a, b] = await Promise.all([
+      hent({select:"*", cvr_nummer:"eq."+cvr}),
+      hent({select:"link", cvr_nummer:"eq."+cvr}, "radar").catch(() => [])
+    ]);
+    r = a[0]; link = b[0]?.link;
+  }catch(e){ if (her()) F.innerHTML = top + '<div class="err" role="alert">Selskabet kunne ikke hentes. Prøv igen om lidt.</div>'; return; }
+  if (!her()) return;
+  if (!r){ F.innerHTML = top + `<h2>Ikke fundet</h2><p>CVR ${esc(cvr)} er ikke blandt de aktive selskaber.</p>`; return; }
+  document.title = `${r.navn || "Ukendt"} · DealRadar`;
+  const t = (navn, v, k = "") => `<div><small>${navn}</small><b class="${k}">${esc(v)}</b></div>`;
+  const fv = v => v == null ? "" : v < 0 ? "neg" : "pos";
+  const sted = [r.postnr, r.bynavn].filter(Boolean).join(" ");
+  const gemTekst = () => gemte().includes(r.cvr_nummer) ? "★ Gemt" : "☆ Gem";
+  F.innerHTML = `${top}
+    <h2>${esc(r.navn || "Ukendt")}</h2>
+    <p class="fakta">CVR ${esc(r.cvr_nummer)}${r.form ? " · " + esc(r.form) : ""}<br>${esc(r.branche || "Branche ikke oplyst")}<br>${esc(sted)}${r.startdato ? " · startet " + esc(dato(r.startdato)) : ""}</p>
+    ${r.reklamebeskyttet ? '<p><span class="rb">Reklamebeskyttet</span> Selskabet må ikke kontaktes med reklame.</p>' : ""}
+    ${r.tjek_tal ? '<p><span class="rb tt">Tjek tal</span> Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.</p>' : ""}
+    <div class="knapper">
+      <button class="btn" type="button" id="gem">${gemTekst()}</button>
+      <button class="ghost" type="button" id="del">Del link</button>
+      ${/^https?:\/\//.test(link || "") ? `<a class="ghost" href="${esc(link)}" target="_blank" rel="noopener">Åbn regnskab</a>` : ""}
+      <a class="ghost" href="https://datacvr.virk.dk/enhed/virksomhed/${esc(r.cvr_nummer)}" target="_blank" rel="noopener">Se i CVR</a>
+    </div>
+    <h3>${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Nøgletal"}</h3>
+    ${r.periode_slut ? "" : "<p>Vi har ikke et regnskab for selskabet endnu.</p>"}
+    <div class="tal">
+      ${r.periode_slut ? t("Bruttofortjeneste", kr(r.brutto)) + t("Året før", kr(r.brutto_forrige)) + t("Vækst", pct(r.vaekst), fv(r.vaekst))
+        + t("Resultat", kr(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kr(r.egenkapital), r.egenkapital < 0 ? "neg" : "") + t("Omsætning", kr(r.omsaetning)) : ""}
+      ${t("Ansatte", r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte))}
+    </div>
+    <div id="bran"></div><div id="lign"></div>`;
+  $("gem").onclick = () => { skiftGemt(r.cvr_nummer); $("gem").textContent = gemTekst(); };
+  $("del").onclick = async () => {
+    try{
+      if (navigator.share) await navigator.share({title:r.navn, url:location.href});
+      else { await navigator.clipboard.writeText(location.href); $("del").textContent = "Link kopieret"; }
+    }catch{}
+  };
+  if (r.branchekode){ branchen(r, her); lignende(r, her); }
+}
+
+async function branchen(r, her){   // hvor stort er selskabet i sin branche
+  if (r.brutto == null) return;
+  const b = {branchekode:"eq."+r.branchekode};
+  try{
+    const [n, over, nv] = await Promise.all([
+      antal(Q({...b, select:"cvr_nummer", brutto:"not.is.null"}), null),
+      antal(Q({...b, select:"cvr_nummer", brutto:"gt."+r.brutto}), null),
+      antal(Q({...b, select:"cvr_nummer", vaekst:"not.is.null"}), null)
+    ]);
+    if (n < 5) return;
+    const midt = (felt, antal) => antal ? hent({...b, select:felt, [felt]:"not.is.null", order:felt+".desc.nullslast", offset:Math.floor(antal/2), limit:1}) : [];
+    const [mb, mv] = await Promise.all([midt("brutto", n), midt("vaekst", nv)]);
+    if (!her()) return;
+    $("bran").innerHTML = `<h3>I branchen</h3><div class="boks">
+      <p>Nummer <b>${fmt(over + 1)}</b> af ${fmt(n)} målt på bruttofortjeneste.</p>
+      <p>Det midterste selskab i branchen har ${esc(kr(mb[0]?.brutto))} i bruttofortjeneste${mv[0] ? ` og ${esc(pct(mv[0].vaekst))} i vækst` : ""}.</p></div>
+      <p class="note">Kun selskaber med regnskab hos os er talt med.</p>`;
+  }catch{}
+}
+
+async function lignende(r, her){   // samme branche og kommune, tættest på i størrelse
+  if (!r.kommune) return;
+  const b = {select:"cvr_nummer,navn,brutto,reklamebeskyttet", branchekode:"eq."+r.branchekode, kommune:`eq.${r.kommune}`};
+  try{
+    let x;
+    if (r.brutto == null) x = await hent({...b, cvr_nummer:"neq."+r.cvr_nummer, order:"brutto.desc.nullslast,cvr_nummer", limit:6});
+    else {
+      const [op, ned] = await Promise.all([
+        hent({...b, cvr_nummer:"neq."+r.cvr_nummer, brutto:"gte."+r.brutto, order:"brutto.asc,cvr_nummer", limit:3}),
+        hent({...b, cvr_nummer:"neq."+r.cvr_nummer, brutto:"lt."+r.brutto, order:"brutto.desc,cvr_nummer", limit:3})
+      ]);
+      x = [...op.reverse(), ...ned];
+    }
+    if (her() && x.length) $("lign").innerHTML = `<h3>Lignende selskaber i kommunen</h3><div class="boks"><ul class="lign">${x.map(lignLi).join("")}</ul></div><p class="note">Samme branche og kommune. Beløbet er bruttofortjeneste.</p>`;
+  }catch{}
+}
+
+let listeHentet = false, listeTop = 0;
+function vis(){   // skifter mellem listen og et selskab, så tilbage-knappen virker
+  const cvr = /^#\d{8}$/.test(location.hash) ? location.hash.slice(1) : null;
+  $("firma").hidden = !cvr; $("oversigt").hidden = $("f").hidden = !!cvr;
+  document.querySelector(".big").hidden = !!cvr;
+  if (cvr){ visFirma(cvr); scrollTo(0, 0); return; }
+  document.title = TITEL;
+  if (!listeHentet || $("gemte").checked){ listeHentet = true; load(true); }
+  scrollTo(0, listeTop);
+}
+const TITEL = document.title;
+addEventListener("hashchange", vis);
+$("rows").addEventListener("click", e => { if (e.target.closest("a")) listeTop = scrollY; });
+
 $("f").addEventListener("submit", e => { e.preventDefault(); load(true); });
 $("nulstil").addEventListener("click", () => { writeForm({}); sort = {col:"brutto",dir:"desc"}; load(true); });
 $("flere").addEventListener("click", () => load(false));
@@ -412,7 +536,8 @@ try {
   if (s){ writeForm(s.f || {}); if (s.sort) sort = s.sort; }
 } catch {}
 head();
-load(true);
+history.scrollRestoration = "manual";
+vis();
 }
 </script>
 </body>
