@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23111a36%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cpath%20d%3D%22M24%2024%2024%205A19%2019%200%200%201%2043%2024Z%22%20fill%3D%22%235fe0bd%22%20fill-opacity%3D%22.28%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%235fe0bd%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M31.3%206.5A19%2019%200%201%200%2041.5%2016.7%22/%3E%3Cpath%20d%3D%22M24%2014.5A9.5%209.5%200%201%200%2033.5%2024%22%20stroke-opacity%3D%22.6%22/%3E%3Cpath%20d%3D%22M24%2024%2035%2013%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%235fe0bd%22/%3E%3Ccircle%20cx%3D%2237%22%20cy%3D%2211%22%20r%3D%224.5%22%20fill%3D%22%23fff%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="ikon.png">
+<meta name="apple-mobile-web-app-title" content="DealRadar">
 <meta name="theme-color" content="#111a36">
 <title>DealRadar</title>
 <meta name="description" content="Søg i alle aktive danske selskaber på branche, sted og nyeste regnskab: bruttofortjeneste, vækst, resultat, egenkapital og ansatte i t.dkk.">
@@ -29,7 +32,10 @@ header{background:var(--head);color:var(--headink)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
 .top{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;padding-block:28px 24px}
 h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.02em}
-h1 span{color:var(--mint)}
+h1 b{color:var(--mint);font-weight:inherit}
+.logo{display:inline-flex;align-items:center;gap:.28em;min-height:44px;text-decoration:none;border-radius:10px}
+.logo svg{width:1.25em;height:1.25em;flex:none}
+.logo:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
 .sub{color:#b6c1dc;margin:8px 0 0;max-width:60ch}
 .big{display:flex;gap:28px;flex-wrap:wrap}
 .big div{display:grid}
@@ -95,8 +101,8 @@ details .note{margin:0 0 12px}
 @media(max-width:700px){
   .wrap{padding-inline:16px}
   .top{padding-block:14px 12px;gap:0}
-  h1{font-size:28px}
-  .sub{font-size:14px;margin-top:4px;line-height:1.4}
+  h1{font-size:29px}
+  .sub{font-size:14px;margin-top:2px;line-height:1.4}
   .big,.kunpc,thead{display:none}
   .grid{padding:14px 0 12px}
   #basis{grid-template-columns:1fr 1fr;gap:10px}
@@ -145,7 +151,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 <header>
   <div class="wrap top">
     <div>
-      <h1>Deal<span>Radar</span></h1>
+      <h1><a class="logo" href="#" id="logo" aria-label="DealRadar, gå til forsiden"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24 24 5A19 19 0 0 1 43 24Z" fill="#5fe0bd" fill-opacity=".28"/><g fill="none" stroke="#5fe0bd" stroke-width="3" stroke-linecap="round"><path d="M31.3 6.5A19 19 0 1 0 41.5 16.7"/><path d="M24 14.5A9.5 9.5 0 1 0 33.5 24" stroke-opacity=".6"/><path d="M24 24 35 13"/></g><circle cx="24" cy="24" r="3" fill="#5fe0bd"/><circle cx="37" cy="11" r="4.5" fill="#fff"/></svg><span class="ord">Deal<b>Radar</b></span></a></h1>
       <p class="sub">Alle aktive danske selskaber med nyeste regnskab, opdateret hver nat.</p>
     </div>
     <div class="big" aria-live="polite">
@@ -602,6 +608,11 @@ $("rows").addEventListener("click", e => { if (e.target.closest("a")) listeTop =
 function tilListen(){ if (matchMedia("(max-width:700px)").matches){ document.activeElement?.blur(); $("oversigt").scrollIntoView(); } }
 $("f").addEventListener("submit", e => { e.preventDefault(); load(true); tilListen(); });
 $("nulstil").addEventListener("click", () => { writeForm({}); sort = {col:"brutto",dir:"desc"}; load(true); });
+$("logo").addEventListener("click", e => {   // forsiden: ingen krav, øverst på siden
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); writeForm({}); sort = {col:"brutto",dir:"desc"}; visMere(false); listeTop = 0; listeHentet = false;
+  if (location.hash.length > 1) location.hash = ""; else vis();
+});
 const EKSTRA = FIELDS.filter(id => $("ekstra").contains($(id)));
 function visMere(aaben){ $("ekstra").hidden = !aaben; $("mere").setAttribute("aria-expanded", aaben); mereTekst(); }
 function mereTekst(){
