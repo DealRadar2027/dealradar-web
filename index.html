@@ -253,7 +253,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <nav class="faner" aria-label="Faner"><div class="wrap">
     <a href="#" data-side="forside">Toplister</a>
     <a href="#soeg" data-side="soeg">Find virksomhed</a>
-    <a href="#raadgiver" data-side="raadgiver">For rådgivere</a>
+    <a href="#raadgiver" data-side="raadgiver">Opret / log ind</a>
   </div></nav>
 </header>
 
@@ -292,7 +292,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   </section>
   <h3>Find din egen virksomhed</h3>
   <form class="find" id="find" style="background:none;border:0"><input id="findq" type="search" aria-label="Navn eller CVR" placeholder="Navn eller CVR"><button class="btn" type="submit">Søg</button></form>
-  <div class="baand"><div><strong>Er du rådgiver?</strong><p>Vi bygger et værktøj, hvor du kan finde virksomheder, skrive noter og følge op.</p></div><a href="#raadgiver">Se planen</a></div>
+  <div class="baand"><div><strong>Vil du følge en virksomhed?</strong><p>Opret en gratis bruger. Så kan du gemme virksomheder, skrive noter og følge op.</p></div><a href="#raadgiver">Opret dig gratis</a></div>
   <details><summary>Sådan laver vi listerne</summary>
     <p class="note">Listerne bygger på hver virksomheds nyeste regnskab hos Erhvervsstyrelsen. Kun virksomheder med mindst 1 ansat er med. Holdingselskaber er ikke med. Under "Alle brancher" er banker, finansselskaber og ejendomsselskaber heller ikke med.</p>
     <p class="note"><b>Vækst i resultat</b> kræver mindst 250.000 kr. i overskud året før. En stor vækst kan skyldes en enkelt begivenhed, fx et salg.</p>
@@ -315,21 +315,21 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   </section>
   <section id="salg">
   <h2 style="font-size:clamp(28px,5vw,44px)">Find virksomheden. Skriv noter. Følg op.</h2>
-  <p class="intro">DealRadar for rådgivere er under udvikling. Det her er planen.</p>
+  <p class="intro">Gem virksomheder, skriv noter, og se, hvad der er nyt. Det er gratis, mens vi tester.</p>
   <div class="logind">
-    <b>Log ind</b>
-    <p class="note" style="margin:4px 0 0">Du får et link på mail. Åbn det i den samme browser.</p>
+    <b style="font-size:20px">Opret dig eller log ind</b>
+    <p style="margin:4px 0 0">Skriv din mail, så sender vi et link. Du skal ikke bruge en kode. Er du ny, bliver du oprettet med det samme.</p>
     <form id="logind"><input id="mail" type="email" required autocomplete="email" aria-label="Din mail" placeholder="Din mail"><button class="btn" type="submit">Send link</button></form>
     <p id="logindSvar" role="status" style="margin:10px 0 0"></p>
-    <p style="margin:14px 0 0"><b>Ny her?</b> DealRadar er under test, så du kan ikke oprette dig selv endnu. Skriv til <a href="mailto:kontakt@regnskabskompasset.dk?subject=Adgang%20til%20DealRadar">kontakt@regnskabskompasset.dk</a>, hvis du vil være med. Toplister og søgning er gratis og kræver ikke login.</p>
+    <p class="note" style="margin:10px 0 0">Åbn linket i den samme browser, som du er i nu. Vi gemmer din mail og det, du selv gemmer. <a href="persondata.html">Læs om persondata</a>. DealRadar er under test, så skriv ikke fortrolige oplysninger i noterne.</p>
   </div>
   <div class="plan">
     <div><b>Find de rigtige virksomheder</b><p>Vælg på branche, område, balance, soliditetsgrad og resultat.</p></div>
     <div><b>Gem og skriv noter</b><p>Saml alt om en virksomhed ét sted.</p></div>
     <div><b>Følg op</b><p>Se, hvem du har talt med, hvem der er møde med, og hvem der er blevet kunde.</p></div>
-    <div><b>Konkurrér på holdet</b><p>Se, hvem der booker flest møder. På en enkelt dag eller over hele året.</p></div>
+    <div><b>Konkurrér på holdet (kommer senere)</b><p>Se, hvem der booker flest møder. På en enkelt dag eller over hele året.</p></div>
   </div>
-  <p class="intro">Indtil da kan du søge gratis blandt alle danske selskaber.</p>
+  <p class="intro">Toplister og søgning kræver ikke, at du opretter dig.</p>
   <p><a class="btn" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:10px;text-decoration:none">Find virksomhed</a></p>
   </section>
 </main>
@@ -858,7 +858,7 @@ async function auth(sti, body, extra = {}){
 }
 const gemLogin = j => localStorage.setItem(LOGIN, JSON.stringify({a:j.access_token, r:j.refresh_token, u:Date.now() + j.expires_in * 1000, mail:j.user?.email || ""}));
 function visLogin(){
-  document.querySelector('[data-side=raadgiver]').textContent = login() ? "Mine virksomheder" : "For rådgivere";
+  document.querySelector('[data-side=raadgiver]').textContent = login() ? "Mine virksomheder" : "Opret / log ind";
   $("mine").hidden = !login(); $("salg").hidden = !!login();
 }
 function lukLogin(){ localStorage.removeItem(LOGIN); visLogin(); }
@@ -881,15 +881,15 @@ async function min(sti, metode = "GET", body){
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 $("logind").onsubmit = async e => {
   e.preventDefault();
-  const knap = e.target.querySelector("button"), svar = $("logindSvar"), ok = "Hvis mailen har adgang, ligger der et link i din indbakke om lidt.";
+  const knap = e.target.querySelector("button"), svar = $("logindSvar"), ok = "Tjek din indbakke. Vi har sendt et link, som du skal trykke på. Kig også i spam.";
   knap.disabled = true; svar.textContent = "Sender…";
   try{
     const kode = b64(crypto.getRandomValues(new Uint8Array(32)));
     localStorage.setItem(KODE, JSON.stringify(kode));
     const c = b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(kode)));
-    await auth("otp?redirect_to=" + encodeURIComponent(location.origin + location.pathname), {email:$("mail").value.trim(), create_user:false, code_challenge:c, code_challenge_method:"s256"});
+    await auth("otp?redirect_to=" + encodeURIComponent(location.origin + location.pathname), {email:$("mail").value.trim(), create_user:true, code_challenge:c, code_challenge_method:"s256"});
     svar.textContent = ok;
-  }catch(e){ svar.textContent = e.status === 429 ? "Der er sendt for mange links. Vent en time, og prøv igen." : e.status >= 400 && e.status < 500 ? ok : "Det gik galt. Prøv igen om lidt."; }
+  }catch(e){ svar.textContent = e.status === 429 ? "Der er sendt for mange links. Vent en time, og prøv igen." : /signup/i.test(e.message) ? "Du kan ikke oprette dig lige nu. Skriv til kontakt@regnskabskompasset.dk." : e.status >= 400 && e.status < 500 ? "Det gik ikke. Tjek, at mailen er stavet rigtigt." : "Det gik galt. Prøv igen om lidt."; }
   knap.disabled = false;
 };
 $("logud").onclick = async () => {
