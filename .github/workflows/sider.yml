@@ -1,0 +1,33 @@
+name: Byg hjemmesiden
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * *"   # 07:17 dansk vintertid. Efter den natlige kørsel i dealradar.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: sider
+
+jobs:
+  byg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.ud.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Byg siderne
+        run: python3 -u byg_sider.py _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: ud
+        uses: actions/deploy-pages@v4
