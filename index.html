@@ -2,7 +2,8 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111a36">
 <title>DealRadar</title>
 <meta name="description" content="Søg i alle aktive danske selskaber på branche, sted og nyeste regnskab: bruttofortjeneste, vækst, resultat, egenkapital og ansatte i t.dkk.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,60 +17,62 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
 </script>
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#0b0c0d,#eef1f3);
-  --muted:light-dark(#4c565f,#9aa4ad);--line:light-dark(#c2c9cf,#2e343a);--red:#e8251a;--up:light-dark(#0b7a3b,#4cc77f);
-  --head:#0b0c0d;--headink:#fff}
+  --bg:light-dark(#f2f5fa,#0c1222);--panel:light-dark(#fff,#151d33);--felt:light-dark(#f2f5fa,#0e1528);--ink:light-dark(#121a30,#eaeffa);
+  --muted:light-dark(#53607a,#a0adc8);--line:light-dark(#dbe2ee,#29344f);--blaa:light-dark(#2450e0,#4a72ff);--blaatekst:light-dark(#2045c4,#9db4ff);
+  --blaabund:light-dark(#e8eeff,#1d2a50);--red:light-dark(#c62b2b,#ff8a80);--up:light-dark(#0a7a4b,#4fd69a);--gul:light-dark(#8a5300,#f2bd5c);
+  --head:#111a36;--headink:#fff;--mint:#5fe0bd;--r:14px;--skygge:light-dark(0 1px 2px #121a3012,0 0 0 #0000)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
 a{color:inherit}
 header{background:var(--head);color:var(--headink)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
 .top{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;padding-block:28px 24px}
 h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.02em}
-h1 span{color:var(--red)}
-.sub{color:#b9c2ca;margin:8px 0 0;max-width:60ch}
+h1 span{color:var(--mint)}
+.sub{color:#b6c1dc;margin:8px 0 0;max-width:60ch}
 .big{display:flex;gap:28px;flex-wrap:wrap}
 .big div{display:grid}
 .big b{font:700 clamp(28px,4vw,40px)/1 "Inter Tight",sans-serif}
-.big small{color:#b9c2ca;font-size:13px}
+.big small{color:#b6c1dc;font-size:13px}
 form{background:var(--panel);border-bottom:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px;padding:18px 0}
 label{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
-input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:6px}
-input,select{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;width:100%}
-input:focus-visible,select:focus-visible,button:focus-visible,th button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select,button{font:inherit;font-size:16px;min-height:46px;border-radius:10px}
+input,select{border:1px solid var(--line);background:var(--felt);color:var(--ink);padding:8px 10px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,th button:focus-visible{outline:3px solid var(--blaa);outline-offset:2px}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
 .wide{grid-column:span 2}
 @media(max-width:420px){.wide{grid-column:auto}}
 .chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;align-self:end;min-height:44px}
-.chk input{flex:none;width:20px;min-height:20px;height:20px;accent-color:var(--red)}
+.chk input{flex:none;width:20px;min-height:20px;height:20px;accent-color:var(--blaa)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 0 18px}
-.btn{border:0;background:var(--red);color:#fff;font-weight:600;padding:0 18px;cursor:pointer}
-.ghost{border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 14px;cursor:pointer}
+.btn{border:0;background:light-dark(#2450e0,#3f66f0);color:#fff;font-weight:600;padding:0 18px;cursor:pointer}
+.ghost{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px;cursor:pointer}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
-.presets button{min-height:36px;font-size:14px;padding:0 12px}
+.presets button{min-height:40px;font-size:14px;font-weight:600;padding:0 14px;border-radius:99px;border-color:transparent;background:var(--blaabund);color:var(--blaatekst)}
 main.wrap{padding-block:16px 40px}
 .status{align-items:center;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 12px;color:var(--muted);font-size:14px}
 [hidden]{display:none!important}
-.tilbage{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.tilbage,.lign a{color:var(--blaatekst)}
+.tilbage{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 #firma h2{font-size:clamp(26px,5vw,38px);margin:8px 0 6px;overflow-wrap:anywhere}
 #firma h3{font-size:18px;margin:28px 0 10px}
 .fakta{color:var(--muted);margin:0 0 12px}
 .knapper{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
-.knapper a{display:inline-flex;align-items:center;min-height:44px;border-radius:6px;text-decoration:none}
+.knapper a{display:inline-flex;align-items:center;min-height:46px;border-radius:10px;text-decoration:none}
 .tal{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
-.tal div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tal div{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .tal small{display:block;color:var(--muted);font-size:13px}
 .tal b{display:block;font-size:20px;line-height:1.3}
-.boks{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 14px}
+.boks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px}
 .boks p{margin:10px 0}
 .lign{list-style:none;margin:0;padding:0}
 .lign li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);min-height:48px;padding:6px 0}
 .lign li:first-child{border-top:0}
 .lign .n{white-space:nowrap;flex:none}
 .krav{margin:0 0 8px;font-weight:600;font-size:15px}
-.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left;white-space:normal;min-width:200px}
@@ -78,37 +81,62 @@ th button{all:unset;cursor:pointer;padding:4px 0}
 th button[aria-sort]{color:var(--ink)}
 td.n{font-variant-numeric:tabular-nums}
 td .meta{display:block;color:var(--muted);font-size:12px}
-.rb{display:inline-block;margin-right:6px;padding:1px 7px;border:1px solid var(--red);border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap;vertical-align:middle}
+.rb{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:99px;color:var(--red);background:light-dark(#fdecec,#43222b);font-size:12px;font-weight:600;white-space:nowrap;vertical-align:middle}
 th:nth-child(2){text-align:left}
 td.sted{text-align:left;white-space:normal;min-width:150px}
-.tt{border-color:light-dark(#8a5a00,#e0a93b)}
+.tt{color:var(--gul);background:light-dark(#fdf1da,#3d2f17)}
+tbody a{color:var(--ink);font-weight:600;text-decoration-color:var(--line);text-underline-offset:3px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--blaatekst);font-weight:600;font-size:15px}
+details .note{margin:0 0 12px}
 .kort,.sorter,.sorthjaelp{display:none}
 .sorthjaelp{margin:-4px 0 10px;color:var(--muted);font-size:14px}
 .sorter{align-items:center;gap:8px;width:100%;margin-bottom:10px}
-.sorter select{flex:1}
+.sorter select{flex:1;background:var(--panel)}
 @media(max-width:700px){
-  .kort{display:block;font-size:15px;margin-top:4px}
-  .kunpc,thead{display:none}
-  .scroll{background:none;border:0;overflow:visible}
-  table,tbody{display:block}
-  tbody tr{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
-  tbody td{display:none}
-  tbody td:first-child,tbody td.sted{display:block;padding:0;border:0;min-width:0;overflow-wrap:anywhere}
-  tbody td:first-child a{font-size:17px;font-weight:600;display:inline-block;padding:2px 0}
-  td .meta{font-size:13px}
-  td.sted{margin-top:6px;color:var(--muted)}
-  .presets{margin-left:0;flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}
-  .presets button{min-height:44px;flex:none}
-  #basis{grid-template-columns:1fr;gap:8px}
+  .wrap{padding-inline:16px}
+  .top{padding-block:14px 12px;gap:0}
+  h1{font-size:28px}
+  .sub{font-size:14px;margin-top:4px;line-height:1.4}
+  .big,.kunpc,thead{display:none}
+  .grid{padding:14px 0 12px}
+  #basis{grid-template-columns:1fr 1fr;gap:10px}
   #basis .wide{grid-column:auto}
+  #basis .wide:first-child{grid-column:1/-1}
+  #ekstra{grid-template-columns:1fr 1fr;gap:12px 10px;align-items:end;padding-top:4px}
+  #ekstra .chk{grid-column:1/-1;min-height:44px}
+  .bar{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding-bottom:12px}
+  .presets{grid-column:1/-1;margin:0 -16px;padding:0 16px 2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:auto}
+  .presets::-webkit-scrollbar{display:none}
+  .presets button{min-height:44px;flex:none}
+  main.wrap{padding-block:14px 32px}
+  #oversigt{min-height:100svh}   /* så der altid kan rulles ned til listen */
   .sorter{display:flex}
   .sorthjaelp{display:block}
+  .scroll{background:none;border:0;overflow:visible;border-radius:0}
+  table,tbody{display:block}
+  tbody tr{display:block;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--skygge);padding:14px 16px;margin-bottom:10px}
+  tbody tr:active{background:var(--blaabund)}
+  tbody td{display:none}
+  tbody td:first-child,tbody td.sted{display:block;padding:0;border:0;min-width:0;overflow-wrap:anywhere}
+  tbody td:first-child a{display:block;font-size:18px;line-height:1.3;text-decoration:none;margin-bottom:4px}
+  tbody td:first-child a::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
+  tbody td:first-child .meta{display:none}
+  td.sted{margin-top:8px;color:var(--muted);font-size:15px;line-height:1.4}
+  td.sted .meta{font-size:14px}
+  .kort{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;margin-top:8px}
+  .kort small{display:block;color:var(--muted);font-size:13px}
+  .kort b{display:block;font-size:17px;line-height:1.3}
+  .more .ghost{width:100%}
+  .knapper{display:grid;grid-template-columns:1fr 1fr}
+  .knapper>*{justify-content:center}
+  .tal{grid-template-columns:1fr 1fr;gap:10px}
+  .tal b{font-size:19px}
 }
 .pos{color:var(--up);font-weight:600}.neg{color:var(--red);font-weight:600}
-tbody tr:hover{background:light-dark(#f1f4f6,#252a2f)}
+@media(hover:hover){tbody tr:hover{background:light-dark(#f5f8ff,#1a2440)}}
 .more{display:flex;justify-content:center;margin:16px 0}
 .note{color:var(--muted);font-size:13px;margin-top:20px}
-.err{background:var(--red);color:#fff;padding:14px 16px;border-radius:8px;margin-bottom:12px}
+.err{background:#b92525;color:#fff;padding:14px 16px;border-radius:var(--r);margin-bottom:12px}
 footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -130,9 +158,9 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 <form id="f" autocomplete="off">
   <div class="wrap">
     <div class="grid" id="basis">
-      <label class="wide">Navn eller CVR-nummer<input id="q" type="search" placeholder="Fx 'stål' eller 12345678"></label>
-      <label class="wide">Branche eller branchekode<input id="branche" type="search" placeholder="Fx 'tømrer' eller 62"></label>
-      <label class="wide">Kommune, by eller postnr.<input id="sted" type="search" placeholder="Fx 'Aarhus' eller 8000"></label>
+      <label class="wide">Navn eller CVR<input id="q" type="search" placeholder="Fx stål eller 12345678"></label>
+      <label class="wide">Branche<input id="branche" type="search" placeholder="Fx tømrer"></label>
+      <label class="wide">By eller kommune<input id="sted" type="search" placeholder="Fx Aarhus"></label>
     </div>
     <div class="bar">
       <button class="btn" type="submit">Søg</button>
@@ -188,10 +216,12 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
     </table>
   </div>
   <div class="more"><button class="ghost" type="button" id="flere" hidden>Vis 100 mere</button></div>
+  <details><summary>Hvad betyder mærkerne og tallene?</summary>
   <p class="note"><b>Reklamebeskyttet</b> betyder, at selskabet ikke må kontaktes med reklame. De selskaber kommer aldrig med i CSV-filen. CSV-filen har højst 10.000 selskaber.</p>
   <p class="note"><b>Tjek tal</b> betyder, at beløbene i regnskabet ser forkerte ud, fx 1.000 gange for store. De er derfor skjult. Tryk på navnet, og åbn regnskabet for at se de rigtige tal.</p>
   <p class="note"><b>Regnskab i EUR</b> (eller en anden valuta) betyder, at regnskabet ikke er i kroner. Beløbene er skjult, så de ikke bliver forvekslet med kroner. Væksten i procent er rigtig nok at bruge.</p>
   <p class="note">Kilde: CVR og Erhvervsstyrelsens offentliggjorte årsrapporter (XBRL). Der vises kun hvert selskabs nyeste regnskab. Små selskaber oplyser ofte ikke omsætning, men kun bruttofortjeneste.</p>
+  </details>
 </main>
 <footer><div class="wrap">DealRadar · data fra CVR og regnskaber.virk.dk</div></footer>
 
@@ -415,9 +445,10 @@ function render(){
     const sted = [r.postnr, r.bynavn].filter(Boolean).join(" ");
     const navn = `<a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "Ukendt")}</a>`;
     const tt = r.tjek_tal ? '<span class="rb tt" title="Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.">Tjek tal</span>' : valMaerke(r);
-    const kort = [r.brutto == null ? "" : `Brutto ${bel(r.brutto)}`, vt, r.ansatte == null ? "" : `${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}`].filter(Boolean).join(" · ");
+    const kort = [["Bruttofortj.", bel(r.brutto)], ["Vækst", vt], ["Ansatte", fmt(r.ansatte)]];
+    const kortHtml = kort.some(x => x[1]) ? `<span class="kort">${kort.map(x => `<span><small>${x[0]}</small><b>${x[1] || "–"}</b></span>`).join("")}</span>` : "";
     return `<tr>
-      <td>${navn} ${rb}${tt}${kort ? `<span class="kort">${kort}</span>` : ""}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}</span></td>
+      <td>${navn} ${rb}${tt}${kortHtml}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}</span></td>
       <td class="sted">${esc(r.branche)}<span class="meta">${esc(sted)}</span></td>
       <td class="n">${bel(r.brutto)}</td><td class="n">${bel(r.brutto_forrige)}</td><td class="n">${vt}</td>
       <td class="n">${res}</td><td class="n">${bel(r.egenkapital)}</td><td class="n">${fmt(r.ansatte)}</td>
@@ -568,7 +599,8 @@ const TITEL = document.title;
 addEventListener("hashchange", vis);
 $("rows").addEventListener("click", e => { if (e.target.closest("a")) listeTop = scrollY; });
 
-$("f").addEventListener("submit", e => { e.preventDefault(); load(true); });
+function tilListen(){ if (matchMedia("(max-width:700px)").matches){ document.activeElement?.blur(); $("oversigt").scrollIntoView(); } }
+$("f").addEventListener("submit", e => { e.preventDefault(); load(true); tilListen(); });
 $("nulstil").addEventListener("click", () => { writeForm({}); sort = {col:"brutto",dir:"desc"}; load(true); });
 const EKSTRA = FIELDS.filter(id => $("ekstra").contains($(id)));
 function visMere(aaben){ $("ekstra").hidden = !aaben; $("mere").setAttribute("aria-expanded", aaben); mereTekst(); }
@@ -582,7 +614,7 @@ $("flere").addEventListener("click", () => load(false));
 $("csv").addEventListener("click", csv);
 document.querySelector(".presets").addEventListener("click", e => {
   const k = e.target.dataset?.p; if (!k) return;
-  writeForm(PRESETS[k]); sort = {col: k === "vaekst" ? "vaekst" : "brutto", dir:"desc"}; load(true);
+  writeForm(PRESETS[k]); sort = {col: k === "vaekst" ? "vaekst" : "brutto", dir:"desc"}; load(true); tilListen();
 });
 $("hoved").addEventListener("click", e => {
   const c = e.target.closest("button")?.dataset.c; if (!c) return;
