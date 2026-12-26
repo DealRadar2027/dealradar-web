@@ -92,6 +92,9 @@ th button{all:unset;cursor:pointer;padding:4px 0}
 th button[aria-sort]{color:var(--ink)}
 td.n{font-variant-numeric:tabular-nums}
 td .meta{display:block;color:var(--muted);font-size:12px}
+#gemsoeg{margin:0 0 12px}#gemsoeg p{margin:4px 0 0;font-size:15px}#gemsoeg .link{min-height:36px}
+form.gs{position:static;background:none;border:0;box-shadow:none;display:flex;gap:10px;max-width:520px}.gs input{flex:1;min-width:0;background:var(--felt)}
+.soegliste .logknap{margin-top:10px}
 .paaliste{position:relative;z-index:1;display:block;margin-top:6px;padding:0;border:0;background:none;color:var(--blaatekst);font:inherit;font-size:14px;font-weight:600;min-height:32px;cursor:pointer}
 .paaliste:disabled{color:var(--muted);cursor:default}
 .rb.ro{color:var(--muted);background:light-dark(#e9edf5,#2a3350)}
@@ -296,6 +299,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <section id="mine" hidden>
     <h2 style="font-size:clamp(28px,5vw,44px)">Mine virksomheder</h2>
     <p class="intro" id="mineInfo"></p>
+    <div id="mineSoeg" hidden><h3>Mine søgninger</h3><ul class="minliste soegliste" id="soegListe"></ul><h3>Gemte virksomheder</h3></div>
     <div class="logknap" id="mineFilter" role="group" aria-label="Vis" hidden></div>
     <ul class="minliste" id="mineListe"></ul>
     <p><a class="btn" id="findflere" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:10px;text-decoration:none">Find virksomheder</a></p>
@@ -368,6 +372,11 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 <main class="wrap" id="oversigt">
   <div id="fejl"></div>
   <p class="krav" id="krav"></p>
+  <div id="gemsoeg" hidden>
+    <button class="link" type="button" id="gsAaben">☆ Gem søgningen</button>
+    <form class="gs" id="gsForm" hidden><input id="gsNavn" maxlength="80" required aria-label="Navn på søgningen"><button class="btn" type="submit">Gem</button></form>
+    <p id="gsSvar" role="status"></p>
+  </div>
   <div class="status"><span><span id="info">Henter…</span> <span id="kMedian"></span></span><span class="kunpc" id="sortinfo"></span><button class="ghost" type="button" id="csv">Hent CSV</button></div>
   <label class="sorter">Sortér
     <select id="sorter">
@@ -412,6 +421,7 @@ const PRESETS = {
   store:{minBrutto:50000},
   gemte:{gemte:true}
 };
+let nyt = null, kunNye = false;   // fra en gemt søgning: hvad der er kommet til siden sidst
 let paaListe = null;   // CVR-numre på brugerens liste. null uden login
 let sort = {col:"resultat",dir:"desc"}, offset = 0, rows = [], total = 0, sidste = true, ctrl;
 
@@ -455,7 +465,7 @@ const listerKlar = () => _lister ??= Promise.all([
 // Alle selskaber på én gang kan kun sorteres efter største årsresultat. Resten er for tungt for databasen.
 const letSort = s => s.col === "resultat" && s.dir === "desc";
 const kanSortere = f => !!(f.q || f.branche || f.sted || f.gemte || f.minBrutto !== "" || f.minVaekst !== "");
-function visKrav(f){
+function kravTekst(f){
   const k = [];
   const n = (id, foer, efter = "") => { if (f[id] !== "") k.push(`${foer} ${fmt(f[id])}${efter}`); };
   if (f.q) k.push(`navn/CVR "${f.q}"`);
@@ -471,7 +481,12 @@ function visKrav(f){
   if (f.regnskab) k.push("kun med regnskab");
   if (f.skjul) k.push("reklamebeskyttede skjult");
   if (f.gemte) k.push("kun mine gemte");
-  $("krav").textContent = k.length ? "Krav slået til: " + k.join(" · ") : "Ingen krav. Alle selskaber er med.";
+  return k.join(" · ");
+}
+function visKrav(f){
+  const k = kravTekst(f);
+  $("krav").textContent = (k ? "Krav slået til: " + k : "Ingen krav. Alle selskaber er med.") + (kunNye ? " · kun nyt siden sidst" : "");
+  visGemSoeg(f);
 }
 
 function buildQuery(f){
@@ -508,6 +523,7 @@ function buildQuery(f){
   if (f.regnskab) p.append("periode_slut","not.is.null");
   if (f.skjul) p.append("reklamebeskyttet","is.false");
   if (f.gemte) p.append("cvr_nummer", `in.(${[...new Set([...gemte(), ...(paaListe || [])])].join(",") || 0})`);
+  if (kunNye) p.append("cvr_nummer", `in.(${Object.keys(nyt).slice(0, 500).join(",") || 0})`);
   // Står to selskaber lige, afgør årets resultat, så egenkapital og så vækst rækkefølgen
   p.set("order", [`${sort.col}.${sort.dir}.nullslast`, ...["resultat","egenkapital","vaekst"].filter(c => c !== sort.col).map(c => c + ".desc.nullslast"), "cvr_nummer.asc"].join(","));
   return p;
@@ -624,7 +640,7 @@ function render(){
     const kort = [["Årets resultat", res], ["Egenkapital", bel(r.egenkapital)], ["Vækst", vt]];
     const kortHtml = kort.some(x => x[1]) ? `<span class="kort">${kort.map(x => `<span><small>${x[0]}</small><b>${x[1] || "–"}</b></span>`).join("")}</span>` : "";
     return `<tr>
-      <td>${navn} ${rb}${tt}${paaListe ? listeKnap(r) : ""}${kortHtml}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}</span></td>
+      <td>${navn} ${rb}${tt}${nyt?.[r.cvr_nummer] ? `<span class="maerke kunde">${nyt[r.cvr_nummer]}</span>` : ""}${paaListe ? listeKnap(r) : ""}${kortHtml}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}</span></td>
       <td class="sted">${esc(r.branche)}<span class="meta">${esc(sted)}${r.ansatte == null ? "" : `<span class="kunmobil">${sted ? " · " : ""}${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}</span>`}</span></td>
       <td class="n">${res}</td><td class="n">${bel(r.egenkapital)}</td><td class="n">${vt}</td>
       <td class="n">${bel(r.brutto)}</td><td class="n">${fmt(r.ansatte)}</td>
@@ -885,7 +901,8 @@ let mine = [], mineVis = "alle";
 const MINE = {alle:["Alle", () => true], nu:["Følg op nu", x => x.opfoelg && x.opfoelg <= iDag()], uden:["Ikke kontaktet", x => !x.status], moede:["Møde booket", x => x.status === "moede"], kunde:["Kunder", x => x.status === "kunde"]};
 async function visMine(){
   visLogin();
-  if (!login()) return;
+  if (!login()){ $("mineSoeg").hidden = true; return; }
+  visSoegninger();
   $("mineMail").textContent = login().mail; $("mineInfo").textContent = "Henter…"; $("mineListe").innerHTML = ""; $("mineFilter").hidden = true;
   try{
     const k = await min("kunder?select=id,cvr,aarsag,opfoelg,oprettet,kunde_noter(type,tekst,oprettet)&order=oprettet.desc&kunde_noter.order=oprettet.desc&kunde_noter.limit=30&limit=1000");
@@ -960,6 +977,80 @@ async function mit(r, her){   // boksen med noter på selskabets side
   $("af").onclick = () => slet("kunder?id=eq." + k.id, k.kunde_noter.length ? "Vil du fjerne virksomheden og slette alle dine noter om den?" : "Vil du fjerne virksomheden fra listen?");
 }
 
+/* ---------- Gemte søgninger ---------- */
+const kravUden = f => Object.fromEntries(Object.entries(f).filter(([k, v]) => v && k !== "gemte"));   // "Kun mine gemte" ligger i browseren
+const fuldForm = k => Object.fromEntries(FIELDS.map(id => [id, k[id] ?? ($(id).type === "checkbox" ? false : "")]));
+function visGemSoeg(f){
+  $("gemsoeg").hidden = !login() || !Object.keys(kravUden(f)).length || f.gemte;
+  $("gsForm").hidden = true; $("gsAaben").hidden = false; $("gsSvar").textContent = "";
+}
+const periode = d => d ? Number(d.slice(0, 7).replace("-", "")) : 0;
+async function traef(krav){   // {cvr: seneste regnskab}, eller null når der er for mange at holde øje med
+  await listerKlar();
+  const gl = [nyt, kunNye]; kunNye = false;
+  const p = buildQuery(fuldForm(krav)); [nyt, kunNye] = gl;
+  p.set("select", "cvr_nummer,periode_slut"); p.delete("order"); p.set("limit", 1000);
+  const d = await (await igen(() => api(p, {}, undefined, null))).json();
+  return d.length < 1000 ? Object.fromEntries(d.map(x => [x.cvr_nummer, periode(x.periode_slut)])) : null;
+}
+function nytSiden(nu, foer){
+  const ud = {};
+  if (nu && foer) for (const [c, p] of Object.entries(nu)) if (!(c in foer)) ud[c] = "Ny"; else if (p > foer[c]) ud[c] = "Nyt regnskab";
+  return ud;
+}
+$("gsAaben").onclick = () => {
+  const f = readForm();
+  $("gsNavn").value = ([f.q, f.branche, f.sted].filter(Boolean).join(", ") || kravTekst(f)).slice(0, 80);
+  $("gsAaben").hidden = true; $("gsForm").hidden = false; $("gsNavn").focus(); $("gsNavn").select();
+};
+$("gsForm").onsubmit = async e => {
+  e.preventDefault();
+  const knap = e.target.querySelector("button"), krav = kravUden(readForm()), navn = $("gsNavn").value.trim(); if (!navn) return;
+  knap.disabled = true; $("gsSvar").textContent = "Gemmer…";
+  try{
+    const kendt = await traef(krav).catch(() => null);
+    await min("soegninger", "POST", {navn, krav, kendt});
+    $("gsForm").hidden = true;
+    $("gsSvar").textContent = "★ Gemt. Du finder den under Mine virksomheder." + (kendt ? "" : " Den har for mange virksomheder til, at vi kan vise, hvad der er nyt.");
+  }catch(e){ $("gsSvar").textContent = e.message === "400" ? "Du har allerede 20 søgninger. Slet en først." : "Det blev ikke gemt. Prøv igen."; }
+  knap.disabled = false;
+};
+let soegninger = [];
+async function visSoegninger(){
+  let l;
+  try { l = await min("soegninger?select=id,navn,krav,kendt,set_den&order=oprettet.desc"); } catch { $("mineSoeg").hidden = true; return; }
+  soegninger = l; $("mineSoeg").hidden = !l.length;
+  $("soegListe").innerHTML = l.map(x => `<li data-id="${x.id}"><b>${esc(x.navn)}</b><span class="meta">${esc(kravTekst(fuldForm(x.krav)))}</span><p class="nyt">Ser efter nyt…</p>
+    <div class="logknap"><button type="button" data-g="nye" hidden>Vis kun nyt</button><button type="button" data-g="alle">Åbn</button><button type="button" data-g="slet">Slet</button></div></li>`).join("");
+  for (const x of l){   // én ad gangen, så databasen ikke får det hele på én gang
+    if (soegninger !== l || $("mine").hidden || $("raadgiver").hidden) return;
+    const li = $("soegListe").querySelector(`[data-id="${x.id}"]`); let t;
+    try{
+      x.nu = await traef(x.krav); x.nyt = nytSiden(x.nu, x.kendt);
+      const v = Object.values(x.nyt), a = v.filter(y => y === "Ny").length, b = v.length - a;
+      const dele = [a && `${fmt(a)} ${a === 1 ? "ny virksomhed" : "nye virksomheder"}`, b && `${fmt(b)} ${b === 1 ? "nyt regnskab" : "nye regnskaber"}`].filter(Boolean);
+      const siden = new Date(x.set_den).toLocaleDateString("da-DK", {day:"numeric", month:"long"});
+      t = !x.nu ? "Over 1.000 virksomheder. Gør søgningen smallere for at se, hvad der er nyt."
+        : !x.kendt ? "Åbn den én gang, så viser vi fremover, hvad der er nyt."
+        : dele.length ? `<span class="maerke kunde">${dele.join(" og ")}</span> siden ${siden}` : `Intet nyt siden ${siden}`;
+      if (li && dele.length) li.querySelector("[data-g=nye]").hidden = false;
+    }catch{ t = "Kunne ikke se efter nyt lige nu."; }
+    if (li?.isConnected) li.querySelector(".nyt").innerHTML = t;
+  }
+}
+$("soegListe").onclick = async e => {
+  const g = e.target.dataset.g; if (!g) return;
+  const x = soegninger.find(y => y.id == e.target.closest("li").dataset.id);
+  if (g === "slet"){
+    if (!confirm(`Vil du slette søgningen "${x.navn}"?`)) return;
+    try { await min("soegninger?id=eq." + x.id, "DELETE"); visSoegninger(); } catch { e.target.textContent = "Ikke slettet. Prøv igen"; }
+    return;
+  }
+  writeForm(x.krav); sort = {col:"resultat",dir:"desc"}; nyt = x.nyt || null; kunNye = g === "nye";
+  if (x.nu) min("soegninger?id=eq." + x.id, "PATCH", {kendt:x.nu, set_den:new Date().toISOString()}).catch(() => {});   // nu er det set
+  listeTop = 0; listeHentet = true; location.hash = "#soeg"; load(true);
+};
+
 /* ---------- Toplister på forsiden ---------- */
 const TOP_URL = `${SUPABASE_URL}/storage/v1/object/public/toplister/`;
 const MAAL = {res:"Største årsresultat", ek:"Største egenkapital", vr:"Højeste vækst i resultat", sol:"Højeste soliditetsgrad"};
@@ -1014,7 +1105,7 @@ $("tDel").onclick = async () => {
   const url = location.href.split("#")[0] + (topHash() === "#" ? "" : topHash());
   try{ if (navigator.share) await navigator.share({title:$("tTitel").textContent, url}); else { await navigator.clipboard.writeText(url); $("tDel").textContent = "Link kopieret"; } }catch{}
 };
-$("find").addEventListener("submit", e => { e.preventDefault(); const q = $("findq").value.trim(); if (!q) return; writeForm({q}); listeHentet = false; listeTop = 0; location.hash = "#soeg"; });
+$("find").addEventListener("submit", e => { e.preventDefault(); const q = $("findq").value.trim(); if (!q) return; nyt = null; kunNye = false; writeForm({q}); listeHentet = false; listeTop = 0; location.hash = "#soeg"; });
 
 const TITEL = document.title;
 addEventListener("hashchange", vis);
@@ -1029,11 +1120,11 @@ $("rows").addEventListener("click", async e => {
 $("findflere").addEventListener("click", () => visMere(true));
 
 function tilListen(){ if (matchMedia("(max-width:700px)").matches){ document.activeElement?.blur(); $("oversigt").scrollIntoView(); } }
-$("f").addEventListener("submit", e => { e.preventDefault(); load(true); tilListen(); });
-$("nulstil").addEventListener("click", () => { writeForm({}); sort = {col:"resultat",dir:"desc"}; load(true); });
+$("f").addEventListener("submit", e => { e.preventDefault(); nyt = null; kunNye = false; load(true); tilListen(); });
+$("nulstil").addEventListener("click", () => { nyt = null; kunNye = false; writeForm({}); sort = {col:"resultat",dir:"desc"}; load(true); });
 $("logo").addEventListener("click", e => {   // forsiden: ingen krav, øverst på siden
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-  e.preventDefault(); writeForm({}); sort = {col:"resultat",dir:"desc"}; visMere(false); listeTop = topTop = 0; listeHentet = false;
+  e.preventDefault(); nyt = null; kunNye = false; writeForm({}); sort = {col:"resultat",dir:"desc"}; visMere(false); listeTop = topTop = 0; listeHentet = false;
   if (location.hash.length > 1) location.hash = ""; else vis();
 });
 const EKSTRA = FIELDS.filter(id => $("ekstra").contains($(id)));
@@ -1048,7 +1139,7 @@ $("flere").addEventListener("click", () => load(false));
 $("csv").addEventListener("click", csv);
 document.querySelector(".presets").addEventListener("click", e => {
   const k = e.target.dataset?.p; if (!k) return;
-  writeForm(PRESETS[k]); sort = {col: k === "vaekst" ? "vaekst" : "resultat", dir:"desc"}; load(true); tilListen();
+  nyt = null; kunNye = false; writeForm(PRESETS[k]); sort = {col: k === "vaekst" ? "vaekst" : "resultat", dir:"desc"}; load(true); tilListen();
 });
 $("hoved").addEventListener("click", e => {
   const c = e.target.closest("button")?.dataset.c; if (!c) return;
