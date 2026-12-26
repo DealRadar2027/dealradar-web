@@ -187,6 +187,20 @@ details .note{margin:0 0 12px}
 .plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0}
 .plan div{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .plan p{margin:4px 0 0;color:var(--muted)}
+.logind{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--skygge);max-width:640px;margin:18px 0}
+.logind form{background:none;border:0;display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.logind input{flex:1 1 220px;background:var(--felt)}
+.minliste{list-style:none;margin:14px 0;padding:0;display:grid;gap:10px}
+.minliste li{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--skygge)}
+.minliste a{font-weight:600;font-size:18px;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
+.minliste a::after{content:"";position:absolute;inset:0}
+.minliste p{margin:6px 0 0}
+.minliste .meta,.note1 small{color:var(--muted);font-size:14px;display:block}
+#mit textarea,#mit select{width:100%;font:inherit;color:var(--ink);background:var(--felt);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#mit textarea{min-height:90px;resize:vertical}
+.note1{border-top:1px solid var(--line);padding:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.link{all:unset;cursor:pointer;color:var(--blaatekst);text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}
+.link:focus-visible{outline:2px solid var(--blaa)}
 @media(max-width:700px){
   .faner .wrap{padding-inline:4px}.faner a{padding:0 12px}
   .to{grid-template-columns:minmax(0,1fr);gap:14px}
@@ -265,8 +279,22 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 </main>
 
 <main class="wrap" id="raadgiver" hidden>
+  <section id="mine" hidden>
+    <h2 style="font-size:clamp(28px,5vw,44px)">Mine virksomheder</h2>
+    <p class="intro" id="mineInfo"></p>
+    <ul class="minliste" id="mineListe"></ul>
+    <p><a class="btn" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:10px;text-decoration:none">Find flere</a></p>
+    <p class="note">Logget ind som <span id="mineMail"></span>. <button class="link" type="button" id="logud">Log ud</button></p>
+  </section>
+  <section id="salg">
   <h2 style="font-size:clamp(28px,5vw,44px)">Find kunden. Ring op. Book mødet.</h2>
   <p class="intro">DealRadar for rådgivere er under udvikling. Det her er planen.</p>
+  <div class="logind">
+    <b>Log ind</b>
+    <p class="note" style="margin:4px 0 0">Kun for dem, der har fået adgang. Du får et link på mail. Åbn det i den samme browser.</p>
+    <form id="logind"><input id="mail" type="email" required autocomplete="email" aria-label="Din mail" placeholder="Din mail"><button class="btn" type="submit">Send link</button></form>
+    <p id="logindSvar" role="status" style="margin:10px 0 0"></p>
+  </div>
   <div class="plan">
     <div><b>Find de rigtige kunder</b><p>Vælg på branche, område, balance, soliditet og resultat.</p></div>
     <div><b>Gem og skriv noter</b><p>Saml alt om en mulig kunde ét sted.</p></div>
@@ -275,6 +303,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   </div>
   <p class="intro">Indtil da kan du søge gratis blandt alle danske selskaber.</p>
   <p><a class="btn" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:10px;text-decoration:none">Find virksomhed</a></p>
+  </section>
 </main>
 
 <form id="f" autocomplete="off">
@@ -675,7 +704,7 @@ async function visFirma(cvr){
       <p class="note">Vi er ved at hente likviditetsgraden for alle selskaber. Den kommer på lidt efter lidt.</p>
       <p class="note">Tallene er regnet ud fra det nyeste regnskab. De er ikke en kreditvurdering.</p>
     </details>` : ""}
-    <div id="ejere"></div><div id="bran"></div><div id="lign"></div>`;
+    <div id="mit"></div><div id="ejere"></div><div id="bran"></div><div id="lign"></div>`;
   $("gem").onclick = () => { skiftGemt(r.cvr_nummer); $("gem").textContent = gemTekst(); };
   $("del").onclick = async () => {
     try{
@@ -683,6 +712,7 @@ async function visFirma(cvr){
       else { await navigator.clipboard.writeText(location.href); $("del").textContent = "Link kopieret"; }
     }catch{}
   };
+  mit(r, her);
   ejere(r, her);
   if (r.branchekode){ branchen(r, her); lignende(r, her); }
 }
@@ -759,7 +789,123 @@ function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen v
     if (!listeHentet || $("gemte").checked){ listeHentet = true; load(true); }
     scrollTo(0, listeTop);
   } else if (side === "forside"){ laesTop(h); visTop().then(() => { if (topTop){ scrollTo(0, topTop); topTop = 0; } }); scrollTo(0, 0); }
-  else scrollTo(0, 0);
+  else { visMine(); scrollTo(0, 0); }
+}
+
+/* ---------- Login og Mine virksomheder ---------- */
+const LOGIN = "dealradar_login", KODE = "dealradar_kode";
+const laes = n => { try { return JSON.parse(localStorage.getItem(n)); } catch { return null; } };
+const login = () => laes(LOGIN);
+const AARSAG = {kunde:"Er allerede kunde", kontakt:"Har selv bedt om kontakt", overblik:"Kun til overblik, ikke til salg"};
+async function auth(sti, body, extra = {}){
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/${sti}`, {method:"POST", headers:{apikey:SUPABASE_KEY, "Content-Type":"application/json", ...extra}, body:JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.msg || j.message || "fejl"), {status:r.status});
+  return j;
+}
+const gemLogin = j => localStorage.setItem(LOGIN, JSON.stringify({a:j.access_token, r:j.refresh_token, u:Date.now() + j.expires_in * 1000, mail:j.user?.email || ""}));
+function visLogin(){
+  document.querySelector('[data-side=raadgiver]').textContent = login() ? "Mine virksomheder" : "For rådgivere";
+  $("mine").hidden = !login(); $("salg").hidden = !!login();
+}
+function lukLogin(){ localStorage.removeItem(LOGIN); visLogin(); }
+async function nyNoegle(){   // låst, så to faner ikke fornyer på samme tid
+  const f = async () => {
+    const l = login(); if (!l) throw new Error("login");
+    if (l.u - Date.now() > 60000) return l.a;
+    try { const j = await auth("token?grant_type=refresh_token", {refresh_token:l.r}); gemLogin(j); return j.access_token; }
+    catch(e){ if (e.status >= 400 && e.status < 500 && e.status !== 429) lukLogin(); throw e; }
+  };
+  return navigator.locks ? navigator.locks.request("dealradar_login", f) : f();
+}
+async function min(sti, metode = "GET", body){
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${sti}`, {method:metode, body:body && JSON.stringify(body),
+    headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + await nyNoegle(), "Content-Type":"application/json", Prefer:"return=representation"}});
+  if (r.status === 401) lukLogin();
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+$("logind").onsubmit = async e => {
+  e.preventDefault();
+  const knap = e.target.querySelector("button"), svar = $("logindSvar"), ok = "Hvis mailen har adgang, ligger der et link i din indbakke om lidt.";
+  knap.disabled = true; svar.textContent = "Sender…";
+  try{
+    const kode = b64(crypto.getRandomValues(new Uint8Array(32)));
+    localStorage.setItem(KODE, JSON.stringify(kode));
+    const c = b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(kode)));
+    await auth("otp?redirect_to=" + encodeURIComponent(location.origin + location.pathname), {email:$("mail").value.trim(), create_user:false, code_challenge:c, code_challenge_method:"s256"});
+    svar.textContent = ok;
+  }catch(e){ svar.textContent = e.status === 429 ? "Der er sendt for mange links. Vent en time, og prøv igen." : e.status >= 400 && e.status < 500 ? ok : "Det gik galt. Prøv igen om lidt."; }
+  knap.disabled = false;
+};
+$("logud").onclick = async () => {
+  const l = login(); lukLogin();
+  if (l) fetch(`${SUPABASE_URL}/auth/v1/logout?scope=local`, {method:"POST", headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + l.a}}).catch(() => {});
+};
+async function fraMail(){   // brugeren kommer fra linket i mailen
+  const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), fejl = q.get("error") || h.get("error"), code = q.get("code");
+  if (!fejl && !code) return;
+  history.replaceState(null, "", location.pathname + "#raadgiver");
+  const kode = laes(KODE); localStorage.removeItem(KODE);
+  try{
+    if (fejl || !kode) throw 0;
+    gemLogin(await auth("token?grant_type=pkce", {auth_code:code, code_verifier:kode}));
+  }catch{ $("logindSvar").textContent = kode ? "Linket virker ikke længere. Få et nyt." : "Åbn linket i den samme browser, som du bad om det i. Eller få et nyt her."; }
+}
+async function visMine(){
+  visLogin();
+  if (!login()) return;
+  $("mineMail").textContent = login().mail; $("mineInfo").textContent = "Henter…"; $("mineListe").innerHTML = "";
+  try{
+    const k = await min("kunder?select=id,cvr,aarsag,oprettet,kunde_noter(tekst,oprettet)&order=oprettet.desc&kunde_noter.order=oprettet.desc&kunde_noter.limit=1&limit=1000");
+    const navne = {};
+    for (let i = 0; i < k.length; i += 100)
+      for (const x of await hent({select:"cvr_nummer,navn,branche,postnr,bynavn,reklamebeskyttet", cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`})) navne[x.cvr_nummer] = x;
+    $("mineInfo").textContent = k.length ? `${fmt(k.length)} virksomhed${k.length === 1 ? "" : "er"}. Kun du kan se listen og dine noter.` : "Listen er tom. Find en virksomhed, og tryk på \"Gem på min liste\".";
+    $("mineListe").innerHTML = k.map(x => { const r = navne[x.cvr], n = x.kunde_noter[0];
+      return `<li><a href="#${x.cvr}">${esc(r?.navn || "CVR " + x.cvr)}</a> ${r?.reklamebeskyttet ? '<span class="rb">Reklamebeskyttet</span>' : ""}
+        <span class="meta">${r ? esc([r.branche, [r.postnr, r.bynavn].filter(Boolean).join(" ")].filter(Boolean).join(" · ")) : "Ikke længere aktiv i CVR"}${x.aarsag ? "<br>" + esc(AARSAG[x.aarsag]) : ""}</span>
+        ${n ? `<p>${esc(n.tekst.length > 140 ? n.tekst.slice(0, 140) + "…" : n.tekst)}</p><span class="meta">Seneste note ${esc(dato(n.oprettet.slice(0, 10)))}</span>` : ""}</li>`; }).join("");
+  }catch{ if (login()) $("mineInfo").textContent = "Listen kunne ikke hentes. Prøv igen om lidt."; }
+}
+async function mit(r, her){   // boksen med noter på selskabets side
+  if (!login()) return;
+  const M = $("mit"), cvr = r.cvr_nummer, top = "<h3>Min liste og noter</h3>";
+  $("gem").hidden = true;   // med login bruges listen i stedet for "Gem" i browseren
+  const fejl = t => { const p = M.querySelector(".svar"); if (p) p.textContent = t; };
+  let k;
+  try { k = (await min(`kunder?select=id,aarsag,kunde_noter(id,tekst,oprettet)&cvr=eq.${cvr}&kunde_noter.order=oprettet.desc`))[0]; }
+  catch { if (her()) M.innerHTML = top + "<p>Noterne kunne ikke hentes. Prøv igen om lidt.</p>"; return; }
+  if (!her()) return;
+  if (!k){
+    M.innerHTML = `${top}<div class="logind" style="margin-top:0">
+      ${r.reklamebeskyttet ? `<label>Selskabet er reklamebeskyttet. Hvorfor gemmer du det?<select id="grund"><option value="">Vælg</option>${Object.entries(AARSAG).map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></label>` : ""}
+      <p style="margin:10px 0 0"><button class="btn" type="button" id="paa">Gem på min liste</button></p><p class="svar" role="status"></p></div>`;
+    $("paa").onclick = async () => {
+      const aarsag = $("grund")?.value || null;
+      if (r.reklamebeskyttet && !aarsag){ fejl("Vælg en grund først."); return; }
+      $("paa").disabled = true;
+      try { await min("kunder", "POST", {cvr, aarsag}); } catch(e){ if (e.message !== "409"){ $("paa").disabled = false; fejl("Det blev ikke gemt. Prøv igen."); return; } }
+      if (her()) mit(r, her);
+    };
+    return;
+  }
+  M.innerHTML = `${top}<div class="logind" style="margin-top:0"><p style="margin:0">★ På din liste${k.aarsag ? ". " + esc(AARSAG[k.aarsag]) : ""}</p>
+    <label style="display:block;margin-top:12px">Ny note<textarea id="note" maxlength="4000"></textarea></label>
+    <p class="note" style="margin:4px 0 10px">Skriv kun det, der er nødvendigt. Ingen CPR-numre eller følsomme oplysninger.</p>
+    <button class="btn" type="button" id="gemnote">Gem note</button><p class="svar" role="status"></p>
+    ${k.kunde_noter.map(n => `<div class="note1"><small>${esc(new Date(n.oprettet).toLocaleString("da-DK", {dateStyle:"medium", timeStyle:"short"}))}</small>${esc(n.tekst)}<br><button class="link" type="button" data-slet="${n.id}">Slet note</button></div>`).join("")}
+    <button class="link" type="button" id="af">Fjern fra min liste</button></div>`;
+  $("gemnote").onclick = async () => {
+    const tekst = $("note").value.trim(); if (!tekst){ fejl("Skriv en note først."); return; }
+    $("gemnote").disabled = true;
+    try { await min("kunde_noter", "POST", {kunde_id:k.id, tekst}); if (her()) mit(r, her); }
+    catch { $("gemnote").disabled = false; fejl("Noten blev ikke gemt. Prøv igen."); }
+  };
+  const slet = async (sti, spm) => { if (!confirm(spm)) return; try { await min(sti, "DELETE"); if (her()) mit(r, her); } catch { fejl("Det gik galt. Prøv igen."); } };
+  for (const b of M.querySelectorAll("[data-slet]")) b.onclick = () => slet("kunde_noter?id=eq." + b.dataset.slet, "Vil du slette noten?");
+  $("af").onclick = () => slet("kunder?id=eq." + k.id, k.kunde_noter.length ? "Vil du fjerne virksomheden og slette alle dine noter om den?" : "Vil du fjerne virksomheden fra listen?");
 }
 
 /* ---------- Toplister på forsiden ---------- */
@@ -856,7 +1002,7 @@ try {
 } catch {}
 head();
 history.scrollRestoration = "manual";
-vis();
+fraMail().finally(() => { visLogin(); vis(); });
 }
 </script>
 </body>
