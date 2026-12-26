@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DealRadar</title>
-<meta name="description" content="Søg og filtrer i danske selskabers nyeste regnskaber: bruttofortjeneste, vækst, resultat, egenkapital og ansatte i t.dkk.">
+<meta name="description" content="Søg i alle aktive danske selskaber på branche, sted og nyeste regnskab: bruttofortjeneste, vækst, resultat, egenkapital og ansatte i t.dkk.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -42,7 +42,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,th button:focus-vi
 .wide{grid-column:span 2}
 @media(max-width:420px){.wide{grid-column:auto}}
 .chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;align-self:end;min-height:44px}
-.chk input{width:20px;min-height:20px;height:20px;accent-color:var(--red)}
+.chk input{flex:none;width:20px;min-height:20px;height:20px;accent-color:var(--red)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 0 18px}
 .btn{border:0;background:var(--red);color:#fff;font-weight:600;padding:0 18px;cursor:pointer}
 .ghost{border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 14px;cursor:pointer}
@@ -59,6 +59,9 @@ th button{all:unset;cursor:pointer;padding:4px 0}
 th button[aria-sort]{color:var(--ink)}
 td.n{font-variant-numeric:tabular-nums}
 td .meta{display:block;color:var(--muted);font-size:12px}
+.rb{display:inline-block;margin-right:6px;padding:1px 7px;border:1px solid var(--red);border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap;vertical-align:middle}
+th:nth-child(2){text-align:left}
+td.sted{text-align:left;white-space:normal;min-width:150px}
 .pos{color:var(--up);font-weight:600}.neg{color:var(--red);font-weight:600}
 tbody tr:hover{background:light-dark(#f1f4f6,#252a2f)}
 .more{display:flex;justify-content:center;margin:16px 0}
@@ -73,7 +76,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <div class="wrap top">
     <div>
       <h1>Deal<span>Radar</span></h1>
-      <p class="sub">Danske selskabers nyeste regnskab, opdateret hver nat. Alle beløb i t.dkk.</p>
+      <p class="sub">Alle aktive danske selskaber med nyeste regnskab, opdateret hver nat. Alle beløb i t.dkk.</p>
     </div>
     <div class="big" aria-live="polite">
       <div><b id="kAntal">–</b><small>selskaber matcher</small></div>
@@ -86,6 +89,8 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <div class="wrap">
     <div class="grid">
       <label class="wide">Navn eller CVR-nummer<input id="q" type="search" placeholder="Fx 'stål' eller 12345678"></label>
+      <label class="wide">Branche eller branchekode<input id="branche" type="search" placeholder="Fx 'tømrer' eller 62"></label>
+      <label class="wide">Kommune, by eller postnr.<input id="sted" type="search" placeholder="Fx 'Aarhus' eller 8000"></label>
       <label>Min. bruttofortj. (t.dkk.)<input id="minBrutto" type="number" inputmode="numeric" step="100"></label>
       <label>Maks. bruttofortj. (t.dkk.)<input id="maxBrutto" type="number" inputmode="numeric" step="100"></label>
       <label>Min. vækst (%)<input id="minVaekst" type="number" inputmode="numeric"></label>
@@ -98,6 +103,8 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
       </label>
       <label>Periode slut fra<input id="fra" type="date"></label>
       <label class="chk"><input id="positiv" type="checkbox"> Kun overskud</label>
+      <label class="chk"><input id="regnskab" type="checkbox"> Kun med regnskab</label>
+      <label class="chk"><input id="skjul" type="checkbox"> Skjul reklamebeskyttede</label>
     </div>
     <div class="bar">
       <button class="btn" type="submit">Søg</button>
@@ -122,26 +129,28 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
     </table>
   </div>
   <div class="more"><button class="ghost" type="button" id="flere" hidden>Vis 100 mere</button></div>
-  <p class="note">Kilde: Erhvervsstyrelsens offentliggjorte årsrapporter (XBRL). Der vises kun hvert selskabs nyeste regnskab. Små selskaber oplyser ofte ikke omsætning, men kun bruttofortjeneste.</p>
+  <p class="note"><b>Reklamebeskyttet</b> betyder, at selskabet ikke må kontaktes med reklame. De selskaber kommer aldrig med i CSV-filen. CSV-filen har højst 10.000 selskaber.</p>
+  <p class="note">Kilde: CVR og Erhvervsstyrelsens offentliggjorte årsrapporter (XBRL). Der vises kun hvert selskabs nyeste regnskab. Små selskaber oplyser ofte ikke omsætning, men kun bruttofortjeneste.</p>
 </main>
-<footer><div class="wrap">DealRadar · data fra regnskaber.virk.dk</div></footer>
+<footer><div class="wrap">DealRadar · data fra CVR og regnskaber.virk.dk</div></footer>
 
 <script>
 {
 const COLS = [
-  ["navn","Selskab"],["brutto","Bruttofortj."],["brutto_forrige","Sidste år"],["vaekst","Vækst"],
+  ["navn","Selskab"],["branche","Branche og sted"],["brutto","Bruttofortj."],["brutto_forrige","Sidste år"],["vaekst","Vækst"],
   ["resultat","Resultat"],["egenkapital","Egenkapital"],["ansatte","Ansatte"],["omsaetning","Omsætning"],
   ["periode_slut","Periode slut"]
 ];
-const SELECT = "cvr_nummer,navn,klasse,periode_slut,offentliggjort,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte,link";
+const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","minEk","klasse","fra","positiv"];
+const FIELDS = ["q","branche","sted","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","minEk","klasse","fra","positiv"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
   store:{minBrutto:50000}
 };
+const links = new Map();   // CVR-nummer -> link til regnskabet
 let sort = {col:"brutto",dir:"desc"}, offset = 0, rows = [], total = 0, ctrl;
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -157,6 +166,8 @@ function writeForm(o){
   for (const id of FIELDS){ const e = $(id); if (e.type === "checkbox") e.checked = !!o[id]; else e.value = o[id] ?? ""; }
 }
 
+const rens = s => s.replace(/[*,()"\\%]/g," ").trim();   // tegn med særlig betydning i søgningen
+
 function buildQuery(f){
   const p = new URLSearchParams();
   p.set("select", SELECT);
@@ -164,8 +175,11 @@ function buildQuery(f){
   if (q){
     const cvr = q.replace(/\s/g,"");
     if (/^\d{8}$/.test(cvr)) p.append("cvr_nummer","eq."+cvr);
-    else p.append("navn","ilike.*"+q.replace(/[*,()]/g," ")+"*");
+    else p.append("navn","ilike.*"+rens(q)+"*");
   }
+  const b = rens(f.branche), st = rens(f.sted);
+  if (b) p.append("or", /^\d+$/.test(b) ? `(branchekode.like.${b}*)` : `(branche.ilike."*${b}*")`);
+  if (st) p.append("or", /^\d+$/.test(st) ? `(postnr.like.${st}*)` : `(kommune.ilike."*${st}*",bynavn.ilike."*${st}*")`);
   const num = (k, col, op) => { if (f[k] !== "" && !isNaN(f[k])) p.append(col, op+"."+Number(f[k])); };
   num("minBrutto","brutto","gte"); num("maxBrutto","brutto","lte");
   num("minVaekst","vaekst","gte");
@@ -174,12 +188,14 @@ function buildQuery(f){
   if (f.klasse) p.append("klasse","eq."+f.klasse);
   if (f.fra) p.append("periode_slut","gte."+f.fra);
   if (f.positiv) p.append("resultat","gt.0");
-  p.set("order", `${sort.col}.${sort.dir}.nullslast`);
+  if (f.regnskab) p.append("periode_slut","not.is.null");
+  if (f.skjul) p.append("reklamebeskyttet","is.false");
+  p.set("order", `${sort.col}.${sort.dir}.nullslast,cvr_nummer.asc`);
   return p;
 }
 
-async function api(params, extra = {}){
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/radar?${params}`, {
+async function api(params, extra = {}, kilde = "radar_alle"){
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${kilde}?${params}`, {
     headers:{apikey:SUPABASE_KEY, ...extra}, signal: ctrl?.signal
   });
   if (!r.ok){
@@ -195,7 +211,7 @@ async function load(reset){
     showErr("Siden mangler den offentlige Supabase-nøgle. Indsæt den øverst i index.html (linjen SUPABASE_KEY).");
     $("info").textContent = ""; return;
   }
-  ctrl?.abort(); ctrl = new AbortController();
+  ctrl?.abort(); const min = ctrl = new AbortController();
   if (reset){ offset = 0; rows = []; }
   $("info").textContent = "Henter…"; showErr("");
   const p = buildQuery(readForm());
@@ -203,6 +219,7 @@ async function load(reset){
   try{
     const r = await api(p, reset ? {Prefer:"count=exact"} : {});
     const data = await r.json();
+    if (min !== ctrl) return;   // en nyere søgning er startet
     if (reset){
       const cr = r.headers.get("content-range") || "";
       total = Number(cr.split("/")[1]) || data.length;
@@ -210,12 +227,24 @@ async function load(reset){
     }
     rows = rows.concat(data); offset += data.length;
     render();
+    hentLinks(data);
   }catch(e){
     if (e.name === "AbortError") return;
     showErr("Kunne ikke hente data: " + e.message);
     $("info").textContent = "";
   }
   try { localStorage.setItem("dealradar", JSON.stringify({f:readForm(), sort})); } catch {}
+}
+
+async function hentLinks(data){   // links til regnskaberne, kun for de viste selskaber
+  const nr = data.filter(r => r.periode_slut && !links.has(r.cvr_nummer)).map(r => r.cvr_nummer);
+  if (!nr.length) return;
+  try{
+    const p = new URLSearchParams({select:"cvr_nummer,link", cvr_nummer:`in.(${nr.join(",")})`});
+    for (const x of await (await api(p, {}, "radar")).json())
+      if (/^https?:\/\//.test(x.link || "")) links.set(Number(x.cvr_nummer), x.link);
+    render();
+  }catch{}
 }
 
 async function median(){
@@ -249,9 +278,13 @@ function render(){
     const v = r.vaekst;
     const vt = v == null ? "" : `<span class="${v >= 0 ? "pos" : "neg"}">${v > 0 ? "+" : ""}${fmt(v)} %</span>`;
     const res = r.resultat == null ? "" : `<span class="${r.resultat < 0 ? "neg" : ""}">${fmt(r.resultat)}</span>`;
-    const navn = r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.navn || "Ukendt")}</a>` : esc(r.navn || "Ukendt");
+    const link = links.get(r.cvr_nummer);
+    const rb = r.reklamebeskyttet ? '<span class="rb" title="Selskabet må ikke kontaktes med reklame">Reklamebeskyttet</span>' : "";
+    const sted = [r.postnr, r.bynavn].filter(Boolean).join(" ");
+    const navn = link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.navn || "Ukendt")}</a>` : esc(r.navn || "Ukendt");
     return `<tr>
-      <td>${navn}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}</span></td>
+      <td>${navn} ${rb}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}</span></td>
+      <td class="sted">${esc(r.branche)}<span class="meta">${esc(sted)}</span></td>
       <td class="n">${fmt(r.brutto)}</td><td class="n">${fmt(r.brutto_forrige)}</td><td class="n">${vt}</td>
       <td class="n">${res}</td><td class="n">${fmt(r.egenkapital)}</td><td class="n">${fmt(r.ansatte)}</td>
       <td class="n">${fmt(r.omsaetning)}</td><td class="n">${esc(dato(r.periode_slut))}</td></tr>`;
@@ -264,10 +297,12 @@ function showErr(t){ $("fejl").innerHTML = t ? `<div class="err" role="alert">${
 async function csv(){
   const b = $("csv"); b.disabled = true; b.textContent = "Henter…";
   try{
-    const all = [];
-    for (let off = 0; off < Math.min(total, 10000); off += 1000){
-      const p = buildQuery(readForm()); p.set("limit",1000); p.set("offset",off);
-      all.push(...await (await api(p)).json());
+    const all = [], f = {...readForm(), skjul:true};   // reklamebeskyttede må aldrig med i filen
+    for (let off = 0; off < 10000; off += 1000){
+      const p = buildQuery(f); p.set("limit",1000); p.set("offset",off);
+      const side = await (await api(p)).json();
+      all.push(...side);
+      if (side.length < 1000) break;
     }
     const cols = SELECT.split(",");
     const cell = v => v == null ? "" : /[";\n]/.test(String(v)) ? `"${String(v).replace(/"/g,'""')}"` : String(v);
@@ -290,7 +325,7 @@ document.querySelector(".presets").addEventListener("click", e => {
 });
 $("hoved").addEventListener("click", e => {
   const c = e.target.closest("button")?.dataset.c; if (!c) return;
-  sort = sort.col === c ? {col:c, dir: sort.dir === "desc" ? "asc" : "desc"} : {col:c, dir: c === "navn" ? "asc" : "desc"};
+  sort = sort.col === c ? {col:c, dir: sort.dir === "desc" ? "asc" : "desc"} : {col:c, dir: c === "navn" || c === "branche" ? "asc" : "desc"};
   load(true);
 });
 
