@@ -76,6 +76,9 @@ main.wrap{padding-block:16px 40px}
 .lign{list-style:none;margin:0;padding:0}
 .lign li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);min-height:48px;padding:6px 0}
 .lign li:first-child{border-top:0}
+#ejere h4{margin:14px 0 2px;font-size:.85rem;color:var(--muted)}
+#ejere h4:first-child{margin-top:0}
+#ejere .n{text-align:right}
 .lign .n{white-space:nowrap;flex:none}
 .krav{margin:0 0 8px;font-weight:600;font-size:15px}
 .scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
@@ -231,7 +234,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <p class="note">Kilde: CVR og Erhvervsstyrelsens offentliggjorte årsrapporter (XBRL). Der vises kun hvert selskabs nyeste regnskab. Små selskaber oplyser ofte ikke omsætning, men kun bruttofortjeneste.</p>
   </details>
 </main>
-<footer><div class="wrap">DealRadar · data fra CVR og regnskaber.virk.dk</div></footer>
+<footer><div class="wrap">DealRadar · data fra CVR og regnskaber.virk.dk · <a href="persondata.html">Persondata</a></div></footer>
 
 <script>
 {
@@ -559,7 +562,7 @@ async function visFirma(cvr){
       <p class="note">Vi er ved at hente likviditetsgraden for alle selskaber. Den kommer på lidt efter lidt.</p>
       <p class="note">Tallene er regnet ud fra det nyeste regnskab. De er ikke en kreditvurdering.</p>
     </details>` : ""}
-    <div id="bran"></div><div id="lign"></div>`;
+    <div id="ejere"></div><div id="bran"></div><div id="lign"></div>`;
   $("gem").onclick = () => { skiftGemt(r.cvr_nummer); $("gem").textContent = gemTekst(); };
   $("del").onclick = async () => {
     try{
@@ -567,7 +570,28 @@ async function visFirma(cvr){
       else { await navigator.clipboard.writeText(location.href); $("del").textContent = "Link kopieret"; }
     }catch{}
   };
+  ejere(r, her);
   if (r.branchekode){ branchen(r, her); lignende(r, her); }
+}
+
+const GRUPPER = [["ejere","Ejere"],["direktion","Direktion"],["bestyrelse","Bestyrelse"],["ansvarlige","Fuldt ansvarlige deltagere"],["stiftere","Stiftere"]];
+async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
+  const E = $("ejere"), top = "<h3>Ejere og ledelse</h3>";
+  E.innerHTML = top + '<p class="note">Henter fra CVR…</p>';
+  try{
+    const s = await fetch(`${SUPABASE_URL}/functions/v1/ejere?cvr=${r.cvr_nummer}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
+    if (!s.ok) throw 0;
+    const d = await s.json();
+    if (!her()) return;
+    const linje = x => {
+      const navn = x.cvr ? `<a href="#${esc(x.cvr)}">${esc(x.navn)}</a>` : esc(x.navn);
+      const hoejre = x.andel ? `${esc(x.andel)}${x.stemmer && x.stemmer !== x.andel ? `<span class="meta">Stemmer: ${esc(x.stemmer)}</span>` : ""}` : esc(x.rolle || "");
+      return `<li><span>${navn}</span><span class="n">${hoejre}</span></li>`;
+    };
+    const dele = GRUPPER.filter(([k]) => d[k]?.length).map(([k, t]) => `<h4>${t}</h4><ul class="lign">${d[k].map(linje).join("")}</ul>`).join("");
+    E.innerHTML = top + (dele ? `<div class="boks">${dele}</div>` : "<p>CVR oplyser ingen ejere eller ledelse for selskabet.</p>")
+      + '<p class="note">Kun ejere med mindst 5 % er registreret. Hentet fra CVR lige nu. <a href="persondata.html">Sådan behandler vi persondata</a></p>';
+  }catch{ if (her()) E.innerHTML = top + '<p class="note">Kunne ikke hentes fra CVR lige nu. Prøv igen om lidt.</p>'; }
 }
 
 async function branchen(r, her){   // hvor stort er selskabet i sin branche
