@@ -106,6 +106,7 @@ form.gs{position:static;background:none;border:0;box-shadow:none;display:flex;ga
 .paaliste{position:relative;z-index:1;display:block;margin-top:6px;padding:0;border:0;background:none;color:var(--blaatekst);font:inherit;font-size:14px;font-weight:600;min-height:32px;cursor:pointer}
 .paaliste:disabled{color:var(--muted);cursor:default}
 #logindSvar.sendt{padding:14px 16px;border-radius:10px;font-weight:600;color:var(--up);background:light-dark(#e2f5ec,#173a2e)}
+.kf ul{margin:12px 0;padding-left:20px;display:grid;gap:8px;font-size:17px;line-height:1.5}
 .rb.ro{color:var(--muted);background:light-dark(#e9edf5,#2a3350)}
 .rb{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:99px;color:var(--red);background:light-dark(#fdecec,#43222b);font-size:12px;font-weight:600;white-space:nowrap;vertical-align:middle}
 th:nth-child(2){text-align:left}
@@ -260,7 +261,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 
 <main class="wrap" id="forside" hidden>
   <h2>Hvem er størst i dit område?</h2>
-  <p class="intro">Vælg din branche og dit område. Så ser du top 10.</p>
+  <p class="intro">Vælg din branche og dit område. Så ser du top 10, og du kan folde ud til top 100.</p>
   <div class="valg">
     <label>Branche<select id="tBranche"></select></label>
     <label>Område<select id="tSted"></select></label>
@@ -276,7 +277,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
       <h3 id="tTitel"></h3>
       <small class="note" id="tAntal" aria-live="polite"></small>
       <ol class="top10" id="tListe"></ol>
-      <div class="knapper"><button class="ghost" type="button" id="tDel">Del listen</button></div>
+      <div class="knapper"><button class="btn" type="button" id="tFlere" hidden>Vis top 100</button><button class="ghost" type="button" id="tDel">Del listen</button></div>
     </div>
     <div class="kortboks">
       <div class="piller" id="tDele" role="group" aria-label="Landsdele" style="margin-top:0">
@@ -291,6 +292,14 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
     <p class="intro" style="margin-bottom:0">Størst vækst i resultat i hver region, blandt virksomheder med mindst 2 mio. kr. i overskud.</p>
     <div class="raketter" id="rListe"></div>
   </section>
+  <h3>Forstå et regnskab på 1 minut</h3>
+  <p class="intro" style="margin-bottom:12px">Tænk på dit eget hjem. Så er det ikke så svært.</p>
+  <div class="plan">
+    <div><b>Årets resultat</b><p>Det, der er tilbage, når alle regninger og skatten er betalt. Som det, du har til overs, når året er gået.</p></div>
+    <div><b>Egenkapital</b><p>Det, virksomheden ejer, når gælden er trukket fra. Er dit hus 3 mio. kr. værd, og skylder du 2 mio. kr., er din egenkapital 1 mio. kr.</p></div>
+    <div><b>Soliditetsgrad</b><p>Hvor stor en del virksomheden selv ejer. I eksemplet med huset ejer du 1 ud af 3 mio. kr. Det er 33 %.</p></div>
+    <div><b>Vækst</b><p>Hvor meget tallet er vokset siden året før. Går overskuddet fra 1 til 1,5 mio. kr., er væksten 50 %.</p></div>
+  </div>
   <h3>Find din egen virksomhed</h3>
   <form class="find" id="find" style="background:none;border:0"><input id="findq" type="search" aria-label="Navn eller CVR" placeholder="Navn eller CVR"><button class="btn" type="submit">Søg</button></form>
   <div class="baand"><div><strong>Vil du følge en virksomhed?</strong><p>Opret en gratis bruger. Så kan du gemme virksomheder, skrive noter og følge op.</p></div><a href="#raadgiver">Opret dig gratis</a></div>
@@ -700,6 +709,21 @@ const Q = o => new URLSearchParams(o);
 const hent = async (o, kilde) => (await igen(() => api(Q(o), {}, kilde, null))).json();
 const lignLi = r => `<li><span><a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "Ukendt")}</a>${r.reklamebeskyttet ? ' <span class="rb ro">Reklamebeskyttet</span>' : ""}</span><span class="n">${esc(kr(r.brutto))}</span></li>`;
 
+// Regnskabet i almindelige ord. Kun fakta fra tallene, ingen vurdering.
+function kortFortalt(r, g, soli, likv){
+  if (r.tjek_tal || val(r) || r.resultat == null) return "";
+  const u = [], nu = r.resultat, f = g.resultat_forrige, ord = v => v < 0 ? "underskud" : "overskud";
+  let t = nu === 0 ? "Virksomheden gik i nul." : `Virksomheden fik et ${ord(nu)} på <b>${esc(kr(Math.abs(nu)))}</b> efter skat.`;
+  if (f != null && g.periode_slut === r.periode_slut){
+    if (f > 0 && nu > 0){ const p = Math.round(100 * (nu - f) / f); t += Math.abs(p) < 1 ? " Det er næsten det samme som året før." : p > 900 ? ` Året før var det ${esc(kr(f))}` : ` Det er ${fmt(Math.abs(p))} % ${p > 0 ? "mere" : "mindre"} end året før.`; }
+    else if (f) t += ` Året før var det et ${ord(f)} på ${esc(kr(Math.abs(f)))}`;
+  }
+  u.push(t);
+  if (soli != null) u.push(soli < 0 ? "Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ." : soli >= 99.5 && soli <= 100 ? "Næsten alt er virksomhedens eget. Den har stort set ingen gæld." : soli <= 100 ? `Af hver 100 kr. i værdier er <b>${fmt(Math.round(soli))} kr.</b> virksomhedens egne. Resten er lån og anden gæld.` : "");
+  if (likv > 0 && likv <= 1000) u.push(`For hver 100 kr., der snart skal betales, har den <b>${fmt(Math.round(likv))} kr.</b> i penge, varer og beløb, den har til gode.`);
+  if (r.ansatte > 0) u.push(`Den har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}.`);
+  return `<h3>Kort fortalt</h3><div class="boks kf"><ul>${u.filter(Boolean).map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+}
 async function visFirma(cvr){
   const F = $("firma"), her = () => location.hash === "#" + cvr;
   const top = `<a class="tilbage" href="${esc(fra)}">← Tilbage</a>`;
@@ -736,6 +760,7 @@ async function visFirma(cvr){
       <button class="ghost" type="button" id="del">Del link</button>
       ${/^https?:\/\//.test(link || "") ? `<a class="ghost" href="${esc(link)}" target="_blank" rel="noopener">Åbn regnskab</a>` : ""}
     </div>
+    ${kortFortalt(r, g, soli, likv)}
     <h3>${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
     ${r.periode_slut ? "" : "<p>Vi har ikke et regnskab for selskabet endnu.</p>"}
     <div class="tal">
@@ -1065,11 +1090,11 @@ $("soegListe").onclick = async e => {
 const TOP_URL = `${SUPABASE_URL}/storage/v1/object/public/toplister/`;
 const MAAL = {res:"Største årsresultat", ek:"Største egenkapital", vr:"Højeste vækst i resultat", sol:"Højeste soliditetsgrad"};
 const OMR = {dk:"Hele Danmark", jylland:"Jylland", fyn:"Fyn", sjaelland:"Sjælland", "r-hovedstaden":"Region Hovedstaden", "r-midtjylland":"Region Midtjylland", "r-nordjylland":"Region Nordjylland", "r-sjaelland":"Region Sjælland", "r-syddanmark":"Region Syddanmark"};
-const valg = {b:"alle", o:"dk", m:"res"};
+const valg = {b:"alle", o:"dk", m:"res", n:10};
 const topFil = {};
 const hentTop = n => topFil[n] ??= fetch(TOP_URL + n + ".json").then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete topFil[n]; throw e; });
 const maalTekst = (m, v) => m === "sol" ? v.toLocaleString("da-DK") + " %" : m === "vr" ? (v >= 1000 ? `${fmt(Math.round(v / 100 + 1))} gange så stort` : `+${fmt(v)} %`) : kr(v);
-const topHash = () => valg.b === "alle" && valg.o === "dk" && valg.m === "res" ? "#" : `#top/${valg.b}/${valg.o}/${valg.m}`;
+const topHash = () => valg.b === "alle" && valg.o === "dk" && valg.m === "res" && valg.n === 10 ? "#" : `#top/${valg.b}/${valg.o}/${valg.m}${valg.n === 100 ? "/100" : ""}`;
 let kommuner = null;
 const topKlar = Promise.all([hentTop("brancher"), fetch("kort.json").then(r => r.json())]).then(([b, k]) => {
   kommuner = k; for (const x of k) OMR[x[0]] = x[1] + (/^(Nordfyns|Vesthimmerlands)$/.test(x[1]) ? " Kommune" : "");
@@ -1080,8 +1105,8 @@ const topKlar = Promise.all([hentTop("brancher"), fetch("kort.json").then(r => r
 });
 topKlar.catch(() => {});
 function laesTop(h){
-  const [, b, o, m] = h.split("/");
-  Object.assign(valg, h.startsWith("#top/") ? {b: b || "alle", o: o || "dk", m: MAAL[m] ? m : "res"} : {b:"alle", o:"dk", m:"res"});
+  const [, b, o, m, n] = h.split("/");
+  Object.assign(valg, h.startsWith("#top/") ? {b: b || "alle", o: o || "dk", m: MAAL[m] ? m : "res", n: n === "100" ? 100 : 10} : {b:"alle", o:"dk", m:"res", n:10});
 }
 async function visTop(){
   try{
@@ -1092,11 +1117,13 @@ async function visTop(){
     for (const x of document.querySelectorAll("#tMaal button")) x.setAttribute("aria-pressed", x.dataset.m === valg.m);
     for (const x of document.querySelectorAll("#tDele button")) x.setAttribute("aria-pressed", x.dataset.o === valg.o);
     document.querySelectorAll("#kort path").forEach((p, i) => { const k = kommuner[i]; p.classList.toggle("valgt", valg.o === "dk" || [k[0], k[2], k[3]].includes(valg.o)); });
-    const b = $("tBranche").selectedOptions[0].text, nu = {...valg}, d = await hentTop(valg.b);
-    if (nu.b !== valg.b || nu.o !== valg.o || nu.m !== valg.m) return;
+    const b = $("tBranche").selectedOptions[0].text, nu = {...valg}, fil = valg.n === 100 ? `${valg.b}-100-${valg.o.startsWith("k-") ? kommuner.find(k => k[0] === valg.o)[3] : "land"}` : valg.b;
+    const d = await hentTop(fil);
+    if (Object.keys(nu).some(x => nu[x] !== valg[x])) return;
     const l = d.o[valg.o]?.[valg.m];
     $("tTitel").textContent = `${b} i ${valg.o === "dk" ? "hele Danmark" : OMR[valg.o]}`.replace("i Fyn", "på Fyn").replace("i Sjælland", "på Sjælland").replace(/i (Bornholm|Læsø|Samsø|Fanø|Ærø|Morsø|Langeland|Lolland|Stevns)$/, "på $1");
-    $("tAntal").textContent = l ? `${MAAL[valg.m]}. ${l.n > 10 ? "Top 10 af " : ""}${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"}` : "";
+    $("tAntal").textContent = l ? `${MAAL[valg.m]}. ${l.n > valg.n ? `Top ${valg.n} af ` : ""}${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"}` : "";
+    $("tFlere").hidden = !(l?.n > 10); $("tFlere").textContent = valg.n === 100 ? "Vis kun top 10" : l?.n > 100 ? "Vis top 100" : `Vis alle ${l?.n}`;
     const max = l?.t[0]?.[1] || 1;
     $("tListe").innerHTML = l ? l.t.map(([i, v], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span><a href="#${c[0]}">${esc(c[1])}</a><small>${esc(c[2])}${c[3] ? " · Reklamebeskyttet" : ""}</small><span class="s" style="width:${Math.max(2, 100 * v / max)}%"></span></span><span class="v">${esc(maalTekst(valg.m, v))}</span></li>`; }).join("")
       : "<li style='display:block'>Ingen virksomheder opfylder kravene her. Prøv et større område.</li>";
@@ -1111,6 +1138,7 @@ $("tSted").onchange = e => vaelg({o:e.target.value});
 $("tMaal").onclick = e => { const m = e.target.dataset.m; if (m) vaelg({m}); };
 $("tDele").onclick = $("kort").onclick = e => { const o = e.target.dataset.o; if (o) vaelg({o}); };
 $("forside").addEventListener("click", e => { if (e.target.closest(".top10 a,.raket a")) topTop = scrollY; });
+$("tFlere").onclick = () => { const op = valg.n === 100; vaelg({n: op ? 10 : 100}); if (op) $("tTitel").scrollIntoView({block:"center"}); };
 $("tDel").onclick = async () => {
   const url = location.href.split("#")[0] + (topHash() === "#" ? "" : topHash());
   try{ if (navigator.share) await navigator.share({title:$("tTitel").textContent, url}); else { await navigator.clipboard.writeText(url); $("tDel").textContent = "Link kopieret"; } }catch{}
