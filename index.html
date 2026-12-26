@@ -50,6 +50,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,th button:focus-vi
 .presets button{min-height:36px;font-size:14px;padding:0 12px}
 main{padding-block:20px 40px}
 .status{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 12px;color:var(--muted);font-size:14px}
+.krav{margin:0 0 8px;font-weight:600;font-size:15px}
 .scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
@@ -121,6 +122,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 
 <main class="wrap">
   <div id="fejl"></div>
+  <p class="krav" id="krav"></p>
   <div class="status"><span id="info">Henter…</span><span>Klik på en kolonne for at sortere</span></div>
   <div class="scroll">
     <table>
@@ -151,7 +153,7 @@ const PRESETS = {
   store:{minBrutto:50000}
 };
 const links = new Map();   // CVR-nummer -> link til regnskabet
-let sort = {col:"brutto",dir:"desc"}, offset = 0, rows = [], total = 0, ctrl;
+let sort = {col:"brutto",dir:"desc"}, offset = 0, rows = [], total = 0, sidste = true, ctrl;
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => n == null ? "" : Number(n).toLocaleString("da-DK");
@@ -168,6 +170,44 @@ function writeForm(o){
 
 const rens = s => s.replace(/[*,()"\\%]/g," ").trim();   // tegn med særlig betydning i søgningen
 
+// Lister over brancher og steder. Så slår Supabase op i stedet for at læse alle selskaber igennem.
+let brancher = null, steder = null;
+const tal = s => /^\d+$/.test(s);
+const har = (s, t) => (s || "").toLowerCase().includes(t.toLowerCase());
+const liste = a => `in.(${[...new Set(a)].map(x => `"${x.replace(/["\\]/g,"")}"`).join(",") || '"-"'})`;
+async function hentListe(kilde, felter){
+  const alt = [];
+  for (let off = 0; off < 10000; off += 1000){
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${kilde}?select=${felter}&order=${felter}&limit=1000&offset=${off}`, {headers:{apikey:SUPABASE_KEY}});
+    if (!r.ok) return null;
+    const side = await r.json(); alt.push(...side);
+    if (side.length < 1000) break;
+  }
+  return alt.length ? alt : null;
+}
+const listerKlar = Promise.all([
+  hentListe("radar_brancher","branchekode,branche").then(x => brancher = x),
+  hentListe("radar_steder","kommune,postnr,bynavn").then(x => steder = x)
+]).catch(() => {});
+
+// Viser, hvilke krav der er slået til, så man kan se, hvorfor listen er kort
+function visKrav(f){
+  const k = [];
+  const n = (id, foer, efter = "") => { if (f[id] !== "") k.push(`${foer} ${fmt(f[id])}${efter}`); };
+  if (f.q) k.push(`navn/CVR "${f.q}"`);
+  if (f.branche) k.push(`branche "${f.branche}"`);
+  if (f.sted) k.push(`sted "${f.sted}"`);
+  n("minBrutto","bruttofortj. mindst"," t.dkk."); n("maxBrutto","bruttofortj. højst"," t.dkk.");
+  n("minVaekst","vækst mindst"," %"); n("minAns","ansatte mindst"); n("maxAns","ansatte højst");
+  n("minRes","resultat mindst"," t.dkk."); n("minEk","egenkapital mindst"," t.dkk.");
+  if (f.klasse) k.push(`klasse ${f.klasse}`);
+  if (f.fra) k.push(`periode slut fra ${dato(f.fra)}`);
+  if (f.positiv) k.push("kun overskud");
+  if (f.regnskab) k.push("kun med regnskab");
+  if (f.skjul) k.push("reklamebeskyttede skjult");
+  $("krav").textContent = k.length ? "Krav slået til: " + k.join(" · ") : "Ingen krav. Alle selskaber er med.";
+}
+
 function buildQuery(f){
   const p = new URLSearchParams();
   p.set("select", SELECT);
@@ -178,8 +218,18 @@ function buildQuery(f){
     else p.append("navn","ilike.*"+rens(q)+"*");
   }
   const b = rens(f.branche), st = rens(f.sted);
-  if (b) p.append("or", /^\d+$/.test(b) ? `(branchekode.like.${b}*)` : `(branche.ilike."*${b}*")`);
-  if (st) p.append("or", /^\d+$/.test(st) ? `(postnr.like.${st}*)` : `(kommune.ilike."*${st}*",bynavn.ilike."*${st}*")`);
+  if (b){
+    if (brancher) p.append("branchekode", liste(brancher.filter(x => tal(b) ? x.branchekode.startsWith(b) : har(x.branche, b)).map(x => x.branchekode)));
+    else p.append("or", tal(b) ? `(branchekode.like.${b}*)` : `(branche.ilike."*${b}*")`);
+  }
+  if (st){
+    if (!steder) p.append("or", tal(st) ? `(postnr.like.${st}*)` : `(kommune.ilike."*${st}*",bynavn.ilike."*${st}*")`);
+    else if (tal(st)) p.append("postnr", liste(steder.filter(x => x.postnr.startsWith(st)).map(x => x.postnr)));
+    else {
+      const kom = steder.filter(x => har(x.kommune, st)).map(x => x.kommune), nr = steder.filter(x => har(x.bynavn, st)).map(x => x.postnr);
+      p.append("or", `(kommune.${liste(kom)},postnr.${liste(nr)})`);
+    }
+  }
   const num = (k, col, op) => { if (f[k] !== "" && !isNaN(f[k])) p.append(col, op+"."+Number(f[k])); };
   num("minBrutto","brutto","gte"); num("maxBrutto","brutto","lte");
   num("minVaekst","vaekst","gte");
@@ -214,26 +264,47 @@ async function load(reset){
   ctrl?.abort(); const min = ctrl = new AbortController();
   if (reset){ offset = 0; rows = []; }
   $("info").textContent = "Henter…"; showErr("");
-  const p = buildQuery(readForm());
-  p.set("limit", PAGE); p.set("offset", offset);
+  const f = readForm(); visKrav(f);
   try{
-    const r = await api(p, reset ? {Prefer:"count=exact"} : {});
-    const data = await r.json();
+    await listerKlar;
     if (min !== ctrl) return;   // en nyere søgning er startet
-    if (reset){
-      const cr = r.headers.get("content-range") || "";
-      total = Number(cr.split("/")[1]) || data.length;
-      median();
-    }
+    const p = buildQuery(f);
+    p.set("limit", PAGE); p.set("offset", offset);
+    const data = await (await igen(() => api(p))).json();
+    if (min !== ctrl) return;
+    if (reset) total = data.length < PAGE ? data.length : null;   // null = tælles bagefter
     rows = rows.concat(data); offset += data.length;
+    sidste = data.length < PAGE;
     render();
     hentLinks(data);
+    if (reset){ if (total === null) taelOp(f, min); median(f, min); }
   }catch(e){
     if (e.name === "AbortError") return;
-    showErr("Kunne ikke hente data: " + e.message);
+    if (min !== ctrl) return;
+    if (reset){ total = 0; sidste = true; render(); $("kAntal").textContent = "–"; $("kMedian").textContent = "–"; }
+    showErr(/timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : "Kunne ikke hente data: " + e.message);
     $("info").textContent = "";
   }
-  try { localStorage.setItem("dealradar", JSON.stringify({f:readForm(), sort})); } catch {}
+  try { localStorage.setItem("dealradar2", JSON.stringify({f:readForm(), sort})); } catch {}
+}
+
+// Prøver én gang til, hvis databasen var for langsom. Anden gang er den som regel hurtigere.
+async function igen(fn){
+  try { return await fn(); }
+  catch(e){ if (!/timeout/i.test(e.message)) throw e; return await fn(); }
+}
+
+async function antal(p){
+  const r = await igen(() => api(p, {Prefer:"count=exact", Range:"0-0"}));
+  return Number((r.headers.get("content-range")||"").split("/")[1]);
+}
+
+async function taelOp(f, min){   // listen vises først, antallet kommer lidt efter
+  try{
+    const p = buildQuery(f); p.set("select","cvr_nummer"); p.delete("order");
+    const n = await antal(p);
+    if (min === ctrl && n){ total = n; render(); }
+  }catch{}
 }
 
 async function hentLinks(data){   // links til regnskaberne, kun for de viste selskaber
@@ -247,19 +318,18 @@ async function hentLinks(data){   // links til regnskaberne, kun for de viste se
   }catch{}
 }
 
-async function median(){
+async function median(f, min){
   $("kMedian").textContent = "–";
-  if (!total) return;
-  const p = buildQuery(readForm());
+  if (!rows.length) return;
+  const p = buildQuery(f);
   p.set("select","vaekst"); p.append("vaekst","not.is.null");
-  p.set("order","vaekst.asc");
+  p.set("order","vaekst.desc.nullslast");
   try{
-    const r = await api(p, {Prefer:"count=exact", Range:"0-0"});
-    const n = Number((r.headers.get("content-range")||"").split("/")[1]);
+    const n = await antal(p);
     if (!n) return;
-    p.set("offset", Math.floor((n-1)/2)); p.set("limit", 1);
-    const m = await (await api(p)).json();
-    if (m[0]) $("kMedian").textContent = (m[0].vaekst > 0 ? "+" : "") + m[0].vaekst + " %";
+    p.set("offset", Math.floor(n/2)); p.set("limit", 1);
+    const m = await (await igen(() => api(p))).json();
+    if (min === ctrl && m[0]) $("kMedian").textContent = (m[0].vaekst > 0 ? "+" : "") + fmt(m[0].vaekst) + " %";
   }catch{}
 }
 
@@ -272,8 +342,8 @@ function head(){
 
 function render(){
   head();
-  $("kAntal").textContent = fmt(total);
-  $("info").textContent = total ? `Viser ${fmt(rows.length)} af ${fmt(total)}` : "Ingen selskaber matcher filtrene.";
+  $("kAntal").textContent = total === null ? "…" : fmt(total);
+  $("info").textContent = rows.length ? `Viser ${fmt(rows.length)}` + (total === null ? "" : ` af ${fmt(total)}`) : "Ingen selskaber matcher filtrene.";
   $("rows").innerHTML = rows.map(r => {
     const v = r.vaekst;
     const vt = v == null ? "" : `<span class="${v >= 0 ? "pos" : "neg"}">${v > 0 ? "+" : ""}${fmt(v)} %</span>`;
@@ -289,7 +359,7 @@ function render(){
       <td class="n">${res}</td><td class="n">${fmt(r.egenkapital)}</td><td class="n">${fmt(r.ansatte)}</td>
       <td class="n">${fmt(r.omsaetning)}</td><td class="n">${esc(dato(r.periode_slut))}</td></tr>`;
   }).join("");
-  $("flere").hidden = rows.length >= total;
+  $("flere").hidden = sidste;
 }
 
 function showErr(t){ $("fejl").innerHTML = t ? `<div class="err" role="alert">${esc(t)}</div>` : ""; }
@@ -297,10 +367,11 @@ function showErr(t){ $("fejl").innerHTML = t ? `<div class="err" role="alert">${
 async function csv(){
   const b = $("csv"); b.disabled = true; b.textContent = "Henter…";
   try{
+    await listerKlar;
     const all = [], f = {...readForm(), skjul:true};   // reklamebeskyttede må aldrig med i filen
     for (let off = 0; off < 10000; off += 1000){
       const p = buildQuery(f); p.set("limit",1000); p.set("offset",off);
-      const side = await (await api(p)).json();
+      const side = await (await igen(() => api(p))).json();
       all.push(...side);
       if (side.length < 1000) break;
     }
@@ -330,9 +401,9 @@ $("hoved").addEventListener("click", e => {
 });
 
 try {
-  const s = JSON.parse(localStorage.getItem("dealradar") || "null");
-  if (s){ writeForm(s.f || {}); if (s.sort) sort = s.sort; } else writeForm(PRESETS.vaekst), sort = {col:"vaekst",dir:"desc"};
-} catch { writeForm(PRESETS.vaekst); }
+  const s = JSON.parse(localStorage.getItem("dealradar2") || "null");
+  if (s){ writeForm(s.f || {}); if (s.sort) sort = s.sort; }
+} catch {}
 head();
 load(true);
 }
