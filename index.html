@@ -49,8 +49,8 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .ghost{border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 14px;cursor:pointer}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .presets button{min-height:36px;font-size:14px;padding:0 12px}
-main{padding-block:20px 40px}
-.status{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 12px;color:var(--muted);font-size:14px}
+main.wrap{padding-block:16px 40px}
+.status{align-items:center;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 12px;color:var(--muted);font-size:14px}
 [hidden]{display:none!important}
 .tilbage{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 #firma h2{font-size:clamp(26px,5vw,38px);margin:8px 0 6px;overflow-wrap:anywhere}
@@ -67,7 +67,7 @@ main{padding-block:20px 40px}
 .lign{list-style:none;margin:0;padding:0}
 .lign li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);min-height:48px;padding:6px 0}
 .lign li:first-child{border-top:0}
-.lign .n{white-space:nowrap}
+.lign .n{white-space:nowrap;flex:none}
 .krav{margin:0 0 8px;font-weight:600;font-size:15px}
 .scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -82,8 +82,26 @@ td .meta{display:block;color:var(--muted);font-size:12px}
 th:nth-child(2){text-align:left}
 td.sted{text-align:left;white-space:normal;min-width:150px}
 .tt{border-color:light-dark(#8a5a00,#e0a93b)}
-.kort{display:none}
-@media(max-width:700px){.kort{display:block;font-size:13px;margin-top:2px}}
+.kort,.sorter{display:none}
+.sorter{align-items:center;gap:8px;width:100%;margin-bottom:10px}
+.sorter select{flex:1}
+@media(max-width:700px){
+  .kort{display:block;font-size:15px;margin-top:4px}
+  .kunpc,thead{display:none}
+  .scroll{background:none;border:0;overflow:visible}
+  table,tbody{display:block}
+  tbody tr{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+  tbody td{display:none}
+  tbody td:first-child,tbody td.sted{display:block;padding:0;border:0;min-width:0;overflow-wrap:anywhere}
+  tbody td:first-child a{font-size:17px;font-weight:600;display:inline-block;padding:2px 0}
+  td .meta{font-size:13px}
+  td.sted{margin-top:6px;color:var(--muted)}
+  .presets{margin-left:0;flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}
+  .presets button{min-height:44px;flex:none}
+  #basis{grid-template-columns:1fr;gap:8px}
+  #basis .wide{grid-column:auto}
+  .sorter{display:flex}
+}
 .pos{color:var(--up);font-weight:600}.neg{color:var(--red);font-weight:600}
 tbody tr:hover{background:light-dark(#f1f4f6,#252a2f)}
 .more{display:flex;justify-content:center;margin:16px 0}
@@ -98,7 +116,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <div class="wrap top">
     <div>
       <h1>Deal<span>Radar</span></h1>
-      <p class="sub">Alle aktive danske selskaber med nyeste regnskab, opdateret hver nat. Beløb i listen er i t.dkk.</p>
+      <p class="sub">Alle aktive danske selskaber med nyeste regnskab, opdateret hver nat.</p>
     </div>
     <div class="big" aria-live="polite">
       <div><b id="kAntal">–</b><small>selskaber matcher</small></div>
@@ -109,10 +127,23 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 
 <form id="f" autocomplete="off">
   <div class="wrap">
-    <div class="grid">
+    <div class="grid" id="basis">
       <label class="wide">Navn eller CVR-nummer<input id="q" type="search" placeholder="Fx 'stål' eller 12345678"></label>
       <label class="wide">Branche eller branchekode<input id="branche" type="search" placeholder="Fx 'tømrer' eller 62"></label>
       <label class="wide">Kommune, by eller postnr.<input id="sted" type="search" placeholder="Fx 'Aarhus' eller 8000"></label>
+    </div>
+    <div class="bar">
+      <button class="btn" type="submit">Søg</button>
+      <button class="ghost" type="button" id="nulstil">Nulstil</button>
+      <button class="ghost" type="button" id="mere" aria-expanded="false" aria-controls="ekstra">Flere filtre</button>
+      <div class="presets" aria-label="Hurtige søgninger">
+        <button class="ghost" type="button" data-p="vaekst">Vækstselskaber</button>
+        <button class="ghost" type="button" data-p="generation">Modne og solide</button>
+        <button class="ghost" type="button" data-p="store">Største</button>
+        <button class="ghost" type="button" data-p="gemte">Mine gemte</button>
+      </div>
+    </div>
+    <div class="grid" id="ekstra" hidden>
       <label>Min. bruttofortj. (t.dkk.)<input id="minBrutto" type="number" inputmode="numeric" step="100"></label>
       <label>Maks. bruttofortj. (t.dkk.)<input id="maxBrutto" type="number" inputmode="numeric" step="100"></label>
       <label>Min. vækst (%)<input id="minVaekst" type="number" inputmode="numeric"></label>
@@ -129,16 +160,6 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
       <label class="chk"><input id="skjul" type="checkbox"> Skjul reklamebeskyttede</label>
       <label class="chk"><input id="gemte" type="checkbox"> Kun mine gemte</label>
     </div>
-    <div class="bar">
-      <button class="btn" type="submit">Søg</button>
-      <button class="ghost" type="button" id="nulstil">Nulstil</button>
-      <button class="ghost" type="button" id="csv">Hent CSV</button>
-      <div class="presets" aria-label="Hurtige søgninger">
-        <button class="ghost" type="button" data-p="vaekst">Vækstselskaber</button>
-        <button class="ghost" type="button" data-p="generation">Modne og solide</button>
-        <button class="ghost" type="button" data-p="store">Største</button>
-      </div>
-    </div>
   </div>
 </form>
 
@@ -147,7 +168,16 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 <main class="wrap" id="oversigt">
   <div id="fejl"></div>
   <p class="krav" id="krav"></p>
-  <div class="status"><span id="info">Henter…</span><span>Klik på en kolonne for at sortere</span></div>
+  <div class="status"><span id="info">Henter…</span><span class="kunpc">Klik på en kolonne for at sortere</span><button class="ghost" type="button" id="csv">Hent CSV</button></div>
+  <label class="sorter">Sortér
+    <select id="sorter">
+      <option value="brutto.desc">Største bruttofortjeneste</option>
+      <option value="vaekst.desc">Højeste vækst</option>
+      <option value="resultat.desc">Største resultat</option>
+      <option value="egenkapital.desc">Største egenkapital</option>
+      <option value="ansatte.desc">Flest ansatte</option>
+      <option value="navn.asc">Navn A-Å</option>
+    </select></label>
   <div class="scroll">
     <table>
       <thead><tr id="hoved"></tr></thead>
@@ -175,7 +205,8 @@ const FIELDS = ["q","branche","sted","regnskab","skjul","minBrutto","maxBrutto",
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
-  store:{minBrutto:50000}
+  store:{minBrutto:50000},
+  gemte:{gemte:true}
 };
 let sort = {col:"brutto",dir:"desc"}, offset = 0, rows = [], total = 0, sidste = true, ctrl;
 
@@ -290,7 +321,7 @@ async function load(reset){
   ctrl?.abort(); const min = ctrl = new AbortController();
   if (reset){ offset = 0; rows = []; }
   $("info").textContent = "Henter…"; showErr("");
-  const f = readForm(); visKrav(f);
+  const f = readForm(); visKrav(f); mereTekst();
   try{
     await listerKlar;
     if (min !== ctrl) return;   // en nyere søgning er startet
@@ -348,11 +379,14 @@ async function median(f, min){
 }
 
 function head(){
+  $("sorter").value = `${sort.col}.${sort.dir}`;   // tomt, hvis der er sorteret på en anden kolonne
   $("hoved").innerHTML = COLS.map(([c,t]) => {
     const on = sort.col === c;
     return `<th scope="col"><button type="button" data-c="${c}" ${on ? `aria-sort="${sort.dir === "asc" ? "ascending" : "descending"}"` : ""}>${t}${on ? (sort.dir === "asc" ? " ▲" : " ▼") : ""}</button></th>`;
   }).join("");
 }
+
+const bel = t => t == null ? "" : kr(t);   // tomt felt i listen, når beløbet ikke er oplyst
 
 function render(){
   head();
@@ -361,18 +395,18 @@ function render(){
   $("rows").innerHTML = rows.map(r => {
     const v = r.vaekst;
     const vt = v == null ? "" : `<span class="${v >= 0 ? "pos" : "neg"}">${v > 0 ? "+" : ""}${fmt(v)} %</span>`;
-    const res = r.resultat == null ? "" : `<span class="${r.resultat < 0 ? "neg" : ""}">${fmt(r.resultat)}</span>`;
+    const res = r.resultat == null ? "" : `<span class="${r.resultat < 0 ? "neg" : ""}">${bel(r.resultat)}</span>`;
     const rb = r.reklamebeskyttet ? '<span class="rb" title="Selskabet må ikke kontaktes med reklame">Reklamebeskyttet</span>' : "";
     const sted = [r.postnr, r.bynavn].filter(Boolean).join(" ");
     const navn = `<a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "Ukendt")}</a>`;
     const tt = r.tjek_tal ? '<span class="rb tt" title="Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.">Tjek tal</span>' : "";
-    const kort = [r.brutto == null ? "" : `Brutto ${fmt(r.brutto)} t.dkk.`, vt, r.ansatte == null ? "" : `${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}`].filter(Boolean).join(" · ");
+    const kort = [r.brutto == null ? "" : `Brutto ${bel(r.brutto)}`, vt, r.ansatte == null ? "" : `${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}`].filter(Boolean).join(" · ");
     return `<tr>
       <td>${navn} ${rb}${tt}${kort ? `<span class="kort">${kort}</span>` : ""}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}</span></td>
       <td class="sted">${esc(r.branche)}<span class="meta">${esc(sted)}</span></td>
-      <td class="n">${fmt(r.brutto)}</td><td class="n">${fmt(r.brutto_forrige)}</td><td class="n">${vt}</td>
-      <td class="n">${res}</td><td class="n">${fmt(r.egenkapital)}</td><td class="n">${fmt(r.ansatte)}</td>
-      <td class="n">${fmt(r.omsaetning)}</td><td class="n">${esc(dato(r.periode_slut))}</td></tr>`;
+      <td class="n">${bel(r.brutto)}</td><td class="n">${bel(r.brutto_forrige)}</td><td class="n">${vt}</td>
+      <td class="n">${res}</td><td class="n">${bel(r.egenkapital)}</td><td class="n">${fmt(r.ansatte)}</td>
+      <td class="n">${bel(r.omsaetning)}</td><td class="n">${esc(dato(r.periode_slut))}</td></tr>`;
   }).join("");
   $("flere").hidden = sidste;
 }
@@ -519,6 +553,14 @@ $("rows").addEventListener("click", e => { if (e.target.closest("a")) listeTop =
 
 $("f").addEventListener("submit", e => { e.preventDefault(); load(true); });
 $("nulstil").addEventListener("click", () => { writeForm({}); sort = {col:"brutto",dir:"desc"}; load(true); });
+const EKSTRA = FIELDS.filter(id => $("ekstra").contains($(id)));
+function visMere(aaben){ $("ekstra").hidden = !aaben; $("mere").setAttribute("aria-expanded", aaben); mereTekst(); }
+function mereTekst(){
+  const n = EKSTRA.filter(id => $(id).type === "checkbox" ? $(id).checked : $(id).value !== "").length;
+  $("mere").textContent = ($("ekstra").hidden ? "Flere filtre" : "Færre filtre") + (n ? ` (${n})` : "");
+}
+$("sorter").addEventListener("change", e => { const [col, dir] = e.target.value.split("."); sort = {col, dir}; load(true); });
+$("mere").addEventListener("click", () => visMere($("ekstra").hidden));
 $("flere").addEventListener("click", () => load(false));
 $("csv").addEventListener("click", csv);
 document.querySelector(".presets").addEventListener("click", e => {
