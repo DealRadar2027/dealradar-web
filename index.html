@@ -37,10 +37,6 @@ h1 b{color:var(--mint);font-weight:inherit}
 .logo svg{width:1.25em;height:1.25em;flex:none}
 .logo:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
 .sub{color:#b6c1dc;margin:8px 0 0;max-width:60ch}
-.big{display:flex;gap:28px;flex-wrap:wrap}
-.big div{display:grid}
-.big b{font:700 clamp(28px,4vw,40px)/1 "Inter Tight",sans-serif}
-.big small{color:#b6c1dc;font-size:13px}
 form{background:var(--panel);border-bottom:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px;padding:18px 0}
 label{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
@@ -84,7 +80,7 @@ main.wrap{padding-block:16px 40px}
 .krav{margin:0 0 8px;font-weight:600;font-size:15px}
 .scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th,td{padding:9px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left;white-space:normal;min-width:200px}
 th{font-size:12px;color:var(--muted);font-weight:600;background:var(--panel);position:sticky;top:0}
 th button{all:unset;cursor:pointer;padding:4px 0}
@@ -107,7 +103,7 @@ details .note{margin:0 0 12px}
   .top{padding-block:14px 12px;gap:0}
   h1{font-size:29px}
   .sub{font-size:14px;margin-top:2px;line-height:1.4}
-  .big,.kunpc,thead{display:none}
+  .kunpc,thead{display:none}
   .grid{padding:14px 0 12px}
   #basis{grid-template-columns:1fr 1fr;gap:10px}
   #basis .wide{grid-column:auto}
@@ -149,6 +145,61 @@ details .note{margin:0 0 12px}
 .more{display:flex;justify-content:center;margin:16px 0}
 .note{color:var(--muted);font-size:13px;margin-top:20px}
 .err{background:#b92525;color:#fff;padding:14px 16px;border-radius:var(--r);margin-bottom:12px}
+.faner{background:var(--head);color:#b6c1dc;border-top:1px solid #ffffff1c}
+.faner .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.faner a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 14px;text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+.faner a[aria-current]{color:#fff;border-color:var(--mint)}
+.faner a:focus-visible{outline:3px solid var(--mint);outline-offset:-3px}
+#forside h2{font-size:clamp(28px,5vw,44px);letter-spacing:-.02em}
+#forside h3{font-size:22px;margin:36px 0 4px;font-family:"Inter Tight",Inter,sans-serif}
+.intro{color:var(--muted);margin:8px 0 16px;max-width:60ch}
+.valg{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px}
+.valg select{background:var(--panel)}
+.piller{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.piller button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
+.piller button[aria-pressed=true]{background:light-dark(#2450e0,#3f66f0);border-color:transparent;color:#fff}
+.to{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}
+.kortboks,.topboks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--skygge)}
+#kort{width:100%;display:block;max-height:460px}
+#kort path{fill:light-dark(#cdd9f3,#2a3860);stroke:var(--panel);stroke-width:.7;cursor:pointer}
+#kort path.valgt{fill:light-dark(#2450e0,#5fe0bd)}
+@media(hover:hover){#kort path:hover{fill:light-dark(#7f9bee,#4a72ff)}#kort path.valgt:hover{fill:light-dark(#1d43c4,#7ff0d0)}}
+.topboks h3{margin:0!important}
+.top10{list-style:none;margin:10px 0 0;padding:0}
+.top10 li{position:relative;display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;min-height:56px;padding:8px 0;border-top:1px solid var(--line)}
+.top10 .nr{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--felt);font-weight:700}
+.top10 li:nth-child(1) .nr{background:#f3c64b;color:#3b2c00}.top10 li:nth-child(2) .nr{background:#cfd6e2;color:#252c3a}.top10 li:nth-child(3) .nr{background:#dd9f6c;color:#3a1d05}
+.top10 a{font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.top10 a::after,.raket a::after{content:"";position:absolute;inset:0}
+.top10 small{display:block;color:var(--muted);font-size:13px}
+.top10 .v{font-weight:700;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.top10 .s{display:block;height:5px;border-radius:9px;margin-top:5px;background:light-dark(#2450e0,#5fe0bd);min-width:4px}
+.raketter{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;margin-top:12px}
+.raket{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--skygge)}
+.raket small{color:var(--muted);font-size:13px;display:block}
+.raket b{display:block;font:700 26px/1.15 "Inter Tight",sans-serif;color:var(--up);margin:6px 0}
+.raket a{font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.find{display:flex;gap:10px;max-width:640px;margin-top:12px}
+.find input{flex:1;background:var(--panel)}
+.baand{background:var(--head);color:#fff;border-radius:var(--r);padding:22px;margin-top:36px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.baand p{margin:4px 0 0;color:#b6c1dc;max-width:60ch}.baand strong{font-size:20px}
+.baand a{background:var(--mint);color:#0c2a22;font-weight:700;text-decoration:none;border-radius:10px;min-height:46px;display:inline-flex;align-items:center;padding:0 18px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0}
+.plan div{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.plan p{margin:4px 0 0;color:var(--muted)}
+@media(max-width:700px){
+  .faner .wrap{padding-inline:4px}.faner a{padding:0 12px}
+  .to{grid-template-columns:minmax(0,1fr);gap:14px}
+  .kortboks{order:-1;padding:12px}
+  #tDele{flex-wrap:nowrap;gap:6px;margin-bottom:6px}#tDele button{padding:0 10px;font-size:14px;flex:auto;white-space:nowrap}
+  #tMaal{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}#tMaal button{flex:none}
+  #kort{max-height:270px}
+  .valg{gap:10px}.valg select{padding-inline:8px}
+  .topboks h3{font-size:20px;line-height:1.25}
+  .raketter{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:230px;overflow-x:auto;margin-inline:-16px;padding:2px 16px 8px;scrollbar-width:none}
+  .baand a{width:100%;justify-content:center}
+}
+@media(max-width:350px){#tDele{flex-wrap:wrap}}
 footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -158,14 +209,73 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <div class="wrap top">
     <div>
       <h1><a class="logo" href="#" id="logo" aria-label="DealRadar, gå til forsiden"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24 24 5A19 19 0 0 1 43 24Z" fill="#5fe0bd" fill-opacity=".28"/><g fill="none" stroke="#5fe0bd" stroke-width="3" stroke-linecap="round"><path d="M31.3 6.5A19 19 0 1 0 41.5 16.7"/><path d="M24 14.5A9.5 9.5 0 1 0 33.5 24" stroke-opacity=".6"/><path d="M24 24 35 13"/></g><circle cx="24" cy="24" r="3" fill="#5fe0bd"/><circle cx="37" cy="11" r="4.5" fill="#fff"/></svg><span class="ord">Deal<b>Radar</b></span></a></h1>
-      <p class="sub">Alle aktive danske selskaber med nyeste regnskab, opdateret hver nat.</p>
-    </div>
-    <div class="big" aria-live="polite">
-      <div><b id="kAntal">–</b><small>selskaber matcher</small></div>
-      <div><b id="kMedian">–</b><small>median vækst i bruttofortjeneste</small></div>
+      <p class="sub">Danske virksomheder og deres regnskaber. Opdateret hver nat.</p>
     </div>
   </div>
+  <nav class="faner" aria-label="Faner"><div class="wrap">
+    <a href="#" data-side="forside">Toplister</a>
+    <a href="#soeg" data-side="soeg">Find virksomhed</a>
+    <a href="#raadgiver" data-side="raadgiver">For rådgivere</a>
+  </div></nav>
 </header>
+
+<main class="wrap" id="forside" hidden>
+  <h2>Hvem er størst i dit område?</h2>
+  <p class="intro">Vælg din branche og dit område. Så ser du top 10.</p>
+  <div class="valg">
+    <label>Branche<select id="tBranche"></select></label>
+    <label>Område<select id="tSted"></select></label>
+  </div>
+  <div class="piller" id="tMaal" role="group" aria-label="Mål på">
+    <button type="button" data-m="res">Årets resultat</button>
+    <button type="button" data-m="ek">Egenkapital</button>
+    <button type="button" data-m="vr">Vækst i resultat</button>
+    <button type="button" data-m="sol">Soliditetsgrad</button>
+  </div>
+  <div class="to">
+    <div class="topboks">
+      <h3 id="tTitel"></h3>
+      <small class="note" id="tAntal" aria-live="polite"></small>
+      <ol class="top10" id="tListe"></ol>
+      <div class="knapper"><button class="ghost" type="button" id="tDel">Del listen</button></div>
+    </div>
+    <div class="kortboks">
+      <div class="piller" id="tDele" role="group" aria-label="Landsdele" style="margin-top:0">
+        <button type="button" data-o="dk">Hele Danmark</button><button type="button" data-o="jylland">Jylland</button><button type="button" data-o="fyn">Fyn</button><button type="button" data-o="sjaelland">Sjælland</button>
+      </div>
+      <svg id="kort" viewBox="0 0 336 386" role="img" aria-label="Kort over Danmark. Tryk på en kommune, eller brug listen Område."></svg>
+      <p class="note" style="margin:8px 0 0">Tryk på din kommune på kortet.</p>
+    </div>
+  </div>
+  <section id="raketter" hidden>
+    <h3>Årets raketter</h3>
+    <p class="intro" style="margin-bottom:0">Størst vækst i resultat i hver region, blandt virksomheder med mindst 2 mio. kr. i overskud.</p>
+    <div class="raketter" id="rListe"></div>
+  </section>
+  <h3>Find din egen virksomhed</h3>
+  <form class="find" id="find" style="background:none;border:0"><input id="findq" type="search" aria-label="Navn eller CVR" placeholder="Navn eller CVR"><button class="btn" type="submit">Søg</button></form>
+  <div class="baand"><div><strong>Er du rådgiver?</strong><p>Vi bygger et værktøj, hvor du kan finde nye kunder og holde styr på opkald og møder.</p></div><a href="#raadgiver">Se planen</a></div>
+  <details><summary>Sådan laver vi listerne</summary>
+    <p class="note">Listerne bygger på hver virksomheds nyeste regnskab hos Erhvervsstyrelsen. Kun virksomheder med mindst 1 ansat er med. Holdingselskaber er ikke med. Under "Alle brancher" er banker, finansselskaber og ejendomsselskaber heller ikke med.</p>
+    <p class="note"><b>Vækst i resultat</b> kræver mindst 250.000 kr. i overskud året før. En stor vækst kan skyldes en enkelt begivenhed, fx et salg.</p>
+    <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle værdier. Den kræver mindst 3 ansatte og en balance på mindst 5 mio. kr.</p>
+    <p class="note">Virksomheden er placeret dér, hvor den har adresse i CVR. Regnskaber i anden valuta, eller med tal der ser forkerte ud, er ikke med. Listerne er ikke en kreditvurdering.</p>
+    <p class="note">Kort: Danmarks Administrative Geografiske Inddeling, forenklet.</p>
+  </details>
+</main>
+
+<main class="wrap" id="raadgiver" hidden>
+  <h2 style="font-size:clamp(28px,5vw,44px)">Find kunden. Ring op. Book mødet.</h2>
+  <p class="intro">DealRadar for rådgivere er under udvikling. Det her er planen.</p>
+  <div class="plan">
+    <div><b>Find de rigtige kunder</b><p>Vælg på branche, område, balance, soliditet og resultat.</p></div>
+    <div><b>Gem og skriv noter</b><p>Saml alt om en mulig kunde ét sted.</p></div>
+    <div><b>Følg op</b><p>Se, hvem du har ringet til, hvem der har booket møde, og hvem der er blevet kunde.</p></div>
+    <div><b>Konkurrér på holdet</b><p>Se, hvem der booker flest møder. På en enkelt dag eller over hele året.</p></div>
+  </div>
+  <p class="intro">Indtil da kan du søge gratis blandt alle danske selskaber.</p>
+  <p><a class="btn" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:10px;text-decoration:none">Find virksomhed</a></p>
+</main>
 
 <form id="f" autocomplete="off">
   <div class="wrap">
@@ -210,7 +320,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 <main class="wrap" id="oversigt">
   <div id="fejl"></div>
   <p class="krav" id="krav"></p>
-  <div class="status"><span id="info">Henter…</span><span class="kunpc" id="sortinfo"></span><button class="ghost" type="button" id="csv">Hent CSV</button></div>
+  <div class="status"><span><span id="info">Henter…</span> <span id="kMedian"></span></span><span class="kunpc" id="sortinfo"></span><button class="ghost" type="button" id="csv">Hent CSV</button></div>
   <label class="sorter">Sortér
     <select id="sorter">
       <option value="resultat.desc">Største årsresultat</option>
@@ -241,7 +351,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 {
 const COLS = [
   ["navn","Selskab"],["branche","Branche og sted"],["resultat","Årets resultat"],["egenkapital","Egenkapital"],["vaekst","Vækst"],
-  ["brutto","Bruttofortj."],["brutto_forrige","Året før"],["ansatte","Ansatte"],["omsaetning","Omsætning"],
+  ["brutto","Bruttofortj."],["ansatte","Ansatte"],["omsaetning","Omsætning"],
   ["periode_slut","Periode slut"]
 ];
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte";
@@ -286,7 +396,8 @@ async function hentListe(kilde, felter){
   }
   return alt.length ? alt : null;
 }
-const listerKlar = Promise.all([
+let _lister;
+const listerKlar = () => _lister ??= Promise.all([
   hentListe("radar_brancher","branchekode,branche").then(x => brancher = x),
   hentListe("radar_steder","kommune,postnr,bynavn").then(x => steder = x)
 ]).catch(() => {});
@@ -378,7 +489,7 @@ async function load(reset){
   $("sortinfo").textContent = fri ? "Klik på en kolonne for at sortere" : "Søg først, så kan du sortere på alle kolonner";
   $("sorthjaelp").hidden = fri;
   try{
-    if (f.branche || f.sted) await listerKlar;
+    if (f.branche || f.sted) await listerKlar();
     if (min !== ctrl) return;   // en nyere søgning er startet
     const p = buildQuery(f);
     p.set("limit", PAGE); p.set("offset", offset);
@@ -392,7 +503,7 @@ async function load(reset){
   }catch(e){
     if (e.name === "AbortError") return;
     if (min !== ctrl) return;
-    if (reset){ total = 0; sidste = true; render(); $("kAntal").textContent = "–"; $("kMedian").textContent = "–"; }
+    if (reset){ total = 0; sidste = true; render(); $("kMedian").textContent = ""; }
     showErr(/timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : "Kunne ikke hente data: " + e.message);
     $("info").textContent = "";
   }
@@ -419,8 +530,8 @@ async function taelOp(f, min){   // listen vises først, antallet kommer lidt ef
 }
 
 async function median(f, min){
-  $("kMedian").textContent = "–";
-  if (!rows.length) return;
+  $("kMedian").textContent = "";
+  if (!rows.length || !kanSortere(f)) return;   // siger kun noget, når man har søgt
   const p = buildQuery(f);
   p.set("select","vaekst"); p.append("vaekst","not.is.null");
   p.set("order","vaekst.desc.nullslast");
@@ -429,7 +540,7 @@ async function median(f, min){
     if (!n) return;
     p.set("offset", Math.floor(n/2)); p.set("limit", 1);
     const m = await (await igen(() => api(p))).json();
-    if (min === ctrl && m[0]) $("kMedian").textContent = (m[0].vaekst > 0 ? "+" : "") + fmt(m[0].vaekst) + " %";
+    if (min === ctrl && m[0]) $("kMedian").textContent = `· Typisk vækst: ${m[0].vaekst > 0 ? "+" : ""}${fmt(m[0].vaekst)} %`;
   }catch{}
 }
 
@@ -448,7 +559,6 @@ const valMaerke = r => val(r) ? `<span class="rb tt" title="Beløbene er ikke i 
 
 function render(){
   head();
-  $("kAntal").textContent = total === null ? "…" : fmt(total);
   $("info").textContent = rows.length ? `Viser ${fmt(rows.length)}` + (total === null ? "" : ` af ${fmt(total)}`) : "Ingen selskaber matcher filtrene.";
   $("rows").innerHTML = rows.map(r => {
     const v = r.vaekst;
@@ -464,7 +574,7 @@ function render(){
       <td>${navn} ${rb}${tt}${kortHtml}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}</span></td>
       <td class="sted">${esc(r.branche)}<span class="meta">${esc(sted)}${r.ansatte == null ? "" : `<span class="kunmobil">${sted ? " · " : ""}${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}</span>`}</span></td>
       <td class="n">${res}</td><td class="n">${bel(r.egenkapital)}</td><td class="n">${vt}</td>
-      <td class="n">${bel(r.brutto)}</td><td class="n">${bel(r.brutto_forrige)}</td><td class="n">${fmt(r.ansatte)}</td>
+      <td class="n">${bel(r.brutto)}</td><td class="n">${fmt(r.ansatte)}</td>
       <td class="n">${bel(r.omsaetning)}</td><td class="n">${esc(dato(r.periode_slut))}</td></tr>`;
   }).join("");
   $("flere").hidden = sidste;
@@ -475,7 +585,7 @@ function showErr(t){ $("fejl").innerHTML = t ? `<div class="err" role="alert">${
 async function csv(){
   const b = $("csv"); b.disabled = true; b.textContent = "Henter…";
   try{
-    await listerKlar;
+    await listerKlar();
     const all = [], f = {...readForm(), skjul:true};   // reklamebeskyttede må aldrig med i filen
     for (let off = 0; off < 10000; off += 1000){
       const p = buildQuery(f); p.set("limit",1000); p.set("offset",off);
@@ -513,7 +623,7 @@ const lignLi = r => `<li><span><a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "
 
 async function visFirma(cvr){
   const F = $("firma"), her = () => location.hash === "#" + cvr;
-  const top = '<a class="tilbage" href="#">← Tilbage til listen</a>';
+  const top = `<a class="tilbage" href="${esc(fra)}">← Tilbage</a>`;
   F.innerHTML = top + "<p>Henter…</p>";
   let r, link, g = {}, likv;
   try{
@@ -632,16 +742,80 @@ async function lignende(r, her){   // samme branche og kommune, tættest på i s
   }catch{}
 }
 
-let listeHentet = false, listeTop = 0;
-function vis(){   // skifter mellem listen og et selskab, så tilbage-knappen virker
-  const cvr = /^#\d{8}$/.test(location.hash) ? location.hash.slice(1) : null;
-  $("firma").hidden = !cvr; $("oversigt").hidden = $("f").hidden = !!cvr;
-  document.querySelector(".big").hidden = !!cvr;
+let listeHentet = false, listeTop = 0, topTop = 0, fra = "#";
+function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen virker
+  const h = decodeURIComponent(location.hash), cvr = /^#\d{8}$/.test(h) ? h.slice(1) : null;
+  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : h === "#raadgiver" ? "raadgiver" : "forside";
+  $("firma").hidden = !cvr; $("oversigt").hidden = $("f").hidden = side !== "soeg";
+  $("forside").hidden = side !== "forside"; $("raadgiver").hidden = side !== "raadgiver";
+  for (const a of document.querySelectorAll(".faner a")) if (a.dataset.side === side) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   if (cvr){ visFirma(cvr); scrollTo(0, 0); return; }
+  fra = location.hash || "#";
   document.title = TITEL;
-  if (!listeHentet || $("gemte").checked){ listeHentet = true; load(true); }
-  scrollTo(0, listeTop);
+  if (side === "soeg"){
+    listerKlar();
+    if (!listeHentet || $("gemte").checked){ listeHentet = true; load(true); }
+    scrollTo(0, listeTop);
+  } else if (side === "forside"){ laesTop(h); visTop().then(() => { if (topTop){ scrollTo(0, topTop); topTop = 0; } }); scrollTo(0, 0); }
+  else scrollTo(0, 0);
 }
+
+/* ---------- Toplister på forsiden ---------- */
+const TOP_URL = `${SUPABASE_URL}/storage/v1/object/public/toplister/`;
+const MAAL = {res:"Største årsresultat", ek:"Største egenkapital", vr:"Højeste vækst i resultat", sol:"Højeste soliditetsgrad"};
+const OMR = {dk:"Hele Danmark", jylland:"Jylland", fyn:"Fyn", sjaelland:"Sjælland", "r-hovedstaden":"Region Hovedstaden", "r-midtjylland":"Region Midtjylland", "r-nordjylland":"Region Nordjylland", "r-sjaelland":"Region Sjælland", "r-syddanmark":"Region Syddanmark"};
+const valg = {b:"alle", o:"dk", m:"res"};
+const topFil = {};
+const hentTop = n => topFil[n] ??= fetch(TOP_URL + n + ".json").then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete topFil[n]; throw e; });
+const maalTekst = (m, v) => m === "sol" ? v.toLocaleString("da-DK") + " %" : m === "vr" ? (v >= 1000 ? `${fmt(Math.round(v / 100 + 1))} gange så stort` : `+${fmt(v)} %`) : kr(v);
+const topHash = () => valg.b === "alle" && valg.o === "dk" && valg.m === "res" ? "#" : `#top/${valg.b}/${valg.o}/${valg.m}`;
+let kommuner = null;
+const topKlar = Promise.all([hentTop("brancher"), fetch("kort.json").then(r => r.json())]).then(([b, k]) => {
+  kommuner = k; for (const x of k) OMR[x[0]] = x[1] + (/^(Nordfyns|Vesthimmerlands)$/.test(x[1]) ? " Kommune" : "");
+  $("tBranche").innerHTML = b.map(x => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join("");
+  const op = a => a.map(o => `<option value="${esc(o)}">${esc(OMR[o])}</option>`).join("");
+  $("tSted").innerHTML = op(["dk"]) + `<optgroup label="Landsdele">${op(["jylland","fyn","sjaelland"])}</optgroup><optgroup label="Regioner">${op(Object.keys(OMR).filter(o => o.startsWith("r-")))}</optgroup><optgroup label="Kommuner">${k.map(x => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join("")}</optgroup>`;
+  $("kort").innerHTML = k.map(x => `<path d="${x[4]}" data-o="${esc(x[0])}"><title>${esc(x[1])}</title></path>`).join("");
+});
+topKlar.catch(() => {});
+function laesTop(h){
+  const [, b, o, m] = h.split("/");
+  Object.assign(valg, h.startsWith("#top/") ? {b: b || "alle", o: o || "dk", m: MAAL[m] ? m : "res"} : {b:"alle", o:"dk", m:"res"});
+}
+async function visTop(){
+  try{
+    await topKlar;
+    if (!OMR[valg.o]) valg.o = "dk";
+    $("tBranche").value = valg.b; if (!$("tBranche").value) $("tBranche").value = valg.b = "alle";
+    $("tSted").value = valg.o;
+    for (const x of document.querySelectorAll("#tMaal button")) x.setAttribute("aria-pressed", x.dataset.m === valg.m);
+    for (const x of document.querySelectorAll("#tDele button")) x.setAttribute("aria-pressed", x.dataset.o === valg.o);
+    document.querySelectorAll("#kort path").forEach((p, i) => { const k = kommuner[i]; p.classList.toggle("valgt", valg.o === "dk" || [k[0], k[2], k[3]].includes(valg.o)); });
+    const b = $("tBranche").selectedOptions[0].text, nu = {...valg}, d = await hentTop(valg.b);
+    if (nu.b !== valg.b || nu.o !== valg.o || nu.m !== valg.m) return;
+    const l = d.o[valg.o]?.[valg.m];
+    $("tTitel").textContent = `${b} i ${valg.o === "dk" ? "hele Danmark" : OMR[valg.o]}`.replace("i Fyn", "på Fyn").replace("i Sjælland", "på Sjælland").replace(/i (Bornholm|Læsø|Samsø|Fanø|Ærø|Morsø|Langeland|Lolland|Stevns)$/, "på $1");
+    $("tAntal").textContent = l ? `${MAAL[valg.m]}. ${l.n > 10 ? "Top 10 af " : ""}${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"}` : "";
+    const max = l?.t[0]?.[1] || 1;
+    $("tListe").innerHTML = l ? l.t.map(([i, v], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span><a href="#${c[0]}">${esc(c[1])}</a><small>${esc(c[2])}${c[3] ? " · Reklamebeskyttet" : ""}</small><span class="s" style="width:${Math.max(2, 100 * v / max)}%"></span></span><span class="v">${esc(maalTekst(valg.m, v))}</span></li>`; }).join("")
+      : "<li style='display:block'>Ingen virksomheder opfylder kravene her. Prøv et større område.</li>";
+    const r = (await hentTop("alle")).raketter || [];
+    $("raketter").hidden = !r.length;
+    $("rListe").innerHTML = r.map(x => `<div class="raket"><small>${esc(OMR[x[0]])}</small><b>${esc(maalTekst("vr", x[4]))}</b><a href="#${x[1]}">${esc(x[2])}</a><small>${esc(x[3])}${x[6] ? " · Reklamebeskyttet" : ""}<br>Resultat nu: ${esc(kr(x[5]))}</small></div>`).join("");
+  }catch{ $("tTitel").textContent = "Listerne kunne ikke hentes. Prøv igen om lidt."; $("tListe").innerHTML = ""; }
+}
+function vaelg(o){ Object.assign(valg, o); history.replaceState(null, "", topHash() === "#" ? location.pathname : topHash()); fra = topHash(); visTop(); }
+$("tBranche").onchange = e => vaelg({b:e.target.value});
+$("tSted").onchange = e => vaelg({o:e.target.value});
+$("tMaal").onclick = e => { const m = e.target.dataset.m; if (m) vaelg({m}); };
+$("tDele").onclick = $("kort").onclick = e => { const o = e.target.dataset.o; if (o) vaelg({o}); };
+$("forside").addEventListener("click", e => { if (e.target.closest(".top10 a,.raket a")) topTop = scrollY; });
+$("tDel").onclick = async () => {
+  const url = location.href.split("#")[0] + (topHash() === "#" ? "" : topHash());
+  try{ if (navigator.share) await navigator.share({title:$("tTitel").textContent, url}); else { await navigator.clipboard.writeText(url); $("tDel").textContent = "Link kopieret"; } }catch{}
+};
+$("find").addEventListener("submit", e => { e.preventDefault(); const q = $("findq").value.trim(); if (!q) return; writeForm({q}); listeHentet = false; listeTop = 0; location.hash = "#soeg"; });
+
 const TITEL = document.title;
 addEventListener("hashchange", vis);
 $("rows").addEventListener("click", e => { if (e.target.closest("a")) listeTop = scrollY; });
@@ -651,7 +825,7 @@ $("f").addEventListener("submit", e => { e.preventDefault(); load(true); tilList
 $("nulstil").addEventListener("click", () => { writeForm({}); sort = {col:"resultat",dir:"desc"}; load(true); });
 $("logo").addEventListener("click", e => {   // forsiden: ingen krav, øverst på siden
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-  e.preventDefault(); writeForm({}); sort = {col:"resultat",dir:"desc"}; visMere(false); listeTop = 0; listeHentet = false;
+  e.preventDefault(); writeForm({}); sort = {col:"resultat",dir:"desc"}; visMere(false); listeTop = topTop = 0; listeHentet = false;
   if (location.hash.length > 1) location.hash = ""; else vis();
 });
 const EKSTRA = FIELDS.filter(id => $("ekstra").contains($(id)));
