@@ -107,6 +107,20 @@ form.gs{position:static;background:none;border:0;box-shadow:none;display:flex;ga
 .paaliste:disabled{color:var(--muted);cursor:default}
 #logindSvar.sendt{padding:14px 16px;border-radius:10px;font-weight:600;color:var(--up);background:light-dark(#e2f5ec,#173a2e)}
 .kf ul{margin:12px 0;padding-left:20px;display:grid;gap:8px;font-size:17px;line-height:1.5}
+.felter{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 0}
+.felter button{font:inherit;font-size:14px;line-height:1.3;color:inherit;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer}
+.felter b{display:block;font-size:26px}
+.felter .haster{border:2px solid light-dark(#2450e0,#5fe0bd)}
+.ark ul{padding-left:20px;margin:8px 0 14px}.ark li{margin:4px 0}
+@media print{
+  :root{color-scheme:light}
+  body{background:#fff}
+  body>header,footer,.faner,.tilbage,.knapper,#mit button,#mit label,#mit .note,#mit .logknap,#mit .svar,#lign,details,#mit .logind>p:not(.ark p){display:none!important}
+  .tal,.kf,.boks,.ark,.note1{break-inside:avoid}
+  #firma{padding:0}
+  .tal{grid-template-columns:repeat(4,1fr)!important;gap:8px}.tal div{padding:8px 10px}.tal b{font-size:16px!important}
+  h3{margin-top:18px}
+}
 .rb.ro{color:var(--muted);background:light-dark(#e9edf5,#2a3350)}
 .rb{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:99px;color:var(--red);background:light-dark(#fdecec,#43222b);font-size:12px;font-weight:600;white-space:nowrap;vertical-align:middle}
 th:nth-child(2){text-align:left}
@@ -318,6 +332,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
     <h2 style="font-size:clamp(28px,5vw,44px)">Mine virksomheder</h2>
     <p class="intro" id="mineInfo"></p>
     <div id="mineSoeg" hidden><h3>Mine søgninger</h3><ul class="minliste soegliste" id="soegListe"></ul><h3>Gemte virksomheder</h3></div>
+    <div id="mineTal" hidden></div>
     <div class="logknap" id="mineFilter" role="group" aria-label="Vis" hidden></div>
     <ul class="minliste" id="mineListe"></ul>
     <p><a class="btn" id="findflere" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:10px;text-decoration:none">Find virksomheder</a></p>
@@ -785,6 +800,7 @@ async function visFirma(cvr){
       else { await navigator.clipboard.writeText(location.href); $("del").textContent = "Link kopieret"; }
     }catch{}
   };
+  r.ark = {g, soli, likv};
   mit(r, her);
   ejere(r, her);
   if (r.branchekode){ branchen(r, her); lignende(r, her); }
@@ -933,7 +949,8 @@ async function fraMail(){   // brugeren kommer fra linket i mailen
   }catch{ $("logindSvar").textContent = kode ? "Linket virker ikke længere. Få et nyt." : "Åbn linket i den samme browser, som du bad om det i. Eller få et nyt her."; }
 }
 let mine = [], mineVis = "alle";
-const MINE = {alle:["Alle", () => true], nu:["Følg op nu", x => x.opfoelg && x.opfoelg <= iDag()], uden:["Ikke kontaktet", x => !x.status], moede:["Møde booket", x => x.status === "moede"], kunde:["Kunder", x => x.status === "kunde"]};
+const omDage = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("sv-SE"); };
+const MINE = {alle:["Alle", () => true], nu:["Følg op nu", x => x.opfoelg && x.opfoelg <= iDag()], uge:["Næste 7 dage", x => x.opfoelg > iDag() && x.opfoelg <= omDage(7)], nyt:["Nyt regnskab", x => x.nyt], uden:["Ikke kontaktet", x => !x.status], moede:["Møde booket", x => x.status === "moede"], kunde:["Kunder", x => x.status === "kunde"]};
 async function visMine(){
   visLogin();
   if (!login()){ $("mineSoeg").hidden = true; return; }
@@ -944,7 +961,10 @@ async function visMine(){
     const navne = {};
     for (let i = 0; i < k.length; i += 100)
       for (const x of await hent({select:"cvr_nummer,navn,branche,postnr,bynavn,reklamebeskyttet", cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`})) navne[x.cvr_nummer] = x;
-    mine = k.map(x => ({...x, r:navne[x.cvr], status:x.kunde_noter.find(n => n.type)?.type, note:x.kunde_noter.find(n => n.tekst)}))
+    const nye = {};   // regnskaber, der er kommet inden for 30 dage
+    for (let i = 0; i < k.length; i += 100)
+      for (const x of await hent({select:"cvr_nummer,offentliggjort", offentliggjort:"gte." + omDage(-30), cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`}, "radar").catch(() => [])) nye[x.cvr_nummer] = x.offentliggjort;
+    mine = k.map(x => ({...x, r:navne[x.cvr], nyt:nye[x.cvr], status:x.kunde_noter.find(n => n.type)?.type, note:x.kunde_noter.find(n => n.tekst)}))
       .sort((a, b) => (a.opfoelg || "9999").localeCompare(b.opfoelg || "9999"));   // dem, der skal følges op på, først
     tegnMine();
   }catch{ if (login()) $("mineInfo").textContent = "Listen kunne ikke hentes. Prøv igen om lidt."; }
@@ -952,14 +972,19 @@ async function visMine(){
 function tegnMine(){
   const vis = mine.filter(MINE[mineVis][1]);
   $("mineInfo").textContent = mine.length ? `${fmt(mine.length)} virksomhed${mine.length === 1 ? "" : "er"}. Kun du kan se listen og dine noter.` : "Listen er tom. Find en virksomhed, og tryk på \"Gem på min liste\".";
-  $("mineFilter").hidden = !mine.length;
-  $("mineFilter").innerHTML = Object.entries(MINE).map(([k, [t, f]]) => `<button type="button" data-v="${k}" aria-pressed="${k === mineVis}">${t} (${mine.filter(f).length})</button>`).join("");
+  $("mineFilter").hidden = $("mineTal").hidden = !mine.length;
+  const siden = omDage(-30), log = mine.flatMap(x => x.kunde_noter.filter(n => n.type && n.oprettet >= siden));
+  const stk = (typer, en, flere) => { const n = log.filter(x => typer.includes(x.type)).length; return `${n} ${n === 1 ? en : flere}`; };
+  const felt = (v, t) => { const n = mine.filter(MINE[v][1]).length; return `<button type="button" data-v="${v}"${v === "nu" && n ? ' class="haster"' : ""}><b>${n}</b>${t}</button>`; };
+  $("mineTal").innerHTML = `<div class="felter">${felt("nu", "skal følges op nu")}${felt("uge", "de næste 7 dage")}${felt("nyt", "har nyt regnskab")}</div>
+    <p class="note">Dine sidste 30 dage: ${stk(["talt", "forsoegt"], "kontakt", "kontakter")}, ${stk(["moede"], "møde booket", "møder booket")} og ${stk(["kunde"], "ny kunde", "nye kunder")}.</p>`;
+  $("mineFilter").innerHTML = Object.entries(MINE).filter(([k]) => !["nu", "uge", "nyt"].includes(k) || k === mineVis).map(([k, [t, f]]) => `<button type="button" data-v="${k}" aria-pressed="${k === mineVis}">${t} (${mine.filter(f).length})</button>`).join("");
   $("mineListe").innerHTML = vis.length || !mine.length ? vis.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a> ${x.r?.reklamebeskyttet ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}
       <span class="meta">${x.r ? esc([x.r.branche, [x.r.postnr, x.r.bynavn].filter(Boolean).join(" ")].filter(Boolean).join(" · ")) : "Ikke længere aktiv i CVR"}${x.aarsag ? "<br>" + esc(AARSAG[x.aarsag]) : ""}</span>
-      ${x.status || x.opfoelg ? `<p>${logMaerke(x.status)} ${opfMaerke(x.opfoelg)}</p>` : ""}
+      ${x.status || x.opfoelg || x.nyt ? `<p>${logMaerke(x.status)} ${opfMaerke(x.opfoelg)} ${x.nyt ? `<span class="maerke">Nyt regnskab ${esc(dato(x.nyt))}</span>` : ""}</p>` : ""}
       ${x.note ? `<p>${esc(x.note.tekst.length > 140 ? x.note.tekst.slice(0, 140) + "…" : x.note.tekst)}</p>` : ""}</li>`).join("") : "<li>Ingen virksomheder her lige nu.</li>";
 }
-$("mineFilter").onclick = e => { const v = e.target.dataset.v; if (v){ mineVis = v; tegnMine(); } };
+$("mineFilter").onclick = $("mineTal").onclick = e => { const v = e.target.closest("[data-v]")?.dataset.v; if (v){ mineVis = v; tegnMine(); } };
 // Reklamebeskyttede bliver gemt til overblik. Grunden kan skiftes bagefter på selskabets side.
 const gemPaaListe = r => min("kunder", "POST", {cvr:Number(r.cvr_nummer), aarsag:r.reklamebeskyttet ? "overblik" : null});
 const listeKnap = r => { const paa = paaListe.has(r.cvr_nummer); return `<button class="paaliste" type="button" data-gem="${esc(r.cvr_nummer)}" ${paa ? "disabled" : ""}>${paa ? "★ På din liste" : "☆ Gem på min liste"}</button>`; };
@@ -967,6 +992,19 @@ async function hentPaaListe(){   // så søgningen kan vise, hvad der allerede e
   if (!login()){ if (paaListe){ paaListe = null; render(); } return; }
   try { paaListe = new Set((await min("kunder?select=cvr&limit=1000")).map(x => x.cvr)); } catch { paaListe = null; }
   if (rows.length) render();
+}
+// Spørgsmål til mødet ud fra tallene. Åbne spørgsmål, ingen vurdering af virksomheden.
+function spoergsmaal(r){
+  const {g, soli, likv} = r.ark, u = [], nu = r.resultat, f = g.resultat_forrige;
+  if (!r.tjek_tal && !val(r)){
+    if (nu < 0) u.push("Året gav underskud. Hvad var årsagen, og hvad er planen?");
+    else if (f > 0 && nu < .9 * f) u.push("Resultatet er lavere end året før. Hvad har ændret sig?");
+    else if (f > 0 && nu > 1.25 * f) u.push("Resultatet er vokset meget. Hvad ligger bag, og kan det fortsætte?");
+    if (soli != null && soli < 20) u.push(`Soliditetsgraden er ${fmt(Math.round(soli))} %. Hvad er jeres mål for egenkapitalen?`);
+    if (likv != null && likv < 100) u.push("Den kortfristede gæld er større end omsætningsaktiverne. Er der perioder, hvor pengene er stramme?");
+    if (g.ansatte_forrige > 0 && g.ansatte > 1.2 * g.ansatte_forrige) u.push("I er blevet flere ansatte. Hvordan går det med at følge med?");
+  }
+  return [...u, "Hvad er det vigtigste, I vil nå de næste 12 måneder?", "Hvilke investeringer overvejer I?", "Hvad fylder mest for jer lige nu?"];
 }
 async function mit(r, her){   // boksen med noter på selskabets side
   if (!login()) return;
@@ -996,7 +1034,9 @@ async function mit(r, her){   // boksen med noter på selskabets side
     <button class="btn" type="button" id="gemnote">Gem</button><p class="svar" role="status"></p>
     <label style="margin:6px 0 14px;max-width:260px">Følg op den<input id="opf" type="date" value="${esc(k.opfoelg || "")}"></label>
     ${k.kunde_noter.map(n => `<div class="note1"><small>${esc(new Date(n.oprettet).toLocaleString("da-DK", {dateStyle:"medium", timeStyle:"short"}))}</small>${logMaerke(n.type)}${n.type && n.tekst ? "\n" : ""}${esc(n.tekst || "")}<br><button class="link" type="button" data-slet="${n.id}">Slet</button></div>`).join("")}
+    ${k.aarsag === "overblik" ? "" : `<div class="ark"><p style="margin:16px 0 0"><b>Forslag til spørgsmål på mødet</b></p><ul>${spoergsmaal(r).map(x => `<li>${esc(x)}</li>`).join("")}</ul><button class="ghost" type="button" id="print">Print mødeark</button></div>`}
     <button class="link" type="button" id="af">Fjern fra min liste</button></div>`;
+  if ($("print")) $("print").onclick = () => print();
   let type = null;
   if ($("type")) $("type").onclick = e => { const t = e.target.dataset.t; if (!t) return; type = type === t ? null : t; for (const b of $("type").children) b.setAttribute("aria-pressed", b.dataset.t === type); };
   if ($("grund")) $("grund").onchange = async e => { try { await min("kunder?id=eq." + k.id, "PATCH", {aarsag:e.target.value}); if (her()) mit(r, her); } catch { fejl("Det blev ikke gemt. Prøv igen."); } };
