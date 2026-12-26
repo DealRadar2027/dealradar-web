@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23111a36%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cpath%20d%3D%22M24%2024%2024%205A19%2019%200%200%201%2043%2024Z%22%20fill%3D%22%235fe0bd%22%20fill-opacity%3D%22.28%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%235fe0bd%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M31.3%206.5A19%2019%200%201%200%2041.5%2016.7%22/%3E%3Cpath%20d%3D%22M24%2014.5A9.5%209.5%200%201%200%2033.5%2024%22%20stroke-opacity%3D%22.6%22/%3E%3Cpath%20d%3D%22M24%2024%2035%2013%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%235fe0bd%22/%3E%3Ccircle%20cx%3D%2237%22%20cy%3D%2211%22%20r%3D%224.5%22%20fill%3D%22%23fff%22/%3E%3C/g%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="ikon.png">
-<meta name="apple-mobile-web-app-title" content="DealRadar">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23111a36%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%235fe0bd%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%235fe0bd%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23111a36%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="kompas.png">
+<meta name="apple-mobile-web-app-title" content="Regnskabskompasset">
 <meta name="theme-color" content="#111a36">
-<title>DealRadar</title>
+<title>Regnskabskompasset</title>
 <meta name="description" content="Søg i alle aktive danske selskaber på branche, sted og nyeste regnskab: årets resultat, egenkapital, vækst og ansatte.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,10 +31,15 @@ a{color:inherit}
 header{background:var(--head);color:var(--headink)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
 .top{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;padding-block:28px 24px}
-h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.02em}
+h1{font-size:clamp(19px,6.2vw,46px);letter-spacing:-.02em}
 h1 b{color:var(--mint);font-weight:inherit}
 .logo{display:inline-flex;align-items:center;gap:.28em;min-height:44px;text-decoration:none;border-radius:10px}
 .logo svg{width:1.25em;height:1.25em;flex:none}
+.dr{display:flex;align-items:center;gap:12px;background:var(--head);color:#fff;border-radius:var(--r);padding:14px 18px;margin:0 0 22px;width:fit-content;max-width:100%}
+.dr svg{width:44px;height:44px;flex:none}
+.dr b{display:block;font-size:24px;line-height:1.2;letter-spacing:-.01em}
+.dr i{font-style:normal;color:var(--mint)}
+.dr span{font-size:14px;color:#c3cce0}
 .logo:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
 .sub{color:#b6c1dc;margin:8px 0 0;max-width:60ch}
 form{background:var(--panel);border-bottom:1px solid var(--line)}
@@ -213,7 +218,7 @@ details .note{margin:0 0 12px}
   .raketter{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:230px;overflow-x:auto;margin-inline:-16px;padding:2px 16px 8px;scrollbar-width:none}
   .baand a{width:100%;justify-content:center}
 }
-@media(max-width:350px){#tDele{flex-wrap:wrap}}
+@media(max-width:360px){#tDele{flex-wrap:wrap}h1{font-size:23px}}
 footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -222,7 +227,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 <header>
   <div class="wrap top">
     <div>
-      <h1><a class="logo" href="#" id="logo" aria-label="DealRadar, gå til forsiden"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24 24 5A19 19 0 0 1 43 24Z" fill="#5fe0bd" fill-opacity=".28"/><g fill="none" stroke="#5fe0bd" stroke-width="3" stroke-linecap="round"><path d="M31.3 6.5A19 19 0 1 0 41.5 16.7"/><path d="M24 14.5A9.5 9.5 0 1 0 33.5 24" stroke-opacity=".6"/><path d="M24 24 35 13"/></g><circle cx="24" cy="24" r="3" fill="#5fe0bd"/><circle cx="37" cy="11" r="4.5" fill="#fff"/></svg><span class="ord">Deal<b>Radar</b></span></a></h1>
+      <h1><a class="logo" href="#" id="logo" aria-label="Regnskabskompasset, gå til forsiden"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#5fe0bd" stroke-linecap="round"><circle cx="24" cy="24" r="19.5" stroke-width="3"/><path d="M24 10v2.5M38 24h-2.5M24 38v-2.5M10 24h2.5" stroke-width="2.5" stroke-opacity=".6"/></g><path d="M36.5 11.5 28 28 20 20Z" fill="#fff"/><path d="M11.5 36.5 20 20 28 28Z" fill="#5fe0bd"/><circle cx="24" cy="24" r="2.4" fill="#111a36"/></svg><span class="ord">Regnskabs<b>kompasset</b></span></a></h1>
       <p class="sub">Danske virksomheder og deres regnskaber. Opdateret hver nat.</p>
     </div>
   </div>
@@ -279,6 +284,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 </main>
 
 <main class="wrap" id="raadgiver" hidden>
+  <div class="dr"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24 24 5A19 19 0 0 1 43 24Z" fill="#5fe0bd" fill-opacity=".28"/><g fill="none" stroke="#5fe0bd" stroke-width="3" stroke-linecap="round"><path d="M31.3 6.5A19 19 0 1 0 41.5 16.7"/><path d="M24 14.5A9.5 9.5 0 1 0 33.5 24" stroke-opacity=".6"/><path d="M24 24 35 13"/></g><circle cx="24" cy="24" r="3" fill="#5fe0bd"/><circle cx="37" cy="11" r="4.5" fill="#fff"/></svg><div><b>Deal<i>Radar</i></b><span>En del af Regnskabskompasset</span></div></div>
   <section id="mine" hidden>
     <h2 style="font-size:clamp(28px,5vw,44px)">Mine virksomheder</h2>
     <p class="intro" id="mineInfo"></p>
@@ -374,7 +380,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <p class="note">Kilde: CVR og Erhvervsstyrelsens offentliggjorte årsrapporter (XBRL). Der vises kun hvert selskabs nyeste regnskab. Små selskaber oplyser ofte ikke omsætning, men kun bruttofortjeneste.</p>
   </details>
 </main>
-<footer><div class="wrap">DealRadar · data fra CVR og regnskaber.virk.dk · <a href="persondata.html">Persondata</a></div></footer>
+<footer><div class="wrap">Regnskabskompasset · data fra CVR og regnskaber.virk.dk · <a href="persondata.html">Persondata</a></div></footer>
 
 <script>
 {
@@ -667,7 +673,7 @@ async function visFirma(cvr){
   }catch(e){ if (her()) F.innerHTML = top + '<div class="err" role="alert">Selskabet kunne ikke hentes. Prøv igen om lidt.</div>'; return; }
   if (!her()) return;
   if (!r){ F.innerHTML = top + `<h2>Ikke fundet</h2><p>CVR ${esc(cvr)} er ikke blandt de aktive selskaber.</p>`; return; }
-  document.title = `${r.navn || "Ukendt"} · DealRadar`;
+  document.title = `${r.navn || "Ukendt"} · Regnskabskompasset`;
   const t = (navn, v, k = "") => `<div><small>${navn}</small><b class="${k}">${esc(v)}</b></div>`;
   const skjult = r.tjek_tal || val(r), kb = v => v == null && skjult ? "Skjult" : kr(v);
   // Nøgletal i procent. Skjules, når tallene ser forkerte ud
