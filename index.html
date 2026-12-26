@@ -82,7 +82,8 @@ td .meta{display:block;color:var(--muted);font-size:12px}
 th:nth-child(2){text-align:left}
 td.sted{text-align:left;white-space:normal;min-width:150px}
 .tt{border-color:light-dark(#8a5a00,#e0a93b)}
-.kort,.sorter{display:none}
+.kort,.sorter,.sorthjaelp{display:none}
+.sorthjaelp{margin:-4px 0 10px;color:var(--muted);font-size:14px}
 .sorter{align-items:center;gap:8px;width:100%;margin-bottom:10px}
 .sorter select{flex:1}
 @media(max-width:700px){
@@ -101,6 +102,7 @@ td.sted{text-align:left;white-space:normal;min-width:150px}
   #basis{grid-template-columns:1fr;gap:8px}
   #basis .wide{grid-column:auto}
   .sorter{display:flex}
+  .sorthjaelp{display:block}
 }
 .pos{color:var(--up);font-weight:600}.neg{color:var(--red);font-weight:600}
 tbody tr:hover{background:light-dark(#f1f4f6,#252a2f)}
@@ -168,7 +170,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 <main class="wrap" id="oversigt">
   <div id="fejl"></div>
   <p class="krav" id="krav"></p>
-  <div class="status"><span id="info">Henter…</span><span class="kunpc">Klik på en kolonne for at sortere</span><button class="ghost" type="button" id="csv">Hent CSV</button></div>
+  <div class="status"><span id="info">Henter…</span><span class="kunpc" id="sortinfo"></span><button class="ghost" type="button" id="csv">Hent CSV</button></div>
   <label class="sorter">Sortér
     <select id="sorter">
       <option value="brutto.desc">Største bruttofortjeneste</option>
@@ -178,6 +180,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
       <option value="ansatte.desc">Flest ansatte</option>
       <option value="navn.asc">Navn A-Å</option>
     </select></label>
+  <p class="sorthjaelp" id="sorthjaelp" hidden>Søg først, så kan du vælge en anden rækkefølge.</p>
   <div class="scroll">
     <table>
       <thead><tr id="hoved"></tr></thead>
@@ -246,6 +249,9 @@ const listerKlar = Promise.all([
 ]).catch(() => {});
 
 // Viser, hvilke krav der er slået til, så man kan se, hvorfor listen er kort
+// Alle selskaber på én gang kan kun sorteres efter største bruttofortjeneste. Resten er for tungt for databasen.
+const letSort = s => s.col === "brutto" && s.dir === "desc";
+const kanSortere = f => !!(f.q || f.branche || f.sted || f.gemte || f.minBrutto !== "" || f.minVaekst !== "");
 function visKrav(f){
   const k = [];
   const n = (id, foer, efter = "") => { if (f[id] !== "") k.push(`${foer} ${fmt(f[id])}${efter}`); };
@@ -322,8 +328,13 @@ async function load(reset){
   if (reset){ offset = 0; rows = []; }
   $("info").textContent = "Henter…"; showErr("");
   const f = readForm(); visKrav(f); mereTekst();
+  const fri = kanSortere(f);
+  if (!fri && !letSort(sort)) sort = {col:"brutto",dir:"desc"};
+  for (const o of $("sorter").options) o.disabled = !fri && o.value !== "brutto.desc";
+  $("sortinfo").textContent = fri ? "Klik på en kolonne for at sortere" : "Søg først, så kan du sortere på alle kolonner";
+  $("sorthjaelp").hidden = fri;
   try{
-    await listerKlar;
+    if (f.branche || f.sted) await listerKlar;
     if (min !== ctrl) return;   // en nyere søgning er startet
     const p = buildQuery(f);
     p.set("limit", PAGE); p.set("offset", offset);
