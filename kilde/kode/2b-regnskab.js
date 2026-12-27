@@ -17,7 +17,7 @@ const HR_NOEGLE = [["Soliditetsgrad", "p", "Egenkapital delt med aktiver i alt",
   ["Egenkapitalens forrentning", "p", "Årets resultat delt med egenkapital ved årets slutning", "ProfitLoss", "Equity"], ["Gæld i forhold til egenkapital", "x", "Gæld i alt delt med egenkapital", "LiabilitiesOtherThanProvisions Liabilities", "Equity"],
   ["EBITDA", "k", "Resultat af primær drift plus af- og nedskrivninger. Vi har selv regnet det ud", HR_DRIFT, HR_AFSKR]];
 const hrN = (s, n, i) => { const a = hrG(s, n[3], i), b = hrG(s, n[4], i); return n[1] === "k" ? a == null || b == null ? null : /^Adjust/.test(hrFind(s, n[4]).celler[i].tag) ? a + b : a - b : hrDel(a, b); };
-const hrNt = (n, v) => v == null ? "–" : n[1] === "p" ? (v * 100).toLocaleString("da-DK", {minimumFractionDigits:1, maximumFractionDigits:1}).replace("-", "−") + " %" : n[1] === "x" ? v.toLocaleString("da-DK", {minimumFractionDigits:1, maximumFractionDigits:1}) : hrTal(v);
+const hrNt = (n, v) => v == null ? "–" : n[1] === "p" ? (v * 100).toLocaleString("da-DK", {minimumFractionDigits:1, maximumFractionDigits:1}).replace(/^-0,0$/, "0,0").replace("-", "−") + " %" : n[1] === "x" ? v.toLocaleString("da-DK", {minimumFractionDigits:1, maximumFractionDigits:1}).replace(/^-0,0$/, "0,0").replace("-", "−") : hrTal(v);
 const hrDok = u => `${HR_URL}?dok=${encodeURIComponent(u)}`;
 
 function hrSoejler(v, W, H, tekst, aar){
@@ -54,10 +54,10 @@ function hrTabel(){
   const s = hr.d.saet[hr.art], n = hrAar || s.aar.length;
   if (hr.del === "noegle") return `<div class="hrt" tabindex="0" role="region" aria-label="Nøgletal"><table>${hrHoved(s)}<tbody>${HR_NOEGLE.map((x, i) => { const v = s.aar.map((_, j) => hrN(s, x, j)), d = v[0] == null || v[1] == null || x[1] === "k" && !hrEens(s) ? null : v[0] - v[1];
     return `<tr><th scope="row"><button type="button" data-n="${i}">${x[0]}</button></th>${v.slice(0, n).map(y => `<td class="${y < 0 ? "neg" : ""}">${hrNt(x, y)}</td>`).join("")}<td>${d == null ? "–" : (d > 0 ? "+" : "") + (x[1] === "p" ? hrNt(x, d).replace(" %", " point") : hrNt(x, d))}</td>${hrSpark(v, x[1] === "k" ? s : null)}</tr>`; }).join("")}</tbody></table></div>`;
-  const q = hr.q.trim().toLowerCase(), l = s.afsnit[hr.del].map((x, i) => [x, i]).filter(([x]) => x.navn.toLowerCase().includes(q) && !(hr.nul && x.celler.every(c => !c?.v)));
+  const q = hr.q.trim().toLowerCase(), l = s.afsnit[hr.del].map((x, i) => [x, i]).filter(([x]) => x.navn.toLowerCase().includes(q) && x.celler.slice(0, n).some(Boolean) && !(hr.nul && x.celler.every(c => !c?.v)));
   if (!l.length) return "<p>Ingen poster passer.</p>";
   return `<div class="hrt" tabindex="0" role="region" aria-label="${esc(HR_DEL.find(x => x[0] === hr.del)[1])}"><table>${hrHoved(s)}<tbody>${l.map(([x, i]) => { const e = hrAnt(x) ? 1 : hrEnh, a = x.celler[0], b = x.celler[1], d = a && b && (hrEens(s) || hrAnt(x)) ? a.v - b.v : null;
-    return `<tr class="n${x.niveau}"><th scope="row"><button type="button" data-r="${i}">${esc(x.navn)}</button></th>${x.celler.slice(0, n).map(c => `<td class="${c?.v < 0 && x.niveau ? "neg" : ""}">${c ? hrTal(c.v, e) : "–"}</td>`).join("")}<td class="${hr.del === "resultat" && d ? d < 0 ? "neg" : "pos" : ""}">${d == null ? "–" : (d > 0 ? "+" : "") + hrTal(d, e)}</td>${hrSpark(x.celler.map(c => c ? c.v : null), hrAnt(x) ? null : s)}</tr>`; }).join("")}</tbody></table></div>`;
+    return `<tr class="n${x.niveau}"><th scope="row"><button type="button" data-r="${i}">${esc(x.navn)}</button></th>${x.celler.slice(0, n).map(c => `<td class="${c?.v < 0 && x.niveau ? "neg" : ""}">${c ? hrTal(c.v, e) + (c.rettet !== undefined && hrTal(c.rettet, e) !== hrTal(c.v, e) ? "*" : "") : "–"}</td>`).join("")}<td class="${hr.del === "resultat" && d && hrTal(d, e) !== "0" ? d < 0 ? "neg" : "pos" : ""}">${d == null ? "–" : (d > 0 ? "+" : "") + hrTal(d, e)}</td>${hrSpark(x.celler.map(c => c ? c.v : null), hrAnt(x) ? null : s)}</tr>`; }).join("")}</tbody></table></div>`;
 }
 function hrNoter(){
   const s = hr.d.saet[hr.art], u = [], aar = a => a.slut.slice(0, 4), fejl = s.aar.slice(0, hrAar || s.aar.length).filter(a => a.tjek.some(t => !t.ok));
@@ -70,6 +70,9 @@ function hrNoter(){
   if (hrBland(s)) u.push('<b class="hra">Årene er ikke i samme valuta</b> og kan ikke sammenlignes direkte.');
   if (hr.del === "resultat" && !hr.d.ifrs && hrG(s, "Revenue", 0) == null) u.push("Selskabet oplyser ikke nettoomsætningen. Det må mindre selskaber gerne lade være med.");
   if (s.afsnit[hr.del]?.some(x => x.beregnet)) u.push('"Ikke fordelt i filen" har vi regnet ud. Beløbet indgår i summen, men mangler som egen post i datafilen. Se årsrapporten.');
+  const e = hrEnh, vist = (s.afsnit[hr.del] || []).some(x => x.celler.slice(0, hrAar || s.aar.length).some(c => c && c.rettet !== undefined && hrTal(c.rettet, hrAnt(x) ? 1 : e) !== hrTal(c.v, hrAnt(x) ? 1 : e)));
+  if (vist) u.push('Tal med * er ændret i regnskabet året efter. Tryk på posten for at se det nye tal.');
+  if (hr.del === "noter" && s.afsnit.noter.some(hrAnt)) u.push('Antal ansatte er her gennemsnittet fra regnskabet. Øverst på siden står det nyeste tal fra CVR, og det kan være et andet.');
   if (hr.del === "andre") u.push(`Poster, vi ikke har et dansk navn til. De står med navnet og fortegnet fra datafilen.`);
   if (hr.del === "noegle") u.push("Tryk på et nøgletal for at se regnestykket. Tallene er ikke en kreditvurdering.");
   u.push('– betyder "Ikke oplyst". 0 betyder, at selskabet har oplyst nul. Tal fra Erhvervsstyrelsen.');
@@ -87,10 +90,10 @@ function tegnRegnskab(fokus){
   A.innerHTML = `<h3>${s ? "Hele regnskabet" : "Årsrapporter"}</h3>
     ${s ? "" : `<p>${d.status === "ifrs" ? "Virksomheden bruger de internationale regnskabsregler. Vi kan ikke vise alle dens poster endnu, men du kan læse rapporterne her." : d.status === "uden_tal" ? "Regnskaberne findes ikke som datafil. Du kan læse rapporterne her." : "Vi kunne ikke læse tallene i datafilerne. Du kan læse rapporterne her."}</p>`}
     ${dele.length > 1 ? `<div class="hrf" role="group" aria-label="Del af regnskabet">${dele.map(([k, t]) => `<button type="button" data-d="${k}" aria-pressed="${k === hr.del}">${t}</button>`).join("")}</div>` : ""}
+    ${hr.del !== "dok" && Object.keys(d.saet).length > 1 ? `<p class="hrk">${hr.art === "koncern" ? "Du ser <b>hele koncernen</b>, altså selskabet og dets datterselskaber." : "Du ser <b>kun selskabet selv</b>. Der er også tal for hele koncernen."} <button type="button" class="link" id="hrByt">${hr.art === "koncern" ? "Vis kun selskabet" : "Vis hele koncernen"}</button></p>` : ""}
     ${hr.del === "dok" ? hrRapporter() : `<div class="hrv">${hr.del === "noegle" ? "" : `<input type="search" id="hrQ" value="${esc(hr.q)}" placeholder="Find en post" aria-label="Find en post">`}
       <select id="hrA" aria-label="Antal år">${[[3, "3 år"], [5, "5 år"], [0, `Alle ${s.aar.length} år`]].filter(([n]) => n ? s.aar.length >= n || n === 3 : s.aar.length > 5).map(([n, t]) => `<option value="${n}" ${n === hrAar ? "selected" : ""}>${t}</option>`).join("")}</select>
       <select id="hrE" aria-label="Enhed">${[[1, hrValuta(s) === "kr." ? "Kroner" : hrValuta(s)], [1000, "1.000 " + hrValuta(s)], [1e6, "Mio. " + hrValuta(s)]].map(([n, t]) => `<option value="${n}" ${n === hrEnh ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
-      ${Object.keys(d.saet).length > 1 ? `<select id="hrK" aria-label="Selskab eller koncern">${[["selskab", "Kun selskabet"], ["koncern", "Hele koncernen"]].map(([k, t]) => `<option value="${k}" ${k === hr.art ? "selected" : ""}>${t}</option>`).join("")}</select>` : ""}
       ${hr.del === "noegle" ? "" : `<label><input type="checkbox" id="hrN" ${hr.nul ? "checked" : ""}>Skjul nuller</label>`}</div><div id="hrT">${hrTabel()}</div>${hrNoter()}`}`;
   if (fokus) A.querySelector(fokus)?.focus({preventScroll:true});
   const v = A.querySelector('.hrf [aria-pressed="true"]'); if (v){ const f = v.parentNode; if (f.scrollWidth > f.clientWidth) f.scrollLeft = v.offsetLeft - f.offsetLeft - 40; }
@@ -141,14 +144,15 @@ async function hrLaes(x, ja){
 }
 $("firma").addEventListener("click", e => {
   if (!e.target.closest("#helregn")) return; const b = e.target.closest("button"), t = e.target.closest("tbody tr")?.querySelector("button"), k = b || t; if (!k) return;
-  if (k.dataset.d){ hr.del = k.dataset.d; hr.q = ""; tegnRegnskab(`[data-d="${k.dataset.d}"]`); }
+  if (k.id === "hrByt"){ hr.art = hr.art === "koncern" ? "selskab" : "koncern"; tegnRegnskab("#hrByt"); }
+  else if (k.dataset.d){ hr.del = k.dataset.d; hr.q = ""; tegnRegnskab(`[data-d="${k.dataset.d}"]`); }
   else if (k.dataset.r) hrPost(hr.d.saet[hr.art].afsnit[hr.del][k.dataset.r]); else if (k.dataset.n) hrRegnestykke(HR_NOEGLE[k.dataset.n]); else if (k.dataset.l) hrLaes(hr.d.dok[k.dataset.l]);
 });
 $("firma").addEventListener("keydown", e => { if (e.target.closest("#helregn") && /^Arrow(Left|Right)$/.test(e.key)) e.stopPropagation(); });
 $("firma").addEventListener("input", e => { if (e.target.id === "hrQ"){ hr.q = e.target.value; $("hrT").innerHTML = hrTabel(); } });
 $("firma").addEventListener("change", e => {
   const i = e.target.id, v = e.target.value;
-  if (i === "hrA") hrAar = +v; else if (i === "hrE") { hrEnh = +v; hrValgt = true; } else if (i === "hrK") hr.art = v; else if (i === "hrN") hr.nul = e.target.checked; else return;
+  if (i === "hrA") hrAar = +v; else if (i === "hrE") { hrEnh = +v; hrValgt = true; } else if (i === "hrN") hr.nul = e.target.checked; else return;
   tegnRegnskab("#" + i);
 });
 $("hrV").addEventListener("click", e => { if (e.target === $("hrV") || e.target.closest("[data-luk]")) $("hrV").close(); else { const l = e.target.closest("[data-l]"); if (l) hrLaes(hr.d.dok[l.dataset.l]); } });
