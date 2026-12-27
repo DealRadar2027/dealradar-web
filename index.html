@@ -243,9 +243,9 @@ details .note{margin:0 0 12px}
   .thoved,#tListe li{display:grid;grid-template-columns:40px minmax(0,2.4fr) minmax(0,1fr) minmax(80px,1.2fr) 130px;gap:14px;align-items:center}.thoved{color:var(--muted);font-size:14px;padding:0 0 8px}.thoved span:last-child{text-align:right}
   #tListe .nr,#tListe .hv,#tListe .by,#tListe .sb,#tListe .v{grid-column:auto;grid-row:1}#tListe .v{text-align:right}#tListe li:first-child{border-top:1px solid var(--line);padding-top:10px}#tListe .sb{width:100%;background:var(--felt);border-radius:9px}#tListe .by{font-size:16px}#tListe{margin:0}}
 .ohoved{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 10px}#forside .ohoved h2,#forside .thead h2{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.2}
-.okort{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.okort section{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--skygge);height:100%;display:flex;flex-direction:column}.okort h3{margin:0;font-size:19px}.okort .note{margin:4px 0 0;font-size:14px}.okort .knapper{margin:auto 0 0;padding-top:12px}.okort .ghost,.tomvej .ghost{min-height:44px}.okort .v{color:var(--up)}#nListe .v{color:inherit}#nListe .neg{color:var(--red)}
-.obladr{display:none;align-items:center;gap:8px;font-size:14px;color:var(--muted);white-space:nowrap}.obladr button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}.obladr button[aria-disabled=true]{opacity:.4}
-@media(max-width:759px){.obladr{display:flex}.okort{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:2px 16px 10px;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}.okort::-webkit-scrollbar{display:none}.okort section{flex:0 0 calc(100% - 22px);height:auto;scroll-snap-align:start}.okort{align-items:stretch}}
+.okort{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.okort section{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--skygge);height:100%;display:flex;flex-direction:column}#forside .okort h3{margin:0;font-size:19px}.okort .note{margin:4px 0 0;font-size:14px}.okort .knapper{margin:auto 0 0;padding-top:12px}.okort .ghost,.tomvej .ghost{min-height:44px}.okort .v{color:var(--up)}#nListe .v{color:inherit}#nListe .neg{color:var(--red)}
+.obladr{display:none;align-items:center;gap:8px;font-size:14px;color:var(--muted);white-space:nowrap}.obladr{flex:none}.obladr button{flex:none;padding:0;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}.obladr button[aria-disabled=true]{opacity:.4}
+@media(max-width:759px){.obladr{display:flex}.okort{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:2px 16px 10px;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}.okort::-webkit-scrollbar{display:none}.okort section{flex:0 0 calc(100% - 22px);height:auto;scroll-snap-align:start}.okort{align-items:stretch}.okort .top10 li{grid-template-columns:38px 1fr;gap:2px 10px}.okort .nr{grid-row:1/3}.okort .top10 .v{grid-column:2;text-align:left}.fsoeg{margin-bottom:8px}}
 .thead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin:28px 0 12px;scroll-margin-top:12px;outline:0}.thead>div{flex:1 1 260px}.thead label{flex:0 1 240px}@media(max-width:759px){.thead label{flex:1 1 100%}}
 .top10 a:focus-visible,.fsoeg a:focus-visible,footer a:focus-visible,.top10 li:focus-within a:focus-visible{outline:3px solid var(--blaa);outline-offset:3px}
 footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 4px}.tomvej{display:block!important}.tomvej .knapper{margin:10px 0 0}
@@ -361,7 +361,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
       <h3 id="nTitel">Nye regnskaber</h3>
       <p class="note" id="nIntro" role="status">Henter…</p>
       <ol class="top10" id="nListe"></ol>
-      <div class="knapper"><button class="ghost" type="button" id="nFlere" aria-expanded="false" hidden>Vis flere</button><button class="ghost" type="button" id="nAlle">Se alle nye regnskaber</button></div>
+      <div class="knapper"><button class="ghost" type="button" id="nFlere" aria-expanded="false" hidden>Vis flere</button><button class="ghost" type="button" id="nAlle">Se alle nye</button></div>
     </section>
     <section id="frem" aria-labelledby="fTitel">
       <h3 id="fTitel">Største fremgang i kroner</h3>
@@ -2028,28 +2028,29 @@ async function visFrem(){   // de tre største fremgange. Hele listen er toplist
   $("fAlle").hidden = true;
   if (!d){ $("fIntro").textContent = "Tallene kunne ikke hentes."; F.innerHTML = proevIgen; return; }
   const l = d.o[valg.o]?.fk;
-  $("fIntro").textContent = l ? `${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"} med ansatte ${iSted(valg.o)} har et bedre resultat end året før. Nyeste regnskab, højst 2 år gammelt.` : "";
+  $("fIntro").textContent = l ? `${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"} med ansatte ${iSted(valg.o)} har et bedre resultat end året før. Nyeste regnskab mod året før.` : "";
   F.innerHTML = l ? l.t.slice(0, 3).map(([i, v, foer, slut], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span><a href="#${c[0]}">${esc(c[1])}</a><small>${esc([fraTil(v, foer, slut), c[3] && "Reklamebeskyttet", c[4] && "Hele koncernen", c[5] && "Omregnet fra " + valTekst(c[5])].filter(Boolean).join(" · "))}</small></span><span class="v">+${esc(kr(v))}</span></li>`; }).join("") : tomVej("Ingen virksomheder med to resultater at sammenligne, hvor det nyeste er bedst.");
   $("fAlle").hidden = !(l?.n > 3); fremL = l ? l.t.map(x => d.s[x[0]][0]) : [];
 }
 let fremL = [];
 const dagKort = x => new Date(x + "T12:00").toLocaleDateString("da-DK", {day:"numeric", month:"long"});
+let flereNye = false;
 async function visNye(){
   const b = valg.b, o = valg.o; let d;
   try { d = await hentTop(b === "alle" ? "nye" : "nye-" + b); } catch { d = null; }
   if (b !== valg.b || o !== valg.o) return;
-  $("nFlere").hidden = true; $("nAlle").textContent = b === "alle" ? "Se alle nye regnskaber" : "Se alle nye i området"; $("nAlle").hidden = !d;
+  $("nFlere").hidden = true; $("nAlle").textContent = b === "alle" ? "Se alle nye" : "Se alle nye i området"; $("nAlle").hidden = !d;
   if (!d){ $("nIntro").textContent = "Tallene kunne ikke hentes."; $("nListe").innerHTML = proevIgen; return; }
   const n = d.antal?.[o] || 0, gammel = (new Date(iDag()) - new Date(d.dato)) / 864e5 > 1.5;
-  const fra = d.fra || new Date(new Date(d.dato) - 6 * 864e5).toISOString().slice(0, 10), periode = `${dagKort(fra)} til ${dagKort(d.dato)}`;
-  $("nIntro").textContent = `${n ? fmt(n) : "Ingen"} virksomhed${n === 1 ? "" : "er"} med ansatte ${iSted(o)} fik nyt regnskab ${periode}.${n ? " Størst overskud står først." : ""}${gammel ? " Listen er forsinket. Der kan være kommet flere siden." : ""}`;
+  const fra = d.fra || new Date(new Date(d.dato) - 6 * 864e5).toISOString().slice(0, 10), periode = fra.slice(0, 7) === d.dato.slice(0, 7) ? `${+fra.slice(8)}.–${dagKort(d.dato)}` : `${dagKort(fra)}–${dagKort(d.dato)}`;
+  $("nIntro").textContent = `${n ? fmt(n) : "Ingen"} virksomhed${n === 1 ? "" : "er"} med ansatte ${iSted(o)} fik nyt regnskab de seneste 7 dage (${periode}).${n ? " Størst overskud står først." : ""}${gammel ? " Listen er forsinket. Der kan være kommet flere siden." : ""}`;
   const l = d.o[o]?.res?.t || [];
-  $("nListe").innerHTML = l.slice(0, nAlle ? 10 : 3).map(([i, v], k) => { const c = d.s[i];
+  $("nListe").innerHTML = l.slice(0, flereNye ? 10 : 3).map(([i, v], k) => { const c = d.s[i];
     return `<li><span class="nr">${k + 1}</span><span><a href="#${c[0]}">${esc(c[1])}</a><small>${esc([c[2], "Offentliggjort " + dagKort(d.d[c[0]]), c[3] && "Reklamebeskyttet", c[4] && "Hele koncernen", c[5] && "Omregnet fra " + valTekst(c[5])].filter(Boolean).join(" · "))}</small></span><span class="v">${esc(kr(v))}</span></li>`; }).join("")
     || (n ? "<li class='tomvej'>Ingen af dem har overskud.</li>" : tomVej("Prøv en anden branche eller et større område."));
-  $("nFlere").hidden = l.length <= 3; $("nFlere").textContent = nAlle ? "Vis færre" : `Vis top ${l.length}`; $("nFlere").setAttribute("aria-expanded", nAlle);
+  $("nFlere").hidden = l.length <= 3; $("nFlere").textContent = flereNye ? "Vis færre" : `Vis top ${l.length}`; $("nFlere").setAttribute("aria-expanded", flereNye);
 }
-$("nFlere").onclick = () => { nAlle = !nAlle; visNye(); };
+$("nFlere").onclick = () => { flereNye = !flereNye; visNye(); };
 $("nAlle").onclick = () => { nyt = null; kunNye = false; writeForm({omr: valg.o === "dk" ? "" : valg.o, syv:true}); sort = {col:"resultat",dir:"desc"}; listeHentet = false; listeTop = 0; topTop = scrollY; location.hash = "#soeg"; };
 $("fAlle").onclick = () => { vaelg({m:"fk", n:10}); tilTop(); };
 $("forside").addEventListener("click", e => {
