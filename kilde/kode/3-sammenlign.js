@@ -35,7 +35,7 @@ async function visMod(par){
   const [A, B] = d, sk = ({r}) => r.tjek_tal || val(r) && !omregnet(r), bank = [A, B].some(x => erBank(x.r)), p1 = v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %";
   const bal = x => x.r.balance ?? x.g.balance, soli = x => x.r.egenkapital != null && bal(x) > 0 ? 100 * x.r.egenkapital / bal(x) : null;
   const frem = x => { const f = x.r.resultat == null ? null : resultatFoer(x.r, x.g); return f == null ? null : x.r.resultat - f; };
-  const LINJER = [["Årets resultat", x => x.r.resultat, kr], ["Ændring siden året før", frem, v => (v > 0 ? "+" : "") + kr(v)], ["Egenkapital", x => x.r.egenkapital, kr], ["Soliditetsgrad", soli, p1, bank], ["Ansatte", x => x.r.ansatte, fmt, false, true]];
+  const LINJER = [["Årets resultat", x => x.r.resultat, kr], ["Ændring siden året før", frem, v => (v > 0 ? "+" : "") + kr(v)], ["Egenkapital", x => x.r.egenkapital, kr], ["Soliditetsgrad", soli, p1, bank], ["Ansatte", x => x.r.ansatte, fmt, [A, B].some(x => x.r.klasse === "IFRS"), true]];
   const vind = {}, rk = LINJER.map(([t, f, vis, uden, aabent]) => {
     const v = [A, B].map(x => sk(x) && !aabent ? null : f(x)), hoej = uden || v[0] == null || v[1] == null || vis(v[0]) === vis(v[1]) ? -1 : v[0] > v[1] ? 0 : 1;
     vind[t] = hoej;
