@@ -376,7 +376,8 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <details><summary>Sådan laver vi listerne</summary>
     <p class="note">Listerne bygger på hver virksomheds nyeste regnskab hos Erhvervsstyrelsen. Kun virksomheder med mindst 1 ansat er med. Holdingselskaber er ikke med. Under "Alle brancher" er banker, finansselskaber og ejendomsselskaber heller ikke med. Banker og sparekasser har deres egen liste.</p>
     <p class="note"><b>Banker og sparekasser:</b> Tallene er læst fra bankernes egne rapporter for 2025. Hos Danske Bank, Jyske Bank, AL Sydbank, Realkredit Danmark og Saxo Bank er de fra delårsrapporten i 2026, hvor hele 2025 også står. Danske afdelinger af udenlandske banker er ikke med.</p>
-    <p class="note"><b>Hele koncernen</b> betyder, at tallene dækker virksomheden og alle dens datterselskaber. Et datterselskab kan også stå på listen med sit eget regnskab.</p>
+    <p class="note"><b>Hele koncernen</b> betyder, at tallene dækker virksomheden og alle dens datterselskaber. En koncern står kun én gang på hver liste. Er LEGO A/S med, er LEGO System A/S det ikke, for overskuddet er allerede talt med. Datterselskabet kan stadig stå på en liste, hvor moderselskabet ikke er med, fx i sin egen kommune eller branche.</p>
+    <p class="note">Vi følger ejerskabet i CVR. Det gælder kun koncerner, hvor vi ved, at regnskabet dækker det hele. Derfor kan der stadig være enkelte gengangere.</p>
     <p class="note"><b>Vækst i resultat</b> kræver mindst 250.000 kr. i overskud året før. En stor vækst kan skyldes en enkelt begivenhed, fx et salg.</p>
     <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle værdier. Den kræver mindst 3 ansatte og en balance på mindst 5 mio. kr.</p>
     <p class="note">Virksomheden er placeret dér, hvor den har adresse i CVR. Regnskaber med tal, der ser forkerte ud, er ikke med. Er regnskabet i fx euro eller dollar, er det regnet om til kroner med Den Europæiske Centralbanks kurser. Listerne er ikke en kreditvurdering.</p>
@@ -953,7 +954,8 @@ async function visFirma(cvr, skift = false){
   }
   if (!her()) return;
   if (!r){ saet(top + `<h2>Ikke fundet</h2><p>CVR ${esc(cvr)} er ikke blandt de aktive selskaber.</p>` + bund); return; }
-  const pladsLoefte = hentPlads(r, bl).catch(() => null), pl = await Promise.race([pladsLoefte, new Promise(j => setTimeout(j, 2500, "senere"))]);
+  const konLoefte = hentTop("koncern").then(k => { konc = k[r.cvr_nummer] || null; }).catch(() => { konc = null; });
+  const pladsLoefte = konLoefte.then(() => hentPlads(r, bl)).catch(() => null), pl = await Promise.race([pladsLoefte, new Promise(j => setTimeout(j, 2500, "senere"))]);
   if (!her()) return;
   document.title = `${r.navn || "Ukendt"} · Regnskabskompasset`;
   const t = (navn, v, k = "") => `<div><small>${navn}</small><b class="${k}">${esc(v)}</b></div>`;
@@ -1171,7 +1173,12 @@ async function hentPlads(r, bl){   // {foerst, anden, alle, b}. Kom man fra en t
   const anden = resten.find(x => x.o === foerst.o && x.m === foerst.m) || resten.find(x => x.m === foerst.m) || resten[0];
   return {foerst, anden, resten:resten.filter(x => x !== anden), alle, b};
 }
+let konc = null;   // [cvr, navn] på moderselskabet, når overskuddet er talt med dér
 function pladsHtml(p){
+  const kon = konc && p !== "senere" ? `<p class="note">Selskabet er en del af koncernen <a href="#${esc(konc[0])}">${esc(konc[1])}</a>. Det er ikke med på lister, hvor koncernen står, for ellers talte det samme overskud to gange.</p>` : "";
+  return (kon && !p ? "<h3>Placering</h3>" : pladsNr(p)) + kon;
+}
+function pladsNr(p){
   if (p === "senere") return '<h3>Placering</h3><p class="note">Henter…</p>';
   if (!p) return '<h3>Placering</h3><p class="note">Ingen placering. Kun virksomheder med overskud eller positiv egenkapital, mindst 1 ansat og et regnskab hos os er talt med.</p>';
   const li = x => `<li${x === p.foerst ? ' class="foerst"' : ""}><b>Nr. ${fmt(x.nr)} af ${fmt(x.n)}</b><span>${esc(x.bn)}<small>${esc(omrNavn(x.o).replace(/^ukendt$/, ""))} · ${HVAD[x.m]}</small></span></li>`;
@@ -1972,7 +1979,7 @@ function visHvem(){   // de samme regler, som toplisterne bliver lavet efter
     b === "alle" ? "en anden branche end bank, finans, forsikring, holding og ejendomme. Hovedkontoret for enkelte store koncerner er med" : `branchen "${$("tBranche").selectedOptions[0].text}" som sin hovedbranche i CVR`,
     bank ? "mindst 1 ansat, eller være en af de banker, vi selv har læst" : "mindst 1 ansat",
     "et regnskab, der slutter inden for de sidste 2 år, og som vi har læst", HVEM[valg.m]].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-    <p class="note">Holdingselskaber og personligt ejede virksomheder er ikke med. Det er heller ikke regnskaber, hvor tallene ser forkerte ud.</p>`;
+    <p class="note">En koncern står kun én gang på listen. Holdingselskaber og personligt ejede virksomheder er ikke med. Det er heller ikke regnskaber, hvor tallene ser forkerte ud.</p>`;
   $("soegOmr").textContent = valg.o === "dk" ? "Søg i alle selskaber i Danmark" : `Søg i alle selskaber ${iOmr(valg.o)}`;
 }
 $("soegOmr").onclick = () => { nyt = null; kunNye = false; writeForm({omr: valg.o === "dk" ? "" : valg.o}); sort = {col:"resultat",dir:"desc"}; listeHentet = false; listeTop = 0; topTop = scrollY; location.hash = "#soeg"; };
