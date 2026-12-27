@@ -484,7 +484,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
     </form>
     <p id="glemtLinje" style="margin:10px 0 0"><button class="link" type="button" id="glemt">Glemt kode, eller har du ingen? Få et link på mail</button></p>
     <p id="logindSvar" role="status" style="margin:10px 0 0"></p>
-    <p class="note" style="margin:10px 0 0">Vi gemmer din mail og det, du selv gemmer. <a href="persondata.html">Læs om persondata</a>. DealRadar er under test, så skriv ikke fortrolige oplysninger i noterne.</p>
+    <p class="note" style="margin:10px 0 0">Vi gemmer din mail og det, du selv gemmer. <a href="persondata.html">Læs om persondata</a>. Skriv ikke følsomme eller fortrolige oplysninger i noterne.</p>
   </div>
   </section>
 </main>
@@ -1115,6 +1115,7 @@ async function femAar(r, g, her){
   const foer = resultatFoer(r, g), f = rk.find(x => x.y === sidst - 1); if (f?.v[0] != null && foer != null && Math.abs(f.v[0] - foer) > Math.max(2, Math.abs(foer) * .01)) noter.push(`I det nyeste regnskab er resultatet for ${f.y} opgjort til ${kr(foer)}. Her viser vi tallet fra det oprindelige regnskab.`);
   if (rk.some(x => x.v.some(v => v == null))) noter.push("Ikke oplyst betyder, at vi ikke har et regnskab, vi kan læse, eller at tallet mangler i det.");
   const plus = rk.length === 5 && rk.every((x, i) => x.v[0] > 0 && (i === 4 || Math.abs((x.md || 0) - 12) <= 1)) && new Set(rk.map(x => x.k)).size === 1;
+  if (plus){ r.mFem = {fem:true, trin:3, titel:"OVERSKUD FEM ÅR I TRÆK", stort:`Overskud fem år i træk`, aar:`${rk[0].y} til ${sidst}`}; visMaerkeKnap(r); }
   A.innerHTML = `<h3>Udviklingen over ${rk.length} år</h3>${plus ? '<p><span class="pille op">Overskud fem år i træk</span></p>' : ""}<div class="vaelg" role="group" aria-label="Vælg tal">${["Resultat", "Egenkapital", "Soliditet"].map((x, i) => `<button type="button" aria-pressed="${i === 0}">${x}</button>`).join("")}</div>
     <div class="dia">${NAVN.map((x, i) => `<figure${i ? "" : ' class="vis"'}><figcaption>${x} ${sidst}<b>${esc(tx(i, rk.at(-1).v[i]))}</b></figcaption>${dia(i)}</figure>`).join("")}</div>
     <table><thead><tr><th scope="col">År</th><th scope="col">Resultat</th><th scope="col">Egenkapital</th><th scope="col">Soliditet</th></tr></thead><tbody>${[...rk].reverse().map(x => `<tr><th scope="row">${x.y}</th>${x.v.map((v, i) => `<td class="${v < 0 ? "neg" : ""}">${esc(tx(i, v))}</td>`).join("")}</tr>`).join("")}</tbody></table>
@@ -1383,12 +1384,16 @@ function pladsNr(p){
   return `<h3>${p.foerst.liste ? "Placering på listen, du kom fra" : "Placering"}</h3><ul class="pl">${[p.foerst, p.anden].filter(Boolean).map(li).join("")}</ul>
     <details><summary>Se alle placeringer</summary>${p.resten.length ? `<ul class="pl">${p.resten.map(li).join("")}</ul>` : ""}<p class="note">Kun virksomheder med overskud eller positiv egenkapital, mindst 1 ansat og et regnskab hos os er talt med. <a href="#top/${p.foerst.b}/${p.foerst.o}/${p.foerst.m}">Se listen</a></p></details>`;
 }
+function visMaerkeKnap(r){   // kaldes, når placeringen eller de fem år er hentet
+  const l = [...(r.mPlads || []).filter(x => x.trin === 1), ...(r.mFem ? [r.mFem] : []), ...(r.mPlads || []).filter(x => x.trin !== 1)];
+  $("hentmaerke").hidden = !l.length;
+  $("hentmaerke").onclick = () => { const m = $("maerke"); lukDel(); m.hidden = !m.hidden; if (!m.hidden){ visMaerke(r, r.mb || ["alle", ""], l); m.scrollIntoView({block:"nearest"}); } };
+}
 function pladsDel(r, p){   // "Del placeringen" og "Hent mærke" i Del-menuen
-  if (!p) return;
+  if (!p) return visMaerkeKnap(r);
   const top = p.foerst, sted = iSted(top.o), b = p.b;
   const maerker = p.alle.map(x => ({...x, ...maerke(x)})).filter(x => x.titel).sort((a, c) => a.trin - c.trin || (a.m === "res" ? 0 : 1) - (c.m === "res" ? 0 : 1) || c.n - a.n);
-  $("delplads").hidden = false; $("hentmaerke").hidden = !maerker.length;
-  $("hentmaerke").onclick = () => { const m = $("maerke"); lukDel(); m.hidden = !m.hidden; if (!m.hidden){ visMaerke(r, b, maerker); m.scrollIntoView({block:"nearest"}); } };
+  $("delplads").hidden = false; r.mb = b; r.mPlads = maerker; visMaerkeKnap(r);
   $("delplads").onclick = async () => {
     const k = $("delplads"), tekst = `${r.navn} er nr. ${fmt(top.nr)} af ${fmt(top.n)} ${sted} målt på ${HVAD[top.m]} (${top.bn}). Hvilket nummer er din virksomhed?`, url = location.origin + location.pathname + "#" + r.cvr_nummer;
     try{
@@ -1497,27 +1502,28 @@ async function maerkeBillede(r, branche, x){   // bredt billede til hjemmeside o
   g.beginPath(); g.moveTo(52, 0); g.lineTo(188, 0); g.bezierCurveTo(188, 95, 165, 145, 120, 150); g.bezierCurveTo(75, 145, 52, 95, 52, 0); g.fill();
   g.beginPath(); g.arc(50, 48, 36, Math.PI * .5, Math.PI * 1.6); g.stroke(); g.beginPath(); g.arc(190, 48, 36, Math.PI * 1.4, Math.PI * .5); g.stroke();
   g.fillRect(109, 145, 22, 55); g.beginPath(); g.roundRect(62, 196, 116, 30, 8); g.fill();
-  g.fillStyle = "#101a35"; g.font = "800 72px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.fillText(x.trin === 1 ? "1" : "★", 120, 92); g.restore();
+  g.fillStyle = "#101a35"; g.font = "800 72px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.fillText(x.fem ? "5" : x.trin === 1 ? "1" : "★", 120, 92); g.restore();
   g.textAlign = "left";
   const linje = (t, y, px, col, fed) => { do g.font = `${fed} ${px}px Inter, system-ui, sans-serif`; while (g.measureText(t).width > 790 && px-- > 20); g.fillStyle = col; g.fillText(t, 350, y); };
-  linje(`${x.titel} ${r.periode_slut.slice(0, 4)}`, 105, 50, farve, 800); linje(r.navn, 172, 44, "#fff", 700); linje(x.stort, 262, 78, "#fff", 800);
-  linje(branche, 322, 38, "#d5defa", 600); linje(`Målt på ${x.m === "res" ? "årets resultat" : "egenkapital"} blandt ${fmt(x.n)} virksomheder`, 372, 32, "#d5defa", 500);
+  if (x.fem){ linje("I PLUS ÅR EFTER ÅR", 105, 50, farve, 800); linje(r.navn, 172, 44, "#fff", 700); linje("Overskud", 262, 78, "#fff", 800); linje("fem år i træk", 344, 78, "#fff", 800); linje(`Regnskaberne ${x.aar}`, 396, 32, "#d5defa", 500); }
+  else { linje(`${x.titel} ${r.periode_slut.slice(0, 4)}`, 105, 50, farve, 800); linje(r.navn, 172, 44, "#fff", 700); linje(x.stort, 262, 78, "#fff", 800);
+  linje(branche, 322, 38, "#d5defa", 600); linje(`Målt på ${x.m === "res" ? "årets resultat" : "egenkapital"} blandt ${fmt(x.n)} virksomheder`, 372, 32, "#d5defa", 500); }
   linje("regnskabskompasset.dk", 452, 38, "#5fe0bd", 800);
   return new Promise((ok, nej) => c.toBlob(b => b ? ok(b) : nej(Error("billede")), "image/png"));
 }
 function visMaerke(r, b, maerker){
   const M = $("maerke"), side = `https://regnskabskompasset.dk/${r.ansatte > 0 ? "virksomhed/" : "#"}${r.cvr_nummer}`;
   M.innerHTML = `<h3>Vis det frem</h3><p>Er det din virksomhed? Så hent mærket, og sæt det på hjemmesiden, i mailen eller på Facebook.</p>
-    ${maerker.length > 1 ? `<label>Vælg mærke<select id="mvalg">${maerker.map((x, i) => `<option value="${i}">${esc(x.stort)}, ${x.m === "res" ? "årets resultat" : "egenkapital"}</option>`).join("")}</select></label>` : ""}
+    ${maerker.length > 1 ? `<label>Vælg mærke<select id="mvalg">${maerker.map((x, i) => `<option value="${i}">${esc(x.stort)}, ${x.fem ? x.aar : x.m === "res" ? "årets resultat" : "egenkapital"}</option>`).join("")}</select></label>` : ""}
     <img id="mbillede" width="1200" height="520" alt="">
     <div class="knapper"><a class="btn" id="mhent">Hent billedet</a><button class="ghost" type="button" id="mlink">Kopiér link</button></div>
     <p class="note">Sæt linket på billedet. Så kan dine kunder trykke på det og se tallene.</p>
-    <p class="note">Mærket er regnet ud fra det nyeste regnskab hos os. Placeringen kan ændre sig, når der kommer nye regnskaber. Mærket er ikke en kreditvurdering og siger ikke noget om kvaliteten af arbejdet.</p>`;
+    <p class="note">Mærkerne er regnet ud fra de regnskaber, vi har. En placering kan ændre sig, når der kommer nye regnskaber. Mærket er ikke en kreditvurdering og siger ikke noget om kvaliteten af arbejdet.</p>`;
   const tegn = async i => {
     const x = maerker[i], blob = await maerkeBillede(r, b[0] === "alle" ? "På tværs af brancher" : b[1], x), url = URL.createObjectURL(blob), a = $("mhent"), img = $("mbillede");
     if (!img) return;
     if (img.src) URL.revokeObjectURL(img.src);
-    img.src = url; img.alt = `${x.titel} ${r.periode_slut.slice(0, 4)}: ${x.stort}`;
+    img.src = url; img.alt = x.fem ? `${x.stort}, ${x.aar}` : `${x.titel} ${r.periode_slut.slice(0, 4)}: ${x.stort}`;
     a.href = url; a.download = `maerke-${r.cvr_nummer}.png`;
     a.onclick = async e => {   // på telefon kan billedet gemmes i Fotos fra delemenuen
       const fil = new File([blob], a.download, {type:"image/png"});
@@ -1674,6 +1680,9 @@ async function min(sti, metode = "GET", body, prefer = "return=representation"){
   if (!r.ok) throw new Error(r.status);
   return r.status === 204 ? null : r.json();
 }
+// Noter må ikke indeholde CPR-numre. Ti cifre, der begynder med en dato, bliver stoppet, før noget bliver sendt
+const harCpr = t => [...(t || "").matchAll(/(?<!\d)(\d\d)(\d\d)\d\d[-\s]?\d{4}(?!\d)/g)].some(([, d, m]) => +d >= 1 && +d <= 31 && +m >= 1 && +m <= 12);
+const CPR_NEJ = "Det ligner et CPR-nummer. Fjern det, så kan du gemme noten.";
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const NYKODE = "dealradar_nykode";   // har bedt om et link, fordi koden mangler
 const mailSendt = "Vi har sendt dig en mail fra login@regnskabskompasset.dk. Tryk på knappen i den, og åbn den i den samme browser som nu. Kan du ikke finde den? Så kig i spam eller uønsket post.";
@@ -1988,7 +1997,7 @@ async function mit(r, her){   // boksen med noter på selskabets side
     <label style="margin-top:8px">Forhold til virksomheden<select id="grund">${Object.entries(AARSAG).map(([v, t]) => `<option value="${v}" ${v === k.aarsag ? "selected" : ""}>${t}</option>`).join("")}</select></label>`
     : `<p style="margin:14px 0 0">Hvad skete der?</p><div class="logknap" id="type" role="group" aria-label="Hvad skete der?">${Object.entries(LOG).map(([v, t]) => `<button type="button" data-t="${v}" aria-pressed="false">${t}</button>`).join("")}</div>`}
     ${k.aarsag === "overblik" ? "" : `<details class="ark"><summary>Forbered mødet</summary><p class="note">Tryk på et spørgsmål. Så kommer det ned i noten, og du kan skrive svaret.</p><div class="spm" id="spm">${spoergsmaal(r).map(x => `<button type="button">${esc(x)}</button>`).join("")}</div></details>`}
-    <label style="display:block;margin-top:12px">Note<textarea id="note" maxlength="4000"></textarea></label><p class="note" style="margin:4px 0 0">Siden er under test. Skriv ikke fortrolige oplysninger eller noget om kunder.</p>
+    <label style="display:block;margin-top:12px">Note<textarea id="note" maxlength="4000"></textarea></label><p class="note" style="margin:4px 0 0">Skriv kun om virksomheden, ikke om personer. Ingen CPR-numre, helbred, privat økonomi eller andet følsomt eller fortroligt.</p>
     <p class="note" style="margin:4px 0 10px">Skriv kun det, der er nødvendigt. Ingen CPR-numre eller følsomme oplysninger.</p>
     <button class="btn" type="button" id="gemnote">Gem</button><p class="svar" role="status"></p>
     <label style="margin:6px 0 14px;max-width:260px">Følg op den<input id="opf" type="date" value="${esc(k.opfoelg || "")}"></label>
@@ -2006,6 +2015,7 @@ async function mit(r, her){   // boksen med noter på selskabets side
   $("opf").onchange = async e => { try { await min("kunder?id=eq." + k.id, "PATCH", {opfoelg:e.target.value || null}); fejl(e.target.value ? "Datoen er gemt." : "Datoen er fjernet."); } catch { fejl("Datoen blev ikke gemt. Prøv igen."); } };
   $("gemnote").onclick = async () => {
     const tekst = $("note").value.trim() || null; if (!tekst && !type){ fejl(k.aarsag === "overblik" ? "Skriv en note først." : "Vælg, hvad der skete, eller skriv en note."); return; }
+    if (harCpr(tekst)){ fejl(CPR_NEJ); return; }
     $("gemnote").disabled = true;
     try { await min("kunde_noter", "POST", {kunde_id:k.id, tekst, type}); if (her()) mit(r, her); }
     catch { $("gemnote").disabled = false; fejl("Det blev ikke gemt. Prøv igen."); }
@@ -2021,6 +2031,7 @@ async function mit(r, her){   // boksen med noter på selskabets side
     nej.onclick = () => { felt.remove(); boks.hidden = false; b.focus(); };
     gem.onclick = async () => {
       const tekst = t.value.trim(); if (!tekst){ s.textContent = "Noten er tom. Skriv noget, eller tryk på Fortryd."; return; }
+      if (harCpr(tekst)){ s.textContent = CPR_NEJ; return; }
       gem.disabled = true;
       try { if (!(await min("kunde_noter?id=eq." + n.id, "PATCH", {tekst})).length) throw 0; if (her()) mit(r, her); }
       catch { gem.disabled = false; s.textContent = "Rettelsen blev ikke gemt. Prøv igen."; }
