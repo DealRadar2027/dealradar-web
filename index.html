@@ -816,6 +816,23 @@ function kortFortalt(r, g, soli, likv){
   if (r.ansatte > 0) u.push(r.klasse === "IFRS" ? `Selve selskabet har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}. Datterselskaberne er ikke talt med.` : `Den har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}.`);
   return `<h3>Kort fortalt</h3><div class="boks kf"><ul>${u.filter(Boolean).map(x => `<li>${x}</li>`).join("")}</ul></div>`;
 }
+// Hvorfor mangler tallene? Databasen svarer for ét selskab ad gangen
+async function visHvorfor(r, her){
+  const vis = (h, t) => { if (her() && $("hvorfor")) $("hvorfor").innerHTML = `<p><b>${h}</b></p><p>${t}</p>`; };
+  try{
+    const x = await fetch(`${SUPABASE_URL}/rest/v1/rpc/regnskab_status?cvr=${r.cvr_nummer}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(12000)});
+    if (!x.ok) throw 0;
+    const s = await x.json(), aar = s.periode_slut ? ` for året, der sluttede ${esc(dato(s.periode_slut))}` : "", kom = `Selskabet offentliggjorde en rapport ${esc(dato(s.offentliggjort))}${aar}.`;
+    if (s.status === "venter") vis("Rapport fundet. Tallene er på vej", `${kom} Vi læser tallene i løbet af de næste nætter.`);
+    else if (s.status === "uden_tal") vis("Rapport fundet, tal mangler", `${kom} Vi kan ikke læse tallene i den.`);
+    else if (s.status === "henter") vis("Vi henter stadig", `Vi henter regnskaber bagud i tid${s.daekket_fra ? ` og er nået til ${esc(dato(s.daekket_fra))}` : ""}. Er regnskabet ældre, kommer det i løbet af de næste nætter.`);
+    else if (s.status === "intet") vis("Intet regnskab fundet", `Vi har ledt i alt, der er offentliggjort siden ${esc(dato(s.daekket_fra))}. Nye selskaber og nogle selskabsformer har ikke et offentligt regnskab.`);
+    else throw 0;
+  }catch{
+    vis("Opslaget fejlede", 'Vi ved ikke lige nu, hvorfor tallene mangler. <button class="link" type="button" id="igen">Prøv igen</button>');
+    if (her() && $("igen")) $("igen").onclick = () => visHvorfor(r, her);
+  }
+}
 async function visFirma(cvr){
   const F = $("firma"), her = () => location.hash === "#" + cvr;
   const top = `<a class="tilbage" href="${esc(fra)}">← Tilbage</a>`;
@@ -857,7 +874,7 @@ async function visFirma(cvr){
     <div id="plads"></div>
     ${kortFortalt(r, g, soli, likv)}
     <h3>${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
-    ${r.periode_slut ? "" : "<p>Vi har ikke et regnskab for selskabet endnu.</p>"}
+    ${r.periode_slut ? "" : '<div class="boks" id="hvorfor" role="status"><p>Vi undersøger, hvorfor tallene mangler…</p></div>'}
     <div class="tal">
       ${r.periode_slut ? t("Årets resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "")
         + (erBank(r) ? t("Balance", kb(r.balance)) : t("Vækst i bruttofortj.", pct(r.vaekst), fv(r.vaekst)) + t("Bruttofortjeneste", kb(r.brutto)) + t("Bruttofortj. året før", kb(r.brutto_forrige)) + t("Omsætning", kb(r.omsaetning))) : ""}
@@ -883,6 +900,7 @@ async function visFirma(cvr){
   };
   r.ark = {g, soli, likv};
   mit(r, her);
+  if (!r.periode_slut) visHvorfor(r, her);
   placering(r, her);
   ejere(r, her);
   if (r.branchekode){ branchen(r, her); lignende(r, her); }
@@ -1522,7 +1540,7 @@ async function visNye(){
   const o = valg.o, n = d.antal?.[o] || 0, dage = x => Math.round((new Date(d.dato) - new Date(x)) / 864e5);
   if (Math.round((new Date(iDag()) - new Date(d.dato)) / 864e5) > 4){ $("nye").hidden = true; return; }   // ikke "nyt", hvis natkørslen er gået i stå
   $("nye").hidden = false;
-  $("nIntro").textContent = n ? `${fmt(n)} virksomhed${n === 1 ? "" : "er"} ${iSted(o)} har fået nyt regnskab de sidste 7 dage.` : `Ingen nye regnskaber ${iSted(o)} de sidste 7 dage. Prøv et større område.`;
+  $("nIntro").textContent = n ? `${fmt(n)} virksomhed${n === 1 ? "" : "er"} med ansatte ${iSted(o)} har fået nyt regnskab de sidste 7 dage. Holdingselskaber og banker er ikke talt med.` : `Ingen nye regnskaber ${iSted(o)} de sidste 7 dage. Prøv et større område.`;
   for (const x of document.querySelectorAll("#nMaal button")) x.setAttribute("aria-pressed", x.dataset.m === nMaal);
   $("nMaal").hidden = !n;
   const l = d.o[o]?.[nMaal]?.t || [], max = l[0]?.[1] || 1;
