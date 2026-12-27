@@ -74,6 +74,14 @@ main.wrap{padding-block:16px 40px}
 #firma h2{font-size:clamp(26px,5vw,38px);margin:8px 0 6px;overflow-wrap:anywhere}
 #firma h3{font-size:18px;margin:28px 0 10px}
 .fakta{color:var(--muted);margin:0 0 12px}
+/* Fem år: tre små diagrammer, ét ad gangen på telefonen */
+#femaar .vaelg{display:flex;gap:6px;margin:0 0 10px}#femaar .vaelg button{flex:1;min-height:44px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+#femaar .vaelg button[aria-pressed=true]{background:var(--blaabund);border-color:var(--blaa);color:var(--blaatekst);font-weight:600}
+#femaar .dia{display:grid;gap:14px}#femaar figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 8px}#femaar figure:not(.vis){display:none}
+#femaar figcaption{font-size:14px;color:var(--muted)}#femaar figcaption b{display:block;font-size:20px;color:var(--ink)}#femaar svg{display:block;width:100%;height:auto;margin-top:6px}
+#femaar svg text{fill:var(--muted);font:12px Inter,system-ui,sans-serif}#femaar .s0{fill:var(--blaa)}#femaar .s1{fill:var(--red)}#femaar .nul{stroke:var(--muted);stroke-width:1}
+#femaar table{display:table;width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;font-variant-numeric:tabular-nums}#femaar th,#femaar td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}#femaar thead{display:table-header-group}#femaar :is(th,td){width:auto;min-width:0;position:static;background:none;font-size:14px;font-weight:400;white-space:normal}#femaar tbody{display:table-row-group}#femaar tr{display:table-row;padding:0;margin:0;border:0;background:none;box-shadow:none}#femaar th,#femaar td{display:table-cell}#femaar th:first-child{text-align:left}#femaar thead th{font-weight:500;color:var(--muted)}#femaar td.neg{color:var(--red)}
+@container (min-width:800px){#femaar .vaelg{display:none}#femaar .dia{grid-template-columns:repeat(3,minmax(0,1fr))}#femaar figure:not(.vis){display:block}}
 /* Selskabsprofil: overblik og bladring */
 .kunlyd{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #fi{container-type:inline-size}#firma{position:relative}
@@ -1000,7 +1008,7 @@ async function visFirma(cvr, skift = false){
     <p class="note">${[r.form && "Selskabsform: " + esc(r.form), r.startdato && "Startet " + esc(dato(r.startdato))].filter(Boolean).join(" · ")}</p>
     ${r.periode_slut ? `<h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
-    <div id="sammen"></div>
+    <div id="sammen"></div><div id="femaar"></div>
     ${r.fraRapport ? `<p class="note">Banker sender ofte deres regnskab som PDF. Derfor har vi læst tallene fra bankens egen rapport hos Erhvervsstyrelsen.</p>` : ""}
     <details><summary>Hvad betyder nøgletallene?</summary>
       <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle selskabets værdier. Den viser, hvor meget selskabet selv ejer, og hvor meget der er lånt.</p>
@@ -1023,7 +1031,7 @@ async function visFirma(cvr, skift = false){
   mit(r, her);
   if (!r.periode_slut) visHvorfor(r, her);
   if (pl === "senere") pladsLoefte.then(x => { if (her()){ $("plads").innerHTML = pladsHtml(x); pladsDel(r, x); } }); else pladsDel(r, pl);
-  sammenlign(r, soli, her);
+  sammenlign(r, soli, her); femAar(r, g, her);
   if (skift) await new Promise(j => setTimeout(j, 500));   // den, der bladrer hurtigt, slår ikke ejere op for hvert selskab
   if (!her()) return;
   ejere(r, her); arbejdssteder(r, her);
@@ -1041,6 +1049,44 @@ async function visFirma(cvr, skift = false){
 const ARB_KLAR = true;
 $("arbVis").hidden = !ARB_KLAR;
 // Arbejdssteder hentes direkte fra CVR og bliver ikke gemt
+// Fem år: det nyeste regnskab har vi, og de tidligere år ligger i regnskab_historik.
+// aar: [slutdato, måneder, årets resultat, egenkapital, balance, bruttofortjeneste, hele koncernen]
+async function femAar(r, g, her){
+  if (!r.periode_slut || r.tjek_tal || val(r)) return;
+  const h = (await hent({select:"valuta,aar", cvr:"eq." + r.cvr_nummer}, "regnskab_historik").catch(() => []))[0], A = $("femaar");
+  if (!her() || !h || !A) return;
+  if (h.valuta){ A.innerHTML = '<h3>Fem år</h3><p class="note">Et af de tidligere regnskaber er ikke i kroner. Derfor viser vi ikke udviklingen.</p>'; return; }
+  const sidst = +r.periode_slut.slice(0, 4), start = +(r.startdato || "").slice(0, 4) || 0, alle = [[r.periode_slut, 12, r.resultat, r.egenkapital, r.balance ?? g.balance, r.brutto, r.klasse === "IFRS" ? 1 : 0], ...h.aar];
+  const rk = [];
+  for (let y = sidst - 4; y <= sidst; y++){
+    const x = alle.filter(a => +a[0].slice(0, 4) === y).sort((a, b) => (b[1] || 0) - (a[1] || 0))[0];
+    if (!x && y < start) continue;   // før selskabet fandtes
+    rk.push({y, md:x?.[1], v:x ? [x[2], x[3], x[4] > 0 && x[3] != null ? 100 * x[3] / x[4] : null] : [null, null, null], k:x?.[6]});
+  }
+  const har = rk.filter(x => x.v[0] != null || x.v[1] != null);
+  if (har.length < 2) return;
+  while (rk.length && rk[0].v.every(v => v == null) && !start) rk.shift();
+  const NAVN = ["Årets resultat", "Egenkapital", "Soliditetsgrad"], tx = (i, v) => v == null ? "Ikke oplyst" : i === 2 ? v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %" : kr(v);
+  const tegn = (i, v) => i === 2 && v != null ? Math.max(-100, Math.min(100, v)) : v;   // en næsten tom balance giver vilde procenter
+  const dia = i => {
+    const B = 280, H = 120, n = rk.length, w = B / n, b = Math.min(30, w * .6), tal = rk.map(x => tegn(i, x.v[i])), hoej = Math.max(0, ...tal), lav = Math.min(0, ...tal), sp = hoej - lav || 1, y = v => 4 + H * (hoej - v) / sp;
+    return `<svg viewBox="0 0 ${B} ${H + 30}" role="img" aria-label="${esc(NAVN[i] + ": " + rk.map(x => x.y + " " + tx(i, x.v[i])).join(", "))}">${rk.map((x, j) => {
+      const v = tal[j], m = w * j + w / 2, t = v == null ? "" : Math.max(2, Math.abs(y(v) - y(0)));
+      const q = Math.min(4, t), a = m - b / 2, z = y(0), r2 = v < 0 ? 1 : -1;
+      return `<g><title>${x.y}: ${esc(tx(i, x.v[i]))}</title><rect x="${w * j}" y="0" width="${w}" height="${H + 30}" fill="transparent"/>${v == null ? `<text x="${m}" y="${z + (hoej > 0 ? -8 : 16)}" text-anchor="middle">?</text>` : `<path class="${v < 0 ? "s1" : "s0"}" d="M${a} ${z}v${r2 * (t - q)}q0 ${r2 * q} ${q} ${r2 * q}h${b - 2 * q}q${q} 0 ${q} ${-r2 * q}v${-r2 * (t - q)}z"/>`}<text x="${m}" y="${H + 24}" text-anchor="middle">${x.y}</text></g>`; }).join("")}<line class="nul" x1="0" x2="${B}" y1="${y(0)}" y2="${y(0)}"/></svg>`;
+  };
+  const noter = [], af = rk.filter(x => x.v[2] < -100).map(x => x.y); if (af.length) noter.push(`Søjlen for soliditet i ${af.join(" og ")} er gjort kortere, fordi tallet er under -100 %.`);
+  const kort = rk.filter(x => x.md && Math.abs(x.md - 12) > 1); if (kort.length) noter.push(kort.map(x => `Regnskabet for ${x.y} dækker ${x.md} måneder`).join(". ") + ". Vær varsom med at sammenligne.");
+  if (new Set(har.map(x => x.k)).size > 1) noter.push("Nogle år dækker hele koncernen, og andre kun selskabet selv. De kan ikke sammenlignes direkte.");
+  const foer = resultatFoer(r, g), f = rk.find(x => x.y === sidst - 1); if (f?.v[0] != null && foer != null && Math.abs(f.v[0] - foer) > Math.max(2, Math.abs(foer) * .01)) noter.push(`I det nyeste regnskab er resultatet for ${f.y} opgjort til ${kr(foer)}. Her viser vi tallet fra det oprindelige regnskab.`);
+  if (rk.some(x => x.v.some(v => v == null))) noter.push("Ikke oplyst betyder, at vi ikke har et regnskab, vi kan læse, eller at tallet mangler i det.");
+  A.innerHTML = `<h3>Udviklingen over ${rk.length} år</h3><div class="vaelg" role="group" aria-label="Vælg tal">${["Resultat", "Egenkapital", "Soliditet"].map((x, i) => `<button type="button" aria-pressed="${i === 0}">${x}</button>`).join("")}</div>
+    <div class="dia">${NAVN.map((x, i) => `<figure${i ? "" : ' class="vis"'}><figcaption>${x} ${sidst}<b>${esc(tx(i, rk.at(-1).v[i]))}</b></figcaption>${dia(i)}</figure>`).join("")}</div>
+    <table><thead><tr><th scope="col">År</th><th scope="col">Resultat</th><th scope="col">Egenkapital</th><th scope="col">Soliditet</th></tr></thead><tbody>${[...rk].reverse().map(x => `<tr><th scope="row">${x.y}</th>${x.v.map((v, i) => `<td class="${v < 0 ? "neg" : ""}">${esc(tx(i, v))}</td>`).join("")}</tr>`).join("")}</tbody></table>
+    ${noter.map(x => `<p class="note">${esc(x)}</p>`).join("")}`;
+  const kn = [...A.querySelectorAll(".vaelg button")], fg = A.querySelectorAll("figure");
+  kn.forEach((x, i) => x.onclick = () => kn.forEach((z, j) => { z.setAttribute("aria-pressed", i === j); fg[j].classList.toggle("vis", i === j); }));
+}
 async function arbejdssteder(r, her){
   if (!ARB_KLAR) return;
   const A = $("arbst"), top = "<h3>Arbejdssteder</h3>";
