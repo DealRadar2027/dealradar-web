@@ -58,7 +58,7 @@ const bevarFokus = f => { const d = document.activeElement?.closest?.("#bladr bu
 const PFANER = [["overblik", "Overblik"], ["regnskab", "Regnskab"], ["ejere", "Ejere og ledelse"], ["noter", "Noter"]];
 let pFane = "overblik";
 function visPf(k, fokus){
-  pFane = k;
+  pFane = k; if (k === "regnskab") hentRegnskab();
   for (const [x] of PFANER){ const b = $("pf-" + x), v = x === k; if (!b) return; b.setAttribute("aria-selected", v); b.tabIndex = v ? 0 : -1; $("pp-" + x).hidden = !v; if (v){ const f = $("pFaner"); if (f.scrollWidth > f.clientWidth) f.scrollLeft = b.offsetLeft - 40; if (fokus) b.focus({preventScroll:true}); } }
 }
 $("firma").addEventListener("click", e => { const k = e.target.dataset?.pf; if (k) visPf(k); });
@@ -151,7 +151,7 @@ async function visFirma(cvr, skift = false){
     <p class="note">${[r.form && "Selskabsform: " + esc(r.form), r.startdato && "Startet " + esc(dato(r.startdato))].filter(Boolean).join(" · ")}</p>
     ${r.periode_slut ? `<h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
-    <div id="femaar"></div>
+    <div id="femaar"></div><div id="helregn" data-cvr="${esc(r.cvr_nummer)}"></div>
     ${r.fraRapport ? `<p class="note">Banker sender ofte deres regnskab som PDF. Derfor har vi læst tallene fra bankens egen rapport hos Erhvervsstyrelsen.</p>` : ""}
     <details><summary>Hvad betyder nøgletallene?</summary>
       <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle selskabets værdier. Den viser, hvor meget selskabet selv ejer, og hvor meget der er lånt.</p>

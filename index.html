@@ -412,6 +412,18 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 #kcKnap{display:none}@media(min-width:900px){#kcKnap{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border:1px solid #40546F;border-radius:var(--r2);background:none;color:var(--headsvag);font-size:14px;cursor:pointer;margin:auto 0 auto auto}#kcKnap kbd{font:600 12px Inter,system-ui,sans-serif;border:1px solid #40546F;border-radius:4px;padding:1px 6px}#kcKnap:focus-visible{outline-color:var(--champ)}}
 #kc{width:min(600px,calc(100vw - 24px));margin:12vh auto auto;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);box-shadow:0 24px 70px #0006;overflow:hidden}#kc::backdrop{background:#0b1626a6}
 #kc input{height:60px;border:0;border-radius:0;border-bottom:1px solid var(--line);background:none;padding:0 20px;font-size:18px;outline:0}#kc ul{list-style:none;margin:0;padding:8px;max-height:54vh;overflow:auto}#kc li{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:46px;padding:4px 12px;border-radius:var(--r2);cursor:pointer;overflow-wrap:anywhere}#kc li small{color:var(--muted);text-align:right}#kc li[aria-selected=true]{background:var(--felt);box-shadow:inset 3px 0 var(--champ)}#kc p{margin:0;padding:10px 20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+/* Hele regnskabet */
+#helregn{margin-top:26px}.hrf{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0;padding:3px}.hrf button{flex:none;min-height:44px;padding:0 13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer}.hrf button[aria-pressed=true]{background:var(--champlys);border-color:var(--bronze);color:var(--bronze);font-weight:600}
+.hrv{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.hrv input[type=search]{flex:1 1 170px;width:auto}.hrv select{width:auto;flex:none}.hrv label{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--ink);min-height:44px}.hrv label input{width:20px;min-height:20px;height:20px;accent-color:var(--bronze)}
+.hrt{overflow:auto;max-height:80vh;max-height:80svh;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}#helregn .hrt table{display:table;border-collapse:separate;border-spacing:0;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+#helregn .hrt thead{display:table-header-group}#helregn .hrt tbody{display:table-row-group}#helregn .hrt tr{display:table-row;background:var(--panel)}#helregn .hrt th,#helregn .hrt td{display:table-cell;padding:7px 12px;text-align:right;white-space:nowrap;border:0;border-bottom:1px solid var(--line);font-weight:400;width:auto}
+#helregn .hrt th:first-child{position:sticky;left:0;z-index:1;text-align:left;white-space:normal;min-width:220px;background:inherit;color:var(--ink);font-size:15px}#helregn .hrt thead th{position:sticky;top:0;z-index:2;background:#192D46;color:#fff;font-weight:600;font-size:14px}#helregn .hrt thead th:first-child{z-index:3;background:#192D46;color:#fff}.hrt thead small{display:block;font-weight:400;font-size:12.5px;color:#C6CFDA}
+.hrt tbody button{min-height:32px;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.hrt tbody tr{cursor:pointer}.hrt tbody tr:hover{background:var(--felt)!important}#helregn .hrt .n1>*{font-weight:600}#helregn .hrt .n2{background:var(--felt)}#helregn .hrt .n2>*{font-weight:700}#helregn .hrt tbody tr:last-child>*{border-bottom:0}
+.hrt rect,.hrg rect{fill:var(--m1)}.hrt rect.m,.hrg rect.m{fill:var(--red)}.hrt line,.hrg line{stroke:var(--kant)}.hrt svg{display:block;margin-left:auto}.hrg{width:100%;margin:6px 0 10px;overflow:visible}.hrg text{font-size:14px;fill:var(--muted)}.hrg .t{fill:var(--ink);font-weight:600;font-size:13px}.hra{color:var(--gul)}
+.hrd{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin:10px 0}.hrd>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 14px;border-bottom:1px solid var(--line)}.hrd>div:last-child{border:0}.hrd b{flex:1 1 210px;font-weight:600;font-variant-numeric:tabular-nums}.hrd b.r{flex:none}.hrd small{display:block;font-weight:400;font-size:14px;color:var(--muted)}.hrd .ghost{min-height:44px;font-size:15px}.hrd a{color:var(--bronze);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+#hrV{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(620px,calc(100vw - 24px));max-height:90vh;max-height:90svh;padding:18px;overflow:auto}#hrV::backdrop{background:#0009}#hrV h2{font-size:24px;line-height:1.2;margin:8px 0 4px;overflow-wrap:anywhere}#hrV .luk{float:right;min-height:44px;margin-left:10px}#hrV.stor{width:min(1100px,calc(100vw - 16px));height:94vh;height:94svh;max-height:none;flex-direction:column;padding:12px}#hrV.stor[open]{display:flex}#hrV.stor .luk{position:absolute;right:12px;top:12px}
+#hrV .hrz{display:flex;gap:8px;margin:6px 0 10px}#hrV .hrz button{width:48px;min-height:44px;font-size:20px}.hrr{flex:1;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px}.hrr iframe{border:0;transform-origin:0 0;display:block}.pdf{flex:1;border:1px solid var(--line);border-radius:8px;margin-top:14px}.hrb{display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none}
+@media(max-width:640px){.hrt .sp{display:none!important}#helregn .hrt th,#helregn .hrt td{padding:7px 9px;font-size:14px}#helregn .hrt th:first-child{min-width:150px;max-width:150px;hyphens:auto;-webkit-hyphens:auto;font-size:14px}}
 </style>
 </head>
 <body>
@@ -694,6 +706,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
   <a href="#" data-b="forside" id="bundO"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.500V9.500"/></svg>Overblik</a><a href="#watchlist" data-b="watchlist" id="bundW" class="kuninde"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/><path d="m12 12 6-6"/></svg>Watchlist</a><a href="#soeg" data-b="soeg"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg>Søg</a><a href="#lister" data-b="lister" id="bundT"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v-6M12 19V5M18 19v-9" stroke-width="4"/></svg>Toplister</a><a href="#watchlist/opfoelgning" data-b="opfoelgning" id="bundF" class="kuninde"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Opfølg</a><a href="#menu" data-b="menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Menu</a>
 </nav>
 
+<dialog id="hrV" aria-label="Regnskab"></dialog>
 <dialog id="kc" aria-label="Hurtig søgning"><input id="kcQ" type="search" role="combobox" aria-expanded="true" aria-controls="kcL" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Søg virksomhed, CVR eller side" placeholder="Søg virksomhed, CVR eller side"><ul id="kcL" role="listbox" aria-label="Resultater"></ul><p>Pil op og ned vælger. Enter åbner. Esc lukker.</p></dialog>
 
 <footer><div class="wrap"><span>Regnskabskompasset · data fra CVR og regnskaber.virk.dk · <a href="persondata.html">Persondata</a></span><div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div></div></footer>
@@ -1086,7 +1099,7 @@ const bevarFokus = f => { const d = document.activeElement?.closest?.("#bladr bu
 const PFANER = [["overblik", "Overblik"], ["regnskab", "Regnskab"], ["ejere", "Ejere og ledelse"], ["noter", "Noter"]];
 let pFane = "overblik";
 function visPf(k, fokus){
-  pFane = k;
+  pFane = k; if (k === "regnskab") hentRegnskab();
   for (const [x] of PFANER){ const b = $("pf-" + x), v = x === k; if (!b) return; b.setAttribute("aria-selected", v); b.tabIndex = v ? 0 : -1; $("pp-" + x).hidden = !v; if (v){ const f = $("pFaner"); if (f.scrollWidth > f.clientWidth) f.scrollLeft = b.offsetLeft - 40; if (fokus) b.focus({preventScroll:true}); } }
 }
 $("firma").addEventListener("click", e => { const k = e.target.dataset?.pf; if (k) visPf(k); });
@@ -1179,7 +1192,7 @@ async function visFirma(cvr, skift = false){
     <p class="note">${[r.form && "Selskabsform: " + esc(r.form), r.startdato && "Startet " + esc(dato(r.startdato))].filter(Boolean).join(" · ")}</p>
     ${r.periode_slut ? `<h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
-    <div id="femaar"></div>
+    <div id="femaar"></div><div id="helregn" data-cvr="${esc(r.cvr_nummer)}"></div>
     ${r.fraRapport ? `<p class="note">Banker sender ofte deres regnskab som PDF. Derfor har vi læst tallene fra bankens egen rapport hos Erhvervsstyrelsen.</p>` : ""}
     <details><summary>Hvad betyder nøgletallene?</summary>
       <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle selskabets værdier. Den viser, hvor meget selskabet selv ejer, og hvor meget der er lånt.</p>
@@ -1424,6 +1437,151 @@ $("firma").addEventListener("click", async e => {
   }catch{ d.remove(); k.setAttribute("aria-expanded", "false"); if (!li.querySelector(".pfejl")) li.insertAdjacentHTML("beforeend", '<div class="andre pfejl">Rollerne kunne ikke hentes lige nu. Prøv igen om lidt.</div>'); setTimeout(() => li.querySelector(".pfejl")?.remove(), 4000); }
 });
 
+/* ---------- Hele regnskabet: alle offentliggjorte poster, år for år ---------- */
+// Hentes først, når fanen Regnskab bliver åbnet. Svarer funktionen "regnskab" ikke, ser fanen ud som før
+const HR_URL = `${SUPABASE_URL}/functions/v1/regnskab`, HR_DEL = [["resultat", "Resultat"], ["aktiver", "Aktiver"], ["passiver", "Passiver"], ["pengestroem", "Pengestrømme"], ["noegle", "Nøgletal"], ["noter", "Tal fra noter"], ["andre", "Andre poster"], ["dok", "Årsrapporter"]];
+let hr = null, hrEnh = 1000, hrAar = innerWidth < 640 ? 3 : 5;
+const hrTal = (v, e = hrEnh) => (v / e).toLocaleString("da-DK", {minimumFractionDigits:e === 1e6 ? 1 : 0, maximumFractionDigits:e === 1e6 ? 1 : 0}).replace(/^-0$/, "0").replace("-", "−");
+const hrValuta = s => s.aar[0].valuta === "DKK" ? "kr." : s.aar[0].valuta;
+const hrAnt = x => /^Ansatte/.test(x.navn);
+const hrFind = (s, tag) => { for (const r of Object.values(s.afsnit).flat()) if (r.celler.some(c => c?.tag === tag)) return r; return s.afsnit.aktiver.find(r => tag === "CurrentAssets" && r.navn === "Omsætningsaktiver i alt"); };
+const hrG = (s, tag, i) => hrFind(s, tag)?.celler[i]?.v;
+const HR_AFSKR = "DepreciationAmortisationExpenseAndImpairmentLossesOfPropertyPlantAndEquipmentAndIntangibleAssetsRecognisedInProfitOrLoss", HR_DRIFT = "ProfitLossFromOrdinaryOperatingActivities", HR_KG = "ShorttermLiabilitiesOtherThanProvisions";
+const hrDel = (a, b) => a == null || !(b > 0) ? null : a / b;
+// [navn, art, forklaring, tæller, nævner]. art: p = procent, x = gange, k = beløb
+const HR_NOEGLE = [["Soliditetsgrad", "p", "Egenkapital delt med aktiver i alt", "Equity", "Assets"], ["Likviditetsgrad", "p", "Omsætningsaktiver delt med kortfristet gæld", "CurrentAssets", HR_KG],
+  ["Overskudsgrad", "p", "Resultat af primær drift delt med nettoomsætning", HR_DRIFT, "Revenue"], ["Afkastningsgrad", "p", "Resultat af primær drift delt med aktiver i alt ved årets slutning", HR_DRIFT, "Assets"],
+  ["Egenkapitalens forrentning", "p", "Årets resultat delt med egenkapital ved årets slutning", "ProfitLoss", "Equity"], ["Gæld i forhold til egenkapital", "x", "Gæld i alt delt med egenkapital", "LiabilitiesOtherThanProvisions", "Equity"],
+  ["EBITDA", "k", "Resultat af primær drift plus af- og nedskrivninger. Vi har selv regnet det ud", HR_DRIFT, HR_AFSKR]];
+const hrN = (s, n, i) => { const a = hrG(s, n[3], i), b = hrG(s, n[4], i); return n[1] === "k" ? a == null || b == null ? null : a - b : hrDel(a, b); };
+const hrNt = (n, v) => v == null ? "–" : n[1] === "p" ? (v * 100).toLocaleString("da-DK", {minimumFractionDigits:1, maximumFractionDigits:1}).replace("-", "−") + " %" : n[1] === "x" ? v.toLocaleString("da-DK", {minimumFractionDigits:1, maximumFractionDigits:1}) : hrTal(v);
+const hrDok = u => `${HR_URL}?dok=${encodeURIComponent(u)}`;
+
+function hrSoejler(v, W, H, tekst, aar){
+  const o = v.slice().reverse(), k = o.map(x => x ?? 0), mx = Math.max(0, ...k), mn = Math.min(0, ...k), sp = mx - mn || 1, w = W / o.length, luft = tekst ? 22 : 1, y0 = luft + mx / sp * H;
+  return o.map((x, i) => { const m = w * i + w / 2, b = w * (tekst ? .66 : .72), h = Math.abs(x ?? 0) / sp * H, t = x >= 0 ? y0 - h : y0;
+    return (x == null ? tekst ? `<text x="${m}" y="${y0 - 8}" text-anchor="middle">?</text>` : "" : `<rect class="${x < 0 ? "m" : ""}" x="${m - b / 2}" y="${t}" width="${b}" height="${Math.max(1, h)}" rx="${tekst ? 3 : 0}"/>${tekst ? `<text class="t" x="${m}" y="${x >= 0 ? t - 7 : t + h + 16}" text-anchor="middle">${esc(tekst(x))}</text>` : ""}`)
+      + (aar ? `<text x="${m}" y="${H + 62}" text-anchor="middle">${esc(aar[aar.length - 1 - i])}</text>` : ""); }).join("") + `<line x1="0" x2="${W}" y1="${y0}" y2="${y0}"/>`;
+}
+
+async function hentRegnskab(){
+  const A = $("helregn"); if (!A || A.dataset.i) return;
+  A.dataset.i = 1; const cvr = A.dataset.cvr, her = () => $("helregn") === A;
+  A.innerHTML = '<p class="note" role="status">Henter hele regnskabet…</p>';
+  try{
+    const x = await fetch(`${HR_URL}?cvr=${cvr}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(40000)});
+    if (!her()) return;
+    if (x.status === 404 || x.status === 401){ A.innerHTML = ""; return; }   // funktionen er ikke lagt ind i Supabase endnu
+    if (!x.ok) throw 0;
+    const d = await x.json(); if (!her()) return;
+    if (!d.dok.length){ A.innerHTML = ""; return; }
+    hr = {d, art:d.saet.selskab ? "selskab" : "koncern", del:Object.keys(d.saet).length ? "resultat" : "dok", q:"", nul:false, i:null}; tegnRegnskab();
+  }catch{
+    if (!her()) return;
+    A.innerHTML = '<h3>Hele regnskabet</h3><p>Regnskabet kunne ikke hentes lige nu.</p><button class="ghost" type="button" id="hrIgen">Prøv igen</button>';
+    $("hrIgen").onclick = () => { delete A.dataset.i; hentRegnskab(); };
+  }
+}
+const hrHoved = s => { const n = hrAar || s.aar.length, md = a => Math.round((a.dage || 365) / 30.4);
+  return `<thead><tr><th scope="col">${hrEnh === 1 ? hrValuta(s) === "kr." ? "Kroner" : esc(hrValuta(s)) : (hrEnh === 1000 ? "1.000 " : "Mio. ") + esc(hrValuta(s))}</th>${s.aar.slice(0, n).map(a => `<th scope="col">${esc(a.slut.endsWith("-12-31") ? a.slut.slice(0, 4) : dato(a.slut))}<small>${Math.abs(md(a) - 12) > 0 ? md(a) + " måneder" : "12 måneder"}</small></th>`).join("")}<th scope="col">Ændring<small>seneste år</small></th><th scope="col" class="sp">Udvikling</th></tr></thead>`; };
+const hrSpark = v => `<td class="sp"><svg viewBox="0 0 80 26" width="80" height="26" aria-hidden="true">${hrSoejler(v.slice(0, 5), 80, 24)}</svg></td>`;
+function hrTabel(){
+  const s = hr.d.saet[hr.art], n = hrAar || s.aar.length;
+  if (hr.del === "noegle") return `<div class="hrt" tabindex="0" role="region" aria-label="Nøgletal"><table>${hrHoved(s)}<tbody>${HR_NOEGLE.map((x, i) => { const v = s.aar.map((_, j) => hrN(s, x, j)), d = v[0] == null || v[1] == null ? null : v[0] - v[1];
+    return `<tr><th scope="row"><button type="button" data-n="${i}">${x[0]}</button></th>${v.slice(0, n).map(y => `<td class="${y < 0 ? "neg" : ""}">${hrNt(x, y)}</td>`).join("")}<td>${d == null ? "–" : (d > 0 ? "+" : "") + (x[1] === "p" ? hrNt(x, d).replace(" %", " point") : hrNt(x, d))}</td>${hrSpark(v)}</tr>`; }).join("")}</tbody></table></div>`;
+  const q = hr.q.trim().toLowerCase(), l = s.afsnit[hr.del].map((x, i) => [x, i]).filter(([x]) => x.navn.toLowerCase().includes(q) && !(hr.nul && x.celler.every(c => !c?.v)));
+  if (!l.length) return "<p>Ingen poster passer.</p>";
+  return `<div class="hrt" tabindex="0" role="region" aria-label="${esc(HR_DEL.find(x => x[0] === hr.del)[1])}"><table>${hrHoved(s)}<tbody>${l.map(([x, i]) => { const e = hrAnt(x) ? 1 : hrEnh, a = x.celler[0], b = x.celler[1], d = a && b ? a.v - b.v : null;
+    return `<tr class="n${x.niveau}"><th scope="row"><button type="button" data-r="${i}">${esc(x.navn)}</button></th>${x.celler.slice(0, n).map(c => `<td class="${c?.v < 0 && x.niveau ? "neg" : ""}">${c ? hrTal(c.v, e) : "–"}</td>`).join("")}<td class="${hr.del === "resultat" && d ? d < 0 ? "neg" : "pos" : ""}">${d == null ? "–" : (d > 0 ? "+" : "") + hrTal(d, e)}</td>${hrSpark(x.celler.map(c => c ? c.v : null))}</tr>`; }).join("")}</tbody></table></div>`;
+}
+function hrNoter(){
+  const s = hr.d.saet[hr.art], u = [], aar = a => a.slut.slice(0, 4), fejl = s.aar.filter(a => a.tjek.some(t => !t.ok));
+  if (fejl.length) u.push(`<b class="hra">Tjek tallene for ${fejl.map(aar).join(", ")}.</b> En sum i datafilen stemmer ikke. Vi viser tallene, som de står, og retter dem ikke.`);
+  if (hr.d.fejl.length) u.push(`Regnskabet for ${hr.d.fejl.map(x => x.slice(0, 4)).join(", ")} kunne ikke læses.`);
+  const saer = s.aar.filter(a => a.dage && Math.abs(a.dage - 365) > 20).map(aar); if (saer.length) u.push(`Regnskabet for ${saer.join(", ")} dækker ikke et helt år. Pas på, når du sammenligner.`);
+  if (new Set(s.aar.map(a => a.valuta)).size > 1) u.push('<b class="hra">Årene er ikke i samme valuta</b> og kan ikke sammenlignes direkte.');
+  if (hr.del === "resultat" && hrG(s, "Revenue", 0) == null) u.push("Selskabet oplyser ikke nettoomsætningen. Det må mindre selskaber gerne lade være med.");
+  if (s.afsnit[hr.del]?.some(x => x.beregnet)) u.push('"Ikke fordelt i filen" har vi regnet ud. Beløbet indgår i summen, men mangler som egen post i datafilen. Se årsrapporten.');
+  if (hr.del === "andre") u.push("Poster, vi ikke har et dansk navn til. De står med navnet fra datafilen.");
+  if (hr.del === "noegle") u.push("Tryk på et nøgletal for at se regnestykket. Tallene er ikke en kreditvurdering.");
+  u.push('– betyder "Ikke oplyst". 0 betyder, at selskabet har oplyst nul. Tal fra Erhvervsstyrelsen.');
+  return u.map(x => `<p class="note">${x}</p>`).join("");
+}
+function hrRapporter(){
+  const l = hr.d.dok;
+  return `<div class="hrd">${l.map((x, i) => `<div><b>Årsrapport ${esc(x.slut.slice(0, 4))}${x.rettet ? ' <span class="rb ro">Rettet</span>' : ""}<small>${x.start ? esc(dato(x.start)) + " til " : "Slut "}${esc(dato(x.slut))}. Offentliggjort ${esc(dato(x.off.slice(0, 10)))}</small></b>${x.web || x.pdf ? `<button type="button" class="ghost" data-l="${i}">Læs rapporten</button>` : ""}${x.pdf ? `<a href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a>` : ""}</div>`).join("")}</div>
+    <p class="note">Det er de originale rapporter, som selskabet selv har sendt til Erhvervsstyrelsen.${l.some(x => !x.pdf) ? " De nyeste rapporter findes kun som webrapport og ikke som PDF." : ""}</p>`;
+}
+function tegnRegnskab(fokus){
+  const A = $("helregn"), {d} = hr, s = d.saet[hr.art]; if (!A) return;
+  const dele = HR_DEL.filter(([k]) => k === "dok" || s && (k === "noegle" || s.afsnit[k]?.length));
+  if (!dele.some(x => x[0] === hr.del)) hr.del = dele[0][0];
+  A.innerHTML = `<h3>${s ? "Hele regnskabet" : "Årsrapporter"}</h3>
+    ${s ? "" : `<p>${d.status === "ifrs" ? "Virksomheden bruger de internationale regnskabsregler. Vi kan ikke vise alle dens poster endnu, men du kan læse rapporterne her." : d.status === "uden_tal" ? "Regnskaberne findes ikke som datafil. Du kan læse rapporterne her." : "Vi kunne ikke læse tallene i datafilerne. Du kan læse rapporterne her."}</p>`}
+    ${dele.length > 1 ? `<div class="hrf" role="group" aria-label="Del af regnskabet">${dele.map(([k, t]) => `<button type="button" data-d="${k}" aria-pressed="${k === hr.del}">${t}</button>`).join("")}</div>` : ""}
+    ${hr.del === "dok" ? hrRapporter() : `<div class="hrv">${hr.del === "noegle" ? "" : `<input type="search" id="hrQ" value="${esc(hr.q)}" placeholder="Find en post" aria-label="Find en post">`}
+      <select id="hrA" aria-label="Antal år">${[[3, "3 år"], [5, "5 år"], [0, `Alle ${s.aar.length} år`]].filter(([n]) => n ? s.aar.length >= n || n === 3 : s.aar.length > 5).map(([n, t]) => `<option value="${n}" ${n === hrAar ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <select id="hrE" aria-label="Enhed">${[[1, hrValuta(s) === "kr." ? "Kroner" : hrValuta(s)], [1000, "1.000 " + hrValuta(s)], [1e6, "Mio. " + hrValuta(s)]].map(([n, t]) => `<option value="${n}" ${n === hrEnh ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+      ${Object.keys(d.saet).length > 1 ? `<select id="hrK" aria-label="Selskab eller koncern">${[["selskab", "Kun selskabet"], ["koncern", "Hele koncernen"]].map(([k, t]) => `<option value="${k}" ${k === hr.art ? "selected" : ""}>${t}</option>`).join("")}</select>` : ""}
+      ${hr.del === "noegle" ? "" : `<label><input type="checkbox" id="hrN" ${hr.nul ? "checked" : ""}>Skjul nuller</label>`}</div><div id="hrT">${hrTabel()}</div>${hrNoter()}`}`;
+  if (fokus) A.querySelector(fokus)?.focus({preventScroll:true});
+  const v = A.querySelector('.hrf [aria-pressed="true"]'); if (v){ const f = v.parentNode; if (f.scrollWidth > f.clientWidth) f.scrollLeft = v.offsetLeft - f.offsetLeft - 40; }
+}
+// Én post i dybden: kurve, tal for hvert år og hvor de kommer fra
+function hrPost(x){
+  const s = hr.d.saet[hr.art], W = Math.min(520, innerWidth - 72), n = Math.min(10, s.aar.length), v = x.celler.slice(0, n), e = hrAnt(x) ? 1 : Math.max(...v.map(c => Math.abs(c?.v ?? 0))) >= 1e7 ? 1e6 : 1000, val = hrAnt(x) ? "" : " " + hrValuta(s);
+  hrVindue(`<h2>${esc(x.navn)}</h2><p class="note">${hrAnt(x) ? "Antal" : (e === 1e6 ? "Mio." : "1.000") + val}</p><svg class="hrg" viewBox="0 0 ${W} 200" role="img" aria-label="${esc(x.navn + ": " + v.map((c, i) => s.aar[i].slut.slice(0, 4) + " " + (c ? hrTal(c.v, 1) : "ikke oplyst")).join(", "))}">${hrSoejler(v.map(c => c ? c.v : null), W, 134, y => hrTal(y, e), s.aar.slice(0, n).map(a => a.slut.slice(0, 4)))}</svg>
+    <div class="hrd">${v.map((c, i) => { const a = s.aar[i], k = hr.d.dok.findIndex(y => y.slut === a.slut); return `<div><b>${esc(a.slut.slice(0, 4))}: ${c ? hrTal(c.v, 1) + esc(val) : "Ikke oplyst"}<small>${c?.beregnet ? "Regnet ud af os. " : ""}${a.kunSammenligning ? "Fra regnskabet året efter. " : ""}${c?.rettet !== undefined ? `Ændret til ${hrTal(c.rettet, 1)}${esc(val)} i regnskabet året efter. ` : ""}${c?.uens ? "Posten står med to forskellige tal i datafilen. " : ""}</small></b>${k >= 0 ? `<button type="button" class="ghost" data-l="${k}">Se rapporten</button>` : ""}</div>`; }).join("")}</div>
+    ${x.beregnet ? "" : `<p class="note">Navn i datafilen: ${esc([...new Set(x.celler.map(c => c?.tag).filter(Boolean))].join(", "))}</p>`}`);
+}
+function hrRegnestykke(n){
+  const s = hr.d.saet[hr.art], v = s.aar.map((_, i) => hrN(s, n, i)), W = Math.min(520, innerWidth - 72), m = Math.min(5, v.length), val = hrValuta(s), led = t => { const r = hrFind(s, t), y = hrG(s, t, 0); return `<div><b>${r ? esc(r.navn) : "Nettoomsætning"}</b><span>${y == null ? "Ikke oplyst" : hrTal(y, 1) + " " + esc(val)}</span></div>`; };
+  hrVindue(`<h2>${n[0]}</h2><p>${n[2]}.</p>${v.some(y => y != null) ? `<svg class="hrg" viewBox="0 0 ${W} 200" role="img" aria-label="${esc(n[0] + ": " + v.slice(0, m).map((y, i) => s.aar[i].slut.slice(0, 4) + " " + hrNt(n, y)).join(", "))}">${hrSoejler(v.slice(0, m), W, 134, y => hrNt(n, y), s.aar.slice(0, m).map(a => a.slut.slice(0, 4)))}</svg>` : ""}
+    <h3>Regnestykket for ${esc(s.aar[0].slut.slice(0, 4))}</h3><div class="hrd">${led(n[3])}${led(n[4])}<div><b>${n[0]}</b><b class="r">${n[1] === "k" && v[0] != null ? hrTal(v[0], 1) + " " + esc(val) : hrNt(n, v[0]).replace("–", "Kan ikke regnes ud")}</b></div></div>`);
+}
+function hrVindue(html, stor){
+  const D = $("hrV"); D.className = stor ? "stor" : ""; D.innerHTML = `<button type="button" class="ghost luk" data-luk>Luk</button>${html}`; if (!D.open) D.showModal(); D.scrollTop = 0;
+}
+// Rapporten bliver vist i en lukket ramme. Intet i den kan køre kode eller hente noget udefra
+async function hrLaes(x){
+  const titel = `<h2>Årsrapport ${esc(x.slut.slice(0, 4))}</h2>`;
+  if (!x.web){
+    if (matchMedia("(pointer:coarse)").matches){ hrVindue(`${titel}<p>Rapporten er en PDF. Den åbner i et nyt vindue på telefonen.</p><p><a class="btn hrb" href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a></p>`); return; }
+    hrVindue(`${titel}<iframe class="pdf" title="Årsrapport ${esc(x.slut.slice(0, 4))}" src="${esc(hrDok(x.pdf))}"></iframe>`, true); return;
+  }
+  hrVindue(`${titel}<p role="status">Henter rapporten…</p>`, true); const D = $("hrV"), nr = D.dataset.nr = String(Math.random());
+  try{
+    const r = await fetch(hrDok(x.web), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(40000)}); if (!r.ok) throw 0;
+    const dok = new DOMParser().parseFromString(await r.text(), "application/xhtml+xml"); if (dok.querySelector("parsererror")) throw 0;
+    dok.querySelectorAll("script,iframe,object,embed,form,base,meta,link").forEach(e => e.remove());
+    // Filen skal vises som den XHTML, den er. Læst som almindelig HTML falder siderne fra hinanden
+    const NS = "http://www.w3.org/1999/xhtml", hoved = dok.querySelector("head") || dok.documentElement.insertBefore(dok.createElementNS(NS, "head"), dok.documentElement.firstChild), regel = dok.createElementNS(NS, "meta"), hvid = dok.createElementNS(NS, "style");
+    regel.setAttribute("http-equiv", "Content-Security-Policy"); regel.setAttribute("content", "default-src 'none';style-src 'unsafe-inline';img-src data:;font-src data:"); hoved.prepend(regel);
+    hvid.textContent = "html{background:#fff}"; hoved.prepend(hvid);
+    const adr = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(dok)], {type:"application/xhtml+xml"}));
+    if (!D.open || D.dataset.nr !== nr) return;
+    hrVindue(`${titel}<div class="hrz"><button type="button" class="ghost" data-z="-1" aria-label="Gør mindre">−</button><button type="button" class="ghost" data-z="1" aria-label="Gør større">+</button></div><div class="hrr"><iframe sandbox="" title="Årsrapport ${esc(x.slut.slice(0, 4))}"></iframe></div>`, true);
+    const R = D.querySelector(".hrr"), F = R.firstChild; let z = Math.min(1, R.clientWidth / 860);
+    const maal = () => { F.style.width = Math.max(860, R.clientWidth / z) + "px"; F.style.height = R.clientHeight / z + "px"; F.style.transform = `scale(${z})`; };
+    F.onload = () => URL.revokeObjectURL(adr); F.src = adr; maal();
+    D.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { z = Math.max(.3, Math.min(2.5, z * (b.dataset.z > 0 ? 1.25 : .8))); maal(); });
+  }catch{ if (D.open && D.dataset.nr === nr) hrVindue(`${titel}<p>Rapporten kunne ikke åbnes lige nu. Prøv igen om lidt.</p>${x.pdf ? `<p><a class="btn hrb" href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a></p>` : ""}`); }
+}
+$("firma").addEventListener("click", e => {
+  if (!e.target.closest("#helregn")) return; const b = e.target.closest("button"), t = e.target.closest("tbody tr")?.querySelector("button"), k = b || t; if (!k) return;
+  if (k.dataset.d){ hr.del = k.dataset.d; hr.q = ""; tegnRegnskab(`[data-d="${k.dataset.d}"]`); }
+  else if (k.dataset.r) hrPost(hr.d.saet[hr.art].afsnit[hr.del][k.dataset.r]); else if (k.dataset.n) hrRegnestykke(HR_NOEGLE[k.dataset.n]); else if (k.dataset.l) hrLaes(hr.d.dok[k.dataset.l]);
+});
+$("firma").addEventListener("keydown", e => { if (e.target.closest("#helregn") && /^Arrow(Left|Right)$/.test(e.key)) e.stopPropagation(); });
+$("firma").addEventListener("input", e => { if (e.target.id === "hrQ"){ hr.q = e.target.value; $("hrT").innerHTML = hrTabel(); } });
+$("firma").addEventListener("change", e => {
+  const i = e.target.id, v = e.target.value;
+  if (i === "hrA") hrAar = +v; else if (i === "hrE") hrEnh = +v; else if (i === "hrK") hr.art = v; else if (i === "hrN") hr.nul = e.target.checked; else return;
+  tegnRegnskab("#" + i);
+});
+$("hrV").addEventListener("click", e => { if (e.target === $("hrV") || e.target.closest("[data-luk]")) $("hrV").close(); else { const l = e.target.closest("[data-l]"); if (l) hrLaes(hr.d.dok[l.dataset.l]); } });
+$("hrV").addEventListener("close", () => { $("hrV").innerHTML = ""; });
+addEventListener("hashchange", () => { if ($("hrV").open) $("hrV").close(); });
 /* ---------- To virksomheder side om side ---------- */
 let modNr = 0;
 async function visMod(par){
