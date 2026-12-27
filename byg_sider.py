@@ -61,7 +61,7 @@ def adresse(tekst):
 
 
 LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#5fe0bd" stroke-linecap="round"><circle cx="24" cy="24" r="19.5" stroke-width="3"/></g><path d="M36.5 11.5 28 28 20 20Z" fill="#fff"/><path d="M11.5 36.5 20 20 28 28Z" fill="#5fe0bd"/><circle cx="24" cy="24" r="2.4" fill="#111a36"/></svg>'
-CSS = """:root{color-scheme:light dark;--bg:light-dark(#f2f5fa,#0c1222);--panel:light-dark(#fff,#151d33);--ink:light-dark(#121a30,#eaeffa);--muted:light-dark(#53607a,#a0adc8);--line:light-dark(#dbe2ee,#29344f);--link:light-dark(#2045c4,#9db4ff)}
+CSS = """:root{color-scheme:light;--bg:light-dark(#f2f5fa,#0c1222);--panel:light-dark(#fff,#151d33);--ink:light-dark(#121a30,#eaeffa);--muted:light-dark(#53607a,#a0adc8);--line:light-dark(#dbe2ee,#29344f);--link:light-dark(#2045c4,#9db4ff)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
 header{background:#111a36}.w{max-width:820px;margin:0 auto;padding:0 20px}header a{display:inline-flex;align-items:center;gap:10px;min-height:64px;color:#fff;font-size:21px;font-weight:700;text-decoration:none}header svg{width:32px;height:32px;flex:none}
 main.w{padding-block:20px 40px}h1{font-size:clamp(24px,6vw,36px);line-height:1.15;margin:8px 0;overflow-wrap:anywhere}h2{font-size:20px;margin:28px 0 10px}

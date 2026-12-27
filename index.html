@@ -27,7 +27,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
 /* ===================================================== */
 </script>
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:light;
   --bg:light-dark(#f2f5fa,#0c1222);--panel:light-dark(#fff,#151d33);--felt:light-dark(#f2f5fa,#0e1528);--ink:light-dark(#121a30,#eaeffa);
   --muted:light-dark(#53607a,#a0adc8);--line:light-dark(#dbe2ee,#29344f);--blaa:light-dark(#2450e0,#4a72ff);--blaatekst:light-dark(#2045c4,#9db4ff);
   --blaabund:light-dark(#e8eeff,#1d2a50);--red:light-dark(#c62b2b,#ff8a80);--up:light-dark(#0a7a4b,#4fd69a);--gul:light-dark(#8a5300,#f2bd5c);
@@ -108,8 +108,6 @@ main.wrap{padding-block:16px 40px}
 .tal b{display:block;font-size:20px;line-height:1.3}
 .boks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px}
 .boks p{margin:10px 0}#sammen .boks{margin-top:12px}
-.dinboks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;margin:4px 0 26px;box-shadow:var(--skygge)}
-.dinboks h2{margin:0 0 4px}.dinboks p{margin:0 0 12px}.dinboks .find{background:none;border:0;padding:0;margin:0;box-shadow:none}
 #maerke img{display:block;width:100%;max-width:440px;height:auto;margin:12px 0;border-radius:14px}
 #maerke select{max-width:440px}
 .lign{list-style:none;margin:0;padding:0}
@@ -219,18 +217,27 @@ details .note{margin:0 0 12px}
 #forside h2{font-size:clamp(28px,5vw,44px);letter-spacing:-.02em}
 #forside h3{font-size:22px;margin:36px 0 4px;font-family:"Inter Tight",Inter,sans-serif}
 .intro{color:var(--muted);margin:8px 0 16px;max-width:60ch}
-.valg{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px}
+.valg{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin:14px 0}
+.fhoved{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between}#forside .fhoved h2{font-size:clamp(24px,3.4vw,34px);line-height:1.15}
+.hvernat{color:var(--muted);font-size:15px}.hvernat::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--up);margin-right:8px}
+.fsoeg{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;margin:12px 0 24px}.fsoeg .find{flex:1 1 280px;max-width:820px;margin:0;background:none;border:0}.fsoeg input,.fsoeg .btn{min-height:52px}
+.fsoeg a{display:inline-flex;align-items:center;min-height:44px;color:var(--blaatekst);font-weight:600;text-decoration:none}.fsoeg a::after{content:"›";margin-left:8px;font-size:20px}
+.kicker{margin:0;color:var(--up);font-weight:600;font-size:14px}#forside #tTitel{font-size:clamp(22px,3vw,30px);line-height:1.2}#tAntal{margin:4px 0 0;font-size:15px}
+.kortboks{margin-bottom:12px}#hvem{margin:6px 0}.thoved{display:none}
+#tListe li{grid-template-columns:34px minmax(0,1fr) auto;gap:3px 10px;padding:10px 0}#tListe li:first-child{border-top:0}#tListe .nr{grid-row:1/3;width:32px;height:32px}#tListe .hv{grid-column:2/4}#tListe .hv a{margin-right:6px}#tListe .hv .rb{margin-left:0}#tListe .v{grid-column:2;grid-row:2;text-align:left}#tListe .by{grid-column:3;grid-row:2;color:var(--muted);font-size:14px}#tListe .sb{grid-column:2/4}#tListe .s{margin:0}
+@media(hover:hover){#tListe li:hover{background:var(--blaabund);box-shadow:0 0 0 0 #0000,-8px 0 var(--blaabund),8px 0 var(--blaabund)}#tListe li:hover a{color:var(--blaatekst)}}
+@media(min-width:760px){.valg{grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+  .thoved,#tListe li{display:grid;grid-template-columns:40px minmax(0,2.4fr) minmax(0,1fr) minmax(80px,1.2fr) 130px;gap:14px;align-items:center}.thoved{color:var(--muted);font-size:14px;padding:0 0 8px}.thoved span:last-child{text-align:right}
+  #tListe .nr,#tListe .hv,#tListe .by,#tListe .sb,#tListe .v{grid-column:auto;grid-row:1}#tListe .v{text-align:right}#tListe li:first-child{border-top:1px solid var(--line)}#tListe .sb{width:100%;background:var(--felt);border-radius:9px}#tListe .by{font-size:16px}#tListe{margin:0}}
 .valg select{background:var(--panel)}
 .piller{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .piller button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
 .piller button[aria-pressed=true]{background:light-dark(#2450e0,#3f66f0);border-color:transparent;color:#fff}
-.to{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}
 .kortboks,.topboks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--skygge)}
 #kort{width:100%;display:block;max-height:460px}
 #kort path{fill:light-dark(#cdd9f3,#2a3860);stroke:var(--panel);stroke-width:.7;cursor:pointer}
 #kort path.valgt{fill:light-dark(#2450e0,#5fe0bd)}
 @media(hover:hover){#kort path:hover{fill:light-dark(#7f9bee,#4a72ff)}#kort path.valgt:hover{fill:light-dark(#1d43c4,#7ff0d0)}}
-.topboks h3{margin:0!important}
 .top10{list-style:none;margin:10px 0 0;padding:0}
 .top10 li{position:relative;display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;min-height:56px;padding:8px 0;border-top:1px solid var(--line)}
 .top10 .nr{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--felt);font-weight:700}
@@ -280,14 +287,11 @@ details .note{margin:0 0 12px}
 .link{all:unset;cursor:pointer;color:var(--blaatekst);text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}
 .link:focus-visible{outline:2px solid var(--blaa)}
 @media(max-width:700px){
-  .faner .wrap{padding-inline:4px}.faner a{padding:0 12px}
-  .to{grid-template-columns:minmax(0,1fr);gap:14px}
-  .kortboks{order:-1;padding:12px}
+  .faner .wrap{padding-inline:4px;gap:0}.faner a{padding:0 clamp(7px,3vw,12px)}
+  .kortboks{padding:12px}
   #tDele{flex-wrap:nowrap;gap:6px;margin-bottom:6px}#tDele button{padding:0 10px;font-size:14px;flex:auto;white-space:nowrap}
-  #tMaal{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}#tMaal button{flex:none}
   #kort{max-height:270px}
-  .valg{gap:10px}.valg select{padding-inline:8px}
-  .topboks h3{font-size:20px;line-height:1.25}
+  .valg select{padding-inline:8px}
   .raketter{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:230px;overflow-x:auto;margin-inline:-16px;padding:2px 16px 8px;scrollbar-width:none}
   .baand a{width:100%;justify-content:center}
   #soegOmr{width:100%}
@@ -295,6 +299,10 @@ details .note{margin:0 0 12px}
 @media(max-width:360px){#tDele{flex-wrap:wrap}h1{font-size:23px}}
 .omrchip{margin:10px 0 0}#hvem{margin-top:12px}#hvem ul{padding-left:20px;margin:6px 0}#hvem li{margin:4px 0}
 footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:13px}
+/* Lav top: logo og menu på én linje */
+@media(min-width:760px){header{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:72px;padding-inline:max(20px,calc(50% - 600px))}
+  header .wrap{padding:0;margin:0;max-width:none}h1{font-size:25px}.faner{border:0;background:none}.faner a{min-height:72px}}
+@media(max-width:759px){.top{padding-block:6px 0}h1{font-size:23px}.faner{border:0}.faner a{min-height:44px;font-size:clamp(14px,4vw,15px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -303,7 +311,6 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <div class="wrap top">
     <div>
       <h1><a class="logo" href="#" id="logo" aria-label="Regnskabskompasset, gå til forsiden"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#5fe0bd" stroke-linecap="round"><circle cx="24" cy="24" r="19.5" stroke-width="3"/><path d="M24 10v2.5M38 24h-2.5M24 38v-2.5M10 24h2.5" stroke-width="2.5" stroke-opacity=".6"/></g><path d="M36.5 11.5 28 28 20 20Z" fill="#fff"/><path d="M11.5 36.5 20 20 28 28Z" fill="#5fe0bd"/><circle cx="24" cy="24" r="2.4" fill="#111a36"/></svg><span class="ord">Regnskabs<b>kompasset</b></span></a></h1>
-      <p class="sub">Danske virksomheder og deres regnskaber. Opdateret hver nat.</p>
     </div>
   </div>
   <nav class="faner" aria-label="Faner"><div class="wrap">
@@ -314,39 +321,32 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 </header>
 
 <main class="wrap" id="forside" hidden>
-  <div class="dinboks"><h2>Hvilket nummer er din virksomhed?</h2>
-    <p>Se, hvor den ligger i din kommune, og del det med andre.</p>
-    <form class="find" id="find"><input id="findq" type="search" aria-label="Navn, CVR eller person" placeholder="Firma, CVR eller person"><button class="btn" type="submit">Søg</button></form></div>
-  <h2>Byens bedste bundlinje</h2>
-  <p class="intro">Hvem tjener mest i dit område? Vælg din branche og din by. Så ser du top 10, og du kan folde ud til top 100.</p>
+  <div class="fhoved"><h2>Find en virksomhed og se regnskabet</h2><span class="hvernat">Opdateret hver nat</span></div>
+  <div class="fsoeg"><form class="find" id="find"><input id="findq" type="search" aria-label="Navn, CVR eller person" placeholder="Firma, CVR eller person"><button class="btn" type="submit">Søg</button></form>
+    <a href="#soeg">Avanceret søgning</a></div>
+  <p class="kicker">Byens bedste bundlinje</p>
+  <h2 id="tTitel"></h2>
+  <p class="note" id="tAntal" aria-live="polite"></p>
   <div class="valg">
-    <label>Branche<select id="tBranche"></select></label>
     <label>Område<select id="tSted"></select></label>
+    <label>Branche<select id="tBranche"></select></label>
+    <label>Mål på<select id="tMaal"><option value="res">Årets resultat</option><option value="ek">Egenkapital</option><option value="vr">Vækst i resultat</option><option value="sol">Soliditetsgrad</option></select></label>
+    <button class="ghost" type="button" id="visKort" aria-expanded="false" aria-controls="kortboks">Vis kort</button>
   </div>
-  <div class="piller" id="tMaal" role="group" aria-label="Mål på">
-    <button type="button" data-m="res">Årets resultat</button>
-    <button type="button" data-m="ek">Egenkapital</button>
-    <button type="button" data-m="vr">Vækst i resultat</button>
-    <button type="button" data-m="sol">Soliditetsgrad</button>
-  </div>
-  <div class="to">
-    <div class="topboks">
-      <h3 id="tTitel"></h3>
-      <small class="note" id="tAntal" aria-live="polite"></small>
-      <ol class="top10" id="tListe"></ol>
-      <div class="knapper"><button class="btn" type="button" id="tFlere" hidden>Vis top 100</button><button class="ghost" type="button" id="tDel">Del listen</button></div>
-    </div>
-    <div class="kortboks">
+  <div class="kortboks" id="kortboks" hidden>
       <div class="piller" id="tDele" role="group" aria-label="Landsdele" style="margin-top:0">
         <button type="button" data-o="dk">Hele Danmark</button><button type="button" data-o="jylland">Jylland</button><button type="button" data-o="fyn">Fyn</button><button type="button" data-o="sjaelland">Sjælland</button>
       </div>
       <svg id="kort" viewBox="0 0 336 386" role="img" aria-label="Kort over Danmark. Tryk på en kommune, eller brug listen Område."></svg>
       <p class="note" style="margin:8px 0 0">Tryk på din kommune på kortet.</p>
-      <details id="hvem"><summary>Hvem er med?</summary><div id="hvemTekst"></div>
-        <button class="ghost" type="button" id="soegOmr">Søg i alle selskaber i området</button>
-        <p class="note">Kun området følger med over i søgningen. Der er alle aktive selskaber med, også dem uden ansatte og uden regnskab.</p></details>
-    </div>
   </div>
+  <div class="topboks">
+    <div class="thoved" aria-hidden="true"><span>Nr.</span><span>Virksomhed</span><span>By</span><span></span><span id="tKol"></span></div>
+    <ol class="top10" id="tListe"></ol>
+    <div class="knapper"><button class="btn" type="button" id="tFlere" hidden>Vis top 100</button><button class="ghost" type="button" id="soegOmr">Søg i alle selskaber i området</button><button class="ghost" type="button" id="tDel">Del listen</button></div>
+  </div>
+  <details id="hvem"><summary>Hvem er med på listen?</summary><div id="hvemTekst"></div>
+    <p class="note">Når du søger i alle selskaber, følger kun området med. Der er alle aktive selskaber med, også dem uden ansatte og uden regnskab.</p></details>
   <section id="nye" hidden>
     <h3 id="nTitel">Nye regnskaber lige nu</h3>
     <p class="intro" id="nIntro" style="margin-bottom:0"></p>
@@ -1885,6 +1885,8 @@ const MAAL = {res:"Største årsresultat", ek:"Største egenkapital", vr:"Højes
 const OMR = {dk:"Hele Danmark", jylland:"Jylland", fyn:"Fyn", sjaelland:"Sjælland", "r-hovedstaden":"Region Hovedstaden", "r-midtjylland":"Region Midtjylland", "r-nordjylland":"Region Nordjylland", "r-sjaelland":"Region Sjælland", "r-syddanmark":"Region Syddanmark"};
 const valg = {b:"alle", o:"dk", m:"res", n:10};
 const topFil = {};
+// Kommunens fulde navn, så det er tydeligt, at hele kommunen er med og ikke kun byen
+const iOmr = o => o.startsWith("k-") && / Kommune$/.test(omrNavn(o)) ? "i " + omrNavn(o) : iSted(o);
 const iSted = o => `i ${o === "dk" ? "hele Danmark" : OMR[o]}`.replace(/^i (Fyn|Sjælland|Bornholm|Læsø|Samsø|Fanø|Ærø|Morsø|Langeland|Lolland|Stevns)$/, "på $1");
 const hentTop = n => topFil[n] ??= fetch(TOP_URL + n + ".json").then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete topFil[n]; throw e; });
 const maalTekst = (m, v) => m === "sol" ? v.toLocaleString("da-DK") + " %" : m === "vr" ? (v >= 1000 ? `${fmt(Math.round(v / 100 + 1))} gange så stort` : `+${fmt(v)} %`) : kr(v);
@@ -1908,7 +1910,7 @@ async function visTop(){
     if (!OMR[valg.o]) valg.o = "dk";
     $("tBranche").value = valg.b; if (!$("tBranche").value) $("tBranche").value = valg.b = "alle";
     $("tSted").value = valg.o;
-    for (const x of document.querySelectorAll("#tMaal button")) x.setAttribute("aria-pressed", x.dataset.m === valg.m);
+    $("tMaal").value = valg.m; $("tKol").textContent = $("tMaal").selectedOptions[0]?.text || "";
     for (const x of document.querySelectorAll("#tDele button")) x.setAttribute("aria-pressed", x.dataset.o === valg.o);
     document.querySelectorAll("#kort path").forEach((p, i) => { const k = kommuner[i]; p.classList.toggle("valgt", valg.o === "dk" || [k[0], k[2], k[3]].includes(valg.o)); });
     visHvem();
@@ -1916,11 +1918,11 @@ async function visTop(){
     const d = await hentTop(fil);
     if (Object.keys(nu).some(x => nu[x] !== valg[x])) return;
     const l = d.o[valg.o]?.[valg.m];
-    $("tTitel").textContent = `${b} ${iSted(valg.o)}`;
-    $("tAntal").textContent = l ? `${MAAL[valg.m]}. ${l.n > valg.n ? `Top ${valg.n} af ` : ""}${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"}` : "";
+    $("tTitel").textContent = `${!l || l.n > valg.n ? "Top " + valg.n : "Toplisten"} ${iOmr(valg.o)}`;
+    $("tAntal").textContent = l ? `${b} · ${l.n > valg.n ? valg.n + " af " : ""}${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"}` : b;
     $("tFlere").hidden = !(l?.n > 10); $("tFlere").textContent = valg.n === 100 ? "Vis kun top 10" : l?.n > 100 ? "Vis top 100" : `Vis alle ${l?.n}`;
     const max = l?.t[0]?.[1] || 1;
-    $("tListe").innerHTML = l ? l.t.map(([i, v], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span><a href="#${c[0]}">${esc(c[1])}</a><small>${esc([c[2], c[3] && "Reklamebeskyttet", c[4] && "Hele koncernen", c[5] && "Omregnet fra " + valTekst(c[5])].filter(Boolean).join(" · "))}</small><span class="s" style="width:${Math.max(2, 100 * v / max)}%"></span></span><span class="v">${esc(maalTekst(valg.m, v))}</span></li>`; }).join("")
+    $("tListe").innerHTML = l ? l.t.map(([i, v], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span class="hv"><a href="#${c[0]}">${esc(c[1])}</a>${c[3] ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}<small>${esc([c[4] && "Hele koncernen", c[5] && "Omregnet fra " + valTekst(c[5])].filter(Boolean).join(" · "))}</small></span><span class="by">${esc(c[2] || "")}</span><span class="sb"><span class="s" style="width:${Math.max(2, 100 * v / max)}%"></span></span><span class="v">${esc(maalTekst(valg.m, v))}</span></li>`; }).join("")
       : "<li style='display:block'>Ingen virksomheder opfylder kravene her. Prøv et større område.</li>";
     visNye();
     const r = (await hentTop("alle")).raketter || [];
@@ -1955,13 +1957,14 @@ function visHvem(){   // de samme regler, som toplisterne bliver lavet efter
     bank ? "mindst 1 ansat, eller være en af de banker, vi selv har læst" : "mindst 1 ansat",
     "et regnskab, der slutter inden for de sidste 2 år, og som vi har læst", HVEM[valg.m]].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     <p class="note">Holdingselskaber og personligt ejede virksomheder er ikke med. Det er heller ikke regnskaber, hvor tallene ser forkerte ud.</p>`;
-  $("soegOmr").textContent = valg.o === "dk" ? "Søg i alle selskaber i Danmark" : `Søg i alle selskaber ${iSted(valg.o)}`;
+  $("soegOmr").textContent = valg.o === "dk" ? "Søg i alle selskaber i Danmark" : `Søg i alle selskaber ${iOmr(valg.o)}`;
 }
 $("soegOmr").onclick = () => { nyt = null; kunNye = false; writeForm({omr: valg.o === "dk" ? "" : valg.o}); sort = {col:"resultat",dir:"desc"}; listeHentet = false; listeTop = 0; topTop = scrollY; location.hash = "#soeg"; };
 function vaelg(o){ Object.assign(valg, o); history.replaceState(null, "", topHash() === "#" ? location.pathname : topHash()); fra = topHash(); visTop(); }
 $("tBranche").onchange = e => vaelg({b:e.target.value});
 $("tSted").onchange = e => vaelg({o:e.target.value});
-$("tMaal").onclick = e => { const m = e.target.dataset.m; if (m) vaelg({m}); };
+$("tMaal").onchange = e => vaelg({m:e.target.value});
+$("visKort").onclick = () => { const h = $("kortboks").hidden = !$("kortboks").hidden; $("visKort").textContent = h ? "Vis kort" : "Skjul kort"; $("visKort").setAttribute("aria-expanded", !h); };
 $("tDele").onclick = $("kort").onclick = e => { const o = e.target.dataset.o; if (o) vaelg({o}); };
 $("forside").addEventListener("click", e => { if (e.target.closest(".top10 a,.raket a")) topTop = scrollY; });
 $("tFlere").onclick = () => { const op = valg.n === 100; vaelg({n: op ? 10 : 100}); if (op) $("tTitel").scrollIntoView({block:"center"}); };
