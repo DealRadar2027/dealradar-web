@@ -93,6 +93,9 @@ main.wrap{padding-block:16px 40px}
 .lign li:first-child{border-top:0}
 #ejere h4{margin:14px 0 2px;font-size:.85rem;color:var(--muted)}
 #ejere h4:first-child{margin-top:0}
+#ejere .lign>li{flex-wrap:wrap}.person{min-height:32px;padding:0;border:0;border-radius:4px;background:none;color:var(--blaatekst);font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#ejere .andre{flex:0 0 100%;background:var(--felt);border-radius:10px;padding:10px 14px;margin:6px 0;font-weight:400}.andre p{margin:0 0 6px}.andre ul{margin:0;padding:0;list-style:none}
+.andre li{display:block;border:0;padding:8px 0;overflow-wrap:anywhere}.andre small{display:block;color:var(--muted);font-size:14px}
 #ejere .n{text-align:right}
 #ejere .n .meta{display:block;font-size:13px;color:var(--muted)}
 .lign .n{white-space:nowrap;flex:none}
@@ -831,15 +834,31 @@ async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
     const d = await s.json();
     if (!her()) return;
     const linje = x => {
-      const navn = x.cvr ? `<a href="#${esc(x.cvr)}">${esc(x.navn)}</a>` : esc(x.navn);
+      const navn = x.cvr ? `<a href="#${esc(x.cvr)}">${esc(x.navn)}</a>` : x.id ? `<button type="button" class="person" data-p="${esc(x.id)}" aria-expanded="false">${esc(x.navn)}</button>` : esc(x.navn);
       const hoejre = x.andel ? `${esc(x.andel)}${x.stemmer && x.stemmer !== x.andel ? `<span class="meta">Stemmer: ${esc(x.stemmer)}</span>` : ""}` : esc(x.rolle || "");
       return `<li><span>${navn}</span><span class="n">${hoejre}</span></li>`;
     };
     const dele = GRUPPER.filter(([k]) => d[k]?.length).map(([k, t]) => `<h4>${t}</h4><ul class="lign">${d[k].map(linje).join("")}</ul>`).join("");
     E.innerHTML = top + (dele ? `<div class="boks">${dele}</div>` : "<p>CVR oplyser ingen ejere eller ledelse for selskabet.</p>")
-      + '<p class="note">Kun ejere med mindst 5 % er registreret. Hentet fra CVR lige nu. <a href="persondata.html">Sådan behandler vi persondata</a></p>';
+      + '<p class="note">Kun ejere med mindst 5 % er registreret. Hentet fra CVR lige nu.${/data-p=/.test(dele) ? " Tryk på et navn for at se personens andre selskaber." : ""} <a href="persondata.html">Sådan behandler vi persondata</a></p>';
   }catch{ if (her()) E.innerHTML = top + '<p class="note">Kunne ikke hentes fra CVR lige nu. Prøv igen om lidt.</p>'; }
 }
+
+// En persons roller her og i andre aktive selskaber. Hentes fra CVR, når man trykker på navnet, og bliver ikke gemt
+$("firma").addEventListener("click", async e => {
+  const k = e.target.closest(".person"); if (!k) return;
+  const li = k.closest("li"), aaben = li.querySelector(".andre"), cvr = location.hash.slice(1);
+  if (aaben){ aaben.hidden = !aaben.hidden; k.setAttribute("aria-expanded", !aaben.hidden); return; }
+  const d = document.createElement("div"); d.className = "andre"; d.setAttribute("role", "status"); d.textContent = "Henter fra CVR…"; li.append(d); k.setAttribute("aria-expanded", "true");
+  try{
+    const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({cvr, person:k.dataset.p}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
+    if (!s.ok) throw 0;
+    const x = await s.json();
+    d.innerHTML = `<p><b>I dette selskab:</b> ${esc(x.roller.join(" · "))}</p>` + (x.andre.length
+      ? `<p><b>Andre aktive selskaber (${fmt(x.andre.length)}${x.flere ? " eller flere" : ""}):</b></p><ul>` + x.andre.map(a => `<li><a href="#${esc(a.cvr)}">${esc(a.navn)}</a><small>${esc([a.by, ...a.roller].filter(Boolean).join(" · "))}</small></li>`).join("") + "</ul>"
+      : "<p>Har ingen roller i andre aktive selskaber.</p>");
+  }catch{ d.remove(); k.setAttribute("aria-expanded", "false"); if (!li.querySelector(".pfejl")) li.insertAdjacentHTML("beforeend", '<div class="andre pfejl">Kunne ikke hentes lige nu. Prøv igen om lidt.</div>'); setTimeout(() => li.querySelector(".pfejl")?.remove(), 4000); }
+});
 
 // Hvilket nummer er virksomheden i sin branche? Bruger de samme tal som toplisterne
 async function placering(r, her){
