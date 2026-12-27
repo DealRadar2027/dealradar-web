@@ -127,7 +127,7 @@ main.wrap{padding-block:16px 40px}
 .antal{display:inline-block;min-width:22px;padding:1px 6px;margin-right:6px;border-radius:11px;background:#b3261e;color:#fff;font-size:13px;font-weight:700;line-height:20px;text-align:center}
 .konto{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 16px;margin:18px 0;max-width:640px}.konto summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--blaatekst);cursor:pointer}
 .konto form{background:none;border:0;display:grid;gap:14px}.konto form .btn{justify-self:start}.konto .ja{display:flex;gap:12px;align-items:flex-start;font-size:16px;color:var(--ink);font-weight:400}.konto .ja input{width:24px;height:24px;min-height:0;flex:none;margin:2px 0 0}.konto #kSvar{margin:0;min-height:1.5em}
-.personer{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 16px;margin:0 0 18px}.personer summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--blaatekst);cursor:pointer}
+#oversigt{overflow-anchor:none}.personer{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 16px;margin:0 0 18px}.personer summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--blaatekst);cursor:pointer}
 .personer .gs{padding:4px 0 12px}.personer h4{margin:16px 0 0;font-size:16px;overflow-wrap:anywhere}.personer ul{margin:0;padding:0 0 6px;list-style:none;border-bottom:1px solid var(--line)}.personer li{padding:6px 0;overflow-wrap:anywhere}.personer small{display:block;color:var(--muted);font-size:14px}
 #ejere .lign>li{flex-wrap:wrap}.lukp{float:right}.person{min-height:32px;padding:0;border:0;border-radius:4px;background:none;color:var(--blaatekst);font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #ejere .andre{flex:0 0 100%;background:var(--felt);border-radius:10px;padding:10px 14px;margin:6px 0;font-weight:400}.andre p{margin:0 0 6px}.andre ul{margin:0;padding:0;list-style:none}
@@ -135,7 +135,7 @@ main.wrap{padding-block:16px 40px}
 #ejersti{background:var(--blaabund);border-radius:var(--r);padding:14px 16px;margin:0 0 18px}#ejersti h3{margin:0;font-size:16px}#ejersti ol{list-style:none;margin:4px 0;padding:0;display:flex;flex-wrap:wrap;align-items:center}#ejersti li{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}#ejersti li+li::before{content:"›";padding:0 10px;color:var(--muted)}#ejersti li a,#ejersti li button{display:flex;align-items:center;min-height:44px}#ejersti li button{padding:0;border:0;background:none;color:var(--blaatekst);font:inherit;text-decoration:underline;cursor:pointer}#ejersti ol:not(.hele) .midt,#ejersti ol.hele .flere{display:none}#ejersti p{margin:0 0 10px;font-size:15px}#ejersti .knapper{margin:0}#ejersti .ghost{min-height:44px;background:var(--panel)}
 .mk{display:block;font-size:13px;overflow-wrap:anywhere;user-select:text}
 .ejl{list-style:none;margin:8px 0;padding:0;display:grid;gap:10px}.er{display:grid;grid-template-columns:minmax(0,1fr) 130px 130px 20px;gap:12px;align-items:center;min-height:64px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--ink);text-decoration:none}a.er:hover{border-color:var(--blaa)}a.er b{color:var(--blaatekst)}.er small{display:block;color:var(--muted);font-size:14px}.en{overflow-wrap:anywhere}.et{font-variant-numeric:tabular-nums}.ep{font-size:22px;color:var(--blaatekst)}#legale .boks .ghost{min-height:44px}#legaleT:focus,#fi h2:focus{outline:none}
-@media(max-width:640px){.er{grid-template-columns:1fr 1fr 20px}.en{grid-column:1/3}.ep{grid-column:3;grid-row:1/3}}
+@media(max-width:640px){.er{grid-template-columns:1fr 1fr 20px}.en{grid-column:1/3}.et{grid-column:1}.et+.et{grid-column:2}div.er .en{grid-column:1/-1}.ep{grid-column:3;grid-row:1/3}}
 #ejere .n{text-align:right}
 #ejere .n .meta{display:block;font-size:13px;color:var(--muted)}
 .lign .n{white-space:nowrap;flex:none}
@@ -144,7 +144,7 @@ main.wrap{padding-block:16px 40px}
 .filtre{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 18px 18px;margin:0 0 18px}.filtre>details{border-bottom:1px solid var(--line);padding:4px 0}.filtre summary{min-height:52px;font-size:18px;color:var(--ink);justify-content:space-between;list-style:none}.filtre summary::-webkit-details-marker{display:none}.filtre summary::after{content:"+";color:var(--blaatekst);font-size:26px;font-weight:400;line-height:1}.filtre details[open]>summary::after{content:"−"}.filtre details details summary{font-size:15px;color:var(--blaatekst);min-height:44px;justify-content:flex-start}.filtre details details summary::after{margin-left:10px;font-size:20px}
 .filtre .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));padding:4px 0 10px;align-items:start}.filtre label small{color:var(--up);font-size:14px;min-height:20px}.filtre>.btn{margin-top:16px}.filtre .chk{margin-right:24px}
 .tomt{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}.tomt p{margin:4px 0 12px}.io{font-size:14px;font-weight:400;color:var(--muted)}
-#personer:not([open]){display:none}#f{background:none;border:0;padding-top:16px}#f h2{font-size:clamp(24px,3.4vw,34px);line-height:1.15}#f input:not([type=checkbox]),#f select{background-color:var(--panel)}.filtre input:not([type=checkbox]),.filtre select{background-color:var(--felt)!important}
+#f{background:none;border:0;padding-top:16px}#f h2{font-size:clamp(24px,3.4vw,34px);line-height:1.15}#f input:not([type=checkbox]),#f select{background-color:var(--panel)}.filtre input:not([type=checkbox]),.filtre select{background-color:var(--felt)!important}
 #basis{align-items:end;padding:10px 0 14px}@media(min-width:760px){#basis{grid-template-columns:2fr 1.3fr 1.3fr auto}#basis .wide{grid-column:auto}#basis .btn{min-width:130px}}
 .scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -239,7 +239,7 @@ details .note{margin:0 0 12px}
 .fsoeg{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;margin:12px 0 24px}.fsoeg .find{flex:1 1 280px;max-width:820px;margin:0;background:none;border:0}.fsoeg input,.fsoeg .btn{min-height:52px}
 .fsoeg a{display:inline-flex;align-items:center;min-height:44px;color:var(--blaatekst);font-weight:600;text-decoration:none}.fsoeg a::after{content:"›";margin-left:8px;font-size:20px}
 .kicker{margin:0;color:var(--up);font-weight:600;font-size:14px}#forside #tTitel{font-size:clamp(22px,3vw,30px);line-height:1.2}#tAntal{margin:4px 0 0;font-size:15px}
-.valg select,.thead select{-webkit-appearance:none;appearance:none;height:46px;padding:0 32px 0 12px;text-overflow:ellipsis;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2353607a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center}#visKort{height:46px}
+.valg select,.thead select{-webkit-appearance:none;appearance:none;height:46px;padding:0 32px 0 12px;text-overflow:ellipsis;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2353607a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center}#visKort{height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--blaatekst);font-weight:600}
 .kortboks{margin-bottom:12px}#hvem{margin:6px 0}.thoved{display:none}
 #tListe li{grid-template-columns:34px minmax(0,1fr) auto;gap:3px 10px;padding:10px 0}#tListe{margin:0}#tListe li:first-child{border-top:0;padding-top:0}#tListe .nr{grid-row:1/3;width:32px;height:32px}#tListe .hv{grid-column:2/4}#tListe .hv a{margin-right:6px}#tListe .hv .rb{margin-left:0}#tListe .v{grid-column:2;grid-row:2;text-align:left}#tListe .by{grid-column:3;grid-row:2;color:var(--muted);font-size:14px}#tListe .sb{grid-column:2/4}#tListe .s{margin:0}
 @media(hover:hover){#tListe li:hover{background:var(--blaabund);box-shadow:0 0 0 0 #0000,-8px 0 var(--blaabund),8px 0 var(--blaabund)}#tListe li:hover a{color:var(--blaatekst)}}
@@ -248,9 +248,9 @@ details .note{margin:0 0 12px}
   #tListe .nr,#tListe .hv,#tListe .by,#tListe .sb,#tListe .v{grid-column:auto;grid-row:1}#tListe .v{text-align:right}#tListe li:first-child{border-top:1px solid var(--line);padding-top:10px}#tListe .sb{width:100%;background:var(--felt);border-radius:9px}#tListe .by{font-size:16px}#tListe{margin:0}}
 .ohoved{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 10px}#forside .ohoved h2,#forside .thead h2{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.2}
 .okort{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}.okort section{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--skygge);height:100%;display:flex;flex-direction:column}#forside .okort h3{margin:0;font-size:19px}.okort .note{margin:4px 0 0;font-size:14px}.okort .knapper{margin:auto 0 0;padding-top:12px}.okort .ghost,.tomvej .ghost{min-height:44px}.okort .v{color:var(--up)}#nListe .v{color:inherit}#nListe .neg{color:var(--red)}
-.obladr{display:none;align-items:center;gap:8px;font-size:14px;color:var(--muted);white-space:nowrap}.obladr{flex:none}.obladr button{flex:none;padding:0;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}.obladr button[aria-disabled=true]{opacity:.4}
+.obladr{display:none;gap:4px;margin:0 0 12px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.obladr button{flex:1 1 auto;min-height:44px;padding:0 6px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:clamp(13px,3.8vw,15px);font-weight:600;white-space:nowrap;cursor:pointer}.obladr button[aria-pressed=true]{background:#2450e0;color:#fff}.obladr button:focus-visible{outline:3px solid var(--blaa);outline-offset:2px}
 .okort .top10 li{grid-template-columns:38px 1fr;gap:2px 10px}.okort .nr{grid-row:1/3}.okort .top10 .v{grid-column:2;text-align:left}.okort details{margin-top:4px}.okort summary{min-height:44px;display:flex;align-items:center}
-@media(max-width:999px){.obladr{display:flex}.okort{display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:2px 16px 10px;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}.okort::-webkit-scrollbar{display:none}.okort section{flex:0 0 min(100% - 22px,420px);height:auto;scroll-snap-align:start}}
+@media(max-width:999px){.obladr{display:flex}.okort{display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:2px 16px 10px;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}.okort::-webkit-scrollbar{display:none}.okort section{flex:0 0 min(100% - 40px,420px);height:auto;scroll-snap-align:start}}
 @media(max-width:759px){.fsoeg{margin-bottom:8px}}
 .thead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin:28px 0 12px;scroll-margin-top:12px;outline:0}.thead>div{flex:1 1 260px}.thead label{flex:0 1 240px}@media(max-width:759px){.thead label{flex:1 1 100%}}
 .top10 a:focus-visible,.fsoeg a:focus-visible,footer a:focus-visible,.top10 li:focus-within a:focus-visible{outline:3px solid var(--blaa);outline-offset:3px}
@@ -339,8 +339,8 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   </div>
   <nav class="faner" aria-label="Faner"><div class="wrap">
     <a href="#" data-side="forside" id="navO">Overblik</a>
-    <a href="#top" data-side="toplister" id="navT">Toplister</a>
     <a href="#soeg" data-side="soeg">Find virksomhed</a>
+    <a href="#raadgiver" data-side="raadgiver" id="navK">Min konto</a>
   </div></nav>
 </header>
 
@@ -351,7 +351,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <div class="valg" id="valg">
     <label>Område<select id="tSted"></select></label>
     <label>Branche<select id="tBranche"></select></label>
-    <button class="ghost" type="button" id="visKort" aria-expanded="false" aria-controls="kortboks">Vis kort</button>
+    <button class="ghost" type="button" id="visKort" aria-expanded="false" aria-controls="kortboks"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>Vælg på kort</span></button>
   </div>
   <div class="kortboks" id="kortboks" hidden>
       <div class="piller" id="tDele" role="group" aria-label="Landsdele" style="margin-top:0">
@@ -360,8 +360,8 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
       <svg id="kort" viewBox="0 0 336 386" role="img" aria-label="Kort over Danmark. Tryk på en kommune, eller brug listen Område."></svg>
       <p class="note" style="margin:8px 0 0">Tryk på din kommune på kortet.</p>
   </div>
-  <div class="ohoved"><h2 id="oTitel"></h2>
-    <div class="obladr" id="oBladr" role="group" aria-label="Bladr mellem kortene"><button type="button" data-d="-1" aria-label="Forrige kort">←</button><span id="oNr" aria-hidden="true">1 af 3</span><button type="button" data-d="1" aria-label="Næste kort">→</button></div></div>
+  <div class="ohoved"><h2 id="oTitel"></h2></div>
+  <div class="obladr" id="oBladr" role="group" aria-label="Vælg liste. Du kan også stryge til siden"><button type="button" data-n="0" aria-pressed="true">Nye regnskaber</button><button type="button" data-n="1" aria-pressed="false">Minus til plus</button><button type="button" data-n="2" aria-pressed="false">Fremgang</button></div>
   <div class="okort" id="oKort">
     <section id="nye" aria-labelledby="nTitel">
       <h3 id="nTitel">Nye regnskaber</h3>
@@ -487,9 +487,9 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 
 <form id="f" autocomplete="off">
   <div class="wrap">
-    <div class="fhoved"><h2>Find virksomhed</h2><button class="link" type="button" id="visPerson">Søg på en person</button></div>
+    <div class="fhoved"><h2>Find virksomhed</h2></div>
     <div class="grid" id="basis">
-      <label class="wide">Navn eller CVR<input id="q" type="search" placeholder="Fx stål eller 12345678"></label>
+      <label class="wide">Firma, CVR eller person<input id="q" type="search" placeholder="Fx stål eller Lars Hansen"></label>
       <label class="wide">Branche<input id="branche" type="search" placeholder="Fx tømrer"></label>
       <label class="wide">By eller kommune<input id="sted" type="search" placeholder="Fx Aarhus"></label>
       <button class="btn" type="submit">Søg</button>
@@ -532,8 +532,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 <main class="wrap" id="firma" hidden><aside id="bliste" aria-label="Listen, du kom fra" hidden></aside><div id="fi"></div><p id="bladrSig" class="kunlyd" role="status"></p></main>
 
 <main class="wrap" id="oversigt">
-  <details class="personer" id="personer"><summary>Søg på en person</summary>
-    <form class="gs" id="pForm"><input id="pNavn" type="search" maxlength="80" required aria-label="Personens navn" placeholder="Fornavn og efternavn" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Søg</button></form>
+  <details class="personer" id="personer" hidden><summary id="pOver">Personer</summary>
     <div id="pSvar" role="status"></div>
   </details>
   <div id="fejl"></div>
@@ -569,7 +568,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <p class="note">Kilde: CVR og Erhvervsstyrelsens offentliggjorte årsrapporter (XBRL). Der vises kun hvert selskabs nyeste regnskab. Små selskaber oplyser ofte ikke omsætning, men kun bruttofortjeneste.</p>
   </details>
 </main>
-<footer><div class="wrap">Regnskabskompasset · data fra CVR og regnskaber.virk.dk · <a href="persondata.html">Persondata</a> · <a href="#raadgiver" data-side="raadgiver">Min konto</a></div></footer>
+<footer><div class="wrap">Regnskabskompasset · data fra CVR og regnskaber.virk.dk · <a href="persondata.html">Persondata</a></div></footer>
 
 <script>
 {
@@ -781,12 +780,12 @@ async function load(reset){
     rows = rows.concat(data); offset += data.length;
     sidste = data.length < PAGE;
     render();
-    if (reset){ if (total === null) taelOp(f, min); median(f, min); }
+    if (reset){ if (total === null) taelOp(f, min); median(f, min); soegPerson((f.q || "").trim(), rows.length); }
   }catch(e){
     if (e.name === "AbortError") return;
     if (min !== ctrl) return;
     if (reset){ total = 0; sidste = true; render(); $("kMedian").textContent = ""; }
-    showErr(e.message === "OMR" ? "Vi kunne ikke finde det område, du havde valgt. Derfor viser vi ingen selskaber. Fjern området, eller vælg det igen på kortet under Toplister." : /timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : "Kunne ikke hente data: " + e.message);
+    showErr(e.message === "OMR" ? "Vi kunne ikke finde det område, du havde valgt. Derfor viser vi ingen selskaber. Fjern området, eller vælg det igen på Overblik." : /timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : "Kunne ikke hente data: " + e.message);
     $("info").textContent = "";
   }
   try { localStorage.setItem("dealradar3", JSON.stringify({f:readForm(), sort})); } catch {}
@@ -851,7 +850,7 @@ function render(){
   $("info").textContent = rows.length ? `Viser ${fmt(rows.length)}` + (total === null ? "" : ` af ${fmt(total)}`) : "Ingen selskaber matcher filtrene.";
   const mq = rows.length ? "" : $("q").value.trim();
   if (/^\d{8}$/.test(mq.replace(/\s/g, ""))) $("info").textContent = `Vi finder ikke et aktivt selskab med CVR ${mq}, der passer til filtrene. Tjek nummeret, og prøv igen.`;
-  else if (mq) hentForslag(mq).then(l => { if (l.length && !rows.length && $("q").value.trim() === mq) $("info").innerHTML = "Ingen selskaber matcher filtrene. Mente du " + l.slice(0, 3).map(r => `<a href="#${esc(r.cvr)}">${esc(r.navn)}</a>`).join(", ") + "?"; }).catch(() => {});
+  else if (mq) hentForslag(mq).then(l => { if (l.length && !rows.length && $("personer").hidden && $("q").value.trim() === mq) $("info").innerHTML = "Ingen selskaber matcher filtrene. Mente du " + l.slice(0, 3).map(r => `<a href="#${esc(r.cvr)}">${esc(r.navn)}</a>`).join(", ") + "?"; }).catch(() => {});
   const af = readForm(), ak = af.arb && (af.sted || af.omr) && steder && (af.sted || kommuner) ? arbKommuner(af) : null;
   $("tomt").hidden = !!rows.length || !$("tomKrav").children.length;
   $("rows").innerHTML = rows.map(r => {
@@ -1198,25 +1197,32 @@ async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
 }
 
 // Personsøgning. Slår op i CVR lige nu. Navne bliver ikke gemt og kommer ikke i adressen på siden
-let pNr = 0;
-async function soegPerson(){
-  const q = $("pNavn").value.trim(), S = $("pSvar"), nr = ++pNr; if (!q) return;
-  if (q.split(/\s+/).filter(x => /\p{L}/u.test(x)).length < 2){ S.innerHTML = '<p class="note">Skriv både fornavn og efternavn.</p>'; return; }
-  S.innerHTML = '<p class="note">Søger i CVR…</p>';
+const erPerson = q => /^[^\d]*\p{L}{2,}[^\d]*\s+[^\d]*\p{L}{2,}[^\d]*$/u.test(q) && !/(^|\s)(a\/s|aps|i\/s|p\/s|k\/s|a\.m\.b\.a\.?)$/i.test(q);
+let pNr = 0, pSidst = null, pValgt = false;   // pValgt: man har selv valgt "Søg efter personen"
+// Kaldes efter hver søgning. Kassen er kun fremme, når der er personer at vise, eller når man selv har bedt om en person
+async function soegPerson(q, selskaber){
+  const S = $("pSvar"), P = $("personer"), valgt = pValgt; pValgt = false;
+  if (!erPerson(q) && !valgt){ pNr++; pSidst = null; P.hidden = true; S.innerHTML = ""; return; }
+  if (q === pSidst && !valgt) return;
+  const nr = ++pNr; pSidst = q; P.hidden = !valgt; P.open = valgt; $("pOver").textContent = `Personer med navnet “${q}”`;
+  S.innerHTML = '<p class="note">Søger i CVR…</p>'; let fundet = 0, fejl = false;
   let t;
   try{
     const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({navn:q}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
     if (s.status === 429) throw new Error("Du har søgt mange gange. Vent et minut, og prøv igen.");
     if (!s.ok) throw new Error("CVR svarer ikke lige nu. Prøv igen om lidt.");
-    const d = await s.json();
+    const d = await s.json(); fundet = d.personer.length;
     t = d.personer.map(p => `<h4>${esc(p.navn)}</h4><ul>${p.selskaber.map(a => `<li><a href="#${esc(a.cvr)}">${esc(a.navn)}</a><small>${esc(a.roller.join(" · "))}</small></li>`).join("")}${p.antal > p.selskaber.length ? `<li><small>og ${fmt(p.antal - p.selskaber.length)} mere</small></li>` : ""}</ul>`).join("")
       || '<p>Vi fandt ingen med det navn, som har en rolle i et aktivt selskab. Tjek stavningen, eller prøv uden mellemnavn.</p>';
     if (d.flere) t += '<p class="note">Der er flere med det navn. Skriv også mellemnavnet.</p>';
     if (d.personer.length > 1) t += '<p class="note">Flere kan hedde det samme. Tjek selskabet, før du går ud fra, at det er den rigtige.</p>';
-  }catch(e){ t = `<p class="note">${esc(e.name === "Error" ? e.message : "CVR svarer ikke lige nu. Prøv igen om lidt.")}</p>`; }
-  if (nr === pNr) S.innerHTML = t;
+  }catch(e){ fejl = true; pSidst = null; t = `<p class="note">${esc(e.name === "Error" ? e.message : "CVR svarer ikke lige nu. Prøv igen om lidt.")}</p>`; }
+  if (nr !== pNr) return;
+  S.innerHTML = t; $("pOver").textContent = `Personer med navnet “${q}”` + (fundet ? ` (${fmt(fundet)})` : "");
+  P.hidden = !(fundet || valgt || fejl && !selskaber); P.open = valgt || !selskaber;
+  if (fundet && !selskaber){ $("tomt").hidden = true; $("info").textContent = "Ingen virksomheder med det navn. Se personerne ovenfor."; }
+  if (!P.hidden && P.getBoundingClientRect().top < 0) tilListen();
 }
-$("pForm").addEventListener("submit", e => { e.preventDefault(); $("pNavn").blur(); soegPerson(); });
 
 // En persons roller her og i andre aktive selskaber. Hentes fra CVR, når man trykker på navnet, og bliver ikke gemt
 const lukPerson = d => { const k = d.closest("li").querySelector(".person"); d.hidden = true; k.setAttribute("aria-expanded", "false"); k.focus(); };
@@ -1497,7 +1503,7 @@ async function lignende(r, her){   // samme branche og kommune, tættest på i s
 let frisk = null;   // det selskab på listen, som får fokus igen, når man kommer tilbage
 function fokusIgen(id){ const c = frisk; frisk = null; const nu = document.activeElement; if (c && (!nu || nu === document.body || $("firma").contains(nu))) $(id).querySelector(`a[href="#${c}"]`)?.focus({preventScroll:true}); }
 let sidstVist = null;   // den side, man kom fra
-let tilToplister = false, listeHentet = false, listeTop = 0, topTop = 0, fra = "#";
+let listeHentet = false, listeTop = 0, topTop = 0, fra = "#", nedTil = false;   // nedTil: gå direkte til resultaterne på telefon
 function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen virker
   const h = decodeURIComponent(location.hash), cvr = /^#\d{8}$/.test(h) ? h.slice(1) : null;
   const side = cvr ? "firma" : h === "#soeg" ? "soeg" : h === "#raadgiver" ? "raadgiver" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
@@ -1505,7 +1511,6 @@ function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen v
   $("forside").hidden = side !== "forside"; $("raadgiver").hidden = side !== "raadgiver"; $("afmeld").hidden = side !== "afmeld";
   if (side === "afmeld") return;
   for (const a of document.querySelectorAll(".faner a")) if (a.dataset.side === side) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-  if (side !== "forside") tilToplister = false;
   if (cvr){
     if (nySti?.sti.at(-1).c === Number(cvr)) history.replaceState(nySti, "");
     else if (nyListe?.l.includes(Number(cvr))) history.replaceState({bl:nyListe}, "");
@@ -1521,8 +1526,8 @@ function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen v
     const klar = hentPaaListe();
     if ($("gemte").checked){ listeHentet = true; klar.then(() => load(true)); }
     else if (!listeHentet){ listeHentet = true; load(true); }
-    scrollTo(0, listeTop); fokusIgen("rows");
-  } else if (side === "forside"){ laesTop(h); const hop = tilToplister || h === "#top"; tilToplister = false; visTop().then(() => { if (topTop){ scrollTo(0, topTop); topTop = 0; } else if (hop) tilTop(); navNu(); fokusIgen("forside"); }); scrollTo(0, 0); }
+    scrollTo(0, listeTop); if (nedTil) tilListen(); nedTil = false; fokusIgen("rows");
+  } else if (side === "forside"){ laesTop(h); const hop = h === "#top"; visTop().then(() => { if (topTop){ scrollTo(0, topTop); topTop = 0; } else if (hop) tilTop(); fokusIgen("forside"); }); scrollTo(0, 0); }
   else {
     if (!login()){ huskRetur(sidstVist); const r = retur(); $("retur").hidden = !r; if (r) $("retur").querySelector("a").href = r.h; }
     visMine(); scrollTo(0, 0);
@@ -1563,7 +1568,7 @@ const nytLogin = j => { const id = j.user?.id, foer = laes(EJER); if (foer && fo
 const gemLogin = j => localStorage.setItem(LOGIN, JSON.stringify({a:j.access_token, r:j.refresh_token, u:Date.now() + j.expires_in * 1000, mail:j.user?.email || ""}));
 let nytAntal = 0;   // det røde tal på fanen
 function visLogin(){
-  document.querySelector('[data-side=raadgiver]').innerHTML = login() ? (nytAntal ? `<span class="antal" aria-label="${nytAntal} nye">${nytAntal > 99 ? "99+" : nytAntal}</span>` : "") + "Min konto" : "Min konto";
+  $("navK").innerHTML = login() ? (nytAntal ? `<span class="antal" aria-label="${nytAntal} nye">${nytAntal > 99 ? "99+" : nytAntal}</span>` : "") + "Min konto" : "Min konto";
   $("mine").hidden = !login(); $("salg").hidden = !!login();
 }
 function lukLogin(){   // private data må ikke blive stående på siden, når login er væk eller udløbet
@@ -1977,7 +1982,7 @@ $("gsForm").onsubmit = async e => {
     const kendt = await traef(krav).catch(() => null);
     await min("soegninger", "POST", {navn, krav, kendt});
     $("gsForm").hidden = true;
-    $("gsSvar").textContent = "★ Gemt. Du finder den under Mine virksomheder." + (kendt ? "" : " Den har for mange virksomheder til, at vi kan vise, hvad der er nyt.");
+    $("gsSvar").textContent = "★ Gemt. Du finder den under Min konto." + (kendt ? "" : " Den har for mange virksomheder til, at vi kan vise, hvad der er nyt.");
   }catch(e){ $("gsSvar").textContent = e.message === "400" ? "Du har allerede 20 søgninger. Slet en først." : "Det blev ikke gemt. Prøv igen."; }
   knap.disabled = false;
 };
@@ -2052,7 +2057,7 @@ async function visTop(){
     if (!OMR[valg.o]) valg.o = "dk";
     $("tBranche").value = valg.b; if (!$("tBranche").value) $("tBranche").value = valg.b = "alle";
     $("tSted").value = valg.o;
-    $("navO").href = topHash(); $("navT").href = topHash() === "#" ? "#top" : topHash();
+    $("navO").href = topHash();
     $("oTitel").textContent = `Hvad sker der ${valg.o === "dk" ? "i Danmark" : iOmr(valg.o)}?`;
     $("tMaal").value = valg.m; $("tKicker").textContent = kicker(valg); $("tKol").textContent = $("tMaal").selectedOptions[0]?.text || "";
     for (const x of document.querySelectorAll("#tDele button")) x.setAttribute("aria-pressed", x.dataset.o === valg.o);
@@ -2127,21 +2132,14 @@ $("forside").addEventListener("click", e => {
   const k = e.target.closest("button"); if (!k) return;
   if ("igen" in k.dataset) visTop(); else if (k.closest(".tomvej")) vaelg(k.dataset.b ? {b:k.dataset.b} : {o:k.dataset.o});
 });
-// Overblik og Toplister er to steder på den samme side og beholder område og branche
+// Toplisterne ligger nederst på Overblik. Adressen #top går direkte til dem
 const tilTop = () => { $("toplister").scrollIntoView({block:"start"}); $("toplister").focus({preventScroll:true}); };
-function navNu(){
-  if ($("forside").hidden) return;
-  const nede = $("toplister").getBoundingClientRect().top < innerHeight * .4;
-  for (const [a, x] of [["navO", !nede], ["navT", nede]]) if (x) $(a).setAttribute("aria-current", "page"); else $(a).removeAttribute("aria-current");
-}
-addEventListener("scroll", navNu, {passive:true});
-$("navT").addEventListener("click", e => { if (!almKlik(e)) return; if ($("forside").hidden){ tilToplister = true; topTop = 0; } else { e.preventDefault(); tilTop(); navNu(); } });
-$("navO").addEventListener("click", e => { if (!almKlik(e)) return; topTop = 0; if (!$("forside").hidden){ e.preventDefault(); scrollTo(0, 0); navNu(); } });
-// Kortene på telefon: strøg eller knapper
+$("navO").addEventListener("click", e => { if (!almKlik(e)) return; topTop = 0; if (!$("forside").hidden){ e.preventDefault(); scrollTo(0, 0); } });
+// Kortene på telefon: stryg til siden, eller tryk på navnet
 const kortVenstre = () => { const b = [...$("oKort").children]; return b.map(x => x.offsetLeft - b[0].offsetLeft); };
 const kortNr = () => { const k = $("oKort"), v = kortVenstre(); return k.scrollLeft + k.clientWidth >= k.scrollWidth - 4 && k.scrollLeft > 4 ? v.length - 1 : v.reduce((a, x, i) => Math.abs(x - k.scrollLeft) < Math.abs(v[a] - k.scrollLeft) ? i : a, 0); };
-function visKortNr(){ const n = kortNr(), sidst = $("oKort").children.length - 1; $("oNr").textContent = `${n + 1} af ${sidst + 1}`; for (const b of $("oBladr").querySelectorAll("button")) b.setAttribute("aria-disabled", b.dataset.d === "1" ? n === sidst : n === 0); }
-$("oBladr").onclick = e => { const d = +e.target.dataset?.d, v = kortVenstre()[kortNr() + d]; if (d && v !== undefined) $("oKort").scrollTo({left:v, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); };
+function visKortNr(){ const n = kortNr(); for (const b of $("oBladr").children) b.setAttribute("aria-pressed", +b.dataset.n === n); }
+$("oBladr").onclick = e => { const v = kortVenstre()[e.target.dataset?.n]; if (v !== undefined) $("oKort").scrollTo({left:v, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); };
 $("oKort").addEventListener("scroll", visKortNr, {passive:true}); visKortNr();
 const SAMMENLIGN = "selskabets to seneste regnskabsår er på cirka 12 måneder og følger lige efter hinanden. Begge resultater står i det nyeste regnskab og er opgjort efter skat. Holdingselskaber, banker, forsikring og koncernregnskaber er ikke med. Det er selskaber, hvor et tal mangler eller ser forkert ud, heller ikke";
 $("pHvem").textContent = "Vi tæller et selskab med, når det har mindst 1 ansat, og når " + SAMMENLIGN + ".";
@@ -2161,7 +2159,7 @@ function vaelg(o){ Object.assign(valg, o); history.replaceState(null, "", topHas
 $("tBranche").onchange = e => vaelg({b:e.target.value});
 $("tSted").onchange = e => vaelg({o:e.target.value});
 $("tMaal").onchange = e => vaelg({m:e.target.value});
-$("visKort").onclick = () => { const h = $("kortboks").hidden = !$("kortboks").hidden; $("visKort").textContent = h ? "Vis kort" : "Skjul kort"; $("visKort").setAttribute("aria-expanded", !h); };
+$("visKort").onclick = () => { const h = $("kortboks").hidden = !$("kortboks").hidden; $("visKort").lastChild.textContent = h ? "Vælg på kort" : "Skjul kort"; $("visKort").setAttribute("aria-expanded", !h); };
 $("tDele").onclick = $("kort").onclick = e => { const o = e.target.dataset.o; if (o) vaelg({o}); };
 $("forside").addEventListener("click", e => { if (e.target.closest(".top10 a,.raket a")) topTop = scrollY; });
 $("tFlere").onclick = () => { const op = valg.n === 100; vaelg({n: op ? 10 : 100}); if (op) $("tTitel").scrollIntoView({block:"center"}); };
@@ -2169,7 +2167,7 @@ $("tDel").onclick = async () => {
   const url = location.href.split("#")[0] + (topHash() === "#" ? "" : topHash());
   try{ if (navigator.share) await navigator.share({title:$("tTitel").textContent, url}); else { await navigator.clipboard.writeText(url); $("tDel").textContent = "Link kopieret"; } }catch{}
 };
-$("find").addEventListener("submit", e => { e.preventDefault(); const q = $("findq").value.trim(); if (!q) return; nyt = null; kunNye = false; writeForm({q}); listeHentet = false; listeTop = 0; location.hash = "#soeg"; });
+$("find").addEventListener("submit", e => { e.preventDefault(); const q = $("findq").value.trim(); if (!q) return; nyt = null; kunNye = false; writeForm({q}); listeHentet = false; listeTop = 0; nedTil = true; location.hash = "#soeg"; });
 
 /* Forslag, mens man skriver. Virker også, hvis funktionen "forslag" ikke er lagt i Supabase endnu, men så uden stavefejl. */
 let harForslag = true;
@@ -2193,14 +2191,14 @@ function forslagTil(input){
   for (const [k, v] of Object.entries({role:"combobox", "aria-autocomplete":"list", "aria-expanded":"false", "aria-controls":ul.id, autocomplete:"off", autocapitalize:"off", spellcheck:"false"})) input.setAttribute(k, v);
   let l = [], valgt = -1, ur, stop;
   const luk = () => { clearTimeout(ur); stop?.abort(); ul.hidden = true; valgt = -1; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
-  const aabn = r => { luk(); input.blur(); if (r.alle){ nyt = null; kunNye = false; writeForm({q:r.alle}); listeTop = 0; listeHentet = true; location.hash = "#soeg"; load(true); return tilListen(); } if (r.person){ $("personer").open = true; $("pNavn").value = r.person; listeTop = 0; if (location.hash !== "#soeg") location.hash = "#soeg"; $("personer").scrollIntoView({block:"center"}); return soegPerson(); } location.hash = "#" + r.cvr; };
+  const aabn = r => { luk(); input.blur(); if (r.alle){ nyt = null; kunNye = false; writeForm({q:r.alle}); listeTop = 0; listeHentet = true; nedTil = location.hash !== "#soeg"; location.hash = "#soeg"; load(true); return tilListen(); } if (r.person){ pValgt = true; nyt = null; kunNye = false; writeForm({q:r.person}); listeTop = 0; listeHentet = true; nedTil = location.hash !== "#soeg"; location.hash = "#soeg"; load(true); return tilListen(); } location.hash = "#" + r.cvr; };
   const marker = n => {
     valgt = n; const li = [...ul.querySelectorAll("[role=option]")];
     li.forEach((x, i) => x.setAttribute("aria-selected", i === n));
     if (li[n]){ input.setAttribute("aria-activedescendant", li[n].id); li[n].scrollIntoView({block:"nearest"}); } else input.removeAttribute("aria-activedescendant");
   };
   const vis = x => {
-    const q = input.value.trim(); l = /^[^\d]*\p{L}{2,}[^\d]*\s+[^\d]*\p{L}{2,}[^\d]*$/u.test(q) && !/(^|\s)(a\/s|aps|i\/s|p\/s|k\/s)$/i.test(q) ? [...x, {person:q}] : /^[\d\s]+$/.test(q) && x.length === 7 ? [...x, {alle:q}] : x;
+    const q = input.value.trim(); l = erPerson(q) ? [...x, {person:q}] : /^[\d\s]+$/.test(q) && x.length === 7 ? [...x, {alle:q}] : x;
     if (!l.length || document.activeElement !== input) return luk();
     ul.innerHTML = (l[0].gaet ? '<li class="mente" role="presentation">Mente du en af de her?</li>' : "") + l.map((r, i) =>
       `<li role="option" id="${ul.id}${i}" data-i="${i}" aria-selected="false">${r.alle ? `Se alle, der begynder med ${esc(r.alle)}</li>` : r.person ? `Søg efter personen “${esc(r.person)}”</li>` : `${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`}`).join("");
@@ -2248,7 +2246,6 @@ for (const id of KRONER){
   $(id).addEventListener("input", () => visHjaelp(id));
   $(id).addEventListener("blur", () => { const v = tusinde(id); $(id).value = v === "" ? "" : fmt(v * 1000); visHjaelp(id); });
 }
-$("visPerson").onclick = () => { $("personer").open = true; $("personer").scrollIntoView({block:"center"}); $("pNavn").focus(); };
 $("sted").addEventListener("input", () => { if ($("omr").value) $("omr").value = ""; });   // en ny by afløser området
 $("krav").addEventListener("click", e => { if (e.target.id !== "nulstil") return; nyt = null; kunNye = false; writeForm({}); sort = {col:"resultat",dir:"desc"}; load(true); });
 $("logo").addEventListener("click", e => {   // forsiden: ingen krav, øverst på siden
