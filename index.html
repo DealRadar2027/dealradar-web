@@ -893,7 +893,7 @@ async function visHvorfor(r, her){
     if (her() && $("igen")) $("igen").onclick = () => visHvorfor(r, her);
   }
 }
-let fNr = 0;
+let fNr = 0, branSyn = null;
 const bevarFokus = f => { const d = document.activeElement?.closest?.("#bladr button")?.dataset.d; f(); if (d) $("bladr")?.querySelector(`[data-d="${d}"]`)?.focus({preventScroll:true}); };
 async function visFirma(cvr, skift = false){
   const F = $("fi"), nr = ++fNr, her = () => nr === fNr && location.hash === "#" + cvr, bl = bladring(cvr);
@@ -979,7 +979,7 @@ async function visFirma(cvr, skift = false){
       <p class="note">Vi er ved at hente likviditetsgraden for alle selskaber. Den kommer på lidt efter lidt.</p>
       <p class="note">Tallene er regnet ud fra det nyeste regnskab. De er ikke en kreditvurdering.</p>
     </details>` : ""}
-    <div id="mit"></div><div id="ejere"></div><div id="bran"></div><div id="lign"></div>`);
+    <div id="mit"></div><div id="ejere"></div><div id="bran" style="min-height:1px"></div><div id="lign"></div>`);
   if (bl) $("bladrSig").textContent = `${r.navn}, ${bladrTekst(bl, cvr)} på listen`;
   if ($("alletal")) $("alletal").onclick = () => { $("regnskab").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); $("regnskab").focus({preventScroll:true}); };
   if (!login()) $("gem").onclick = () => { skiftGemt(r.cvr_nummer); $("gem").textContent = gemTekst(); };
@@ -997,7 +997,15 @@ async function visFirma(cvr, skift = false){
   if (skift) await new Promise(j => setTimeout(j, 500));   // den, der bladrer hurtigt, slår ikke ejere op for hvert selskab
   if (!her()) return;
   ejere(r, her);
-  if (r.branchekode){ branchen(r, her); lignende(r, her); }
+  // de tunge optællinger af branchen venter, til man er på vej ned til dem. Ellers hober de sig op, når man bladrer hurtigt
+  branSyn?.disconnect();
+  if (r.branchekode){
+    branSyn = new IntersectionObserver(e => {
+      if (!e.some(x => x.isIntersecting)) return;
+      const syn = branSyn; setTimeout(() => { if (!her() || syn !== branSyn) return; syn.disconnect(); lignende(r, her).then(() => her() && branchen(r, her)); }, 400);
+    }, {rootMargin:"300px"});
+    branSyn.observe($("bran"));
+  }
 }
 
 const GRUPPER = [["ejere","Ejere"],["direktion","Direktion"],["bestyrelse","Bestyrelse"],["ansvarlige","Fuldt ansvarlige deltagere"],["stiftere","Stiftere"]];
