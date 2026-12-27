@@ -668,7 +668,7 @@ const arbTekst = (r, k) => {
   const n = r.arb ? k.reduce((s, x) => s + (r.arb_antal[r.arb.indexOf(x)] || 0), 0) : 1;
   return `${fmt(n)} arbejdssted${n === 1 ? "" : "er"} ${k.length === 1 ? "i " + penKommune(k[0]) : "i området"}`;
 };
-const penKommune = k => k.toLowerCase().replace(/(^|[\s-])\p{L}/gu, x => x.toUpperCase()) + (k === "BORNHOLM" ? "" : " Kommune");
+const penKommune = k => k.toLowerCase().replace(/(^|[\s-])\p{L}/gu, x => x.toUpperCase()) + (/^bornholm/i.test(k) ? "" : " Kommune");
 function buildQuery(f){
   const p = new URLSearchParams();
   p.set("select", "*");
@@ -1038,12 +1038,13 @@ async function visFirma(cvr, skift = false){
   }
 }
 
-const ARB_KLAR = false;   // sættes til true, når antallene er talt op i databasen
+const ARB_KLAR = true;
 $("arbVis").hidden = !ARB_KLAR;
 // Arbejdssteder hentes direkte fra CVR og bliver ikke gemt
 async function arbejdssteder(r, her){
-  if (!ARB_KLAR || !("arb" in r)) return;
+  if (!ARB_KLAR) return;
   const A = $("arbst"), top = "<h3>Arbejdssteder</h3>";
+  if (!("arb" in r)){ A.innerHTML = `${top}<p>Ikke undersøgt.</p>`; return; }
   if (!r.arb){ A.innerHTML = `${top}<p>Ét aktivt arbejdssted${r.kommune ? " i " + esc(penKommune(r.kommune)) : ""}.</p>`; return; }
   if (!r.arb.length){ A.innerHTML = `${top}<p>CVR oplyser ingen aktive arbejdssteder med en sikker adresse.</p>`; return; }
   const alt = r.arb_antal.reduce((a, b) => a + b, 0), pr = r.arb.map((k, i) => [k, r.arb_antal[i]]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "da"));
