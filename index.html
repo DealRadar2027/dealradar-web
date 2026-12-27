@@ -153,7 +153,7 @@ form.gs{position:static;background:none;border:0;box-shadow:none;display:flex;ga
 .rb.ro{color:var(--muted);background:light-dark(#e9edf5,#2a3350)}
 .rb{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:99px;color:var(--red);background:light-dark(#fdecec,#43222b);font-size:12px;font-weight:600;white-space:nowrap;vertical-align:middle}
 th:nth-child(2){text-align:left}
-td.sted{text-align:left;white-space:normal;min-width:150px}
+td.sted{text-align:left;white-space:normal;min-width:150px}.arbn{display:block;color:var(--ink)}#arbst .meta{display:block}
 .tt{color:var(--gul);background:light-dark(#fdf1da,#3d2f17)}
 tbody a{color:var(--ink);font-weight:600;text-decoration-color:var(--line);text-underline-offset:3px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--blaatekst);font-weight:600;font-size:15px}
@@ -460,6 +460,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
       <label class="wide">By eller kommune<input id="sted" type="search" placeholder="Fx Aarhus"></label>
     </div>
     <input id="omr" type="hidden">
+    <label class="chk" id="arbVis"><input id="arb" type="checkbox"> Har arbejdssted i byen eller kommunen, også når hovedsædet ligger et andet sted</label>
     <p class="omrchip" id="omrVis" hidden>Område: <b></b> <button class="link" type="button" id="omrFjern">Fjern</button></p>
     <div class="bar">
       <button class="btn" type="submit">Søg</button>
@@ -550,7 +551,7 @@ const COLS = [
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","klasse","fra","off","syv","positiv","gemte"];
+const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","klasse","fra","off","syv","positiv","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -610,6 +611,7 @@ function kravTekst(f){
   if (f.branche) k.push(`branche "${f.branche}"`);
   if (f.sted) k.push(`sted "${f.sted}"`);
   if (f.omr) k.push(`område ${omrNavn(f.omr)}`);
+  if (f.arb && (f.sted || f.omr)) k.push("også med arbejdssted der");
   n("minBrutto","bruttofortj. mindst"," t.dkk."); n("maxBrutto","bruttofortj. højst"," t.dkk.");
   n("minVaekst","vækst mindst"," %"); n("minAns","ansatte mindst"); n("maxAns","ansatte højst");
   n("minRes","resultat mindst"," t.dkk."); n("maxRes","resultat højst"," t.dkk."); n("minEk","egenkapital mindst"," t.dkk.");
@@ -641,6 +643,20 @@ function omrKommuner(o){
 }
 // I dag og de seks dage før, i dansk tid
 const syvDage = () => { const d = new Date(new Date().toLocaleDateString("sv-SE", {timeZone:"Europe/Copenhagen"}) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 6); return d.toISOString().slice(0, 10); };
+// Arbejdssteder kendes pr. kommune. Skriver man en by, bruges den kommune, byen ligger i
+function arbKommuner(f){
+  if (f.omr) return omrKommuner(f.omr);
+  const st = rens(f.sted), a = steder || [];
+  const kom = tal(st) ? [] : a.filter(x => har(x.kommune, st));
+  return [...new Set((kom.length ? kom : a.filter(x => tal(st) ? x.postnr.startsWith(st) : har(x.bynavn, st))).map(x => x.kommune).filter(Boolean))];
+}
+// arb er tom, når selskabet kun har ét arbejdssted, og det er i hovedsædets kommune
+const arbKrav = k => `(arb.ov.{${k.map(x => `"${x.replace(/["\\{}]/g, "")}"`).join(",") || '"-"'}},and(arb.is.null,kommune.${liste(k)}))`;
+const arbTekst = (r, k) => {
+  const n = r.arb ? k.reduce((s, x) => s + (r.arb_antal[r.arb.indexOf(x)] || 0), 0) : 1;
+  return `${fmt(n)} arbejdssted${n === 1 ? "" : "er"} ${k.length === 1 ? "i " + penKommune(k[0]) : "i området"}`;
+};
+const penKommune = k => k.toLowerCase().replace(/(^|[\s-])\p{L}/gu, x => x.toUpperCase()) + (k === "BORNHOLM" ? "" : " Kommune");
 function buildQuery(f){
   const p = new URLSearchParams();
   p.set("select", "*");
@@ -656,7 +672,8 @@ function buildQuery(f){
     if (brancher) p.append("branchekode", liste(brancher.filter(x => tal(b) ? x.branchekode.startsWith(b) : har(x.branche, b)).map(x => x.branchekode)));
     else p.append("or", tal(b) ? `(branchekode.like.${b}*)` : `(branche.ilike."*${b}*")`);
   }
-  if (st){
+  if (f.arb && (st || f.omr)) p.append("or", arbKrav(arbKommuner(f)));
+  else if (st){
     if (!steder) p.append("or", tal(st) ? `(postnr.like.${st}*)` : `(kommune.ilike."*${st}*",bynavn.ilike."*${st}*")`);
     else if (tal(st)) p.append("postnr", liste(steder.filter(x => x.postnr.startsWith(st)).map(x => x.postnr)));
     else {
@@ -664,7 +681,7 @@ function buildQuery(f){
       p.append("or", `(kommune.${liste(kom)},postnr.${liste(nr)})`);
     }
   }
-  if (f.omr) p.append("kommune", liste(omrKommuner(f.omr)));
+  if (f.omr && !f.arb) p.append("kommune", liste(omrKommuner(f.omr)));
   const num = (k, col, op) => { if (f[k] !== "" && !isNaN(f[k])) p.append(col, op+"."+Number(f[k])); };
   num("minBrutto","brutto","gte"); num("maxBrutto","brutto","lte");
   num("minVaekst","vaekst","gte");
@@ -794,6 +811,7 @@ function render(){
   const mq = rows.length ? "" : $("q").value.trim();
   if (/^\d{8}$/.test(mq.replace(/\s/g, ""))) $("info").textContent = `Vi finder ikke et aktivt selskab med CVR ${mq}, der passer til filtrene. Tjek nummeret, og prøv igen.`;
   else if (mq) hentForslag(mq).then(l => { if (l.length && !rows.length && $("q").value.trim() === mq) $("info").innerHTML = "Ingen selskaber matcher filtrene. Mente du " + l.slice(0, 3).map(r => `<a href="#${esc(r.cvr)}">${esc(r.navn)}</a>`).join(", ") + "?"; }).catch(() => {});
+  const af = readForm(), ak = af.arb && (af.sted || af.omr) && steder && (af.sted || kommuner) ? arbKommuner(af) : null;
   $("rows").innerHTML = rows.map(r => {
     const v = r.vaekst;
     const vt = v == null ? "" : `<span class="${v >= 0 ? "pos" : "neg"}">${v > 0 ? "+" : ""}${fmt(v)} %</span>`;
@@ -806,7 +824,7 @@ function render(){
     const kortHtml = kort.some(x => x[1]) ? `<span class="kort">${kort.map(x => `<span><small>${x[0]}</small><b>${x[1] || "–"}</b></span>`).join("")}</span>` : "";
     return `<tr>
       <td>${navn} ${rb}${tt}${nyt?.[r.cvr_nummer] ? `<span class="maerke kunde">${nyt[r.cvr_nummer]}</span>` : ""}${paaListe ? listeKnap(r) : ""}${kortHtml}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}</span></td>
-      <td class="sted">${esc(r.branche)}<span class="meta">${esc(sted)}${r.ansatte == null ? "" : `<span class="kunmobil">${sted ? " · " : ""}${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}</span>`}</span></td>
+      <td class="sted">${esc(r.branche)}<span class="meta">${esc(sted)}${r.ansatte == null ? "" : `<span class="kunmobil">${sted ? " · " : ""}${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}</span>`}${ak ? `<b class="arbn">${esc(arbTekst(r, ak))}</b>` : ""}</span></td>
       <td class="n">${res}</td><td class="n">${bel(r.egenkapital)}</td><td class="n">${vt}</td>
       <td class="n">${bel(r.brutto)}</td><td class="n">${fmt(r.ansatte)}</td>
       <td class="n">${bel(r.omsaetning)}</td><td class="n">${esc(dato(r.periode_slut))}</td></tr>`;
@@ -978,7 +996,7 @@ async function visFirma(cvr, skift = false){
       <p class="note">Vi er ved at hente likviditetsgraden for alle selskaber. Den kommer på lidt efter lidt.</p>
       <p class="note">Tallene er regnet ud fra det nyeste regnskab. De er ikke en kreditvurdering.</p>
     </details>` : ""}
-    <div id="mit"></div><div id="ejere"></div><div id="bran" style="min-height:1px"></div><div id="lign"></div>`);
+    <div id="mit"></div><div id="ejere"></div><div id="arbst"></div><div id="bran" style="min-height:1px"></div><div id="lign"></div>`);
   if (bl) $("bladrSig").textContent = `${r.navn}, ${bladrTekst(bl, cvr)} på listen`;
   if ($("alletal")) $("alletal").onclick = () => { $("regnskab").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); $("regnskab").focus({preventScroll:true}); };
   if (!login()) $("gem").onclick = () => { skiftGemt(r.cvr_nummer); $("gem").textContent = gemTekst(); };
@@ -995,7 +1013,7 @@ async function visFirma(cvr, skift = false){
   sammenlign(r, soli, her);
   if (skift) await new Promise(j => setTimeout(j, 500));   // den, der bladrer hurtigt, slår ikke ejere op for hvert selskab
   if (!her()) return;
-  ejere(r, her);
+  ejere(r, her); arbejdssteder(r, her);
   // de tunge optællinger af branchen venter, til man er på vej ned til dem. Ellers hober de sig op, når man bladrer hurtigt
   branSyn?.disconnect();
   if (r.branchekode){
@@ -1007,6 +1025,29 @@ async function visFirma(cvr, skift = false){
   }
 }
 
+// Arbejdssteder hentes direkte fra CVR og bliver ikke gemt
+async function arbejdssteder(r, her){
+  if (!("arb" in r)) return;   // databasen er ikke klar
+  const A = $("arbst"), top = "<h3>Arbejdssteder</h3>";
+  if (!r.arb){ A.innerHTML = `${top}<p>Ét aktivt arbejdssted${r.kommune ? " i " + esc(penKommune(r.kommune)) : ""}.</p>`; return; }
+  if (!r.arb.length){ A.innerHTML = `${top}<p>CVR oplyser ingen aktive arbejdssteder med en sikker adresse.</p>`; return; }
+  const alt = r.arb_antal.reduce((a, b) => a + b, 0), pr = r.arb.map((k, i) => [k, r.arb_antal[i]]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "da"));
+  A.innerHTML = `${top}<div class="boks"><p>${fmt(alt)} ${alt === 1 ? "aktivt arbejdssted" : "aktive arbejdssteder"} i ${fmt(pr.length)} ${pr.length === 1 ? "kommune" : "kommuner"}. Regnskabet gælder hele selskabet.</p>
+    <ul class="lign">${pr.slice(0, 5).map(([k, n]) => `<li><span>${esc(penKommune(k))}</span><span class="n">${fmt(n)}</span></li>`).join("")}</ul>
+    <button class="ghost" type="button" id="visArb">Vis alle arbejdssteder</button><p class="note" role="status"></p></div>`;
+  $("visArb").onclick = async () => {
+    const b = $("visArb"), s = b.nextElementSibling; b.disabled = true; s.textContent = "Henter fra CVR…";
+    try{
+      const x = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?cvr=${r.cvr_nummer}&steder=1`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
+      const d = x.ok ? await x.json() : null; if (!d?.steder) throw 0;
+      if (!her()) return;
+      let sidste = "";
+      A.querySelector("ul").outerHTML = `<ul class="lign">${d.steder.map(y => { const h = y.kommune === sidste ? "" : `<li class="arbk"><b>${esc(penKommune(sidste = y.kommune))}</b></li>`;
+        return `${h}<li><span>${esc(y.navn)}${y.reklamebeskyttet ? ' <span class="rb ro">Reklamebeskyttet</span>' : ""}<span class="meta">${esc([y.by, y.branche].filter(Boolean).join(" · "))}</span></span></li>`; }).join("")}</ul>`;
+      b.remove(); s.textContent = "Hentet fra CVR lige nu." + (d.flere ? " Vi viser de første 1.000." : "");
+    }catch{ if (her()){ b.disabled = false; s.textContent = "Kunne ikke hentes fra CVR lige nu. Prøv igen om lidt."; } }
+  };
+}
 const GRUPPER = [["ejere","Ejere"],["direktion","Direktion"],["bestyrelse","Bestyrelse"],["ansvarlige","Fuldt ansvarlige deltagere"],["stiftere","Stiftere"]];
 async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
   const E = $("ejere"), top = "<h3>Ejere og ledelse</h3>";
