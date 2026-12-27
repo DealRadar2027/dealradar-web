@@ -245,6 +245,7 @@ details .note{margin:0 0 12px}
 .minliste a{font-weight:600;font-size:18px;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
 .minliste a::after{content:"";position:absolute;inset:0}
 .minliste p{margin:6px 0 0}
+.opg{list-style:none;margin:14px 0;padding:0;display:grid;gap:10px}.opg>li{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--skygge);overflow-wrap:anywhere}.opg a{font-weight:600;font-size:18px;color:var(--ink)}.opg p{margin:8px 0 0}.opg small{display:block;color:var(--muted);font-size:14px}.opg input{max-width:200px}.opg .logknap{margin-top:10px;align-items:end}
 .minliste .meta,.note1 small{color:var(--muted);font-size:14px;display:block}
 #mit textarea,#mit select{width:100%;font:inherit;color:var(--ink);background:var(--felt);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 #mit textarea{min-height:90px;resize:vertical}
@@ -370,6 +371,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <section id="mine" hidden>
     <h2 style="font-size:clamp(28px,5vw,44px)">Mine virksomheder</h2>
     <p class="intro" id="mineInfo"></p>
+    <div id="opgaver" hidden></div>
     <div id="nyt" hidden></div>
     <div id="mineSoeg" hidden><h3>Mine søgninger</h3><ul class="minliste soegliste" id="soegListe"></ul><h3>Gemte virksomheder</h3></div>
     <div id="mineTal" hidden></div>
@@ -1330,6 +1332,91 @@ $("sletMig").onclick = async () => {
   try{ await min("rpc/slet_mig", "POST", {}); lukLogin(); glem(); alert("Din bruger er slettet."); history.replaceState(null, "", location.pathname); location.reload(); }
   catch{ $("kSvar").textContent = "Brugeren blev ikke slettet. Prøv igen, eller skriv til kontakt@regnskabskompasset.dk."; }
 };
+/* Følg nye regnskaber: højst én opgave pr. virksomhed og regnskabsår. Reglerne ligger i Supabase (17_opgaver.sql) */
+let foelger = null, opgaver = [];   // foelger er null, til tabellen findes
+function visFoelg(){
+  for (const li of $("soegListe").children){ const b = li.querySelector("[data-g=foelg]"), paa = foelger?.some(x => x.soegning_id == li.dataset.id); b.hidden = !foelger; b.setAttribute("aria-pressed", !!paa); b.textContent = paa ? "✓ Følger" : "Følg nye regnskaber"; }
+}
+async function skiftFoelg(id, knap){
+  knap.disabled = true; const x = foelger.find(y => y.soegning_id == id);   // id er null for listen
+  try{
+    if (x) await min("foelg?id=eq." + x.id, "DELETE"); else await min("foelg", "POST", {soegning_id:id});
+    foelger = await min("foelg?select=id,soegning_id,siden");
+  }catch{ knap.disabled = false; knap.textContent = "Det gik ikke. Prøv igen"; return; }
+  knap.disabled = false; visFoelg(); tegnOpgaver();
+}
+async function visOpgaver(klarSoeg){
+  const hvem = login()?.mail, boks = $("opgaver");
+  try { foelger = await min("foelg?select=id,soegning_id,siden"); } catch { foelger = null; boks.hidden = true; visFoelg(); return; }
+  visFoelg();
+  try{
+    await Promise.race([klarSoeg, new Promise(r => setTimeout(r, 1500))]);
+    for (const x of foelger){
+      if (!x.soegning_id){ await min("rpc/lav_opgaver", "POST", {p_soegning:null, p_cvr:null}); continue; }
+      const s = soegninger.find(y => y.id === x.soegning_id); if (!s) continue;
+      try{   // kan én søgning ikke læses, skal de andre stadig virke
+        await listerKlar(); if (s.krav.omr) await topKlar;
+        const gl = [nyt, kunNye]; kunNye = false; let p;
+        try { p = buildQuery(fuldForm(s.krav)); } finally { [nyt, kunNye] = gl; }
+        p.append("offentliggjort", "gte." + x.siden); p.set("select", "cvr_nummer"); p.set("order", "offentliggjort.desc,cvr_nummer.asc"); p.set("limit", 1000);
+        const d = await (await igen(() => api(p, {}, undefined, null))).json();
+        if (d.length) await min("rpc/lav_opgaver", "POST", {p_soegning:x.soegning_id, p_cvr:d.map(y => y.cvr_nummer)});
+      }catch{}
+    }
+    const o = await min("opgaver?select=id,cvr,periode_slut,offentliggjort,rettet,kilder,status&order=offentliggjort.desc&limit=200"), tal = {}, foer = {};
+    for (let i = 0; i < o.length; i += 100){
+      const c = `in.(${o.slice(i, i + 100).map(x => x.cvr).join(",")})`;
+      for (const r of await hent({select:"*", cvr_nummer:c})) tal[r.cvr_nummer] = r;
+      for (const g of await hent({select:"cvr_nummer,periode_slut,resultat,resultat_forrige,ansatte,ansatte_forrige", cvr_nummer:c}, "radar").catch(() => [])) foer[g.cvr_nummer] = g;
+    }
+    if (login()?.mail !== hvem) return;
+    opgaver = o.map(x => ({...x, r:tal[x.cvr], g:foer[x.cvr] || {}}));
+  }catch{ if (login()?.mail === hvem && !opgaver.length) opgaver = []; }
+  tegnOpgaver();
+}
+function opgaveTekst(x){   // kun tal fra det regnskab, opgaven handler om. Ændring kun, når sidste års tal kendes
+  const r = x.r; if (!r || r.periode_slut !== x.periode_slut) return {tekst:"Åbn virksomheden for at se tallene."};
+  if (r.tjek_tal) return {tekst:"Tallene i regnskabet ser forkerte ud. Åbn virksomheden, og se efter."};
+  const f = resultatFoer(r, x.g), u = [];
+  if (r.resultat != null) u.push(`Årets resultat: ${kr(r.resultat)}` + (f == null ? "" : ` (året før ${kr(f)})`));
+  if (r.egenkapital != null) u.push(`Egenkapital: ${kr(r.egenkapital)}`);
+  if (r.brutto != null) u.push(`Bruttofortjeneste: ${kr(r.brutto)}` + (r.brutto_forrige == null ? "" : ` (året før ${kr(r.brutto_forrige)})`));
+  return {tekst:u.join("\n") || "Tallene er ikke oplyst.", spm:spoergsmaal({...r, ark:{g:x.g, soli:r.soliditet, likv:null}})[0]};
+}
+const forslagDato = () => { let n = 7; while ([0, 6].includes(new Date(omDage(n) + "T12:00").getDay())) n++; return omDage(n); };
+function tegnOpgaver(){
+  const boks = $("opgaver"); if (!foelger){ boks.hidden = true; return; }
+  const paa = foelger.some(x => !x.soegning_id), navn = k => k === "liste" ? "Min liste" : soegninger.find(s => "soeg:" + s.id === k)?.navn || "En slettet søgning";
+  const li = x => { const m = mine.find(y => y.cvr === x.cvr), t = opgaveTekst(x);
+    return `<li data-id="${x.id}"><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a> ${x.r?.reklamebeskyttet ? '<span class="rb ro">Reklamebeskyttet</span> ' : ""}${x.rettet ? `<span class="maerke">Rettet ${esc(dato(x.rettet))}</span>` : ""}
+      <small>Nyt regnskab, slut ${esc(dato(x.periode_slut))}. Offentliggjort ${esc(dato(x.offentliggjort))}</small><small>Fra: ${esc(x.kilder.map(navn).join(", "))}</small>
+      <p style="white-space:pre-line">${esc(t.tekst)}</p>${t.spm && x.status === "ny" ? `<p><b>Spørg fx:</b> ${esc(t.spm)}</p>` : ""}
+      ${x.status !== "ny" ? "" : m?.opfoelg ? `<p>Du har allerede aftalt opfølgning den <b>${esc(dato(m.opfoelg))}</b>.</p>` : `<label style="margin-top:10px;display:block">Følg op den<input type="date" value="${forslagDato()}"></label>`}
+      <div class="logknap">${x.status === "ny" ? `${m?.opfoelg ? "" : '<button type="button" data-o="dato">Gem datoen</button>'}<button type="button" data-o="faerdig">Færdig</button>` : '<button type="button" data-o="ny">Åbn igen</button>'}</div><p class="note" role="status"></p></li>`; };
+  const nye = opgaver.filter(x => x.status === "ny"), slut = opgaver.filter(x => x.status !== "ny");
+  boks.hidden = false;
+  boks.innerHTML = `<h3>Nye regnskaber at følge op på</h3>
+    <p class="note">${paa ? "Du følger nye regnskaber på din liste." : "Slå det til, så får du én opgave her, når en virksomhed på din liste får et nyt regnskab."} Virksomheder, der kun er gemt til overblik, giver ingen opgave.</p>
+    <div class="logknap"><button type="button" id="foelgListe" aria-pressed="${paa}">${paa ? "✓ Følger min liste. Slå fra" : "Følg nye regnskaber på min liste"}</button></div>
+    ${nye.length ? `<ul class="opg">${nye.map(li).join("")}</ul>` : foelger.length ? '<p class="note">Ingen opgaver lige nu. De kommer, når der er offentliggjort et nyt regnskab.</p>' : ""}
+    ${slut.length ? `<details><summary>Færdige (${slut.length})</summary><ul class="opg">${slut.map(li).join("")}</ul></details>` : ""}`;
+  $("foelgListe").onclick = async e => { const til = !paa; await skiftFoelg(null, e.target); if (til && foelger?.some(x => !x.soegning_id)) visOpgaver(); };
+}
+$("opgaver").addEventListener("click", async e => {
+  const o = e.target.dataset.o; if (!o) return;
+  const el = e.target.closest("li"), x = opgaver.find(y => y.id == el.dataset.id), svar = el.querySelector("[role=status]");
+  e.target.disabled = true;
+  try{
+    if (o === "dato"){
+      const d = el.querySelector("input[type=date]").value; if (!d){ svar.textContent = "Vælg en dato først."; e.target.disabled = false; return; }
+      const find = async () => (await min("kunder?select=id,opfoelg&cvr=eq." + x.cvr))[0];
+      let k = await find(); if (!k){ await gemPaaListe(x.r); k = await find(); }
+      if (!k.opfoelg) await min(`kunder?id=eq.${k.id}&opfoelg=is.null`, "PATCH", {opfoelg:d});   // en aftalt dato bliver aldrig skiftet ud
+      visMine(); return;
+    }
+    await min("opgaver?id=eq." + x.id, "PATCH", {status:o}); x.status = o; tegnOpgaver();
+  }catch{ svar.textContent = "Det blev ikke gemt. Prøv igen."; e.target.disabled = false; }
+});
 let mine = [], mineVis = "alle";
 const omDage = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("sv-SE"); };
 const MINE = {alle:["Alle", () => true], nu:["Følg op nu", x => x.opfoelg && x.opfoelg <= iDag()], uge:["Næste 7 dage", x => x.opfoelg > iDag() && x.opfoelg <= omDage(7)], nyt:["Nyt regnskab", x => x.nyt], uden:["Ikke kontaktet", x => !x.status], moede:["Møde booket", x => x.status === "moede"], kunde:["Kunder", x => x.status === "kunde"]};
@@ -1367,7 +1454,7 @@ function tegnNyt(nyt, navne, alle = false){
 async function visMine(){
   visLogin();
   if (!login()){ $("mineSoeg").hidden = true; return; }
-  visSoegninger(); visKonto();
+  const klarSoeg = visSoegninger(); visKonto();
   $("mineMail").textContent = $("nkMail").value = login().mail; $("mineInfo").textContent = "Henter…"; $("mineListe").innerHTML = ""; $("mineFilter").hidden = $("nyt").hidden = true;
   try{
     const k = await min("kunder?select=id,cvr,aarsag,opfoelg,oprettet,kunde_noter(type,tekst,oprettet)&order=oprettet.desc&kunde_noter.order=oprettet.desc&kunde_noter.limit=30&limit=1000");
@@ -1377,7 +1464,7 @@ async function visMine(){
     const {nyt, regnskab:nye} = await hentNyt(k.map(x => x.cvr));
     mine = k.map(x => ({...x, r:navne[x.cvr], nyt:nye[x.cvr], status:x.kunde_noter.find(n => n.type)?.type, note:x.kunde_noter.find(n => n.tekst)}))
       .sort((a, b) => (a.opfoelg || "9999").localeCompare(b.opfoelg || "9999"));   // dem, der skal følges op på, først
-    tegnMine(); tegnNyt(nyt, navne);
+    tegnMine(); tegnNyt(nyt, navne); visOpgaver(klarSoeg);
     localStorage.setItem(SET, JSON.stringify(nyt.map(x => x.id))); nytAntal = 0; visLogin();
   }catch{ if (login()) $("mineInfo").textContent = "Listen kunne ikke hentes. Prøv igen om lidt."; }
 }
@@ -1513,7 +1600,8 @@ async function visSoegninger(){
   try { l = await min("soegninger?select=id,navn,krav,kendt,set_den&order=oprettet.desc"); } catch { $("mineSoeg").hidden = true; return; }
   soegninger = l; $("mineSoeg").hidden = !l.length;
   $("soegListe").innerHTML = l.map(x => `<li data-id="${x.id}"><b>${esc(x.navn)}</b><span class="meta">${esc(kravTekst(fuldForm(x.krav)))}</span><p class="nyt">Ser efter nyt…</p>
-    <div class="logknap"><button type="button" data-g="nye" hidden>Vis kun nyt</button><button type="button" data-g="alle">Åbn</button><button type="button" data-g="slet">Slet</button></div></li>`).join("");
+    <div class="logknap"><button type="button" data-g="nye" hidden>Vis kun nyt</button><button type="button" data-g="alle">Åbn</button><button type="button" data-g="foelg" aria-pressed="false" hidden>Følg nye regnskaber</button><button type="button" data-g="slet">Slet</button></div></li>`).join("");
+  visFoelg();
   for (const x of l){   // én ad gangen, så databasen ikke får det hele på én gang
     if (soegninger !== l || $("mine").hidden || $("raadgiver").hidden) return;
     const li = $("soegListe").querySelector(`[data-id="${x.id}"]`); let t;
@@ -1533,6 +1621,7 @@ async function visSoegninger(){
 $("soegListe").onclick = async e => {
   const g = e.target.dataset.g; if (!g) return;
   const x = soegninger.find(y => y.id == e.target.closest("li").dataset.id);
+  if (g === "foelg") return skiftFoelg(x.id, e.target);
   if (g === "slet"){
     if (!confirm(`Vil du slette søgningen "${x.navn}"?`)) return;
     try { await min("soegninger?id=eq." + x.id, "DELETE"); visSoegninger(); } catch { e.target.textContent = "Ikke slettet. Prøv igen"; }
