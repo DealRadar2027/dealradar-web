@@ -31,7 +31,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
   saetTema(); m.addEventListener("change", () => saetTema()); addEventListener("storage", e => { if (e.key === "tema") saetTema(); }); addEventListener("click", e => { const b = e.target.closest?.(".tema button"); if (b) saetTema(b.dataset.t); }); addEventListener("DOMContentLoaded", () => saetTema()); }
 // Henter det første, siden skal bruge, mens resten af siden bliver læst. tidlig() giver svarene videre
 { const h = location.hash, T = SUPABASE_URL + "/storage/v1/object/public/toplister/", F = window.FORUD = {}, f = u => { (F[u] = fetch(u)).catch(() => {}); }, b = /^#(top|lister)\//.test(h) ? h.split("/")[1] : "alle";
-  if (!/^#(\d{8}|soeg|raadgiver|menu|mod|afmeld)/.test(h)) for (const u of [T + "brancher.json", "kort.json", T + b + ".json", T + (b === "alle" ? "nye" : "nye-" + b) + ".json"]) f(u); }
+  if (!/^#(\d{8}|soeg|raadgiver|watchlist|menu|mod|afmeld)/.test(h)) for (const u of [T + "brancher.json", "kort.json", T + (b === "alle" && !/^#(top|lister)\//.test(h) ? "start" : b) + ".json", T + (b === "alle" ? "nye" : "nye-" + b) + ".json"]) f(u); }
 </script>
 <style>
 @font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -355,7 +355,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 @media(max-width:759px){.top{padding-block:6px 0}h1{font-size:22px}.faner{border:0}.faner a{min-height:44px;font-size:clamp(14px,4vw,15px)}}
 .ptop{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin:10px 0}.ptop .tilbage{margin:0;gap:6px}.pl b{flex:none}#fi .person{min-height:44px}
 .kontoknap,#bund{display:none}.kunmob{display:none}.tilover{display:none!important}#forside.kuntop>:not(.kt){display:none}#forside.kuntop .tilover{display:inline-flex!important;align-items:center;min-height:44px;margin:10px 0 4px}#forside.kuntop .thead{margin-top:14px}
-#kurve{min-height:0}#kurve .note{margin:12px 0 0}#kurve svg{display:block;width:100%;max-width:460px}#kurve polyline{fill:none;stroke:var(--foer);stroke-width:2.5;stroke-linejoin:round}#kurve circle{fill:var(--panel);stroke:var(--foer);stroke-width:2.5}#kurve circle.n{fill:var(--nyt);stroke:var(--nyt)}#kurve .nul{stroke:var(--line);stroke-width:1.5}#kurve text{font:600 13px Inter,system-ui,sans-serif;fill:var(--ink)}#kurve text.aar{font-weight:400;fill:var(--muted)}
+#kurve{min-height:0}#kurve .note{margin:12px 0 0}#kurve svg{display:block;width:100%;max-width:460px}.kv5 polyline{fill:none;stroke:var(--foer);stroke-width:2.5;stroke-linejoin:round}.kv5 circle{fill:var(--panel);stroke:var(--foer);stroke-width:2.5}.kv5 circle.n{fill:var(--nyt);stroke:var(--nyt)}.kv5 .nul{stroke:var(--line);stroke-width:1.5}.kv5 text{font:600 13px Inter,system-ui,sans-serif;fill:var(--ink)}.kv5 text.aar{font-weight:400;fill:var(--muted)}
 .toaar{margin:12px 0 0;max-width:460px}.toaar div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.toaar dt{color:var(--muted)}.toaar dd{margin:0;font-weight:600}
 .dagens{display:grid;gap:16px}.dagens>div{min-width:0}.historie{background:var(--champlys);border-radius:var(--r);padding:18px}#forside .historie h3{margin:4px 0;font-size:clamp(22px,2.4vw,26px);line-height:1.2}.historie .note{margin:0;font-size:15px}
 .hkik{display:flex;justify-content:space-between;gap:12px;margin:0;color:var(--bronze);font-size:14px;font-weight:700}.hkik span:first-child{text-transform:uppercase;letter-spacing:.02em}
@@ -389,6 +389,29 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 :root[data-tema=moerk] header,:root[data-tema=moerk] .drkort,:root[data-tema=moerk] .dr{border-bottom:1px solid var(--line)}
 .tema{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 20px}.tema button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px;min-height:44px;font-size:15px;font-weight:600;cursor:pointer}.tema button[aria-pressed=true]{background:var(--bronze);border-color:transparent;color:var(--paabronze)}
 footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}@media(max-width:759px){footer .tema{display:none}}
+/* Watchlist: arbejdspladsen efter login */
+.kuninde{display:none!important}body.inde #bund .kuninde{display:flex!important}body.inde #bundT{display:none}body.inde #bund{grid-template-columns:repeat(5,1fr)}
+#bund .antal{position:absolute;top:4px;left:calc(50% + 4px);margin:0;min-width:18px;padding:0 5px;font-size:12px;line-height:18px}
+.wind>h2{font-size:clamp(24px,4vw,30px);outline:0;margin:0 0 4px}.wnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 16px;padding:2px 16px}.wnav::-webkit-scrollbar{display:none}
+.wnav a{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:var(--r2);color:var(--muted);font-weight:600;font-size:15px;text-decoration:none}.wnav svg{flex:none}.wnav a[aria-current]{background:var(--champlys);color:var(--ink)}.wnav a[aria-current] svg{color:var(--bronze)}.wnav a:focus-visible,.felter a:focus-visible,.hn a:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}.wnav .antal{margin:0 0 0 auto}
+@media(max-width:999px){.wnav svg{display:none}}@media(max-width:759px){.wnav [data-f=konto]{display:none}}
+@media(min-width:1000px){.arb:not([hidden]){display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;align-items:start}.wnav{position:sticky;top:20px;flex-direction:column;margin:0;padding:0;overflow:visible;border-right:1px solid var(--line);padding-right:16px;min-height:60vh}}
+.felter a{display:block;font-size:14px;line-height:1.3;color:inherit;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px}@media(hover:hover){.felter a:hover,.hn:hover{border-color:var(--kant)}}
+.feed{display:grid;gap:16px;align-items:start}.fliste{list-style:none;margin:12px 0 0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--skygge)}
+.hn{position:relative;padding:14px 16px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.hn:first-child{border-top:0}.hn a{font-weight:600;text-decoration:none;overflow-wrap:anywhere}.hn a::after{content:"";position:absolute;inset:0}.hn time{color:var(--muted);font-size:14px;white-space:nowrap}.hn p{grid-column:1/-1;margin:0;font-size:15px}.hn.valgt{background:var(--felt);box-shadow:inset 3px 0 var(--champ)}
+.fb{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:4px;font-size:12px;font-weight:600;background:var(--felt);color:var(--muted)}.hn.valgt .fb{background:var(--panel)}.fb.b,.hn.valgt .fb.b{background:var(--champlys);color:var(--bronze)}
+#panel{display:none}@media(min-width:1100px){.feed{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}#panel:not(:empty){display:block;position:sticky;top:20px;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--skygge)}}
+#panel h3{margin:0;font-size:20px}#panel .kv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}#panel .kv small{display:block;color:var(--muted);font-size:13px}#panel .kv b{font-size:18px}#panel svg{display:block;width:100%}#panel .btn{display:inline-flex;align-items:center;min-height:44px;border-radius:var(--r2);text-decoration:none}
+.minliste .tl{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0;font-size:14px;color:var(--muted)}.minliste .tl b{color:var(--ink);font-weight:600}
+.dliste{list-style:none;margin:12px 0 24px;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}.dliste li{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:10px 16px;border-top:1px solid var(--line)}.dliste li:first-child{border-top:0}.dliste a{font-weight:600;text-decoration:none;overflow-wrap:anywhere}.dliste a::after{content:"";position:absolute;inset:0}
+/* Faner på virksomhedens side */
+.pfaner{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:22px 0 6px;border-bottom:1px solid var(--line);scroll-margin-top:8px}.pfaner::-webkit-scrollbar{display:none}
+.pfaner button{flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);font-size:15px;font-weight:600;padding:0 12px;min-height:46px;cursor:pointer}.pfaner button[aria-selected=true]{color:var(--ink);border-color:var(--bronze)}.pfaner button:focus-visible{outline-offset:-3px}
+@media(max-width:759px){.pfaner{margin-inline:-16px;padding-inline:8px}.pfaner button{padding:0 10px}}@media(max-width:360px){.pfaner{margin-inline:-12px}}
+/* Hurtig søgning: Cmd/Ctrl + K */
+#kcKnap{display:none}@media(min-width:900px){#kcKnap{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border:1px solid #40546F;border-radius:var(--r2);background:none;color:var(--headsvag);font-size:14px;cursor:pointer;margin:auto 0 auto auto}#kcKnap kbd{font:600 12px Inter,system-ui,sans-serif;border:1px solid #40546F;border-radius:4px;padding:1px 6px}#kcKnap:focus-visible{outline-color:var(--champ)}}
+#kc{width:min(600px,calc(100vw - 24px));margin:12vh auto auto;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);box-shadow:0 24px 70px #0006;overflow:hidden}#kc::backdrop{background:#0b1626a6}
+#kc input{height:60px;border:0;border-radius:0;border-bottom:1px solid var(--line);background:none;padding:0 20px;font-size:18px;outline:0}#kc ul{list-style:none;margin:0;padding:8px;max-height:54vh;overflow:auto}#kc li{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:46px;padding:4px 12px;border-radius:var(--r2);cursor:pointer;overflow-wrap:anywhere}#kc li small{color:var(--muted);text-align:right}#kc li[aria-selected=true]{background:var(--felt);box-shadow:inset 3px 0 var(--champ)}#kc p{margin:0;padding:10px 20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -399,10 +422,12 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     </div>
     <a class="kontoknap" id="navM" href="#raadgiver">Log ind</a>
   </div>
+  <button type="button" id="kcKnap" aria-haspopup="dialog">Hurtig søgning <kbd>⌘ K</kbd></button>
   <nav class="faner" aria-label="Faner"><div class="wrap">
     <a href="#" data-side="forside" id="navO">Overblik</a>
     <a href="#soeg" data-side="soeg">Find virksomhed</a>
-    <a href="#raadgiver" data-side="raadgiver" id="navK">Min konto</a>
+    <a href="#watchlist" id="navW">Watchlist</a>
+    <a href="#watchlist/konto" id="navK">Min konto</a>
   </div></nav>
 </header>
 
@@ -497,18 +522,26 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 </main>
 
 <main class="wrap" id="raadgiver" hidden>
-  <div class="dr"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24 24 5A19 19 0 0 1 43 24Z" fill="#D8C3A0" fill-opacity=".28"/><g fill="none" stroke="#D8C3A0" stroke-width="3" stroke-linecap="round"><path d="M31.3 6.5A19 19 0 1 0 41.5 16.7"/><path d="M24 14.5A9.5 9.5 0 1 0 33.5 24" stroke-opacity=".6"/><path d="M24 24 35 13"/></g><circle cx="24" cy="24" r="3" fill="#D8C3A0"/><circle cx="37" cy="11" r="4.5" fill="#fff"/></svg><div><b>Watch<i>list</i></b><span>En del af Regnskabskompasset</span></div></div>
-  <section id="mine" hidden>
-    <h2 style="font-size:clamp(28px,5vw,44px)">Min watchlist</h2>
-    <p class="intro" id="mineInfo"></p>
-    <div id="opgaver" hidden></div>
-    <div id="nyt" hidden></div>
-    <div id="mineSoeg" hidden><h3>Mine søgninger</h3><ul class="minliste soegliste" id="soegListe"></ul><h3>Gemte virksomheder</h3></div>
-    <div id="mineTal" hidden></div>
-    <div class="logknap" id="mineFilter" role="group" aria-label="Vis" hidden></div>
-    <ul class="minliste" id="mineListe"></ul>
-    <p><a class="btn" id="findflere" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:10px;text-decoration:none">Find virksomheder</a></p>
-    <details class="konto" id="konto" hidden><summary>Min konto</summary>
+  <div class="dr" id="wMaerke"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24 24 5A19 19 0 0 1 43 24Z" fill="#D8C3A0" fill-opacity=".28"/><g fill="none" stroke="#D8C3A0" stroke-width="3" stroke-linecap="round"><path d="M31.3 6.5A19 19 0 1 0 41.5 16.7"/><path d="M24 14.5A9.5 9.5 0 1 0 33.5 24" stroke-opacity=".6"/><path d="M24 24 35 13"/></g><circle cx="24" cy="24" r="3" fill="#D8C3A0"/><circle cx="37" cy="11" r="4.5" fill="#fff"/></svg><div><b>Watch<i>list</i></b><span>En del af Regnskabskompasset</span></div></div>
+  <section id="mine" class="arb" hidden>
+    <nav class="wnav" id="wNav" aria-label="Watchlist"><a href="#watchlist/nyt" data-f="nyt"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/><path d="m12 12 6-6"/></svg><span>Nyt</span></a><a href="#watchlist/virksomheder" data-f="virksomheder"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Virksomheder</span></a><a href="#watchlist/opfoelgning" data-f="opfoelgning"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>Opfølgning</span></a><a href="#watchlist/soegninger" data-f="soegninger"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Søgninger</span></a><a href="#watchlist/konto" data-f="konto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span>Min konto</span></a></nav>
+    <div class="wind">
+      <h2 id="wTitel" tabindex="-1">Watchlist</h2>
+      <div data-fane="nyt"><div id="mineTal" hidden></div><div id="nyt" hidden></div><div id="senest" hidden></div></div>
+      <div data-fane="virksomheder" hidden>
+        <p class="intro" id="mineInfo"></p>
+        <div class="logknap" id="mineFilter" role="group" aria-label="Vis" hidden></div>
+        <ul class="minliste" id="mineListe"></ul>
+        <p><a class="btn" id="findflere" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Find virksomheder</a></p>
+      </div>
+      <div data-fane="opfoelgning" hidden><div id="opfDatoer"></div><div id="opgaver" hidden></div></div>
+      <div data-fane="soegninger" hidden>
+        <p class="intro">Gem en søgning, så kan du se, hvad der er nyt i den.</p>
+        <div id="mineSoeg" hidden><ul class="minliste soegliste" id="soegListe"></ul></div>
+        <p><a class="btn" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Lav en ny søgning</a></p>
+      </div>
+      <div data-fane="konto" hidden>
+    <details class="konto" id="konto" hidden><summary>Mine oplysninger</summary>
       <p class="note">Alt her er frivilligt. Kun du og vi kan se det. Vi bruger det til at gøre siden bedre.</p>
       <form id="kForm">
         <label>Navn<input id="kNavn" maxlength="80" autocomplete="name"></label>
@@ -532,6 +565,8 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
       </form>
     </details>
     <p class="note">Logget ind som <span id="mineMail"></span>. <button class="link" type="button" id="logud">Log ud</button></p>
+      </div>
+    </div>
   </section>
   <section id="salg">
   <p id="retur" hidden><a href="#soeg">← Fortsæt uden at logge ind</a><span class="note"> Din søgning er her stadig, når du har logget ind.</span></p>
@@ -640,7 +675,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 </main>
 <main class="wrap" id="menu" hidden>
   <h2>Menu</h2>
-  <div class="drkort"><b>Watchlist</b><p id="menuTekst"></p><a class="btn" id="menuLogin" href="#raadgiver"></a></div>
+  <div class="drkort"><b>Watchlist</b><p id="menuTekst"></p><a class="btn" id="menuLogin" href="#watchlist"></a></div>
   <h3>Udforsk</h3>
   <ul class="menuliste">
     <li><a href="#"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.500V9.500"/></svg><span>Lokalt overblik</span></a></li>
@@ -656,8 +691,10 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 </main>
 
 <nav id="bund" aria-label="Hovedmenu">
-  <a href="#" data-b="forside" id="bundO"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.500V9.500"/></svg>Overblik</a><a href="#soeg" data-b="soeg"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg>Søg</a><a href="#lister" data-b="lister" id="bundT"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v-6M12 19V5M18 19v-9" stroke-width="4"/></svg>Toplister</a><a href="#menu" data-b="menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Menu</a>
+  <a href="#" data-b="forside" id="bundO"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.500V9.500"/></svg>Overblik</a><a href="#watchlist" data-b="watchlist" id="bundW" class="kuninde"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/><path d="m12 12 6-6"/></svg>Watchlist</a><a href="#soeg" data-b="soeg"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg>Søg</a><a href="#lister" data-b="lister" id="bundT"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v-6M12 19V5M18 19v-9" stroke-width="4"/></svg>Toplister</a><a href="#watchlist/opfoelgning" data-b="opfoelgning" id="bundF" class="kuninde"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Opfølg</a><a href="#menu" data-b="menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Menu</a>
 </nav>
+
+<dialog id="kc" aria-label="Hurtig søgning"><input id="kcQ" type="search" role="combobox" aria-expanded="true" aria-controls="kcL" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Søg virksomhed, CVR eller side" placeholder="Søg virksomhed, CVR eller side"><ul id="kcL" role="listbox" aria-label="Resultater"></ul><p>Pil op og ned vælger. Enter åbner. Esc lukker.</p></dialog>
 
 <footer><div class="wrap"><span>Regnskabskompasset · data fra CVR og regnskaber.virk.dk · <a href="persondata.html">Persondata</a></span><div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div></div></footer>
 
@@ -1045,6 +1082,18 @@ async function visHvorfor(r, her){
 }
 let fNr = 0, branSyn = null;
 const bevarFokus = f => { const d = document.activeElement?.closest?.("#bladr button")?.dataset.d; f(); if (d) $("bladr")?.querySelector(`[data-d="${d}"]`)?.focus({preventScroll:true}); };
+// Faner på virksomhedens side. Bladrer man til den næste på listen, bliver man på samme fane
+const PFANER = [["overblik", "Overblik"], ["regnskab", "Regnskab"], ["ejere", "Ejere og ledelse"], ["noter", "Noter"]];
+let pFane = "overblik";
+function visPf(k, fokus){
+  pFane = k;
+  for (const [x] of PFANER){ const b = $("pf-" + x), v = x === k; if (!b) return; b.setAttribute("aria-selected", v); b.tabIndex = v ? 0 : -1; $("pp-" + x).hidden = !v; if (v){ const f = $("pFaner"); if (f.scrollWidth > f.clientWidth) f.scrollLeft = b.offsetLeft - 40; if (fokus) b.focus({preventScroll:true}); } }
+}
+$("firma").addEventListener("click", e => { const k = e.target.dataset?.pf; if (k) visPf(k); });
+$("firma").addEventListener("keydown", e => {
+  if (!e.target.dataset?.pf || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  e.preventDefault(); e.stopPropagation(); const i = PFANER.findIndex(x => x[0] === pFane); visPf(PFANER[(i + (e.key === "ArrowRight" ? 1 : PFANER.length - 1)) % PFANER.length][0], true);
+});
 async function visFirma(cvr, skift = false){
   const F = $("fi"), nr = ++fNr, her = () => nr === fNr && location.hash === "#" + cvr, bl = bladring(cvr), vej = sti(cvr);
   const top = vej ? stiHtml(vej) + bladrHtml(bl, cvr) : `<div class="ptop"><a class="tilbage" href="${esc(fra)}">← ${bl ? `<span class="kunmob">Til listen</span><span class="kunpc2">${esc(bl.t)}</span>` : "Tilbage"}</a>${bladrHtml(bl, cvr)}</div>`;
@@ -1107,15 +1156,20 @@ async function visFirma(cvr, skift = false){
     <div class="overblik"><section><h3>Årets resultat${aar ? ` · ${forskudt ? "regnskab til " + esc(dato(r.periode_slut)) : aar}` : ""}</h3>
       <div class="stort"><b class="${r.resultat < 0 ? "neg" : ""}">${esc(aar ? kb(r.resultat) : "Ikke oplyst")}</b>${pille}</div>
       ${foer < 0 && r.resultat > 0 ? `<p class="note">Resultatet var ${esc(kr(foer))} året før. Forskellen er ${esc(kr(r.resultat - foer))}</p>` : ""}
-      <div id="kurve"></div>
+      <div id="kurve" class="kv5"></div>
       <div class="tre"><div><small>Egenkapital</small><b class="${r.egenkapital < 0 ? "neg" : ""}">${esc(aar ? kb(r.egenkapital) : "Ikke oplyst")}</b></div><div><small>Soliditetsgrad</small><b class="${soli < 0 ? "neg" : ""}">${esc(grad(soli))}</b></div><div><small>Ansatte</small><b>${r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte)}</b></div></div>
       <div class="ovl">${aar ? '<button type="button" id="alletal">Vis alle regnskabstal</button>' : ""}<a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button>${rapport}</div></section>
       <section id="plads" aria-label="Placering">${pladsHtml(pl)}</section></div></div>
     ${bl?.l.length > 1 ? '<p class="note hint"><span class="stryg">Stryg til siden på tallene for at skifte virksomhed.</span><span class="taster">Du kan også skifte med piletasterne ← og →</span></p>' : ""}
-    <div id="maerke" hidden></div>${vej ? '<div id="legale"></div>' : ""}
+    <div id="maerke" hidden></div>
+    <div class="pfaner" id="pFaner" role="tablist" aria-label="Oplysninger om virksomheden">${PFANER.map(([k, t]) => `<button type="button" role="tab" id="pf-${k}" data-pf="${k}" aria-controls="pp-${k}">${k === "noter" && !login() ? "Følg" : t}</button>`).join("")}</div>
+    <div id="pp-overblik" role="tabpanel" aria-labelledby="pf-overblik">
     ${kortFortalt(r, g, soli, likv)}
-    <h3 id="regnskab" tabindex="-1">${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
     ${r.periode_slut ? "" : '<div class="boks" id="hvorfor" role="status"><p>Vi undersøger, hvorfor tallene mangler…</p></div>'}
+    <div id="sammen"></div><div id="bran" style="min-height:1px"></div><div id="lign"></div></div>
+    <div id="pp-regnskab" role="tabpanel" aria-labelledby="pf-regnskab" hidden>
+    <h3 id="regnskab" tabindex="-1">${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
+    ${r.periode_slut ? "" : "<p>Vi har ikke et regnskab med tal for virksomheden.</p>"}
     ${r.periode_slut ? `<p class="note">Offentliggjort: ${esc(dato((g.periode_slut === r.periode_slut && g.offentliggjort || r.offentliggjort || "").slice(0, 10))) || "Ikke oplyst"}</p>` : ""}
     <div class="tal">
       ${r.periode_slut ? t("Årets resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "")
@@ -1125,7 +1179,7 @@ async function visFirma(cvr, skift = false){
     <p class="note">${[r.form && "Selskabsform: " + esc(r.form), r.startdato && "Startet " + esc(dato(r.startdato))].filter(Boolean).join(" · ")}</p>
     ${r.periode_slut ? `<h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
-    <div id="sammen"></div><div id="femaar"></div>
+    <div id="femaar"></div>
     ${r.fraRapport ? `<p class="note">Banker sender ofte deres regnskab som PDF. Derfor har vi læst tallene fra bankens egen rapport hos Erhvervsstyrelsen.</p>` : ""}
     <details><summary>Hvad betyder nøgletallene?</summary>
       <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle selskabets værdier. Den viser, hvor meget selskabet selv ejer, og hvor meget der er lånt.</p>
@@ -1134,10 +1188,14 @@ async function visFirma(cvr, skift = false){
       <p class="note">Vi er ved at hente likviditetsgraden for alle selskaber. Den kommer på lidt efter lidt.</p>
       <p class="note">Tallene er regnet ud fra det nyeste regnskab. De er ikke en kreditvurdering.</p>
     </details>` : ""}
-    <div id="mit"></div>${vej ? "" : '<div id="legale"></div>'}<div id="ejere"></div><div id="arbst"></div><div id="bran" style="min-height:1px"></div><div id="lign"></div>`);
+    </div>
+    <div id="pp-ejere" role="tabpanel" aria-labelledby="pf-ejere" hidden><div id="legale"></div><div id="ejere"></div><div id="arbst"></div></div>
+    <div id="pp-noter" role="tabpanel" aria-labelledby="pf-noter" hidden>${login() ? "" : '<h3>Følg virksomheden</h3><p>Med en gratis konto får du besked, når der er et nyt regnskab eller en ændring i CVR. Du kan også skrive dine egne noter.</p><p><a class="btn" href="#raadgiver" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Log ind eller opret dig</a></p>'}<div id="mit"></div></div>`);
+  if (!skift) pFane = vej ? "ejere" : "overblik";
+  visPf(pFane);
   if (bl) $("bladrSig").textContent = `${r.navn}, ${bladrTekst(bl, cvr)} på listen`;
-  if ($("alletal")) $("alletal").onclick = () => { $("regnskab").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); $("regnskab").focus({preventScroll:true}); };
-  $("tilEjere").onclick = () => { const m = $("legaleT") || $("legale"); m.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); m.focus({preventScroll:true}); };
+  if ($("alletal")) $("alletal").onclick = () => { visPf("regnskab"); $("pFaner").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); $("regnskab").focus({preventScroll:true}); };
+  $("tilEjere").onclick = () => { visPf("ejere"); const m = $("legaleT") || $("legale"); $("pFaner").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); m.focus({preventScroll:true}); };
   if (vej){ const h = F.querySelector("h2"); h.tabIndex = -1; h.focus({preventScroll:true}); }
   if (!login()) $("gem").onclick = () => { skiftGemt(r.cvr_nummer); $("gem").textContent = gemTekst(); };
   $("del").onclick = async () => {
@@ -1146,7 +1204,7 @@ async function visFirma(cvr, skift = false){
       else { await navigator.clipboard.writeText(location.href); $("del").textContent = "Linket er kopieret"; }
     }catch{}
   };
-  r.ark = {g, soli, likv};
+  r.ark = {g, soli, likv}; huskSenest(r);
   mit(r, her);
   if (!r.periode_slut) visHvorfor(r, her);
   if (pl === "senere") pladsLoefte.then(x => { if (her()){ $("plads").innerHTML = pladsHtml(x); pladsDel(r, x); } }); else pladsDel(r, pl);
@@ -1181,8 +1239,8 @@ function femRaekker(r, g, h){
   return {rk, sidst, start};
 }
 // Årets resultat i toppen af profilen: en kurve ved mindst tre år i træk, der kan sammenlignes. Ellers de to beløb med årstal
-function visKurve(r, g, h){
-  const K = $("kurve"); if (!K || r.resultat == null || r.tjek_tal || val(r) && !omregnet(r)) return;
+function visKurve(r, g, h, K = $("kurve")){
+  if (!K || r.resultat == null || r.tjek_tal || val(r) && !omregnet(r)) return;
   let l = [];
   if (h && !h.valuta && !val(r)){
     const {rk} = femRaekker(r, g, h), nyest = rk.at(-1);
@@ -1696,15 +1754,18 @@ let frisk = null;   // det selskab på listen, som får fokus igen, når man kom
 function fokusIgen(id){ const c = frisk; frisk = null; const nu = document.activeElement; if (c && (!nu || nu === document.body || $("firma").contains(nu))) $(id).querySelector(`a[href="#${c}"]`)?.focus({preventScroll:true}); }
 let sidstVist = null;   // den side, man kom fra
 let listeHentet = false, listeTop = 0, topTop = 0, fra = "#", nedTil = false;   // nedTil: gå direkte til resultaterne på telefon
+const FANE = /^#(?:raadgiver|watchlist)(?:\/(nyt|virksomheder|opfoelgning|soegninger|konto))?$/;
 function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen virker
   const h = decodeURIComponent(location.hash), cvr = /^#\d{8}$/.test(h) ? h.slice(1) : null;
-  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : /^#mod(\/\d{8}){0,2}$/.test(h) ? "mod" : h === "#raadgiver" ? "raadgiver" : h === "#menu" ? "menu" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
+  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : /^#mod(\/\d{8}){0,2}$/.test(h) ? "mod" : FANE.test(h) ? "raadgiver" : h === "#menu" ? "menu" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
   $("firma").hidden = !cvr; $("oversigt").hidden = $("f").hidden = side !== "soeg";
   $("forside").hidden = side !== "forside"; $("mod").hidden = side !== "mod"; $("menu").hidden = side !== "menu"; $("raadgiver").hidden = side !== "raadgiver"; $("afmeld").hidden = side !== "afmeld";
   if (side === "afmeld") return;
   for (const a of document.querySelectorAll(".faner a")) if (a.dataset.side === side) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  const fane = side === "raadgiver" ? login() ? h.match(FANE)[1] || "nyt" : "konto" : null;
+  if (!fane) wKlar = null; else $(fane === "konto" ? "navK" : "navW").setAttribute("aria-current", "page");
   if (side === "forside"){ kunTop = /^#lister\b/.test(h); $("forside").classList.toggle("kuntop", kunTop); }
-  const bl = cvr && (nyListe?.l.includes(Number(cvr)) ? nyListe : bladring(cvr)), punkt = cvr ? {top:"lister", nye:"forside", soeg:"soeg"}[bl?.k] : side === "forside" && kunTop ? "lister" : side === "soeg" || side === "forside" ? side : "menu";
+  const bl = cvr && (nyListe?.l.includes(Number(cvr)) ? nyListe : bladring(cvr)), punkt = cvr ? {top:"lister", nye:"forside", soeg:"soeg"}[bl?.k] : side === "forside" && kunTop ? "lister" : side === "soeg" || side === "forside" ? side : fane && fane !== "konto" ? fane === "opfoelgning" ? fane : "watchlist" : "menu";
   for (const a of $("bund").children) if (a.dataset.b === punkt) a.setAttribute("aria-current", cvr || punkt === "menu" && side !== "menu" ? "true" : "page"); else a.removeAttribute("aria-current");
   if (cvr){
     if (nySti?.sti.at(-1).c === Number(cvr)) history.replaceState(nySti, "");
@@ -1727,12 +1788,12 @@ function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen v
   else if (side === "forside"){ laesTop(h); const hop = h === "#top"; visTop().then(() => { if (topTop){ scrollTo(0, topTop); topTop = 0; } else if (hop) tilTop(); fokusIgen("forside"); }); scrollTo(0, 0); }
   else {
     if (!login()){ huskRetur(sidstVist); const r = retur(); $("retur").hidden = !r; if (r) $("retur").querySelector("a").href = r.h; }
-    visMine(); scrollTo(0, 0);
+    visFane(fane); if (!login() || wKlar !== login().mail){ wKlar = login()?.mail; visMine(); } scrollTo(0, 0);
   }
   if (side !== "raadgiver") sidstVist = location.hash;
 }
 
-/* ---------- Login og Mine virksomheder ---------- */
+/* ---------- Login og Watchlist ---------- */
 const LOGIN = "dealradar_login", KODE = "dealradar_kode";
 const laes = n => { try { return JSON.parse(localStorage.getItem(n)); } catch { return null; } };
 const login = () => laes(LOGIN);
@@ -1760,22 +1821,41 @@ function tilbage(){   // giver adressen at gå til, og sætter søgningen, som d
   return r.h;
 }
 // Rydder det, den forrige bruger har efterladt i browseren
-const glem = () => { for (const n of [RETUR, EJER, SET, "dealradar3"]) localStorage.removeItem(n); };
+const SENEST = "dealradar_senest";   // de seneste virksomheder, man har set på. Kun i denne browser
+const glem = () => { for (const n of [RETUR, EJER, SET, SENEST, "dealradar3"]) localStorage.removeItem(n); };
 const nytLogin = j => { const id = j.user?.id, foer = laes(EJER); if (foer && foer !== id){ glem(); writeForm({}); } gemLogin(j); localStorage.setItem(EJER, JSON.stringify(id)); };
 const gemLogin = j => localStorage.setItem(LOGIN, JSON.stringify({a:j.access_token, r:j.refresh_token, u:Date.now() + j.expires_in * 1000, mail:j.user?.email || ""}));
 const skriveFelt = x => x.matches?.("textarea,input:not([type=checkbox]):not([type=date])");
 addEventListener("focusin", e => document.body.classList.toggle("skriver", !!skriveFelt(e.target)));
 addEventListener("focusout", () => document.body.classList.remove("skriver"));
 let nytAntal = 0;   // det røde tal på fanen
+let wKlar = null;   // hvem arbejdspladsen er hentet for. Nulstilles, når man går et andet sted hen
+const prik = n => n ? `<span class="antal" aria-label="${n} nye">${n > 99 ? "99+" : n}</span>` : "";
 function visLogin(){
-  $("navK").innerHTML = login() ? (nytAntal ? `<span class="antal" aria-label="${nytAntal} nye">${nytAntal > 99 ? "99+" : nytAntal}</span>` : "") + "Min konto" : "Min konto";
-  $("navM").innerHTML = login() ? $("navK").innerHTML : "Log ind";
-  $("menuTekst").textContent = login() ? "Se dine virksomheder, nyheder og datoer." : "Gem virksomheder, og få besked, når der er nyt."; $("menuLogin").textContent = login() ? "Åbn din watchlist" : "Log ind";
-  $("mine").hidden = !login(); $("salg").hidden = !!login();
+  const l = !!login(); document.body.classList.toggle("inde", l);
+  $("navW").innerHTML = (l ? prik(nytAntal) : "") + "Watchlist"; $("bundW").querySelector(".antal")?.remove(); if (l) $("bundW").insertAdjacentHTML("beforeend", prik(nytAntal));
+  $("navK").textContent = l ? "Min konto" : "Log ind"; $("navM").textContent = l ? "Min konto" : "Log ind"; $("navM").href = l ? "#watchlist/konto" : "#raadgiver";
+  $("menuTekst").textContent = l ? "Se nyt om de virksomheder, du følger." : "Følg virksomheder, og få besked, når der er nyt."; $("menuLogin").textContent = l ? "Åbn din watchlist" : "Log ind";
+  $("mine").hidden = !l; $("salg").hidden = $("wMaerke").hidden = l; visOpfAntal();
+}
+function visOpfAntal(){
+  const n = login() ? mine.filter(x => x.opfoelg && x.opfoelg <= iDag()).length + opgaver.filter(x => x.status === "ny").length : 0;
+  for (const x of [$("bundF"), $("wNav").querySelector("[data-f=opfoelgning]")]){ x.querySelector(".antal")?.remove(); x.insertAdjacentHTML("beforeend", prik(n).replace("nye", "at følge op på")); }
+}
+const FANER = {nyt:"Watchlist", virksomheder:"Mine virksomheder", opfoelgning:"Opfølgning", soegninger:"Mine søgninger", konto:"Min konto"};
+function visFane(f){
+  $("wTitel").textContent = FANER[f]; document.title = FANER[f] + " · Regnskabskompasset";
+  for (const x of $("mine").querySelectorAll("[data-fane]")) x.hidden = x.dataset.fane !== f;
+  for (const x of $("wNav").children) if (x.dataset.f === f){ x.setAttribute("aria-current", "page"); const n = $("wNav"); if (n.scrollWidth > n.clientWidth) n.scrollLeft = x.offsetLeft - 40; } else x.removeAttribute("aria-current");
+}
+function huskSenest(r){ if (!login()) return; const l = (laes(SENEST) || []).filter(x => x.c !== r.cvr_nummer); l.unshift({c:r.cvr_nummer, n:r.navn || "Ukendt"}); localStorage.setItem(SENEST, JSON.stringify(l.slice(0, 5))); }
+function visSenest(){
+  const l = laes(SENEST) || []; $("senest").hidden = !l.length;
+  $("senest").innerHTML = `<h3>Senest besøgt</h3><ul class="dliste">${l.map(x => `<li><a href="#${esc(x.c)}">${esc(x.n)}</a></li>`).join("")}</ul>`;
 }
 function lukLogin(){   // private data må ikke blive stående på siden, når login er væk eller udløbet
-  localStorage.removeItem(LOGIN); nytAntal = 0; mine = []; visLogin();
-  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail"]) $(id).textContent = "";
+  localStorage.removeItem(LOGIN); localStorage.removeItem(SENEST); nytAntal = 0; mine = []; opgaver = []; wKlar = null; visLogin();
+  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest"]) $(id).textContent = "";
   $("kForm").reset(); $("nkMail").value = "";
   if ($("mit")?.innerHTML) $("mit").innerHTML = '<h3>Min liste og noter</h3><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se dine noter.</p>';
 }
@@ -1837,7 +1917,7 @@ $("logind").onsubmit = e => {
   });
   logindKnap(knap, "Logger ind…", async () => {
     nytLogin(await auth("token?grant_type=password", {email, password}).catch(e => fejlTekst(e, /confirm/i.test(e.message) ? "Du mangler at bekræfte din mail. Tryk på knappen i den mail, vi har sendt." : "Mail eller kode er forkert. Har du ikke valgt en kode endnu, så få et link på mail herunder.")));
-    $("adgang").value = ""; const h = tilbage(); if (h){ visLogin(); location.hash = h; } else { visMine(); scrollTo(0, 0); }
+    $("adgang").value = ""; const h = tilbage(); if (h){ visLogin(); location.hash = h; } else { visLogin(); vis(); }
   });
 };
 $("glemt").onclick = e => {
@@ -1868,7 +1948,7 @@ addEventListener("storage", e => { if (e.key === LOGIN && e.oldValue && !e.newVa
 async function fraMail(){   // brugeren kommer fra linket i mailen
   const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), fejl = q.get("error") || h.get("error"), code = q.get("code");
   if (!fejl && !code) return;
-  history.replaceState(null, "", location.pathname + "#raadgiver");
+  history.replaceState(null, "", location.pathname + (localStorage.getItem(NYKODE) ? "#watchlist/konto" : "#watchlist"));
   const kode = laes(KODE); localStorage.removeItem(KODE);
   try{
     if (fejl || !kode) throw 0;
@@ -1976,8 +2056,8 @@ function tegnOpgaver(){
       ${x.status !== "ny" ? "" : m?.opfoelg ? `<p>Du har allerede aftalt opfølgning den <b>${esc(dato(m.opfoelg))}</b>.</p>` : `<label style="margin-top:10px;display:block">Følg op den<input type="date" value="${forslagDato()}"></label>`}
       <div class="logknap">${x.status === "ny" ? `${m?.opfoelg ? "" : '<button type="button" data-o="dato">Gem datoen</button>'}<button type="button" data-o="faerdig">Færdig</button>` : '<button type="button" data-o="ny">Åbn igen</button>'}</div><p class="note" role="status"></p></li>`; };
   const nye = opgaver.filter(x => x.status === "ny"), slut = opgaver.filter(x => x.status !== "ny");
-  boks.hidden = false;
-  boks.innerHTML = `<h3>Nye regnskaber at følge op på</h3>
+  boks.hidden = false; visOpfAntal();
+  boks.innerHTML = `<h3>Nye regnskaber at se på</h3>
     <p class="note">${paa ? "Du følger nye regnskaber på din liste." : "Slå det til, så får du én opgave her, når en virksomhed på din liste får et nyt regnskab."} Virksomheder, der kun er gemt til overblik, giver ingen opgave.</p>
     <div class="logknap"><button type="button" id="foelgListe" aria-pressed="${paa}">${paa ? "✓ Følger min liste. Slå fra" : "Følg nye regnskaber på min liste"}</button></div>
     ${nye.length ? `<ul class="opg">${nye.map(li).join("")}</ul>` : foelger.length ? '<p class="note">Ingen opgaver lige nu. De kommer, når der er offentliggjort et nyt regnskab.</p>' : ""}
@@ -2001,7 +2081,7 @@ $("opgaver").addEventListener("click", async e => {
 });
 let mine = [], mineVis = "alle";
 const omDage = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("sv-SE"); };
-const MINE = {alle:["Alle", () => true], nu:["Følg op nu", x => x.opfoelg && x.opfoelg <= iDag()], uge:["Næste 7 dage", x => x.opfoelg > iDag() && x.opfoelg <= omDage(7)], nyt:["Nyt regnskab", x => x.nyt], uden:["Ikke kontaktet", x => !x.status], moede:["Møde booket", x => x.status === "moede"], kunde:["Kunder", x => x.status === "kunde"]};
+const MINE = {alle:["Alle", () => true], nyt:["Nyt regnskab", x => x.nyt], uden:["Ikke kontaktet", x => !x.status && mine.some(y => y.status)], moede:["Møde booket", x => x.status === "moede"], kunde:["Kunder", x => x.status === "kunde"]};
 // Nyt om de gemte virksomheder: nye regnskaber og ændringer i CVR de sidste 30 dage
 const SET = "dealradar_set";   // hvad man allerede har set, i denne browser
 const NYT = {navn:x => `Nyt navn: ${x.efter}. Før: ${x.foer}`, adresse:x => `Flyttet til ${x.efter}`, branche:x => `Ny branche: ${x.efter}`, form:x => `Ny selskabsform: ${x.efter}`,
@@ -2010,8 +2090,8 @@ const NYT = {navn:x => `Nyt navn: ${x.efter}. Før: ${x.foer}`, adresse:x => `Fl
 async function hentNyt(cvr){   // {nyt, regnskab:{cvr: dato}}
   const regnskab = {}, ud = [];
   for (let i = 0; i < cvr.length; i += 100)
-    for (const x of await hent({select:"cvr_nummer,offentliggjort", offentliggjort:"gte." + omDage(-30), cvr_nummer:`in.(${cvr.slice(i, i + 100).join(",")})`}, "radar").catch(() => [])){
-      regnskab[x.cvr_nummer] = x.offentliggjort; ud.push({cvr:x.cvr_nummer, dato:x.offentliggjort.slice(0, 10), type:"regnskab"});
+    for (const x of await hent({select:"cvr_nummer,offentliggjort,periode_slut,resultat,resultat_forrige", offentliggjort:"gte." + omDage(-30), cvr_nummer:`in.(${cvr.slice(i, i + 100).join(",")})`}, "radar").catch(() => [])){
+      regnskab[x.cvr_nummer] = x.offentliggjort; ud.push({cvr:x.cvr_nummer, dato:x.offentliggjort.slice(0, 10), type:"regnskab", g:x});
     }
   if (cvr.length) ud.push(...await min(`nyheder?select=cvr,dato,type,foer,efter&dato=gte.${omDage(-30)}&order=dato.desc&limit=300`).catch(() => []));
   const set = new Set(laes(SET) || []), mit = new Set(cvr.map(Number));
@@ -2026,23 +2106,50 @@ async function tjekNyt(){   // kun tallet på fanen
     if (login()?.mail === hvem && $("raadgiver").hidden){ nytAntal = nyt.filter(x => x.ny).length; visLogin(); }
   }catch{}
 }
+// Alt i listen står i CVR eller i et regnskab. Det, vi selv har regnet ud, er mærket "Beregnet"
+const NYTVIS = {alt:["Alt", () => true], regnskab:["Regnskaber", x => x.type === "regnskab"], personer:["Ledelse og ejere", x => x.type === "ledelse" || x.type === "ejere"], andet:["Andet", x => !/^(regnskab|ledelse|ejere)$/.test(x.type)]};
+let nytVis = "alt";
+function nytTal(x, r){
+  if (x.type !== "regnskab" || !r || r.tjek_tal || r.resultat == null || val(r) && !omregnet(r) || r.periode_slut !== x.g?.periode_slut) return "";
+  const f = resultatFoer(r, x.g), d = f == null ? null : r.resultat - f;
+  return `<p>Årets resultat: <b>${esc(kr(r.resultat))}</b></p>` + (d ? `<p><span class="fb b">Beregnet</span>${esc(kr(Math.abs(d)))} ${d > 0 ? "bedre" : "dårligere"} end året før</p>` : "");
+}
 function tegnNyt(nyt, navne, alle = false){
-  $("nyt").hidden = !mine.length;
-  const vis = alle ? nyt : nyt.slice(0, 8);
-  $("nyt").innerHTML = "<h3>Nyt om dine virksomheder</h3>" + (nyt.length ? `<ul class="nytliste">${vis.map(x => `<li>${x.ny ? '<span class="maerke">Ny</span> ' : ""}<a href="#${esc(x.cvr)}">${esc(navne[x.cvr]?.navn || (x.type === "lukket" && x.foer) || "CVR " + x.cvr)}</a><small>${esc(NYT[x.type](x))} · ${esc(dato(x.dato))}</small></li>`).join("")}</ul>${vis.length < nyt.length ? `<p><button class="ghost" type="button" id="nytAlle">Vis alle ${nyt.length}</button></p>` : ""}`
-    : '<p class="note">Intet nyt de sidste 30 dage. Her kommer nye regnskaber, nyt navn, ny adresse og ændringer i ledelse og ejere.</p>');
+  $("nyt").hidden = false; if (!nyt.some(NYTVIS[nytVis][1])) nytVis = "alt";
+  const l = nyt.filter(NYTVIS[nytVis][1]), vis = alle ? l : l.slice(0, 8), knap = Object.entries(NYTVIS).filter(([k, [, f]]) => k === "alt" || nyt.some(f));
+  $("nyt").innerHTML = "<h3>Nyt de sidste 30 dage</h3>" + (nyt.length ? `${knap.length > 2 ? `<div class="logknap" role="group" aria-label="Vis">${knap.map(([k, [t]]) => `<button type="button" data-n="${k}" aria-pressed="${k === nytVis}">${t}</button>`).join("")}</div>` : ""}
+    <div class="feed"><ul class="fliste">${vis.map((x, i) => { const r = navne[x.cvr]; return `<li class="hn" data-i="${i}"><a href="#${esc(x.cvr)}">${esc(r?.navn || (x.type === "lukket" && x.foer) || "CVR " + x.cvr)}</a><time>${esc(dato(x.dato))}</time><p>${x.ny ? '<span class="maerke">Ny</span> ' : ""}${esc(NYT[x.type](x))}${r?.reklamebeskyttet ? ' <span class="rb ro">Reklamebeskyttet</span>' : ""}</p>${nytTal(x, r)}</li>`; }).join("")}</ul><section id="panel" aria-live="polite" aria-label="Valgt virksomhed"></section></div>${vis.length < l.length ? `<p><button class="ghost" type="button" id="nytAlle">Vis alle ${l.length}</button></p>` : ""}`
+    : mine.length ? '<p class="note">Intet nyt lige nu. Her kommer nye regnskaber, nyt navn, ny adresse og ændringer i ledelse og ejere.</p>'
+    : '<div class="boks"><b>Følg din første virksomhed</b><p>Find en virksomhed, og tryk på "Føj til watchlist". Så ser du her, når der er et nyt regnskab eller en ændring i CVR.</p><p><a class="btn" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Find en virksomhed</a></p></div>');
   if ($("nytAlle")) $("nytAlle").onclick = () => tegnNyt(nyt, navne, true);
+  $("nyt").onclick = e => {
+    const n = e.target.dataset?.n; if (n){ nytVis = n; tegnNyt(nyt, navne); $("nyt").querySelector(`[data-n=${n}]`)?.focus(); return; }
+    const li = e.target.closest(".hn"); if (li && almKlik(e) && bredt.matches && navne[vis[li.dataset.i].cvr]){ e.preventDefault(); visPanel(vis[li.dataset.i], navne, li); }
+  };
+  const f = vis.findIndex(x => navne[x.cvr]); if (f >= 0 && bredt.matches) visPanel(vis[f], navne, $("nyt").querySelector(`[data-i="${f}"]`));
+}
+const bredt = matchMedia("(min-width:1100px)"); let panelNr = 0;
+async function visPanel(x, navne, li){   // de vigtigste tal ved siden af listen, så man ikke skal frem og tilbage
+  const r = navne[x.cvr], P = $("panel"), nr = ++panelNr; if (!P) return;
+  for (const y of $("nyt").querySelectorAll(".hn")) y.classList.toggle("valgt", y === li);
+  const skjult = r.tjek_tal || val(r) && !omregnet(r), b = v => skjult ? "Skjult" : kr(v), t = (n, v) => `<div><small>${n}</small><b>${esc(v)}</b></div>`;
+  P.innerHTML = `<h3>${esc(r.navn || "Ukendt")}</h3><p class="note" style="margin:4px 0 0">${esc([r.bynavn, r.branche].filter(Boolean).join(" · "))}</p>${r.reklamebeskyttet ? '<p style="margin:8px 0 0"><span class="rb ro">Reklamebeskyttet</span></p>' : ""}
+    ${r.periode_slut ? `<div class="kv">${t("Årets resultat", b(r.resultat)) + t("Egenkapital", b(r.egenkapital)) + t("Soliditetsgrad", r.tjek_tal ? "Skjult" : r.soliditet == null ? "Ikke oplyst" : r.soliditet.toLocaleString("da-DK") + " %") + t("Ansatte", r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte))}</div><div class="kv5"></div><p class="note">Regnskab til ${esc(dato(r.periode_slut))}</p>` : '<p class="note">Vi har ikke et regnskab.</p>'}
+    <div class="logknap"><a class="btn" href="#${esc(r.cvr_nummer)}">Åbn virksomheden</a><a class="btn ghost" href="#mod/${esc(r.cvr_nummer)}">Sammenlign</a></div>`;
+  if (!r.periode_slut) return;
+  const [g, h] = await Promise.all([hent({select:"*", cvr_nummer:"eq." + r.cvr_nummer}, "radar").catch(() => []), hent({select:"valuta,aar", cvr:"eq." + r.cvr_nummer}, "regnskab_historik").catch(() => [])]);
+  if (nr === panelNr && login()) visKurve(r, g[0] || {}, h[0], P.querySelector(".kv5"));
 }
 async function visMine(){
   visLogin();
   if (!login()){ $("mineSoeg").hidden = true; return; }
   const klarSoeg = visSoegninger(); visKonto();
-  $("mineMail").textContent = $("nkMail").value = login().mail; $("mineInfo").textContent = "Henter…"; $("mineListe").innerHTML = ""; $("mineFilter").hidden = $("nyt").hidden = true;
+  $("mineMail").textContent = $("nkMail").value = login().mail; $("mineInfo").textContent = "Henter…"; $("mineListe").innerHTML = ""; $("mineFilter").hidden = $("nyt").hidden = true; visSenest();
   try{
     const k = await min("kunder?select=id,cvr,aarsag,opfoelg,oprettet,kunde_noter(type,tekst,oprettet)&order=oprettet.desc&kunde_noter.order=oprettet.desc&kunde_noter.limit=30&limit=1000");
     const navne = {};
     for (let i = 0; i < k.length; i += 100)
-      for (const x of await hent({select:"cvr_nummer,navn,branche,postnr,bynavn,reklamebeskyttet", cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`})) navne[x.cvr_nummer] = x;
+      for (const x of await hent({select:"*", cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`})) navne[x.cvr_nummer] = x;
     const {nyt, regnskab:nye} = await hentNyt(k.map(x => x.cvr));
     mine = k.map(x => ({...x, r:navne[x.cvr], nyt:nye[x.cvr], status:x.kunde_noter.find(n => n.type)?.type, note:x.kunde_noter.find(n => n.tekst)}))
       .sort((a, b) => (a.opfoelg || "9999").localeCompare(b.opfoelg || "9999"));   // dem, der skal følges op på, først
@@ -2052,23 +2159,28 @@ async function visMine(){
 }
 function tegnMine(){
   const vis = mine.filter(MINE[mineVis][1]);
-  $("mineInfo").textContent = mine.length ? `${fmt(mine.length)} virksomhed${mine.length === 1 ? "" : "er"}. Kun du kan se listen og dine noter.` : "Listen er tom. Find en virksomhed, og tryk på \"Gem på min liste\".";
+  $("mineInfo").textContent = mine.length ? `${fmt(mine.length)} virksomhed${mine.length === 1 ? "" : "er"}. Kun du kan se listen og dine noter.` : "Listen er tom. Find en virksomhed, og tryk på \"Føj til watchlist\".";
   $("mineFilter").hidden = $("mineTal").hidden = !mine.length;
   const siden = omDage(-30), log = mine.flatMap(x => x.kunde_noter.filter(n => n.type && n.oprettet >= siden));
   const stk = (typer, en, flere) => { const n = log.filter(x => typer.includes(x.type)).length; return `${n} ${n === 1 ? en : flere}`; };
-  const felt = (v, t) => { const n = mine.filter(MINE[v][1]).length; return `<button type="button" data-v="${v}"${v === "nu" && n ? ' class="haster"' : ""}><b>${n}</b>${t}</button>`; };
-  $("mineTal").innerHTML = `<div class="felter">${felt("nu", "skal følges op nu")}${felt("uge", "de næste 7 dage")}${felt("nyt", "har nyt regnskab")}</div>
-    <p class="note">Dine sidste 30 dage: ${stk(["talt", "forsoegt"], "kontakt", "kontakter")}, ${stk(["moede"], "møde booket", "møder booket")} og ${stk(["kunde"], "ny kunde", "nye kunder")}.</p>`;
-  $("mineFilter").innerHTML = Object.entries(MINE).filter(([k]) => !["nu", "uge", "nyt"].includes(k) || k === mineVis).map(([k, [t, f]]) => `<button type="button" data-v="${k}" aria-pressed="${k === mineVis}">${t} (${mine.filter(f).length})</button>`).join("");
+  const nu = mine.filter(x => x.opfoelg && x.opfoelg <= iDag()), senere = mine.filter(x => x.opfoelg > iDag()), uge = senere.filter(x => x.opfoelg <= omDage(7)).length;
+  const felt = (h, n, t, k = "") => `<a href="#watchlist/${h}" ${k}><b>${n}</b>${t}</a>`;
+  $("mineTal").innerHTML = `<div class="felter">${felt("virksomheder", mine.filter(MINE.nyt[1]).length, "har nyt regnskab", 'data-v="nyt"')}${felt("opfoelgning", nu.length, "skal følges op nu", nu.length ? 'class="haster"' : "")}${felt("opfoelgning", uge, "de næste 7 dage")}</div>`;
+  const dl = (t, l) => l.length ? `<h3>${t}</h3><ul class="dliste">${l.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a>${opfMaerke(x.opfoelg)}</li>`).join("")}</ul>` : "";
+  $("opfDatoer").innerHTML = dl("Følg op nu", nu) + dl("Kommende", senere) || '<p class="intro">Ingen datoer endnu. Åbn en virksomhed på din watchlist, og vælg en dato.</p>';
+  if (log.length) $("opfDatoer").insertAdjacentHTML("beforeend", `<p class="note">Dine sidste 30 dage: ${stk(["talt", "forsoegt"], "kontakt", "kontakter")}, ${stk(["moede"], "møde booket", "møder booket")} og ${stk(["kunde"], "ny kunde", "nye kunder")}.</p>`);
+  visOpfAntal();
+  $("mineFilter").innerHTML = Object.entries(MINE).filter(([k, [, f]]) => k === "alle" || k === mineVis || mine.some(f)).map(([k, [t, f]]) => `<button type="button" data-v="${k}" aria-pressed="${k === mineVis}">${t} (${mine.filter(f).length})</button>`).join("");
   $("mineListe").innerHTML = vis.length || !mine.length ? vis.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a> ${x.r?.reklamebeskyttet ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}
       <span class="meta">${x.r ? esc([x.r.branche, [x.r.postnr, x.r.bynavn].filter(Boolean).join(" ")].filter(Boolean).join(" · ")) : "Ikke længere aktiv i CVR"}${x.aarsag ? "<br>" + esc(AARSAG[x.aarsag]) : ""}</span>
+      ${x.r?.periode_slut && !x.r.tjek_tal && !(val(x.r) && !omregnet(x.r)) ? `<span class="tl"><span>Årets resultat <b>${esc(kr(x.r.resultat))}</b></span><span>Egenkapital <b>${esc(kr(x.r.egenkapital))}</b></span></span>` : ""}
       ${x.status || x.opfoelg || x.nyt ? `<p>${logMaerke(x.status)} ${opfMaerke(x.opfoelg)} ${x.nyt ? `<span class="maerke">Nyt regnskab ${esc(dato(x.nyt))}</span>` : ""}</p>` : ""}
       ${x.note ? `<p>${esc(x.note.tekst.length > 140 ? x.note.tekst.slice(0, 140) + "…" : x.note.tekst)}</p>` : ""}</li>`).join("") : "<li>Ingen virksomheder her lige nu.</li>";
 }
 $("mineFilter").onclick = $("mineTal").onclick = e => { const v = e.target.closest("[data-v]")?.dataset.v; if (v){ mineVis = v; tegnMine(); } };
 // Reklamebeskyttede bliver gemt til overblik. Grunden kan skiftes bagefter på selskabets side.
 const gemPaaListe = r => min("kunder", "POST", {cvr:Number(r.cvr_nummer), aarsag:r.reklamebeskyttet ? "overblik" : null});
-const listeKnap = r => { const paa = paaListe.has(r.cvr_nummer); return `<button class="paaliste" type="button" data-gem="${esc(r.cvr_nummer)}" ${paa ? "disabled" : ""}>${paa ? "★ På din liste" : "☆ Gem på min liste"}</button>`; };
+const listeKnap = r => { const paa = paaListe.has(r.cvr_nummer); return `<button class="paaliste" type="button" data-gem="${esc(r.cvr_nummer)}" ${paa ? "disabled" : ""}>${paa ? "★ På din watchlist" : "☆ Føj til watchlist"}</button>`; };
 async function hentPaaListe(){   // så søgningen kan vise, hvad der allerede er gemt
   if (!login()){ if (paaListe){ paaListe = null; render(); } return; }
   try { paaListe = new Set((await min("kunder?select=cvr&limit=1000")).map(x => x.cvr)); } catch { paaListe = null; }
@@ -2096,7 +2208,7 @@ async function mit(r, her){   // boksen med noter på selskabets side
   catch { if (her()) M.innerHTML = top + "<p>Noterne kunne ikke hentes. Prøv igen om lidt.</p>"; return; }
   if (!her()) return;
   const G = $("gem"); G.disabled = false; G.textContent = k ? "★ På din watchlist" : "☆ Føj til watchlist"; G.className = k ? "ghost" : "btn";
-  G.onclick = () => k ? M.scrollIntoView() : $("paa").click();
+  G.onclick = () => { if (k){ visPf("noter"); $("pFaner").scrollIntoView(); } else $("paa").click(); };
   if (!k){
     M.innerHTML = `${top}<div class="logind" style="margin-top:0">
       <p style="margin:10px 0 0"><button class="btn" type="button" id="paa">Gem på min liste</button></p><p class="svar" role="status"></p></div>`;
@@ -2277,7 +2389,7 @@ async function visTop(){
     document.querySelectorAll("#kort path").forEach((p, i) => { const k = kommuner[i]; p.classList.toggle("valgt", valg.o === "dk" || [k[0], k[2], k[3]].includes(valg.o)); });
     visHvem(); const kort = Promise.all([visNye(), visHistorie(), visIndsigt("fk", "f")]);
     const b = $("tBranche").selectedOptions[0].text, nu = {...valg}, fil = topFilNavn(valg);
-    const d = await hentTop(fil);
+    const d = await (fil === "alle" ? hentValg(valg) : hentTop(fil));
     if (Object.keys(nu).some(x => nu[x] !== valg[x])) return;
     const l = d.o[valg.o]?.[valg.m];
     $("tTitel").textContent = `${!l || l.n > valg.n ? "Top " + valg.n : "Toplisten"} ${iOmr(valg.o)}`;
@@ -2287,7 +2399,7 @@ async function visTop(){
     $("tListe").innerHTML = l?.n ? l.t.map(([i, v, foer, slut, slutFoer], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span class="hv"><a href="#${c[0]}">${esc(c[1])}</a>${c[3] ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}<small>${esc([c[4] && "Hele koncernen", c[5] && "Omregnet fra " + valTekst(c[5]), slut && fraTil(v, foer, slut, slutFoer)].filter(Boolean).join(" · "))}</small></span><span class="by">${esc(c[2] || "")}</span><span class="sb"><span class="s" style="width:${Math.max(2, 100 * v / max)}%"></span></span><span class="v">${esc(maalTekst(valg.m, v))}</span></li>`; }).join("")
       : tomVej(valg.m === "mp" ? plusTom(l) : valg.m === "fem" ? femTom(l) : `Ingen virksomheder ${iOmr(valg.o)} opfylder kravene${valg.b === "alle" ? "" : ` i branchen "${b}"`}.`);
     await kort;
-    const r = (await hentTop("alle")).raketter || [];
+    const r = (await (valg.o === "dk" ? hentTop("start").catch(() => hentTop("alle")) : hentTop("alle"))).raketter || [];
     $("raketter").hidden = !r.length;
     $("rListe").innerHTML = r.map(x => `<div class="raket"><small>${esc(OMR[x[0]])}</small><b>${esc(maalTekst("vr", x[4]))}</b><a href="#${x[1]}">${esc(x[2])}</a><small>${esc(x[3])}${x[6] ? " · Reklamebeskyttet" : ""}<br>Resultat nu: ${esc(kr(x[5]))}</small></div>`).join("");
   }catch{
@@ -2295,7 +2407,7 @@ async function visTop(){
     $("oTitel").textContent ||= "Hvad sker der i Danmark?"; $("tListe").innerHTML = proevIgen;
     for (const x of ["nIntro", "pIntro", "fIntro"]) if ($(x).textContent === "Henter…") $(x).textContent = "Tallene kunne ikke hentes.";
   }
-  synlig();
+  synlig(); setTimeout(() => hentTop("alle").catch(() => {}), 2500);
 }
 const proevIgen = `<li class="tomvej">Der er en fejl i forbindelsen. Det betyder ikke, at der er nul resultater.<div class="knapper"><button class="ghost" type="button" data-igen>Prøv igen</button></div></li>`;
 const aarTekst = x => x.endsWith("-12-31") ? x.slice(0, 4) : "År slut " + dato(x);
@@ -2312,7 +2424,7 @@ function tomVej(tekst){
 }
 async function visIndsigt(m, x){   // de tre største på et mål. Hele listen er toplisten med samme mål. x: f eller p i id'erne
   const nu = {...valg}, F = $(x + "Liste"); let d;
-  try { d = await hentTop(valg.b); } catch { d = null; }
+  try { d = await hentValg(valg); } catch { d = null; }
   if (nu.o !== valg.o || nu.b !== valg.b) return;
   $(x + "Alle").hidden = true; indsigtL[m] = [];
   if (!d){ $(x + "Intro").textContent = "Tallene kunne ikke hentes."; F.innerHTML = proevIgen; return; }
@@ -2323,12 +2435,14 @@ async function visIndsigt(m, x){   // de tre største på et mål. Hele listen e
   $(x + "Alle").hidden = !(l?.n > 3); if (l) indsigtL[m] = l.t.map(x => d.s[x[0]][0]);
 }
 const indsigtL = {};
+// Hele landet ligger i en lille fil for sig, så forsiden åbner hurtigt. Resten hentes bagefter
+const hentValg = v => v.b === "alle" && v.o === "dk" ? hentTop("start").catch(() => hentTop("alle")) : hentTop(v.b);
 // Beløb i en graf får samme enhed. m er det største tal i 1.000 kr.
 const enhed = m => { const [t, d] = m >= 1e7 ? ["mia. kr.", 1e6] : m >= 1e4 ? ["mio. kr.", 1e3] : ["1.000 kr.", 1]; return {t, f:v => (v / d).toLocaleString("da-DK", {maximumFractionDigits:d > 1 && Math.abs(v / d) < 100 ? 1 : 0})}; };
 let historieM = "mp";   // den liste, historien er bygget på
 async function visHistorie(){   // de tre største skift fra minus til plus. Er der ingen, viser vi de tre største overskud
   const nu = {...valg}; let d;
-  try { d = await hentTop(valg.b); } catch { d = null; }
+  try { d = await hentValg(valg); } catch { d = null; }
   if (nu.o !== valg.o || nu.b !== valg.b) return;
   const P = $("pListe"), hvem = $("plus").querySelector("details"); $("pAlle").hidden = $("pForkl").hidden = true; $("pAar").textContent = ""; indsigtL.mp = [];
   if (!d){ $("pTitel").textContent = "Dagens historie"; $("pIntro").textContent = "Tallene kunne ikke hentes."; P.innerHTML = proevIgen; return; }
@@ -2515,6 +2629,51 @@ $("hoved").addEventListener("click", e => {
   load(true);
 });
 
+/* ---------- Hurtig søgning: Cmd/Ctrl + K ---------- */
+{
+  const D = $("kc"), Q = $("kcQ"), L = $("kcL"); let l = [], n = 0, ur, stop;
+  if (!/Mac|iPhone|iPad/.test(navigator.platform)) $("kcKnap").querySelector("kbd").textContent = "Ctrl K";
+  const til = h => () => { location.hash = h; };
+  const handlinger = () => {
+    const c = /^#(\d{8})$/.exec(location.hash)?.[1], navn = c && $("fi").querySelector("h2")?.textContent, inde = !!login();
+    return [...(c && $("pFaner") ? [["Sammenlign " + navn + " med en anden", "Handling", til("#mod/" + c)], ["Se regnskabet", "Handling", () => { visPf("regnskab", true); }], ["Se ejere og ledelse", "Handling", () => { visPf("ejere", true); }]] : []),
+      ...(inde ? [["Watchlist", "Gå til", til("#watchlist")], ["Mine virksomheder", "Gå til", til("#watchlist/virksomheder")], ["Opfølgning", "Gå til", til("#watchlist/opfoelgning")], ["Mine søgninger", "Gå til", til("#watchlist/soegninger")]] : []),
+      ["Overblik", "Gå til", til("#")], ["Find virksomhed", "Gå til", til("#soeg")], ["Toplister", "Gå til", til("#lister")], ["Sammenlign to virksomheder", "Gå til", til("#mod")], [inde ? "Min konto" : "Log ind", "Gå til", til(inde ? "#watchlist/konto" : "#raadgiver")],
+      document.documentElement.dataset.tema === "moerk" ? ["Skift til lys", "Udseende", () => saetTema("lys")] : ["Skift til mørk", "Udseende", () => saetTema("moerk")]].map(([t, s, f]) => ({t, s, f}));
+  };
+  const maerk = i => { n = i; [...L.children].forEach((x, j) => x.setAttribute("aria-selected", j === i)); if (l[i]){ Q.setAttribute("aria-activedescendant", "kc" + i); L.children[i].scrollIntoView({block:"nearest"}); } else Q.removeAttribute("aria-activedescendant"); };
+  const vis = (firmaer, tekst) => {
+    const q = Q.value.trim().toLowerCase();
+    l = [...firmaer, ...handlinger().filter(x => !q || x.t.toLowerCase().includes(q))];
+    L.innerHTML = l.length ? l.map((x, i) => `<li role="option" id="kc${i}" data-i="${i}"><span>${esc(x.t)}</span><small>${esc(x.s)}</small></li>`).join("") : `<li role="presentation">${tekst || "Vi fandt ingen."}</li>`;
+    maerk(0);
+  };
+  const soeg = async () => {
+    const q = Q.value.trim(); stop?.abort(); if (q.length < 2) return vis([]);
+    const c = stop = new AbortController(); let f = [];
+    try { f = await hentForslag(q, c.signal); } catch(e){ if (e.name === "AbortError") return; if (D.open) vis([], "Søgningen virker ikke lige nu. Prøv igen."); return; }
+    if (c.signal.aborted || !D.open) return;
+    const u = f.map(r => ({t:r.navn, s:(r.gaet ? "Mente du? · " : "") + [r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "), f:til("#" + r.cvr)}));
+    if (erPerson(q)) u[f[0]?.gaet ? "unshift" : "push"]({t:`Søg efter personen “${q}”`, s:"Person", f:() => { pValgt = true; nyt = null; kunNye = false; writeForm({q}); listeTop = 0; if (location.hash === "#soeg") load(true); else { listeHentet = false; location.hash = "#soeg"; } }});
+    vis(u);
+  };
+  const aabn = () => { if (D.open) return; Q.value = ""; vis([]); D.showModal(); Q.focus(); };
+  const vaelg = i => { const x = l[i]; if (!x) return; stop?.abort(); D.close(); x.f(); };
+  $("kcKnap").onclick = aabn;
+  addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k"){ e.preventDefault(); D.open ? D.close() : aabn(); }
+    else if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !D.open && !e.target.closest?.("input,textarea,select")){ e.preventDefault(); aabn(); }
+  });
+  Q.addEventListener("input", () => { clearTimeout(ur); ur = setTimeout(soeg, 180); });
+  Q.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); if (l.length) maerk((n + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length); }
+    else if (e.key === "Enter"){ e.preventDefault(); vaelg(n); }
+    else if (e.key === "Escape"){ e.preventDefault(); D.close(); }
+  });
+  L.onclick = e => { const x = e.target.closest("[data-i]"); if (x) vaelg(+x.dataset.i); };
+  D.addEventListener("click", e => { if (e.target === D) D.close(); });
+}
+/* ---------- Start ---------- */
 try {
   const s = JSON.parse(localStorage.getItem("dealradar3") || "null");
   if (s){ writeForm(s.f || {}); if (s.sort) sort = s.sort; }

@@ -1,4 +1,4 @@
-/* ---------- Login og Mine virksomheder ---------- */
+/* ---------- Login og Watchlist ---------- */
 const LOGIN = "dealradar_login", KODE = "dealradar_kode";
 const laes = n => { try { return JSON.parse(localStorage.getItem(n)); } catch { return null; } };
 const login = () => laes(LOGIN);
@@ -26,22 +26,41 @@ function tilbage(){   // giver adressen at gå til, og sætter søgningen, som d
   return r.h;
 }
 // Rydder det, den forrige bruger har efterladt i browseren
-const glem = () => { for (const n of [RETUR, EJER, SET, "dealradar3"]) localStorage.removeItem(n); };
+const SENEST = "dealradar_senest";   // de seneste virksomheder, man har set på. Kun i denne browser
+const glem = () => { for (const n of [RETUR, EJER, SET, SENEST, "dealradar3"]) localStorage.removeItem(n); };
 const nytLogin = j => { const id = j.user?.id, foer = laes(EJER); if (foer && foer !== id){ glem(); writeForm({}); } gemLogin(j); localStorage.setItem(EJER, JSON.stringify(id)); };
 const gemLogin = j => localStorage.setItem(LOGIN, JSON.stringify({a:j.access_token, r:j.refresh_token, u:Date.now() + j.expires_in * 1000, mail:j.user?.email || ""}));
 const skriveFelt = x => x.matches?.("textarea,input:not([type=checkbox]):not([type=date])");
 addEventListener("focusin", e => document.body.classList.toggle("skriver", !!skriveFelt(e.target)));
 addEventListener("focusout", () => document.body.classList.remove("skriver"));
 let nytAntal = 0;   // det røde tal på fanen
+let wKlar = null;   // hvem arbejdspladsen er hentet for. Nulstilles, når man går et andet sted hen
+const prik = n => n ? `<span class="antal" aria-label="${n} nye">${n > 99 ? "99+" : n}</span>` : "";
 function visLogin(){
-  $("navK").innerHTML = login() ? (nytAntal ? `<span class="antal" aria-label="${nytAntal} nye">${nytAntal > 99 ? "99+" : nytAntal}</span>` : "") + "Min konto" : "Min konto";
-  $("navM").innerHTML = login() ? $("navK").innerHTML : "Log ind";
-  $("menuTekst").textContent = login() ? "Se dine virksomheder, nyheder og datoer." : "Gem virksomheder, og få besked, når der er nyt."; $("menuLogin").textContent = login() ? "Åbn din watchlist" : "Log ind";
-  $("mine").hidden = !login(); $("salg").hidden = !!login();
+  const l = !!login(); document.body.classList.toggle("inde", l);
+  $("navW").innerHTML = (l ? prik(nytAntal) : "") + "Watchlist"; $("bundW").querySelector(".antal")?.remove(); if (l) $("bundW").insertAdjacentHTML("beforeend", prik(nytAntal));
+  $("navK").textContent = l ? "Min konto" : "Log ind"; $("navM").textContent = l ? "Min konto" : "Log ind"; $("navM").href = l ? "#watchlist/konto" : "#raadgiver";
+  $("menuTekst").textContent = l ? "Se nyt om de virksomheder, du følger." : "Følg virksomheder, og få besked, når der er nyt."; $("menuLogin").textContent = l ? "Åbn din watchlist" : "Log ind";
+  $("mine").hidden = !l; $("salg").hidden = $("wMaerke").hidden = l; visOpfAntal();
+}
+function visOpfAntal(){
+  const n = login() ? mine.filter(x => x.opfoelg && x.opfoelg <= iDag()).length + opgaver.filter(x => x.status === "ny").length : 0;
+  for (const x of [$("bundF"), $("wNav").querySelector("[data-f=opfoelgning]")]){ x.querySelector(".antal")?.remove(); x.insertAdjacentHTML("beforeend", prik(n).replace("nye", "at følge op på")); }
+}
+const FANER = {nyt:"Watchlist", virksomheder:"Mine virksomheder", opfoelgning:"Opfølgning", soegninger:"Mine søgninger", konto:"Min konto"};
+function visFane(f){
+  $("wTitel").textContent = FANER[f]; document.title = FANER[f] + " · Regnskabskompasset";
+  for (const x of $("mine").querySelectorAll("[data-fane]")) x.hidden = x.dataset.fane !== f;
+  for (const x of $("wNav").children) if (x.dataset.f === f){ x.setAttribute("aria-current", "page"); const n = $("wNav"); if (n.scrollWidth > n.clientWidth) n.scrollLeft = x.offsetLeft - 40; } else x.removeAttribute("aria-current");
+}
+function huskSenest(r){ if (!login()) return; const l = (laes(SENEST) || []).filter(x => x.c !== r.cvr_nummer); l.unshift({c:r.cvr_nummer, n:r.navn || "Ukendt"}); localStorage.setItem(SENEST, JSON.stringify(l.slice(0, 5))); }
+function visSenest(){
+  const l = laes(SENEST) || []; $("senest").hidden = !l.length;
+  $("senest").innerHTML = `<h3>Senest besøgt</h3><ul class="dliste">${l.map(x => `<li><a href="#${esc(x.c)}">${esc(x.n)}</a></li>`).join("")}</ul>`;
 }
 function lukLogin(){   // private data må ikke blive stående på siden, når login er væk eller udløbet
-  localStorage.removeItem(LOGIN); nytAntal = 0; mine = []; visLogin();
-  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail"]) $(id).textContent = "";
+  localStorage.removeItem(LOGIN); localStorage.removeItem(SENEST); nytAntal = 0; mine = []; opgaver = []; wKlar = null; visLogin();
+  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest"]) $(id).textContent = "";
   $("kForm").reset(); $("nkMail").value = "";
   if ($("mit")?.innerHTML) $("mit").innerHTML = '<h3>Min liste og noter</h3><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se dine noter.</p>';
 }
@@ -103,7 +122,7 @@ $("logind").onsubmit = e => {
   });
   logindKnap(knap, "Logger ind…", async () => {
     nytLogin(await auth("token?grant_type=password", {email, password}).catch(e => fejlTekst(e, /confirm/i.test(e.message) ? "Du mangler at bekræfte din mail. Tryk på knappen i den mail, vi har sendt." : "Mail eller kode er forkert. Har du ikke valgt en kode endnu, så få et link på mail herunder.")));
-    $("adgang").value = ""; const h = tilbage(); if (h){ visLogin(); location.hash = h; } else { visMine(); scrollTo(0, 0); }
+    $("adgang").value = ""; const h = tilbage(); if (h){ visLogin(); location.hash = h; } else { visLogin(); vis(); }
   });
 };
 $("glemt").onclick = e => {
@@ -134,7 +153,7 @@ addEventListener("storage", e => { if (e.key === LOGIN && e.oldValue && !e.newVa
 async function fraMail(){   // brugeren kommer fra linket i mailen
   const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), fejl = q.get("error") || h.get("error"), code = q.get("code");
   if (!fejl && !code) return;
-  history.replaceState(null, "", location.pathname + "#raadgiver");
+  history.replaceState(null, "", location.pathname + (localStorage.getItem(NYKODE) ? "#watchlist/konto" : "#watchlist"));
   const kode = laes(KODE); localStorage.removeItem(KODE);
   try{
     if (fejl || !kode) throw 0;
@@ -242,8 +261,8 @@ function tegnOpgaver(){
       ${x.status !== "ny" ? "" : m?.opfoelg ? `<p>Du har allerede aftalt opfølgning den <b>${esc(dato(m.opfoelg))}</b>.</p>` : `<label style="margin-top:10px;display:block">Følg op den<input type="date" value="${forslagDato()}"></label>`}
       <div class="logknap">${x.status === "ny" ? `${m?.opfoelg ? "" : '<button type="button" data-o="dato">Gem datoen</button>'}<button type="button" data-o="faerdig">Færdig</button>` : '<button type="button" data-o="ny">Åbn igen</button>'}</div><p class="note" role="status"></p></li>`; };
   const nye = opgaver.filter(x => x.status === "ny"), slut = opgaver.filter(x => x.status !== "ny");
-  boks.hidden = false;
-  boks.innerHTML = `<h3>Nye regnskaber at følge op på</h3>
+  boks.hidden = false; visOpfAntal();
+  boks.innerHTML = `<h3>Nye regnskaber at se på</h3>
     <p class="note">${paa ? "Du følger nye regnskaber på din liste." : "Slå det til, så får du én opgave her, når en virksomhed på din liste får et nyt regnskab."} Virksomheder, der kun er gemt til overblik, giver ingen opgave.</p>
     <div class="logknap"><button type="button" id="foelgListe" aria-pressed="${paa}">${paa ? "✓ Følger min liste. Slå fra" : "Følg nye regnskaber på min liste"}</button></div>
     ${nye.length ? `<ul class="opg">${nye.map(li).join("")}</ul>` : foelger.length ? '<p class="note">Ingen opgaver lige nu. De kommer, når der er offentliggjort et nyt regnskab.</p>' : ""}
@@ -267,7 +286,7 @@ $("opgaver").addEventListener("click", async e => {
 });
 let mine = [], mineVis = "alle";
 const omDage = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("sv-SE"); };
-const MINE = {alle:["Alle", () => true], nu:["Følg op nu", x => x.opfoelg && x.opfoelg <= iDag()], uge:["Næste 7 dage", x => x.opfoelg > iDag() && x.opfoelg <= omDage(7)], nyt:["Nyt regnskab", x => x.nyt], uden:["Ikke kontaktet", x => !x.status], moede:["Møde booket", x => x.status === "moede"], kunde:["Kunder", x => x.status === "kunde"]};
+const MINE = {alle:["Alle", () => true], nyt:["Nyt regnskab", x => x.nyt], uden:["Ikke kontaktet", x => !x.status && mine.some(y => y.status)], moede:["Møde booket", x => x.status === "moede"], kunde:["Kunder", x => x.status === "kunde"]};
 // Nyt om de gemte virksomheder: nye regnskaber og ændringer i CVR de sidste 30 dage
 const SET = "dealradar_set";   // hvad man allerede har set, i denne browser
 const NYT = {navn:x => `Nyt navn: ${x.efter}. Før: ${x.foer}`, adresse:x => `Flyttet til ${x.efter}`, branche:x => `Ny branche: ${x.efter}`, form:x => `Ny selskabsform: ${x.efter}`,
@@ -276,8 +295,8 @@ const NYT = {navn:x => `Nyt navn: ${x.efter}. Før: ${x.foer}`, adresse:x => `Fl
 async function hentNyt(cvr){   // {nyt, regnskab:{cvr: dato}}
   const regnskab = {}, ud = [];
   for (let i = 0; i < cvr.length; i += 100)
-    for (const x of await hent({select:"cvr_nummer,offentliggjort", offentliggjort:"gte." + omDage(-30), cvr_nummer:`in.(${cvr.slice(i, i + 100).join(",")})`}, "radar").catch(() => [])){
-      regnskab[x.cvr_nummer] = x.offentliggjort; ud.push({cvr:x.cvr_nummer, dato:x.offentliggjort.slice(0, 10), type:"regnskab"});
+    for (const x of await hent({select:"cvr_nummer,offentliggjort,periode_slut,resultat,resultat_forrige", offentliggjort:"gte." + omDage(-30), cvr_nummer:`in.(${cvr.slice(i, i + 100).join(",")})`}, "radar").catch(() => [])){
+      regnskab[x.cvr_nummer] = x.offentliggjort; ud.push({cvr:x.cvr_nummer, dato:x.offentliggjort.slice(0, 10), type:"regnskab", g:x});
     }
   if (cvr.length) ud.push(...await min(`nyheder?select=cvr,dato,type,foer,efter&dato=gte.${omDage(-30)}&order=dato.desc&limit=300`).catch(() => []));
   const set = new Set(laes(SET) || []), mit = new Set(cvr.map(Number));
@@ -292,23 +311,50 @@ async function tjekNyt(){   // kun tallet på fanen
     if (login()?.mail === hvem && $("raadgiver").hidden){ nytAntal = nyt.filter(x => x.ny).length; visLogin(); }
   }catch{}
 }
+// Alt i listen står i CVR eller i et regnskab. Det, vi selv har regnet ud, er mærket "Beregnet"
+const NYTVIS = {alt:["Alt", () => true], regnskab:["Regnskaber", x => x.type === "regnskab"], personer:["Ledelse og ejere", x => x.type === "ledelse" || x.type === "ejere"], andet:["Andet", x => !/^(regnskab|ledelse|ejere)$/.test(x.type)]};
+let nytVis = "alt";
+function nytTal(x, r){
+  if (x.type !== "regnskab" || !r || r.tjek_tal || r.resultat == null || val(r) && !omregnet(r) || r.periode_slut !== x.g?.periode_slut) return "";
+  const f = resultatFoer(r, x.g), d = f == null ? null : r.resultat - f;
+  return `<p>Årets resultat: <b>${esc(kr(r.resultat))}</b></p>` + (d ? `<p><span class="fb b">Beregnet</span>${esc(kr(Math.abs(d)))} ${d > 0 ? "bedre" : "dårligere"} end året før</p>` : "");
+}
 function tegnNyt(nyt, navne, alle = false){
-  $("nyt").hidden = !mine.length;
-  const vis = alle ? nyt : nyt.slice(0, 8);
-  $("nyt").innerHTML = "<h3>Nyt om dine virksomheder</h3>" + (nyt.length ? `<ul class="nytliste">${vis.map(x => `<li>${x.ny ? '<span class="maerke">Ny</span> ' : ""}<a href="#${esc(x.cvr)}">${esc(navne[x.cvr]?.navn || (x.type === "lukket" && x.foer) || "CVR " + x.cvr)}</a><small>${esc(NYT[x.type](x))} · ${esc(dato(x.dato))}</small></li>`).join("")}</ul>${vis.length < nyt.length ? `<p><button class="ghost" type="button" id="nytAlle">Vis alle ${nyt.length}</button></p>` : ""}`
-    : '<p class="note">Intet nyt de sidste 30 dage. Her kommer nye regnskaber, nyt navn, ny adresse og ændringer i ledelse og ejere.</p>');
+  $("nyt").hidden = false; if (!nyt.some(NYTVIS[nytVis][1])) nytVis = "alt";
+  const l = nyt.filter(NYTVIS[nytVis][1]), vis = alle ? l : l.slice(0, 8), knap = Object.entries(NYTVIS).filter(([k, [, f]]) => k === "alt" || nyt.some(f));
+  $("nyt").innerHTML = "<h3>Nyt de sidste 30 dage</h3>" + (nyt.length ? `${knap.length > 2 ? `<div class="logknap" role="group" aria-label="Vis">${knap.map(([k, [t]]) => `<button type="button" data-n="${k}" aria-pressed="${k === nytVis}">${t}</button>`).join("")}</div>` : ""}
+    <div class="feed"><ul class="fliste">${vis.map((x, i) => { const r = navne[x.cvr]; return `<li class="hn" data-i="${i}"><a href="#${esc(x.cvr)}">${esc(r?.navn || (x.type === "lukket" && x.foer) || "CVR " + x.cvr)}</a><time>${esc(dato(x.dato))}</time><p>${x.ny ? '<span class="maerke">Ny</span> ' : ""}${esc(NYT[x.type](x))}${r?.reklamebeskyttet ? ' <span class="rb ro">Reklamebeskyttet</span>' : ""}</p>${nytTal(x, r)}</li>`; }).join("")}</ul><section id="panel" aria-live="polite" aria-label="Valgt virksomhed"></section></div>${vis.length < l.length ? `<p><button class="ghost" type="button" id="nytAlle">Vis alle ${l.length}</button></p>` : ""}`
+    : mine.length ? '<p class="note">Intet nyt lige nu. Her kommer nye regnskaber, nyt navn, ny adresse og ændringer i ledelse og ejere.</p>'
+    : '<div class="boks"><b>Følg din første virksomhed</b><p>Find en virksomhed, og tryk på "Føj til watchlist". Så ser du her, når der er et nyt regnskab eller en ændring i CVR.</p><p><a class="btn" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Find en virksomhed</a></p></div>');
   if ($("nytAlle")) $("nytAlle").onclick = () => tegnNyt(nyt, navne, true);
+  $("nyt").onclick = e => {
+    const n = e.target.dataset?.n; if (n){ nytVis = n; tegnNyt(nyt, navne); $("nyt").querySelector(`[data-n=${n}]`)?.focus(); return; }
+    const li = e.target.closest(".hn"); if (li && almKlik(e) && bredt.matches && navne[vis[li.dataset.i].cvr]){ e.preventDefault(); visPanel(vis[li.dataset.i], navne, li); }
+  };
+  const f = vis.findIndex(x => navne[x.cvr]); if (f >= 0 && bredt.matches) visPanel(vis[f], navne, $("nyt").querySelector(`[data-i="${f}"]`));
+}
+const bredt = matchMedia("(min-width:1100px)"); let panelNr = 0;
+async function visPanel(x, navne, li){   // de vigtigste tal ved siden af listen, så man ikke skal frem og tilbage
+  const r = navne[x.cvr], P = $("panel"), nr = ++panelNr; if (!P) return;
+  for (const y of $("nyt").querySelectorAll(".hn")) y.classList.toggle("valgt", y === li);
+  const skjult = r.tjek_tal || val(r) && !omregnet(r), b = v => skjult ? "Skjult" : kr(v), t = (n, v) => `<div><small>${n}</small><b>${esc(v)}</b></div>`;
+  P.innerHTML = `<h3>${esc(r.navn || "Ukendt")}</h3><p class="note" style="margin:4px 0 0">${esc([r.bynavn, r.branche].filter(Boolean).join(" · "))}</p>${r.reklamebeskyttet ? '<p style="margin:8px 0 0"><span class="rb ro">Reklamebeskyttet</span></p>' : ""}
+    ${r.periode_slut ? `<div class="kv">${t("Årets resultat", b(r.resultat)) + t("Egenkapital", b(r.egenkapital)) + t("Soliditetsgrad", r.tjek_tal ? "Skjult" : r.soliditet == null ? "Ikke oplyst" : r.soliditet.toLocaleString("da-DK") + " %") + t("Ansatte", r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte))}</div><div class="kv5"></div><p class="note">Regnskab til ${esc(dato(r.periode_slut))}</p>` : '<p class="note">Vi har ikke et regnskab.</p>'}
+    <div class="logknap"><a class="btn" href="#${esc(r.cvr_nummer)}">Åbn virksomheden</a><a class="btn ghost" href="#mod/${esc(r.cvr_nummer)}">Sammenlign</a></div>`;
+  if (!r.periode_slut) return;
+  const [g, h] = await Promise.all([hent({select:"*", cvr_nummer:"eq." + r.cvr_nummer}, "radar").catch(() => []), hent({select:"valuta,aar", cvr:"eq." + r.cvr_nummer}, "regnskab_historik").catch(() => [])]);
+  if (nr === panelNr && login()) visKurve(r, g[0] || {}, h[0], P.querySelector(".kv5"));
 }
 async function visMine(){
   visLogin();
   if (!login()){ $("mineSoeg").hidden = true; return; }
   const klarSoeg = visSoegninger(); visKonto();
-  $("mineMail").textContent = $("nkMail").value = login().mail; $("mineInfo").textContent = "Henter…"; $("mineListe").innerHTML = ""; $("mineFilter").hidden = $("nyt").hidden = true;
+  $("mineMail").textContent = $("nkMail").value = login().mail; $("mineInfo").textContent = "Henter…"; $("mineListe").innerHTML = ""; $("mineFilter").hidden = $("nyt").hidden = true; visSenest();
   try{
     const k = await min("kunder?select=id,cvr,aarsag,opfoelg,oprettet,kunde_noter(type,tekst,oprettet)&order=oprettet.desc&kunde_noter.order=oprettet.desc&kunde_noter.limit=30&limit=1000");
     const navne = {};
     for (let i = 0; i < k.length; i += 100)
-      for (const x of await hent({select:"cvr_nummer,navn,branche,postnr,bynavn,reklamebeskyttet", cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`})) navne[x.cvr_nummer] = x;
+      for (const x of await hent({select:"*", cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`})) navne[x.cvr_nummer] = x;
     const {nyt, regnskab:nye} = await hentNyt(k.map(x => x.cvr));
     mine = k.map(x => ({...x, r:navne[x.cvr], nyt:nye[x.cvr], status:x.kunde_noter.find(n => n.type)?.type, note:x.kunde_noter.find(n => n.tekst)}))
       .sort((a, b) => (a.opfoelg || "9999").localeCompare(b.opfoelg || "9999"));   // dem, der skal følges op på, først
@@ -318,23 +364,28 @@ async function visMine(){
 }
 function tegnMine(){
   const vis = mine.filter(MINE[mineVis][1]);
-  $("mineInfo").textContent = mine.length ? `${fmt(mine.length)} virksomhed${mine.length === 1 ? "" : "er"}. Kun du kan se listen og dine noter.` : "Listen er tom. Find en virksomhed, og tryk på \"Gem på min liste\".";
+  $("mineInfo").textContent = mine.length ? `${fmt(mine.length)} virksomhed${mine.length === 1 ? "" : "er"}. Kun du kan se listen og dine noter.` : "Listen er tom. Find en virksomhed, og tryk på \"Føj til watchlist\".";
   $("mineFilter").hidden = $("mineTal").hidden = !mine.length;
   const siden = omDage(-30), log = mine.flatMap(x => x.kunde_noter.filter(n => n.type && n.oprettet >= siden));
   const stk = (typer, en, flere) => { const n = log.filter(x => typer.includes(x.type)).length; return `${n} ${n === 1 ? en : flere}`; };
-  const felt = (v, t) => { const n = mine.filter(MINE[v][1]).length; return `<button type="button" data-v="${v}"${v === "nu" && n ? ' class="haster"' : ""}><b>${n}</b>${t}</button>`; };
-  $("mineTal").innerHTML = `<div class="felter">${felt("nu", "skal følges op nu")}${felt("uge", "de næste 7 dage")}${felt("nyt", "har nyt regnskab")}</div>
-    <p class="note">Dine sidste 30 dage: ${stk(["talt", "forsoegt"], "kontakt", "kontakter")}, ${stk(["moede"], "møde booket", "møder booket")} og ${stk(["kunde"], "ny kunde", "nye kunder")}.</p>`;
-  $("mineFilter").innerHTML = Object.entries(MINE).filter(([k]) => !["nu", "uge", "nyt"].includes(k) || k === mineVis).map(([k, [t, f]]) => `<button type="button" data-v="${k}" aria-pressed="${k === mineVis}">${t} (${mine.filter(f).length})</button>`).join("");
+  const nu = mine.filter(x => x.opfoelg && x.opfoelg <= iDag()), senere = mine.filter(x => x.opfoelg > iDag()), uge = senere.filter(x => x.opfoelg <= omDage(7)).length;
+  const felt = (h, n, t, k = "") => `<a href="#watchlist/${h}" ${k}><b>${n}</b>${t}</a>`;
+  $("mineTal").innerHTML = `<div class="felter">${felt("virksomheder", mine.filter(MINE.nyt[1]).length, "har nyt regnskab", 'data-v="nyt"')}${felt("opfoelgning", nu.length, "skal følges op nu", nu.length ? 'class="haster"' : "")}${felt("opfoelgning", uge, "de næste 7 dage")}</div>`;
+  const dl = (t, l) => l.length ? `<h3>${t}</h3><ul class="dliste">${l.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a>${opfMaerke(x.opfoelg)}</li>`).join("")}</ul>` : "";
+  $("opfDatoer").innerHTML = dl("Følg op nu", nu) + dl("Kommende", senere) || '<p class="intro">Ingen datoer endnu. Åbn en virksomhed på din watchlist, og vælg en dato.</p>';
+  if (log.length) $("opfDatoer").insertAdjacentHTML("beforeend", `<p class="note">Dine sidste 30 dage: ${stk(["talt", "forsoegt"], "kontakt", "kontakter")}, ${stk(["moede"], "møde booket", "møder booket")} og ${stk(["kunde"], "ny kunde", "nye kunder")}.</p>`);
+  visOpfAntal();
+  $("mineFilter").innerHTML = Object.entries(MINE).filter(([k, [, f]]) => k === "alle" || k === mineVis || mine.some(f)).map(([k, [t, f]]) => `<button type="button" data-v="${k}" aria-pressed="${k === mineVis}">${t} (${mine.filter(f).length})</button>`).join("");
   $("mineListe").innerHTML = vis.length || !mine.length ? vis.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a> ${x.r?.reklamebeskyttet ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}
       <span class="meta">${x.r ? esc([x.r.branche, [x.r.postnr, x.r.bynavn].filter(Boolean).join(" ")].filter(Boolean).join(" · ")) : "Ikke længere aktiv i CVR"}${x.aarsag ? "<br>" + esc(AARSAG[x.aarsag]) : ""}</span>
+      ${x.r?.periode_slut && !x.r.tjek_tal && !(val(x.r) && !omregnet(x.r)) ? `<span class="tl"><span>Årets resultat <b>${esc(kr(x.r.resultat))}</b></span><span>Egenkapital <b>${esc(kr(x.r.egenkapital))}</b></span></span>` : ""}
       ${x.status || x.opfoelg || x.nyt ? `<p>${logMaerke(x.status)} ${opfMaerke(x.opfoelg)} ${x.nyt ? `<span class="maerke">Nyt regnskab ${esc(dato(x.nyt))}</span>` : ""}</p>` : ""}
       ${x.note ? `<p>${esc(x.note.tekst.length > 140 ? x.note.tekst.slice(0, 140) + "…" : x.note.tekst)}</p>` : ""}</li>`).join("") : "<li>Ingen virksomheder her lige nu.</li>";
 }
 $("mineFilter").onclick = $("mineTal").onclick = e => { const v = e.target.closest("[data-v]")?.dataset.v; if (v){ mineVis = v; tegnMine(); } };
 // Reklamebeskyttede bliver gemt til overblik. Grunden kan skiftes bagefter på selskabets side.
 const gemPaaListe = r => min("kunder", "POST", {cvr:Number(r.cvr_nummer), aarsag:r.reklamebeskyttet ? "overblik" : null});
-const listeKnap = r => { const paa = paaListe.has(r.cvr_nummer); return `<button class="paaliste" type="button" data-gem="${esc(r.cvr_nummer)}" ${paa ? "disabled" : ""}>${paa ? "★ På din liste" : "☆ Gem på min liste"}</button>`; };
+const listeKnap = r => { const paa = paaListe.has(r.cvr_nummer); return `<button class="paaliste" type="button" data-gem="${esc(r.cvr_nummer)}" ${paa ? "disabled" : ""}>${paa ? "★ På din watchlist" : "☆ Føj til watchlist"}</button>`; };
 async function hentPaaListe(){   // så søgningen kan vise, hvad der allerede er gemt
   if (!login()){ if (paaListe){ paaListe = null; render(); } return; }
   try { paaListe = new Set((await min("kunder?select=cvr&limit=1000")).map(x => x.cvr)); } catch { paaListe = null; }
@@ -362,7 +413,7 @@ async function mit(r, her){   // boksen med noter på selskabets side
   catch { if (her()) M.innerHTML = top + "<p>Noterne kunne ikke hentes. Prøv igen om lidt.</p>"; return; }
   if (!her()) return;
   const G = $("gem"); G.disabled = false; G.textContent = k ? "★ På din watchlist" : "☆ Føj til watchlist"; G.className = k ? "ghost" : "btn";
-  G.onclick = () => k ? M.scrollIntoView() : $("paa").click();
+  G.onclick = () => { if (k){ visPf("noter"); $("pFaner").scrollIntoView(); } else $("paa").click(); };
   if (!k){
     M.innerHTML = `${top}<div class="logind" style="margin-top:0">
       <p style="margin:10px 0 0"><button class="btn" type="button" id="paa">Gem på min liste</button></p><p class="svar" role="status"></p></div>`;

@@ -44,7 +44,7 @@ async function visTop(){
     document.querySelectorAll("#kort path").forEach((p, i) => { const k = kommuner[i]; p.classList.toggle("valgt", valg.o === "dk" || [k[0], k[2], k[3]].includes(valg.o)); });
     visHvem(); const kort = Promise.all([visNye(), visHistorie(), visIndsigt("fk", "f")]);
     const b = $("tBranche").selectedOptions[0].text, nu = {...valg}, fil = topFilNavn(valg);
-    const d = await hentTop(fil);
+    const d = await (fil === "alle" ? hentValg(valg) : hentTop(fil));
     if (Object.keys(nu).some(x => nu[x] !== valg[x])) return;
     const l = d.o[valg.o]?.[valg.m];
     $("tTitel").textContent = `${!l || l.n > valg.n ? "Top " + valg.n : "Toplisten"} ${iOmr(valg.o)}`;
@@ -54,7 +54,7 @@ async function visTop(){
     $("tListe").innerHTML = l?.n ? l.t.map(([i, v, foer, slut, slutFoer], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span class="hv"><a href="#${c[0]}">${esc(c[1])}</a>${c[3] ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}<small>${esc([c[4] && "Hele koncernen", c[5] && "Omregnet fra " + valTekst(c[5]), slut && fraTil(v, foer, slut, slutFoer)].filter(Boolean).join(" · "))}</small></span><span class="by">${esc(c[2] || "")}</span><span class="sb"><span class="s" style="width:${Math.max(2, 100 * v / max)}%"></span></span><span class="v">${esc(maalTekst(valg.m, v))}</span></li>`; }).join("")
       : tomVej(valg.m === "mp" ? plusTom(l) : valg.m === "fem" ? femTom(l) : `Ingen virksomheder ${iOmr(valg.o)} opfylder kravene${valg.b === "alle" ? "" : ` i branchen "${b}"`}.`);
     await kort;
-    const r = (await hentTop("alle")).raketter || [];
+    const r = (await (valg.o === "dk" ? hentTop("start").catch(() => hentTop("alle")) : hentTop("alle"))).raketter || [];
     $("raketter").hidden = !r.length;
     $("rListe").innerHTML = r.map(x => `<div class="raket"><small>${esc(OMR[x[0]])}</small><b>${esc(maalTekst("vr", x[4]))}</b><a href="#${x[1]}">${esc(x[2])}</a><small>${esc(x[3])}${x[6] ? " · Reklamebeskyttet" : ""}<br>Resultat nu: ${esc(kr(x[5]))}</small></div>`).join("");
   }catch{
@@ -62,7 +62,7 @@ async function visTop(){
     $("oTitel").textContent ||= "Hvad sker der i Danmark?"; $("tListe").innerHTML = proevIgen;
     for (const x of ["nIntro", "pIntro", "fIntro"]) if ($(x).textContent === "Henter…") $(x).textContent = "Tallene kunne ikke hentes.";
   }
-  synlig();
+  synlig(); setTimeout(() => hentTop("alle").catch(() => {}), 2500);
 }
 const proevIgen = `<li class="tomvej">Der er en fejl i forbindelsen. Det betyder ikke, at der er nul resultater.<div class="knapper"><button class="ghost" type="button" data-igen>Prøv igen</button></div></li>`;
 const aarTekst = x => x.endsWith("-12-31") ? x.slice(0, 4) : "År slut " + dato(x);
@@ -79,7 +79,7 @@ function tomVej(tekst){
 }
 async function visIndsigt(m, x){   // de tre største på et mål. Hele listen er toplisten med samme mål. x: f eller p i id'erne
   const nu = {...valg}, F = $(x + "Liste"); let d;
-  try { d = await hentTop(valg.b); } catch { d = null; }
+  try { d = await hentValg(valg); } catch { d = null; }
   if (nu.o !== valg.o || nu.b !== valg.b) return;
   $(x + "Alle").hidden = true; indsigtL[m] = [];
   if (!d){ $(x + "Intro").textContent = "Tallene kunne ikke hentes."; F.innerHTML = proevIgen; return; }
@@ -90,12 +90,14 @@ async function visIndsigt(m, x){   // de tre største på et mål. Hele listen e
   $(x + "Alle").hidden = !(l?.n > 3); if (l) indsigtL[m] = l.t.map(x => d.s[x[0]][0]);
 }
 const indsigtL = {};
+// Hele landet ligger i en lille fil for sig, så forsiden åbner hurtigt. Resten hentes bagefter
+const hentValg = v => v.b === "alle" && v.o === "dk" ? hentTop("start").catch(() => hentTop("alle")) : hentTop(v.b);
 // Beløb i en graf får samme enhed. m er det største tal i 1.000 kr.
 const enhed = m => { const [t, d] = m >= 1e7 ? ["mia. kr.", 1e6] : m >= 1e4 ? ["mio. kr.", 1e3] : ["1.000 kr.", 1]; return {t, f:v => (v / d).toLocaleString("da-DK", {maximumFractionDigits:d > 1 && Math.abs(v / d) < 100 ? 1 : 0})}; };
 let historieM = "mp";   // den liste, historien er bygget på
 async function visHistorie(){   // de tre største skift fra minus til plus. Er der ingen, viser vi de tre største overskud
   const nu = {...valg}; let d;
-  try { d = await hentTop(valg.b); } catch { d = null; }
+  try { d = await hentValg(valg); } catch { d = null; }
   if (nu.o !== valg.o || nu.b !== valg.b) return;
   const P = $("pListe"), hvem = $("plus").querySelector("details"); $("pAlle").hidden = $("pForkl").hidden = true; $("pAar").textContent = ""; indsigtL.mp = [];
   if (!d){ $("pTitel").textContent = "Dagens historie"; $("pIntro").textContent = "Tallene kunne ikke hentes."; P.innerHTML = proevIgen; return; }
@@ -282,11 +284,3 @@ $("hoved").addEventListener("click", e => {
   load(true);
 });
 
-try {
-  const s = JSON.parse(localStorage.getItem("dealradar3") || "null");
-  if (s){ writeForm(s.f || {}); if (s.sort) sort = s.sort; }
-} catch {}
-head();
-history.scrollRestoration = "manual";
-fraMail().finally(() => { visLogin(); vis(); setTimeout(() => { if ($("raadgiver").hidden) tjekNyt(); }, 1500); });
-}

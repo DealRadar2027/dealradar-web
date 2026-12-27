@@ -54,6 +54,18 @@ async function visHvorfor(r, her){
 }
 let fNr = 0, branSyn = null;
 const bevarFokus = f => { const d = document.activeElement?.closest?.("#bladr button")?.dataset.d; f(); if (d) $("bladr")?.querySelector(`[data-d="${d}"]`)?.focus({preventScroll:true}); };
+// Faner på virksomhedens side. Bladrer man til den næste på listen, bliver man på samme fane
+const PFANER = [["overblik", "Overblik"], ["regnskab", "Regnskab"], ["ejere", "Ejere og ledelse"], ["noter", "Noter"]];
+let pFane = "overblik";
+function visPf(k, fokus){
+  pFane = k;
+  for (const [x] of PFANER){ const b = $("pf-" + x), v = x === k; if (!b) return; b.setAttribute("aria-selected", v); b.tabIndex = v ? 0 : -1; $("pp-" + x).hidden = !v; if (v){ const f = $("pFaner"); if (f.scrollWidth > f.clientWidth) f.scrollLeft = b.offsetLeft - 40; if (fokus) b.focus({preventScroll:true}); } }
+}
+$("firma").addEventListener("click", e => { const k = e.target.dataset?.pf; if (k) visPf(k); });
+$("firma").addEventListener("keydown", e => {
+  if (!e.target.dataset?.pf || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  e.preventDefault(); e.stopPropagation(); const i = PFANER.findIndex(x => x[0] === pFane); visPf(PFANER[(i + (e.key === "ArrowRight" ? 1 : PFANER.length - 1)) % PFANER.length][0], true);
+});
 async function visFirma(cvr, skift = false){
   const F = $("fi"), nr = ++fNr, her = () => nr === fNr && location.hash === "#" + cvr, bl = bladring(cvr), vej = sti(cvr);
   const top = vej ? stiHtml(vej) + bladrHtml(bl, cvr) : `<div class="ptop"><a class="tilbage" href="${esc(fra)}">← ${bl ? `<span class="kunmob">Til listen</span><span class="kunpc2">${esc(bl.t)}</span>` : "Tilbage"}</a>${bladrHtml(bl, cvr)}</div>`;
@@ -116,15 +128,20 @@ async function visFirma(cvr, skift = false){
     <div class="overblik"><section><h3>Årets resultat${aar ? ` · ${forskudt ? "regnskab til " + esc(dato(r.periode_slut)) : aar}` : ""}</h3>
       <div class="stort"><b class="${r.resultat < 0 ? "neg" : ""}">${esc(aar ? kb(r.resultat) : "Ikke oplyst")}</b>${pille}</div>
       ${foer < 0 && r.resultat > 0 ? `<p class="note">Resultatet var ${esc(kr(foer))} året før. Forskellen er ${esc(kr(r.resultat - foer))}</p>` : ""}
-      <div id="kurve"></div>
+      <div id="kurve" class="kv5"></div>
       <div class="tre"><div><small>Egenkapital</small><b class="${r.egenkapital < 0 ? "neg" : ""}">${esc(aar ? kb(r.egenkapital) : "Ikke oplyst")}</b></div><div><small>Soliditetsgrad</small><b class="${soli < 0 ? "neg" : ""}">${esc(grad(soli))}</b></div><div><small>Ansatte</small><b>${r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte)}</b></div></div>
       <div class="ovl">${aar ? '<button type="button" id="alletal">Vis alle regnskabstal</button>' : ""}<a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button>${rapport}</div></section>
       <section id="plads" aria-label="Placering">${pladsHtml(pl)}</section></div></div>
     ${bl?.l.length > 1 ? '<p class="note hint"><span class="stryg">Stryg til siden på tallene for at skifte virksomhed.</span><span class="taster">Du kan også skifte med piletasterne ← og →</span></p>' : ""}
-    <div id="maerke" hidden></div>${vej ? '<div id="legale"></div>' : ""}
+    <div id="maerke" hidden></div>
+    <div class="pfaner" id="pFaner" role="tablist" aria-label="Oplysninger om virksomheden">${PFANER.map(([k, t]) => `<button type="button" role="tab" id="pf-${k}" data-pf="${k}" aria-controls="pp-${k}">${k === "noter" && !login() ? "Følg" : t}</button>`).join("")}</div>
+    <div id="pp-overblik" role="tabpanel" aria-labelledby="pf-overblik">
     ${kortFortalt(r, g, soli, likv)}
-    <h3 id="regnskab" tabindex="-1">${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
     ${r.periode_slut ? "" : '<div class="boks" id="hvorfor" role="status"><p>Vi undersøger, hvorfor tallene mangler…</p></div>'}
+    <div id="sammen"></div><div id="bran" style="min-height:1px"></div><div id="lign"></div></div>
+    <div id="pp-regnskab" role="tabpanel" aria-labelledby="pf-regnskab" hidden>
+    <h3 id="regnskab" tabindex="-1">${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
+    ${r.periode_slut ? "" : "<p>Vi har ikke et regnskab med tal for virksomheden.</p>"}
     ${r.periode_slut ? `<p class="note">Offentliggjort: ${esc(dato((g.periode_slut === r.periode_slut && g.offentliggjort || r.offentliggjort || "").slice(0, 10))) || "Ikke oplyst"}</p>` : ""}
     <div class="tal">
       ${r.periode_slut ? t("Årets resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "")
@@ -134,7 +151,7 @@ async function visFirma(cvr, skift = false){
     <p class="note">${[r.form && "Selskabsform: " + esc(r.form), r.startdato && "Startet " + esc(dato(r.startdato))].filter(Boolean).join(" · ")}</p>
     ${r.periode_slut ? `<h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
-    <div id="sammen"></div><div id="femaar"></div>
+    <div id="femaar"></div>
     ${r.fraRapport ? `<p class="note">Banker sender ofte deres regnskab som PDF. Derfor har vi læst tallene fra bankens egen rapport hos Erhvervsstyrelsen.</p>` : ""}
     <details><summary>Hvad betyder nøgletallene?</summary>
       <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle selskabets værdier. Den viser, hvor meget selskabet selv ejer, og hvor meget der er lånt.</p>
@@ -143,10 +160,14 @@ async function visFirma(cvr, skift = false){
       <p class="note">Vi er ved at hente likviditetsgraden for alle selskaber. Den kommer på lidt efter lidt.</p>
       <p class="note">Tallene er regnet ud fra det nyeste regnskab. De er ikke en kreditvurdering.</p>
     </details>` : ""}
-    <div id="mit"></div>${vej ? "" : '<div id="legale"></div>'}<div id="ejere"></div><div id="arbst"></div><div id="bran" style="min-height:1px"></div><div id="lign"></div>`);
+    </div>
+    <div id="pp-ejere" role="tabpanel" aria-labelledby="pf-ejere" hidden><div id="legale"></div><div id="ejere"></div><div id="arbst"></div></div>
+    <div id="pp-noter" role="tabpanel" aria-labelledby="pf-noter" hidden>${login() ? "" : '<h3>Følg virksomheden</h3><p>Med en gratis konto får du besked, når der er et nyt regnskab eller en ændring i CVR. Du kan også skrive dine egne noter.</p><p><a class="btn" href="#raadgiver" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Log ind eller opret dig</a></p>'}<div id="mit"></div></div>`);
+  if (!skift) pFane = vej ? "ejere" : "overblik";
+  visPf(pFane);
   if (bl) $("bladrSig").textContent = `${r.navn}, ${bladrTekst(bl, cvr)} på listen`;
-  if ($("alletal")) $("alletal").onclick = () => { $("regnskab").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); $("regnskab").focus({preventScroll:true}); };
-  $("tilEjere").onclick = () => { const m = $("legaleT") || $("legale"); m.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); m.focus({preventScroll:true}); };
+  if ($("alletal")) $("alletal").onclick = () => { visPf("regnskab"); $("pFaner").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); $("regnskab").focus({preventScroll:true}); };
+  $("tilEjere").onclick = () => { visPf("ejere"); const m = $("legaleT") || $("legale"); $("pFaner").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); m.focus({preventScroll:true}); };
   if (vej){ const h = F.querySelector("h2"); h.tabIndex = -1; h.focus({preventScroll:true}); }
   if (!login()) $("gem").onclick = () => { skiftGemt(r.cvr_nummer); $("gem").textContent = gemTekst(); };
   $("del").onclick = async () => {
@@ -155,7 +176,7 @@ async function visFirma(cvr, skift = false){
       else { await navigator.clipboard.writeText(location.href); $("del").textContent = "Linket er kopieret"; }
     }catch{}
   };
-  r.ark = {g, soli, likv};
+  r.ark = {g, soli, likv}; huskSenest(r);
   mit(r, her);
   if (!r.periode_slut) visHvorfor(r, her);
   if (pl === "senere") pladsLoefte.then(x => { if (her()){ $("plads").innerHTML = pladsHtml(x); pladsDel(r, x); } }); else pladsDel(r, pl);
@@ -190,8 +211,8 @@ function femRaekker(r, g, h){
   return {rk, sidst, start};
 }
 // Årets resultat i toppen af profilen: en kurve ved mindst tre år i træk, der kan sammenlignes. Ellers de to beløb med årstal
-function visKurve(r, g, h){
-  const K = $("kurve"); if (!K || r.resultat == null || r.tjek_tal || val(r) && !omregnet(r)) return;
+function visKurve(r, g, h, K = $("kurve")){
+  if (!K || r.resultat == null || r.tjek_tal || val(r) && !omregnet(r)) return;
   let l = [];
   if (h && !h.valuta && !val(r)){
     const {rk} = femRaekker(r, g, h), nyest = rk.at(-1);
