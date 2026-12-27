@@ -101,7 +101,7 @@ main.wrap{padding-block:16px 40px}
 .konto form{background:none;border:0;display:grid;gap:14px}.konto form .btn{justify-self:start}.konto .ja{display:flex;gap:12px;align-items:flex-start;font-size:16px;color:var(--ink);font-weight:400}.konto .ja input{width:24px;height:24px;min-height:0;flex:none;margin:2px 0 0}.konto #kSvar{margin:0;min-height:1.5em}
 .personer{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 16px;margin:0 0 18px}.personer summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--blaatekst);cursor:pointer}
 .personer .gs{padding:4px 0 12px}.personer h4{margin:16px 0 0;font-size:16px;overflow-wrap:anywhere}.personer ul{margin:0;padding:0 0 6px;list-style:none;border-bottom:1px solid var(--line)}.personer li{padding:6px 0;overflow-wrap:anywhere}.personer small{display:block;color:var(--muted);font-size:14px}
-#ejere .lign>li{flex-wrap:wrap}.person{min-height:32px;padding:0;border:0;border-radius:4px;background:none;color:var(--blaatekst);font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#ejere .lign>li{flex-wrap:wrap}.lukp{float:right}.person{min-height:32px;padding:0;border:0;border-radius:4px;background:none;color:var(--blaatekst);font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #ejere .andre{flex:0 0 100%;background:var(--felt);border-radius:10px;padding:10px 14px;margin:6px 0;font-weight:400}.andre p{margin:0 0 6px}.andre ul{margin:0;padding:0;list-style:none}
 .andre li{display:block;border:0;padding:8px 0;overflow-wrap:anywhere}.andre small{display:block;color:var(--muted);font-size:14px}
 #ejere .n{text-align:right}
@@ -961,7 +961,7 @@ async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
     };
     const dele = GRUPPER.filter(([k]) => d[k]?.length).map(([k, t]) => `<h4>${t}</h4><ul class="lign">${d[k].map(linje).join("")}</ul>`).join("");
     E.innerHTML = top + (dele ? `<div class="boks">${dele}</div>` : "<p>CVR oplyser ingen ejere eller ledelse for selskabet.</p>")
-      + '<p class="note">Kun ejere med mindst 5 % er registreret. Hentet fra CVR lige nu.' + (/data-p=/.test(dele) ? " Tryk på et navn for at se personens andre selskaber." : "") + ' <a href="persondata.html">Sådan behandler vi persondata</a></p>';
+      + '<p class="note">Kun ejere med mindst 5 % er registreret. Hentet fra CVR lige nu.' + (/data-p=/.test(dele) ? " Tryk på et navn for at se alle personens roller." : "") + ' <a href="persondata.html">Sådan behandler vi persondata</a></p>';
   }catch{ if (her()) E.innerHTML = top + '<p class="note">Kunne ikke hentes fra CVR lige nu. Prøv igen om lidt.</p>'; }
 }
 
@@ -987,7 +987,10 @@ async function soegPerson(){
 $("pForm").addEventListener("submit", e => { e.preventDefault(); $("pNavn").blur(); soegPerson(); });
 
 // En persons roller her og i andre aktive selskaber. Hentes fra CVR, når man trykker på navnet, og bliver ikke gemt
+const lukPerson = d => { const k = d.closest("li").querySelector(".person"); d.hidden = true; k.setAttribute("aria-expanded", "false"); k.focus(); };
+$("firma").addEventListener("keydown", e => { const d = e.key === "Escape" && e.target.closest(".lign>li")?.querySelector(".andre:not([hidden])"); if (d) lukPerson(d); });
 $("firma").addEventListener("click", async e => {
+  if (e.target.closest(".lukp")) return lukPerson(e.target.closest(".andre"));
   const k = e.target.closest(".person"); if (!k) return;
   const li = k.closest("li"), aaben = li.querySelector(".andre"), cvr = location.hash.slice(1);
   if (aaben){ aaben.hidden = !aaben.hidden; k.setAttribute("aria-expanded", !aaben.hidden); return; }
@@ -996,10 +999,11 @@ $("firma").addEventListener("click", async e => {
     const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({cvr, person:k.dataset.p}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
     if (!s.ok) throw 0;
     const x = await s.json();
-    d.innerHTML = `<p><b>I dette selskab:</b> ${esc(x.roller.join(" · "))}</p>` + (x.andre.length
+    const her = (x.detaljer || x.roller.map(rolle => ({rolle}))).map(y => `<li>${esc(y.rolle)}<small>${esc([y.stemmer && "Stemmer: " + y.stemmer, y.siden && "Siden " + dato(y.siden)].filter(Boolean).join(" · "))}</small></li>`).join("");
+    d.innerHTML = `<button type="button" class="ghost lukp">Luk</button><p><b>I dette selskab:</b></p><ul>${her}</ul>` + (x.andre.length
       ? `<p><b>Andre aktive selskaber (${fmt(x.andre.length)}${x.flere ? " eller flere" : ""}):</b></p><ul>` + x.andre.map(a => `<li><a href="#${esc(a.cvr)}">${esc(a.navn)}</a><small>${esc([a.by, ...a.roller].filter(Boolean).join(" · "))}</small></li>`).join("") + "</ul>"
       : "<p>Har ingen roller i andre aktive selskaber.</p>");
-  }catch{ d.remove(); k.setAttribute("aria-expanded", "false"); if (!li.querySelector(".pfejl")) li.insertAdjacentHTML("beforeend", '<div class="andre pfejl">Kunne ikke hentes lige nu. Prøv igen om lidt.</div>'); setTimeout(() => li.querySelector(".pfejl")?.remove(), 4000); }
+  }catch{ d.remove(); k.setAttribute("aria-expanded", "false"); if (!li.querySelector(".pfejl")) li.insertAdjacentHTML("beforeend", '<div class="andre pfejl">Rollerne kunne ikke hentes lige nu. Prøv igen om lidt.</div>'); setTimeout(() => li.querySelector(".pfejl")?.remove(), 4000); }
 });
 
 // Hvilket nummer er virksomheden i sin branche? Bruger de samme tal som toplisterne
