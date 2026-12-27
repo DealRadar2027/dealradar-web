@@ -237,6 +237,7 @@ details .note{margin:0 0 12px}
 .logind{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--skygge);max-width:640px;margin:18px 0}
 .logind form{background:none;border:0;display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .logind input{flex:1 1 220px;background:var(--felt)}
+.visk{flex:1 0 100%;display:flex;flex-direction:row;align-items:center;gap:10px;min-height:32px;font-size:16px}.logind .visk input,.konto .visk input{flex:none;width:22px;height:22px;min-height:0}
 .minliste{list-style:none;margin:14px 0;padding:0;display:grid;gap:10px}
 .minliste li{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--skygge)}
 .minliste a{font-weight:600;font-size:18px;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
@@ -329,7 +330,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
     <div><b>Soliditetsgrad</b><p>Hvor stor en del virksomheden selv ejer. I eksemplet med huset ejer du 1 ud af 3 mio. kr. Det er 33 %.</p></div>
     <div><b>Vækst</b><p>Hvor meget tallet er vokset siden året før. Går overskuddet fra 1 til 1,5 mio. kr., er væksten 50 %.</p></div>
   </div>
-  <div class="baand"><div><strong>Vil du følge en virksomhed?</strong><p>Opret en gratis bruger. Så kan du gemme virksomheder, skrive noter og følge op.</p></div><a href="#raadgiver">Opret dig gratis</a></div>
+  <div class="baand"><div><strong>Vil du følge en virksomhed?</strong><p>Opret en gratis bruger. Så kan du gemme virksomheder, skrive noter og følge op.</p></div><a href="#raadgiver" onclick="logindVis(true)">Opret dig gratis</a></div>
   <details><summary>Sådan laver vi listerne</summary>
     <p class="note">Listerne bygger på hver virksomheds nyeste regnskab hos Erhvervsstyrelsen. Kun virksomheder med mindst 1 ansat er med. Holdingselskaber er ikke med. Under "Alle brancher" er banker, finansselskaber og ejendomsselskaber heller ikke med. De fleste store banker sender deres regnskab som PDF, og de tal kan vi ikke læse endnu.</p>
     <p class="note"><b>Hele koncernen</b> betyder, at tallene dækker virksomheden og alle dens datterselskaber. Et datterselskab kan også stå på listen med sit eget regnskab.</p>
@@ -363,17 +364,33 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
       </form>
       <p class="note"><button class="link" type="button" id="sletMig">Slet min bruger</button></p>
     </details>
+    <details class="konto" id="kodeBoks"><summary>Vælg eller skift kode</summary>
+      <p class="note">Så kan du logge ind med mail og kode. Du slipper for at vente på et link.</p>
+      <form id="nyKode">
+        <input id="nkMail" name="email" type="email" autocomplete="username" hidden>
+        <label>Ny kode, mindst 10 tegn<input id="nk" name="password" type="password" required minlength="10" maxlength="72" autocomplete="new-password"></label>
+        <label class="visk"><input id="visNk" type="checkbox"> Vis koden</label>
+        <button class="btn" type="submit">Gem kode</button>
+        <p id="nkSvar" role="status" style="margin:0"></p>
+      </form>
+    </details>
     <p class="note">Logget ind som <span id="mineMail"></span>. <button class="link" type="button" id="logud">Log ud</button></p>
   </section>
   <section id="salg">
   <h2 style="font-size:clamp(28px,5vw,44px)">Find virksomheden. Skriv noter. Følg op.</h2>
   <p class="intro">Gem virksomheder, skriv noter, og se, hvad der er nyt. Det er gratis, mens vi tester.</p>
   <div class="logind">
-    <b style="font-size:20px">Opret dig eller log ind</b>
-    <p style="margin:4px 0 0">Skriv din mail, så sender vi et link. Du skal ikke bruge en kode. Er du ny, bliver du oprettet med det samme.</p>
-    <form id="logind"><input id="mail" type="email" required autocomplete="email" aria-label="Din mail" placeholder="Din mail"><button class="btn" type="submit">Send link</button></form>
+    <div class="logknap" id="logindValg" role="group" aria-label="Log ind eller opret dig"><button type="button" data-v="ind" aria-pressed="true">Log ind</button><button type="button" data-v="ny" aria-pressed="false">Opret ny bruger</button></div>
+    <p id="logindTekst" style="margin:10px 0 0">Skriv din mail og din kode.</p>
+    <form id="logind">
+      <input id="mail" name="email" type="email" required autocomplete="username" aria-label="Din mail" placeholder="Din mail">
+      <input id="adgang" name="password" type="password" required maxlength="72" autocomplete="current-password" aria-label="Din kode" placeholder="Din kode">
+      <label class="visk"><input id="visKode" type="checkbox"> Vis koden</label>
+      <button class="btn" type="submit">Log ind</button>
+    </form>
+    <p id="glemtLinje" style="margin:10px 0 0"><button class="link" type="button" id="glemt">Glemt kode, eller har du ingen? Få et link på mail</button></p>
     <p id="logindSvar" role="status" style="margin:10px 0 0"></p>
-    <p class="note" style="margin:10px 0 0">Åbn linket i den samme browser, som du er i nu. Vi gemmer din mail og det, du selv gemmer. <a href="persondata.html">Læs om persondata</a>. DealRadar er under test, så skriv ikke fortrolige oplysninger i noterne.</p>
+    <p class="note" style="margin:10px 0 0">Vi gemmer din mail og det, du selv gemmer. <a href="persondata.html">Læs om persondata</a>. DealRadar er under test, så skriv ikke fortrolige oplysninger i noterne.</p>
   </div>
   <div class="plan">
     <div><b>Find de rigtige virksomheder</b><p>Vælg på branche, område, balance, soliditetsgrad og resultat.</p></div>
@@ -1049,17 +1066,64 @@ async function min(sti, metode = "GET", body, prefer = "return=representation"){
   return r.status === 204 ? null : r.json();
 }
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-$("logind").onsubmit = async e => {
+const NYKODE = "dealradar_nykode";   // har bedt om et link, fordi koden mangler
+const mailSendt = "Vi har sendt dig en mail fra login@regnskabskompasset.dk. Tryk på knappen i den, og åbn den i den samme browser som nu. Kan du ikke finde den? Så kig i spam eller uønsket post.";
+let nyBruger = false;
+function logindVis(ny){
+  nyBruger = ny;
+  for (const b of $("logindValg").children) b.setAttribute("aria-pressed", (b.dataset.v === "ny") === ny);
+  $("logindTekst").textContent = ny ? "Skriv din mail, og vælg en kode på mindst 10 tegn. Du skal kun bekræfte din mail den første gang." : "Skriv din mail og din kode.";
+  $("adgang").placeholder = ny ? "Vælg en kode" : "Din kode"; $("adgang").setAttribute("aria-label", $("adgang").placeholder);
+  $("adgang").autocomplete = ny ? "new-password" : "current-password"; $("adgang").minLength = ny ? 10 : 0;
+  $("logind").querySelector("button").textContent = ny ? "Opret mig" : "Log ind"; $("glemtLinje").hidden = ny;
+  $("logindSvar").textContent = ""; $("logindSvar").className = "";
+}
+$("logindValg").onclick = e => { const v = e.target.dataset.v; if (v) logindVis(v === "ny"); };
+$("visKode").onchange = e => $("adgang").type = e.target.checked ? "text" : "password";
+$("visNk").onchange = e => $("nk").type = e.target.checked ? "text" : "password";
+async function medMail(sti, body){   // mailens link virker kun i denne browser
+  const kode = b64(crypto.getRandomValues(new Uint8Array(32)));
+  localStorage.setItem(KODE, JSON.stringify(kode));
+  const c = b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(kode)));
+  await auth(sti + "?redirect_to=" + encodeURIComponent(location.origin + location.pathname), {...body, code_challenge:c, code_challenge_method:"s256"});
+}
+async function logindKnap(knap, vent, f){
+  const svar = $("logindSvar"); knap.disabled = true; svar.className = ""; svar.textContent = vent;
+  try{ const t = await f(); svar.textContent = t || ""; if (t) svar.className = "sendt"; }
+  catch(e){ svar.textContent = e.status === 429 ? "Der er prøvet for mange gange. Vent lidt, og prøv igen." : e.tekst || "Det gik galt. Prøv igen om lidt."; }
+  knap.disabled = false;
+}
+const fejlTekst = (e, t) => { if (e.status >= 400 && e.status < 500 && e.status !== 429) e.tekst = t; throw e; };
+$("logind").onsubmit = e => {
   e.preventDefault();
-  const knap = e.target.querySelector("button"), svar = $("logindSvar"), ok = "Vi har sendt dig en mail fra login@regnskabskompasset.dk. Tryk på knappen i den. Kan du ikke finde den? Så kig i spam eller uønsket post.";
-  knap.disabled = true; svar.className = ""; svar.textContent = "Sender…";
+  const email = $("mail").value.trim(), password = $("adgang").value, knap = e.target.querySelector("button");
+  if (nyBruger) return logindKnap(knap, "Opretter…", async () => {
+    await medMail("signup", {email, password}).catch(e => fejlTekst(e, /weak|password/i.test(e.message) ? "Koden er for nem at gætte. Vælg en længere." : /signup/i.test(e.message) ? "Du kan ikke oprette dig lige nu. Skriv til kontakt@regnskabskompasset.dk." : "Det gik ikke. Tjek, at mailen er stavet rigtigt."));
+    $("adgang").value = "";
+    return mailSendt + " Kommer der ingen mail, har du måske allerede en bruger. Så tryk på Log ind.";
+  });
+  logindKnap(knap, "Logger ind…", async () => {
+    gemLogin(await auth("token?grant_type=password", {email, password}).catch(e => fejlTekst(e, /confirm/i.test(e.message) ? "Du mangler at bekræfte din mail. Tryk på knappen i den mail, vi har sendt." : "Mail eller kode er forkert. Har du ikke valgt en kode endnu, så få et link på mail herunder.")));
+    $("adgang").value = ""; visMine(); scrollTo(0, 0);
+  });
+};
+$("glemt").onclick = e => {
+  if (!$("mail").reportValidity()) return;
+  logindKnap(e.target, "Sender…", async () => {
+    localStorage.setItem(NYKODE, "1");
+    // Samme svar, uanset om mailen findes, så ingen kan se, hvem der er bruger
+    await medMail("otp", {email:$("mail").value.trim(), create_user:false}).catch(e => { if (!/signup|not allowed|not found/i.test(e.message)) fejlTekst(e, "Det gik ikke. Tjek, at mailen er stavet rigtigt."); });
+    return mailSendt + " Bagefter kan du vælge en ny kode.";
+  });
+};
+$("nyKode").onsubmit = async e => {
+  e.preventDefault();
+  const knap = e.target.querySelector("button"), svar = $("nkSvar"); knap.disabled = true; svar.textContent = "Gemmer…";
   try{
-    const kode = b64(crypto.getRandomValues(new Uint8Array(32)));
-    localStorage.setItem(KODE, JSON.stringify(kode));
-    const c = b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(kode)));
-    await auth("otp?redirect_to=" + encodeURIComponent(location.origin + location.pathname), {email:$("mail").value.trim(), create_user:true, code_challenge:c, code_challenge_method:"s256"});
-    svar.textContent = ok; svar.className = "sendt";
-  }catch(e){ svar.textContent = e.status === 429 ? "Der er sendt for mange links. Vent en time, og prøv igen." : /signup/i.test(e.message) ? "Du kan ikke oprette dig lige nu. Skriv til kontakt@regnskabskompasset.dk." : e.status >= 400 && e.status < 500 ? "Det gik ikke. Tjek, at mailen er stavet rigtigt." : "Det gik galt. Prøv igen om lidt."; }
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, {method:"PUT", headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + await nyNoegle(), "Content-Type":"application/json"}, body:JSON.stringify({password:$("nk").value})});
+    if (!r.ok) throw (await r.json().catch(() => ({}))).error_code || "";
+    $("nk").value = ""; svar.textContent = "Koden er gemt. Næste gang logger du ind med mail og kode.";
+  }catch(e){ svar.textContent = e === "same_password" ? "Det er den kode, du allerede har." : e === "weak_password" ? "Koden er for nem at gætte. Vælg en længere." : e === "reauthentication_needed" ? "Log ud, og få et link på mail. Så kan du skifte koden." : "Koden blev ikke gemt. Prøv igen om lidt."; }
   knap.disabled = false;
 };
 $("logud").onclick = async () => {
@@ -1074,6 +1138,8 @@ async function fraMail(){   // brugeren kommer fra linket i mailen
   try{
     if (fejl || !kode) throw 0;
     gemLogin(await auth("token?grant_type=pkce", {auth_code:code, code_verifier:kode}));
+    if (localStorage.getItem(NYKODE)){ $("kodeBoks").open = true; setTimeout(() => $("kodeBoks").scrollIntoView({block:"center"}), 1200); }
+    localStorage.removeItem(NYKODE);
   }catch{ $("logindSvar").textContent = kode ? "Linket virker ikke længere. Få et nyt." : "Åbn linket i den samme browser, som du bad om det i. Eller få et nyt her."; }
 }
 async function visKonto(){   // vises først, når tabellen "profiler" findes i Supabase
@@ -1138,7 +1204,7 @@ async function visMine(){
   visLogin();
   if (!login()){ $("mineSoeg").hidden = true; return; }
   visSoegninger(); visKonto();
-  $("mineMail").textContent = login().mail; $("mineInfo").textContent = "Henter…"; $("mineListe").innerHTML = ""; $("mineFilter").hidden = $("nyt").hidden = true;
+  $("mineMail").textContent = $("nkMail").value = login().mail; $("mineInfo").textContent = "Henter…"; $("mineListe").innerHTML = ""; $("mineFilter").hidden = $("nyt").hidden = true;
   try{
     const k = await min("kunder?select=id,cvr,aarsag,opfoelg,oprettet,kunde_noter(type,tekst,oprettet)&order=oprettet.desc&kunde_noter.order=oprettet.desc&kunde_noter.limit=30&limit=1000");
     const navne = {};
