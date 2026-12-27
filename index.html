@@ -81,7 +81,7 @@ main.wrap{padding-block:16px 40px}
 .tal small{display:block;color:var(--muted);font-size:13px}
 .tal b{display:block;font-size:20px;line-height:1.3}
 .boks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px}
-.boks p{margin:10px 0}
+.boks p{margin:10px 0}#sammen .boks{margin-top:12px}
 .dinboks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;margin:4px 0 26px;box-shadow:var(--skygge)}
 .dinboks h2{margin:0 0 4px}.dinboks p{margin:0 0 12px}.dinboks .find{background:none;border:0;padding:0;margin:0;box-shadow:none}
 .plads{background:linear-gradient(135deg,#101a35,#2450e0);color:#fff;border-radius:var(--r);padding:20px 18px;margin:18px 0}
@@ -919,6 +919,7 @@ async function visFirma(cvr){
     </div>
     ${r.periode_slut ? `<h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
+    <div id="sammen"></div>
     ${r.fraRapport ? `<p class="note">Banker sender ofte deres regnskab som PDF. Derfor har vi læst tallene fra bankens egen rapport hos Erhvervsstyrelsen.</p>` : ""}
     <details><summary>Hvad betyder nøgletallene?</summary>
       <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle selskabets værdier. Den viser, hvor meget selskabet selv ejer, og hvor meget der er lånt.</p>
@@ -939,6 +940,7 @@ async function visFirma(cvr){
   mit(r, her);
   if (!r.periode_slut) visHvorfor(r, her);
   placering(r, her);
+  sammenlign(r, soli, her);
   ejere(r, her);
   if (r.branchekode){ branchen(r, her); lignende(r, her); }
 }
@@ -1001,6 +1003,25 @@ $("firma").addEventListener("click", async e => {
 });
 
 // Hvilket nummer er virksomheden i sin branche? Bruger de samme tal som toplisterne
+// Branchens midterste soliditetsgrad. Bliver regnet ud hver nat i "dealradar" (toplister.py, medianer)
+const MED_MINDST = 20;
+async function sammenlign(r, soli, her){
+  if (!r.periode_slut || soli == null || r.tjek_tal) return;
+  const vis = h => { if (her() && $("sammen")) $("sammen").innerHTML = `<div class="boks">${h}</div>`; }, p1 = v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %";
+  if (erBank(r)) return vis("<p>Banker og sparekasser bliver ikke sammenlignet med andre brancher på soliditetsgrad. Resten af pengene i en bank er mest kundernes penge og lån.</p>");
+  const kode = r.branchekode || ""; if (kode.length !== 6) return;
+  try{
+    const d = (await hentTop("medianer")).g, aar = r.periode_slut.slice(0, 4);
+    const g = r.klasse === "IFRS" ? "k" : kode.startsWith("642") || /holding/i.test(r.navn || "") ? "h" : "d";
+    const n = [6, 4, 2].find(n => d[g + kode.slice(0, n)]?.[aar]?.[1] >= MED_MINDST);
+    const type = {k:"regnskaber for hele koncernen", h:"holdingselskaber", d:"almindelige selskaber, ikke holdingselskaber eller koncerner"}[g];
+    if (!n) return vis(`<p>Der er for få regnskaber fra ${aar} i samme branche til en rimelig sammenligning. Vi kræver mindst ${MED_MINDST}.</p>`);
+    const [m, antal] = d[g + kode.slice(0, n)][aar], x = Math.round(soli * 10) / 10;
+    vis(`<p><b>Branchens midterste soliditetsgrad er ${p1(m)}.</b> ${x === m ? "Selskabet ligger lige i midten" : `Selskabet ligger ${x > m ? "over" : "under"} med ${p1(x)}`}.</p>
+      <p class="note">Halvdelen af de ${fmt(antal)} selskaber ligger over, og halvdelen ligger under. Selskabet selv er talt med.</p>
+      <p class="note">Gruppen er ${type}, ${n === 6 ? `i branchen "${esc(r.branche)}"` : `i brancher, der ligner. Deres branchekode begynder med ${kode.slice(0, n)}, fordi der er for få i præcis samme branche`}. Regnskaberne slutter i ${aar}. Det er ikke en kreditvurdering.</p>`);
+  }catch{}
+}
 async function placering(r, her){
   if (r.tjek_tal || !((r.resultat > 0) || (r.egenkapital > 0))) return;
   try{
