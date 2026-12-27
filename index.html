@@ -821,6 +821,7 @@ async function visHvorfor(r, her){
   const vis = (h, t) => { if (her() && $("hvorfor")) $("hvorfor").innerHTML = `<p><b>${h}</b></p><p>${t}</p>`; };
   try{
     const x = await fetch(`${SUPABASE_URL}/rest/v1/rpc/regnskab_status?cvr=${r.cvr_nummer}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(12000)});
+    if (x.status === 404){ if (her() && $("hvorfor")) $("hvorfor").innerHTML = "<p>Vi har ikke et regnskab for selskabet endnu.</p>"; return; }   // før 06_regnskab_status.sql er kørt
     if (!x.ok) throw 0;
     const s = await x.json(), aar = s.periode_slut ? ` for året, der sluttede ${esc(dato(s.periode_slut))}` : "", kom = `Selskabet offentliggjorde en rapport ${esc(dato(s.offentliggjort))}${aar}.`;
     if (s.status === "venter") vis("Rapport fundet. Tallene er på vej", `${kom} Vi læser tallene i løbet af de næste nætter.`);
