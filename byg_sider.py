@@ -19,6 +19,7 @@ from pathlib import Path
 BASE = "https://dczaokqolbcdsktqnjzk.supabase.co/storage/v1/object/public/toplister/"
 URL = "https://regnskabskompasset.dk"
 MINDST = 20_000   # færre virksomheder end det er en fejl, og så bliver den gamle side liggende
+MAKS = 180_000    # flere kan ikke være på GitHub Pages (1.000 MB). Så er det dem med flest ansatte, der får en side
 FASTE = ["CNAME", "index.html", "persondata.html", "kort.json", "kompas.png", "ikon.png", "robots.txt"]
 REGION = {"r-hovedstaden": "Region Hovedstaden", "r-sjaelland": "Region Sjælland", "r-syddanmark": "Region Syddanmark",
           "r-midtjylland": "Region Midtjylland", "r-nordjylland": "Region Nordjylland"}
@@ -136,7 +137,7 @@ def firma(r, brancher, naboer, har_liste):
 <p class="m">{e(r['branche'] or '')}{' · ' + e(by) if by else ''}{' · <span class="rb">Reklamebeskyttet</span>' if r['reklamebeskyttet'] else ''}</p>
 <h2>Kort fortalt</h2><div class="boks"><ul>{''.join(f'<li>{e(x)}</li>' for x in fortalt)}</ul></div>
 <a class="k" href="/#{r['cvr']}">Se ejere, ledelse og mere</a>
-<h2>Regnskab {e(aar)}</h2><p class="m">Regnskabsåret sluttede {dato(r['periode_slut'])}. {' '.join(noter)}</p>{tabel(raekker)}"""
+<h2>Regnskab {e(aar)}</h2><p class="m">Regnskabsåret sluttede {dato(r['periode_slut'])}.{' Offentliggjort ' + dato(r['offentliggjort']) + '.' if r.get('offentliggjort') else ''} {' '.join(noter)}</p>{tabel(raekker)}"""
     if plads:
         krop += f'<h2>Placering</h2><p class="m">Blandt {e(hvad)}. Kun virksomheder med ansatte og med overskud eller positiv egenkapital er talt med.</p><div class="boks"><ul>{plads}</ul></div>'
     krop += f"<h2>Om virksomheden</h2>{tabel(fakta)}"
@@ -161,6 +162,9 @@ def main(ud, data=None):
     brancher = {b[0]: b[1] for b in hent("brancher.json")}
     brancher["alle"] = "Andre brancher"
     alle = [dict(zip(d["felter"], v)) for v in d["v"]]
+    if len(alle) > MAKS:
+        print(f"{len(alle) - MAKS} virksomheder får ikke en side, fordi der ikke er plads.")
+        alle = sorted(alle, key=lambda r: (-r["ansatte"], -(r["resultat"] or 0), r["cvr"]))[:MAKS]
     shutil.rmtree(ud, ignore_errors=True)
     for m in ("virksomhed", "liste", "kommune"):
         (ud / m).mkdir(parents=True)
@@ -185,9 +189,9 @@ def main(ud, data=None):
             samlet[k, "byggeri"] += x
     adresser = []
 
-    def skriv(sti, tekst):
+    def skriv(sti, tekst, aendret=None):
         (ud / (sti[1:] + ".html")).write_text(tekst)
-        adresser.append(sti)
+        adresser.append((sti, aendret))
 
     listenavn = {**brancher, **LISTENAVN}
     for (k, b), x in samlet.items():
@@ -221,14 +225,16 @@ def main(ud, data=None):
             fra = max(0, min(i - 3, len(g) - 7))
             naboer = [x for x in g[fra:fra + 7] if x is not r]
             har = r["b"] in kommuner[r["k"]]
-        skriv(*firma(r, brancher, naboer, har))
+        skriv(*firma(r, brancher, naboer, har), r.get("offentliggjort"))
     (ud / "404.html").write_text(side("/404", "Siden findes ikke | Regnskabskompasset", "Siden findes ikke.",
-        '<h1>Siden findes ikke</h1><p>Virksomheden kan være lukket, eller den mangler et nyt regnskab hos os.</p><a class="k" href="/#soeg">Søg efter en virksomhed</a>', '<meta name="robots" content="noindex">'))
+        '<h1>Siden findes ikke</h1><p>Virksomheden kan være lukket, eller den har ingen ansatte eller intet nyt regnskab hos os.</p><a class="k" id="k" href="/#soeg">Søg efter en virksomhed</a>'
+        # Alle aktive selskaber findes i søgningen, også dem uden egen side. Så adressen fører stadig til det rette selskab
+        '<script>{const c=/^\\/virksomhed\\/(\\d{8})(\\.html)?\\/?$/.exec(location.pathname);if(c)location.replace("/#"+c[1])}</script>', '<meta name="robots" content="noindex">'))
     # Google læser højst 50.000 adresser pr. fil
-    dele = [["/"] + adresser[:44_999]] + [adresser[i:i + 45_000] for i in range(44_999, len(adresser), 45_000)]
+    dele = [[("/", None)] + adresser[:44_999]] + [adresser[i:i + 45_000] for i in range(44_999, len(adresser), 45_000)]
     ns = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
     for i, x in enumerate(dele, 1):
-        (ud / f"sitemap-{i}.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset {ns}>\n' + "".join(f"<url><loc>{URL}{s}</loc></url>\n" for s in x) + "</urlset>\n")
+        (ud / f"sitemap-{i}.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset {ns}>\n' + "".join(f"<url><loc>{URL}{s}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>\n" for s, d in x) + "</urlset>\n")
     (ud / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex {ns}>\n' + "".join(
         f"<sitemap><loc>{URL}/sitemap-{i}.xml</loc></sitemap>\n" for i in range(1, len(dele) + 1)) + "</sitemapindex>\n")
     mb = sum(f.stat().st_size for f in ud.rglob("*.*") if f.is_file()) / 1e6
