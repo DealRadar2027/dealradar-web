@@ -332,7 +332,8 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   </div>
   <div class="baand"><div><strong>Vil du følge en virksomhed?</strong><p>Opret en gratis bruger. Så kan du gemme virksomheder, skrive noter og følge op.</p></div><a href="#raadgiver" onclick="logindVis(true)">Opret dig gratis</a></div>
   <details><summary>Sådan laver vi listerne</summary>
-    <p class="note">Listerne bygger på hver virksomheds nyeste regnskab hos Erhvervsstyrelsen. Kun virksomheder med mindst 1 ansat er med. Holdingselskaber er ikke med. Under "Alle brancher" er banker, finansselskaber og ejendomsselskaber heller ikke med. De fleste store banker sender deres regnskab som PDF, og de tal kan vi ikke læse endnu.</p>
+    <p class="note">Listerne bygger på hver virksomheds nyeste regnskab hos Erhvervsstyrelsen. Kun virksomheder med mindst 1 ansat er med. Holdingselskaber er ikke med. Under "Alle brancher" er banker, finansselskaber og ejendomsselskaber heller ikke med. Banker og sparekasser har deres egen liste.</p>
+    <p class="note"><b>Banker og sparekasser:</b> Tallene er læst fra bankernes egne rapporter for 2025. Hos Danske Bank, Jyske Bank, AL Sydbank, Realkredit Danmark og Saxo Bank er de fra delårsrapporten i 2026, hvor hele 2025 også står. Danske afdelinger af udenlandske banker er ikke med.</p>
     <p class="note"><b>Hele koncernen</b> betyder, at tallene dækker virksomheden og alle dens datterselskaber. Et datterselskab kan også stå på listen med sit eget regnskab.</p>
     <p class="note"><b>Vækst i resultat</b> kræver mindst 250.000 kr. i overskud året før. En stor vækst kan skyldes en enkelt begivenhed, fx et salg.</p>
     <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle værdier. Den kræver mindst 3 ansatte og en balance på mindst 5 mio. kr.</p>
@@ -788,6 +789,8 @@ const hent = async (o, kilde) => (await igen(() => api(Q(o), {}, kilde, null))).
 const lignLi = r => `<li><span><a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "Ukendt")}</a>${r.reklamebeskyttet ? ' <span class="rb ro">Reklamebeskyttet</span>' : ""}</span><span class="n">${esc(kr(r.brutto))}</span></li>`;
 
 // Regnskabet i almindelige ord. Kun fakta fra tallene, ingen vurdering.
+// Banker, realkredit og sparekasser. Deres regnskab har hverken bruttofortjeneste eller omsætning
+const erBank = r => /^(6419|6492[12])0+$/.test(r.branchekode || "");
 function kortFortalt(r, g, soli, likv){
   if (r.tjek_tal || r.resultat == null) return "";
   const u = [], nu = r.resultat, f = resultatFoer(r, g), ord = v => v < 0 ? "underskud" : "overskud";
@@ -797,7 +800,7 @@ function kortFortalt(r, g, soli, likv){
     else if (f) t += ` Året før var det et ${ord(f)} på ${esc(kr(Math.abs(f)))}`;
   }
   u.push(t);
-  if (soli != null) u.push(soli < 0 ? "Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ." : soli >= 99.5 && soli <= 100 ? "Næsten alt er virksomhedens eget. Den har stort set ingen gæld." : soli <= 100 ? `Af hver 100 kr. i værdier er <b>${fmt(Math.round(soli))} kr.</b> virksomhedens egne. Resten er lån og anden gæld.` : "");
+  if (soli != null) u.push(soli < 0 ? "Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ." : soli >= 99.5 && soli <= 100 ? "Næsten alt er virksomhedens eget. Den har stort set ingen gæld." : soli <= 100 ? `Af hver 100 kr. i værdier er <b>${fmt(Math.round(soli))} kr.</b> virksomhedens egne. ${erBank(r) ? "Resten er mest kundernes penge og lån. Sådan er det hos banker, så tallet kan ikke sammenlignes med andre brancher." : "Resten er lån og anden gæld."}` : "");
   if (likv > 0 && likv <= 1000) u.push(`For hver 100 kr., der snart skal betales, har den <b>${fmt(Math.round(likv))} kr.</b> i penge, varer og beløb, den har til gode.`);
   if (r.ansatte > 0) u.push(r.klasse === "IFRS" ? `Selve selskabet har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}. Datterselskaberne er ikke talt med.` : `Den har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}.`);
   return `<h3>Kort fortalt</h3><div class="boks kf"><ul>${u.filter(Boolean).map(x => `<li>${x}</li>`).join("")}</ul></div>`;
@@ -814,6 +817,7 @@ async function visFirma(cvr){
       hent({select:"*", cvr_nummer:"eq."+cvr}, "radar_likviditet").catch(() => [])
     ]);
     r = a[0]; g = b[0] || {}; link = g.link; likv = l.find(x => x.periode_slut === g.periode_slut)?.likviditetsgrad;
+    if (r && erBank(r) && r.balance != null && g.balance == null){ r.fraRapport = true; g = {periode_slut:r.periode_slut, resultat:r.resultat, egenkapital:r.egenkapital, balance:r.balance}; }
   }catch(e){ if (her()) F.innerHTML = top + '<div class="err" role="alert">Selskabet kunne ikke hentes. Prøv igen om lidt.</div>'; return; }
   if (!her()) return;
   if (!r){ F.innerHTML = top + `<h2>Ikke fundet</h2><p>CVR ${esc(cvr)} er ikke blandt de aktive selskaber.</p>`; return; }
@@ -845,11 +849,12 @@ async function visFirma(cvr){
     ${r.periode_slut ? "" : "<p>Vi har ikke et regnskab for selskabet endnu.</p>"}
     <div class="tal">
       ${r.periode_slut ? t("Årets resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "")
-        + t("Vækst i bruttofortj.", pct(r.vaekst), fv(r.vaekst)) + t("Bruttofortjeneste", kb(r.brutto)) + t("Bruttofortj. året før", kb(r.brutto_forrige)) + t("Omsætning", kb(r.omsaetning)) : ""}
+        + (erBank(r) ? t("Balance", kb(r.balance)) : t("Vækst i bruttofortj.", pct(r.vaekst), fv(r.vaekst)) + t("Bruttofortjeneste", kb(r.brutto)) + t("Bruttofortj. året før", kb(r.brutto_forrige)) + t("Omsætning", kb(r.omsaetning))) : ""}
       ${t("Ansatte", r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte))}
     </div>
     ${r.periode_slut ? `<h3>Nøgletal</h3>
-    <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : "")}</div>
+    <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
+    ${r.fraRapport ? `<p class="note">Banker sender ofte deres regnskab som PDF. Derfor har vi læst tallene fra bankens egen rapport hos Erhvervsstyrelsen.</p>` : ""}
     <details><summary>Hvad betyder nøgletallene?</summary>
       <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle selskabets værdier. Den viser, hvor meget selskabet selv ejer, og hvor meget der er lånt.</p>
       <p class="note"><b>Likviditetsgrad</b> er omsætningsaktiver i procent af den kortfristede gæld. Over 100 % betyder, at selskabet har nok til at betale det, der snart forfalder.</p>
@@ -1269,7 +1274,7 @@ function spoergsmaal(r){
     if (nu != null && nu < 0) u.push("Året gav underskud. Hvad var årsagen, og hvad er planen?");
     else if (nu != null && f > 0 && nu < .9 * f) u.push("Resultatet er lavere end året før. Hvad har ændret sig?");
     else if (f > 0 && nu > 1.25 * f) u.push("Resultatet er vokset meget. Hvad ligger bag, og kan det fortsætte?");
-    if (soli != null && soli < 20) u.push(`Soliditetsgraden er ${fmt(Math.round(soli))} %. Hvad er jeres mål for egenkapitalen?`);
+    if (soli != null && soli < 20 && !erBank(r)) u.push(`Soliditetsgraden er ${fmt(Math.round(soli))} %. Hvad er jeres mål for egenkapitalen?`);
     if (likv != null && likv < 100) u.push("Den kortfristede gæld er større end omsætningsaktiverne. Er der perioder, hvor pengene er stramme?");
     if (g.ansatte_forrige > 0 && g.ansatte > 1.2 * g.ansatte_forrige) u.push("I er blevet flere ansatte. Hvordan går det med at følge med?");
   }

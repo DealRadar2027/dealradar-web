@@ -101,7 +101,7 @@ def kort_fortalt(r):
         u.append("Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ.")
     elif s is not None and s <= 100:
         u.append("Næsten alt er virksomhedens eget. Den har stort set ingen gæld." if s >= 99.5
-                 else f"Af hver 100 kr. i værdier er {tal(s)} kr. virksomhedens egne. Resten er lån og anden gæld.")
+                 else f"Af hver 100 kr. i værdier er {tal(s)} kr. virksomhedens egne. " + ("Resten er mest kundernes penge og lån. Sådan er det hos banker." if r["b"] == "banker" else "Resten er lån og anden gæld."))
     n = r["ansatte"]
     u.append(f"Selve selskabet har {tal(n)} ansat{'' if n == 1 else 'te'}. Datterselskaberne er ikke talt med." if r["klasse"] == "IFRS"
              else f"Den har {tal(n)} ansat{'' if n == 1 else 'te'}.")
@@ -114,7 +114,7 @@ def firma(r, brancher, naboer, har_liste):
     branche = brancher[r["b"]]
     raekker = [("Årets resultat", kr(r["resultat"])), ("Resultat året før", kr(r["resultat_forrige"])), ("Egenkapital", kr(r["egenkapital"])),
                ("Balance", kr(r["balance"])), ("Soliditetsgrad", "Ikke oplyst" if r["soli"] is None else tal(r["soli"], 1) + " %"),
-               ("Bruttofortjeneste", kr(r["brutto"])), ("Omsætning", kr(r["omsaetning"]))]
+               *([] if r["b"] == "banker" else [("Bruttofortjeneste", kr(r["brutto"])), ("Omsætning", kr(r["omsaetning"]))])]
     noter = []
     if r["klasse"] == "IFRS":
         noter.append("Tallene dækker virksomheden og alle dens datterselskaber.")
