@@ -55,6 +55,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
 </header>
 
 <main class="wrap venter" id="forside" hidden>
+  <div class="linje" id="linje" role="region" aria-label="Nye regnskaber lige nu"><b class="ltit">Nyt<span class="ikmob">&nbsp;regnskab</span></b><div class="lrude"><div id="linjeSpor"></div></div><button type="button" id="linjePause" aria-label="Sæt linjen på pause" hidden>❚❚</button></div>
   <div class="fhoved"><h2>Find en virksomhed og se regnskabet</h2><span class="hvernat">Opdateret hver nat</span></div>
   <div class="fsoeg"><form class="find" id="find"><input id="findq" type="search" aria-label="Navn, CVR eller person" placeholder="Firma, CVR eller person"><button class="btn" type="submit">Søg</button></form>
     <a href="#soeg">Avanceret søgning</a><a href="#mod">Sammenlign virksomheder</a></div>
@@ -110,6 +111,15 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
   </div>
   <details class="kt" id="hvem"><summary>Hvem er med på listen?</summary><div id="hvemTekst"></div>
     <p class="note">Når du søger i alle selskaber, følger kun området med. Der er alle aktive selskaber med, også dem uden ansatte og uden regnskab.</p></details>
+  <section id="spil" aria-labelledby="spilT" hidden>
+    <p class="kicker">Gæt med</p>
+    <h3 id="spilT">Hvem tjener mest?</h3>
+    <p class="note" id="spilSted"></p>
+    <div class="spilvalg" id="spilValg"></div>
+    <p class="spilsvar" id="spilSvar" role="status"></p>
+    <div class="knapper"><button class="btn" type="button" id="spilNaeste" hidden>Næste par</button></div>
+    <div class="spillinks" id="spilLinks"></div>
+  </section>
   <section id="raketter" hidden>
     <h3>Årets raketter i hele Danmark</h3>
     <p class="intro" style="margin-bottom:0">Følger ikke dit valg af område og branche. Én fra hver region: størst vækst i procent i det nyeste regnskab, blandt virksomheder med mindst 2 mio. kr. i overskud.</p>
