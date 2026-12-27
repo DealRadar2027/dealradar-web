@@ -133,6 +133,7 @@ main.wrap{padding-block:16px 40px}
 #ejere .andre{flex:0 0 100%;background:var(--felt);border-radius:10px;padding:10px 14px;margin:6px 0;font-weight:400}.andre p{margin:0 0 6px}.andre ul{margin:0;padding:0;list-style:none}
 .andre li{display:block;border:0;padding:8px 0;overflow-wrap:anywhere}.andre small{display:block;color:var(--muted);font-size:14px}
 #ejersti{background:var(--blaabund);border-radius:var(--r);padding:14px 16px;margin:0 0 18px}#ejersti h3{margin:0;font-size:16px}#ejersti ol{list-style:none;margin:4px 0;padding:0;display:flex;flex-wrap:wrap;align-items:center}#ejersti li{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}#ejersti li+li::before{content:"›";padding:0 10px;color:var(--muted)}#ejersti li a,#ejersti li button{display:flex;align-items:center;min-height:44px}#ejersti li button{padding:0;border:0;background:none;color:var(--blaatekst);font:inherit;text-decoration:underline;cursor:pointer}#ejersti ol:not(.hele) .midt,#ejersti ol.hele .flere{display:none}#ejersti p{margin:0 0 10px;font-size:15px}#ejersti .knapper{margin:0}#ejersti .ghost{min-height:44px;background:var(--panel)}
+.mk{display:block;font-size:13px;overflow-wrap:anywhere;user-select:text}
 .ejl{list-style:none;margin:8px 0;padding:0;display:grid;gap:10px}.er{display:grid;grid-template-columns:minmax(0,1fr) 130px 130px 20px;gap:12px;align-items:center;min-height:64px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--ink);text-decoration:none}a.er:hover{border-color:var(--blaa)}a.er b{color:var(--blaatekst)}.er small{display:block;color:var(--muted);font-size:14px}.en{overflow-wrap:anywhere}.et{font-variant-numeric:tabular-nums}.ep{font-size:22px;color:var(--blaatekst)}#legale .boks .ghost{min-height:44px}#legaleT:focus,#fi h2:focus{outline:none}
 @media(max-width:640px){.er{grid-template-columns:1fr 1fr 20px}.en{grid-column:1/3}.ep{grid-column:3;grid-row:1/3}}
 #ejere .n{text-align:right}
@@ -1173,9 +1174,11 @@ async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
     const d = await s.json(); if (!Array.isArray(d.ejere)) throw 0;
     if (!her()) return;
     const x0 = sti(r.cvr_nummer) || [{c:Number(r.cvr_nummer)}], hentet = new Date(d.hentet || Date.now());
+    // Med ?skjul i adressen vises det mærke, der skal bruges i Supabase for at skjule en person. Se PERSONDATA_UDKAST.md i "dealradar"
+    const mk = x => x.id && new URLSearchParams(location.search).has("skjul") ? `<small class="mk">Mærke: <code>${esc(r.cvr_nummer)}:${esc(x.id)}</code></small>` : "";
     const ejer = x => {
       const tal = `<span class="et"><small>Kapital</small>${esc(oplyst(x.andel))}</span><span class="et"><small>Stemmer</small>${esc(oplyst(x.stemmer))}</span>`, siden = x.siden ? `Registreret siden ${esc(dato(x.siden))}` : "Dato ikke oplyst";
-      if (!x.cvr) return `<li><div class="er"><span class="en"><b>${esc(x.navn)}</b><small>${x.type === "person" || x.id ? "Person. Vejen stopper her" : "Ejeren har ikke et dansk CVR-nummer i registeret. Vi kan ikke følge dette led videre"}</small><small>${siden}</small></span>${tal}</div></li>`;
+      if (!x.cvr) return `<li><div class="er"><span class="en"><b>${esc(x.navn)}</b><small>${x.type === "person" || x.id ? "Person. Vejen stopper her" : "Ejeren har ikke et dansk CVR-nummer i registeret. Vi kan ikke følge dette led videre"}</small><small>${siden}</small>${mk(x)}</span>${tal}</div></li>`;
       const led = x0.findIndex(y => y.c === Number(x.cvr));
       return `<li><a class="er" href="#${esc(x.cvr)}" ${led >= 0 ? `data-led="${led}"` : `data-ejer="${esc(x.navn)}" data-i="${esc(r.navn || "Ukendt")}" data-k="${esc(x.andel || "")}" data-s="${esc(x.stemmer || "")}"`}><span class="en"><b>${esc(x.navn)}</b><small>${led >= 0 ? (led === x0.length - 1 ? "Det er selskabet selv" : "Du har allerede været her. Gå tilbage til selskabet") : "Se, hvem der ejer selskabet"}</small><small>${siden}</small></span>${tal}<span class="ep" aria-hidden="true">${led >= 0 ? "↩" : "›"}</span></a></li>`;
     };
@@ -1183,7 +1186,7 @@ async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
       + `<p class="note">Vi viser registrerede legale ejere i hvert selskab. Ejerkæden viser ikke alle aftaler om kontrol.</p><p class="note">Kilde: CVR, hentet ${esc(dato(hentet.toLocaleDateString("sv-SE")))} kl. ${hentet.toLocaleTimeString("da-DK", {hour:"2-digit", minute:"2-digit"})}. Kun ejere med mindst 5 % er registreret. <a href="persondata.html">Sådan behandler vi persondata</a></p>`;
     const linje = x => {
       const navn = x.cvr ? `<a href="#${esc(x.cvr)}">${esc(x.navn)}</a>` : x.id ? `<button type="button" class="person" data-p="${esc(x.id)}" aria-expanded="false">${esc(x.navn)}</button>` : esc(x.navn);
-      return `<li><span>${navn}</span><span class="n">${esc(x.rolle || "")}</span></li>`;
+      return `<li><span>${navn}${mk(x)}</span><span class="n">${esc(x.rolle || "")}</span></li>`;
     };
     const dele = GRUPPER.filter(([k]) => d[k]?.length).map(([k, t]) => `<h4>${t}</h4><ul class="lign">${d[k].map(linje).join("")}</ul>`).join("");
     E.innerHTML = top + (dele ? `<div class="boks">${dele}</div>` : "<p>CVR oplyser ingen ledelse for selskabet.</p>") + (/data-p=/.test(dele) ? '<p class="note">Tryk på et navn for at se alle personens roller.</p>' : "");
