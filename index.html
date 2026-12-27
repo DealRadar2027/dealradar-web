@@ -319,6 +319,15 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
       <p class="note" style="margin:8px 0 0">Tryk på din kommune på kortet.</p>
     </div>
   </div>
+  <section id="nye" hidden>
+    <h3 id="nTitel">Nye regnskaber lige nu</h3>
+    <p class="intro" id="nIntro" style="margin-bottom:0"></p>
+    <div class="piller" id="nMaal" role="group" aria-label="Vis nye regnskaber efter">
+      <button type="button" data-m="res">Størst overskud</button><button type="button" data-m="vr">Størst fremgang</button>
+    </div>
+    <ol class="top10" id="nListe"></ol>
+    <div class="knapper"><button class="ghost" type="button" id="nFlere" aria-expanded="false" hidden>Vis flere</button></div>
+  </section>
   <section id="raketter" hidden>
     <h3>Årets raketter</h3>
     <p class="intro" style="margin-bottom:0">Størst vækst i resultat i hver region, blandt virksomheder med mindst 2 mio. kr. i overskud.</p>
@@ -1500,11 +1509,30 @@ async function visTop(){
     const max = l?.t[0]?.[1] || 1;
     $("tListe").innerHTML = l ? l.t.map(([i, v], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span><a href="#${c[0]}">${esc(c[1])}</a><small>${esc([c[2], c[3] && "Reklamebeskyttet", c[4] && "Hele koncernen", c[5] && "Omregnet fra " + valTekst(c[5])].filter(Boolean).join(" · "))}</small><span class="s" style="width:${Math.max(2, 100 * v / max)}%"></span></span><span class="v">${esc(maalTekst(valg.m, v))}</span></li>`; }).join("")
       : "<li style='display:block'>Ingen virksomheder opfylder kravene her. Prøv et større område.</li>";
+    visNye();
     const r = (await hentTop("alle")).raketter || [];
     $("raketter").hidden = !r.length;
     $("rListe").innerHTML = r.map(x => `<div class="raket"><small>${esc(OMR[x[0]])}</small><b>${esc(maalTekst("vr", x[4]))}</b><a href="#${x[1]}">${esc(x[2])}</a><small>${esc(x[3])}${x[6] ? " · Reklamebeskyttet" : ""}<br>Resultat nu: ${esc(kr(x[5]))}</small></div>`).join("");
   }catch{ $("tTitel").textContent = "Listerne kunne ikke hentes. Prøv igen om lidt."; $("tListe").innerHTML = ""; }
 }
+// Regnskaber fra de sidste 7 dage i det område, der er valgt på forsiden
+let nMaal = "res", nAlle = false;
+async function visNye(){
+  let d; try { d = await hentTop("nye"); } catch { $("nye").hidden = true; return; }
+  const o = valg.o, n = d.antal?.[o] || 0, dage = x => Math.round((new Date(d.dato) - new Date(x)) / 864e5);
+  if (Math.round((new Date(iDag()) - new Date(d.dato)) / 864e5) > 4){ $("nye").hidden = true; return; }   // ikke "nyt", hvis natkørslen er gået i stå
+  $("nye").hidden = false;
+  $("nIntro").textContent = n ? `${fmt(n)} virksomhed${n === 1 ? "" : "er"} ${iSted(o)} har fået nyt regnskab de sidste 7 dage.` : `Ingen nye regnskaber ${iSted(o)} de sidste 7 dage. Prøv et større område.`;
+  for (const x of document.querySelectorAll("#nMaal button")) x.setAttribute("aria-pressed", x.dataset.m === nMaal);
+  $("nMaal").hidden = !n;
+  const l = d.o[o]?.[nMaal]?.t || [], max = l[0]?.[1] || 1;
+  $("nListe").innerHTML = l.slice(0, nAlle ? 10 : 5).map(([i, v], k) => { const c = d.s[i], g = dage(d.d[c[0]]);
+    return `<li><span class="nr">${k + 1}</span><span><a href="#${c[0]}">${esc(c[1])}</a><small>${esc([c[2], g < 1 ? "I dag" : g === 1 ? "I går" : `For ${g} dage siden`, c[3] && "Reklamebeskyttet", c[4] && "Hele koncernen", c[5] && "Omregnet fra " + valTekst(c[5])].filter(Boolean).join(" · "))}</small><span class="s" style="width:${Math.max(2, 100 * v / max)}%"></span></span><span class="v">${esc(maalTekst(nMaal, v))}</span></li>`; }).join("")
+    || (n ? "<li style='display:block'>Ingen af dem opfylder kravene her.</li>" : "");
+  $("nFlere").hidden = l.length <= 5; $("nFlere").textContent = nAlle ? "Vis færre" : "Vis flere"; $("nFlere").setAttribute("aria-expanded", nAlle);
+}
+$("nMaal").onclick = e => { const m = e.target.dataset.m; if (m){ nMaal = m; visNye(); } };
+$("nFlere").onclick = () => { nAlle = !nAlle; visNye(); };
 function vaelg(o){ Object.assign(valg, o); history.replaceState(null, "", topHash() === "#" ? location.pathname : topHash()); fra = topHash(); visTop(); }
 $("tBranche").onchange = e => vaelg({b:e.target.value});
 $("tSted").onchange = e => vaelg({o:e.target.value});
