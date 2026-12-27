@@ -41,7 +41,7 @@ function visLogin(){
   $("navW").innerHTML = (l ? prik(nytAntal) : "") + "Watchlist"; $("bundW").querySelector(".antal")?.remove(); if (l) $("bundW").insertAdjacentHTML("beforeend", prik(nytAntal));
   $("navK").textContent = l ? "Min konto" : "Log ind"; $("navM").textContent = l ? "Min konto" : "Log ind"; $("navM").href = l ? "#watchlist/konto" : "#raadgiver";
   $("menuTekst").textContent = l ? "Se nyt om de virksomheder, du følger." : "Følg virksomheder, og få besked, når der er nyt."; $("menuLogin").textContent = l ? "Åbn din watchlist" : "Log ind";
-  $("mine").hidden = !l; $("salg").hidden = $("wMaerke").hidden = l; visOpfAntal();
+  $("navW").href = l ? "#watchlist" : "#om-watchlist"; $("mine").hidden = !l; $("salg").hidden = $("wMaerke").hidden = l; visOpfAntal();
 }
 function visOpfAntal(){
   const n = login() ? mine.filter(x => x.opfoelg && x.opfoelg <= iDag()).length + opgaver.filter(x => x.status === "ny").length : 0;

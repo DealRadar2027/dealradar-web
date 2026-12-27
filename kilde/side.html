@@ -203,7 +203,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
   <section id="salg">
   <p id="retur" hidden><a href="#soeg">← Fortsæt uden at logge ind</a><span class="note"> Din søgning er her stadig, når du har logget ind.</span></p>
   <h2>Min konto</h2>
-  <p class="intro">Med en gratis konto kan du gemme virksomheder og søgninger og få besked, når der er nyt. Du behøver ingen konto for at søge og læse regnskaber.</p>
+  <p class="intro">Med en gratis konto kan du gemme virksomheder og søgninger og få besked, når der er nyt. Du behøver ingen konto for at søge og læse regnskaber. <a href="#om-watchlist">Se, hvad Watchlist kan</a></p>
   <div class="logind">
     <div class="logknap" id="logindValg" role="group" aria-label="Log ind eller opret dig"><button type="button" data-v="ind" aria-pressed="true">Log ind</button><button type="button" data-v="ny" aria-pressed="false">Opret ny bruger</button></div>
     <p id="logindTekst" style="margin:10px 0 0">Skriv din mail og din kode.</p>
@@ -305,9 +305,11 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
   <p class="note">Kilde: CVR og Erhvervsstyrelsens offentliggjorte årsrapporter (XBRL). Der vises kun hvert selskabs nyeste regnskab. Små selskaber oplyser ofte ikke omsætning, men kun bruttofortjeneste.</p>
   </details>
 </main>
+<main class="wrap" id="omwatch" hidden></main>
+<main class="wrap" id="daekning" hidden></main>
 <main class="wrap" id="menu" hidden>
   <h2>Menu</h2>
-  <div class="drkort"><b>Watchlist</b><p id="menuTekst"></p><a class="btn" id="menuLogin" href="#watchlist"></a></div>
+  <div class="drkort"><b>Watchlist</b><p id="menuTekst"></p><a class="btn" id="menuLogin" href="#watchlist"></a> <a class="domw" href="#om-watchlist">Se, hvad den kan</a></div>
   <h3>Udforsk</h3>
   <ul class="menuliste">
     <li><a href="#"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.500V9.500"/></svg><span>Lokalt overblik</span></a></li>
@@ -319,6 +321,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
   <div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div>
   <h3>Om tallene</h3>
   <p>Årets resultat viser selskabets overskud eller underskud efter skat. Beløbene står i kroner, medmindre andet er angivet. Tallene kommer fra selskabernes egne regnskaber hos Erhvervsstyrelsen og bliver opdateret hver nat.</p>
+  <p><a href="#daekning">Så mange virksomheder er med</a></p>
   <p><a href="persondata.html">Læs om persondata</a></p>
 </main>
 
@@ -329,7 +332,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
 <dialog id="hrV" aria-label="Regnskab"></dialog>
 <dialog id="kc" aria-label="Hurtig søgning"><input id="kcQ" type="search" role="combobox" aria-expanded="true" aria-controls="kcL" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Søg virksomhed, CVR eller side" placeholder="Søg virksomhed, CVR eller side"><ul id="kcL" role="listbox" aria-label="Resultater"></ul><p>Pil op og ned vælger. Enter åbner. Esc lukker.</p></dialog>
 
-<footer><div class="wrap"><span>Regnskabskompasset · data fra CVR og regnskaber.virk.dk · <a href="persondata.html">Persondata</a></span><div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div></div></footer>
+<footer><div class="wrap"><span>Regnskabskompasset · data fra CVR og regnskaber.virk.dk · <a href="#daekning">Så meget er med</a> · <a href="persondata.html">Persondata</a></span><div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div></div></footer>
 
 <script>
 @@KODE

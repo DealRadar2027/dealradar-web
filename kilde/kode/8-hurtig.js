@@ -7,7 +7,7 @@
     const c = /^#(\d{8})$/.exec(location.hash)?.[1], navn = c && $("fi").querySelector("h2")?.textContent, inde = !!login();
     return [...(c && $("pFaner") ? [["Sammenlign " + navn + " med en anden", "Handling", til("#mod/" + c)], ["Se regnskabet", "Handling", () => { visPf("regnskab", true); }], ["Se ejere og ledelse", "Handling", () => { visPf("ejere", true); }]] : []),
       ...(inde ? [["Watchlist", "Gå til", til("#watchlist")], ["Mine virksomheder", "Gå til", til("#watchlist/virksomheder")], ["Opfølgning", "Gå til", til("#watchlist/opfoelgning")], ["Mine søgninger", "Gå til", til("#watchlist/soegninger")]] : []),
-      ["Overblik", "Gå til", til("#")], ["Find virksomhed", "Gå til", til("#soeg")], ["Toplister", "Gå til", til("#lister")], ["Sammenlign virksomheder", "Gå til", til("#mod")], [inde ? "Min konto" : "Log ind", "Gå til", til(inde ? "#watchlist/konto" : "#raadgiver")],
+      ["Overblik", "Gå til", til("#")], ["Find virksomhed", "Gå til", til("#soeg")], ["Toplister", "Gå til", til("#lister")], ["Sammenlign virksomheder", "Gå til", til("#mod")], ["Om Watchlist", "Gå til", til("#om-watchlist")], ["Så meget er med", "Gå til", til("#daekning")], [inde ? "Min konto" : "Log ind", "Gå til", til(inde ? "#watchlist/konto" : "#raadgiver")],
       document.documentElement.dataset.tema === "moerk" ? ["Skift til lys", "Udseende", () => saetTema("lys")] : ["Skift til mørk", "Udseende", () => saetTema("moerk")]].map(([t, s, f]) => ({t, s, f}));
   };
   const maerk = i => { n = i; [...L.children].forEach((x, j) => x.setAttribute("aria-selected", j === i)); if (l[i]){ Q.setAttribute("aria-activedescendant", "kc" + i); L.children[i].scrollIntoView({block:"nearest"}); } else Q.removeAttribute("aria-activedescendant"); };

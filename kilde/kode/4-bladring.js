@@ -183,9 +183,9 @@ let listeHentet = false, listeTop = 0, topTop = 0, fra = "#", nedTil = false;   
 const FANE = /^#(?:raadgiver|watchlist)(?:\/(nyt|virksomheder|opfoelgning|soegninger|konto))?$/;
 function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen virker
   const h = decodeURIComponent(location.hash), cvr = /^#\d{8}$/.test(h) ? h.slice(1) : null;
-  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : /^#mod(\/\d{8}){0,5}$/.test(h) ? "mod" : FANE.test(h) ? "raadgiver" : h === "#menu" ? "menu" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
+  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : /^#mod(\/\d{8}){0,5}$/.test(h) ? "mod" : FANE.test(h) ? "raadgiver" : h === "#menu" ? "menu" : h === "#om-watchlist" ? "omwatch" : h === "#daekning" ? "daekning" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
   $("firma").hidden = !cvr; $("oversigt").hidden = $("f").hidden = side !== "soeg";
-  $("forside").hidden = side !== "forside"; $("mod").hidden = side !== "mod"; $("menu").hidden = side !== "menu"; $("raadgiver").hidden = side !== "raadgiver"; $("afmeld").hidden = side !== "afmeld";
+  $("forside").hidden = side !== "forside"; $("mod").hidden = side !== "mod"; $("menu").hidden = side !== "menu"; $("omwatch").hidden = side !== "omwatch"; $("daekning").hidden = side !== "daekning"; $("raadgiver").hidden = side !== "raadgiver"; $("afmeld").hidden = side !== "afmeld";
   if (side === "afmeld") return;
   for (const a of document.querySelectorAll(".faner a")) if (a.dataset.side === side) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   const fane = side === "raadgiver" ? login() ? h.match(FANE)[1] || "nyt" : "konto" : null;
@@ -210,6 +210,8 @@ function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen v
     else if (!listeHentet){ listeHentet = true; load(true); }
     scrollTo(0, listeTop); if (nedTil) tilListen(); nedTil = false; fokusIgen("rows");
   } else if (side === "menu") scrollTo(0, 0);
+  else if (side === "omwatch"){ $("navW").setAttribute("aria-current", "page"); visOmWatch(); scrollTo(0, 0); }
+  else if (side === "daekning"){ visDaekning(); scrollTo(0, 0); }
   else if (side === "mod"){ visMod(h.split("/").slice(1)); scrollTo(0, 0); }
   else if (side === "forside"){ laesTop(h); const hop = h === "#top"; visTop().then(() => { if (topTop){ scrollTo(0, topTop); topTop = 0; } else if (hop) tilTop(); fokusIgen("forside"); }); scrollTo(0, 0); }
   else {
