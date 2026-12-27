@@ -1205,20 +1205,21 @@ async function soegPerson(q, selskaber){
   if (!erPerson(q) && !valgt){ pNr++; pSidst = null; P.hidden = true; S.innerHTML = ""; return; }
   if (q === pSidst && !valgt) return;
   const nr = ++pNr; pSidst = q; P.hidden = !valgt; P.open = valgt; $("pOver").textContent = `Personer med navnet “${q}”`;
-  S.innerHTML = '<p class="note">Søger i CVR…</p>'; let fundet = 0, fejl = false;
+  S.innerHTML = '<p class="note">Søger i CVR…</p>'; let fundet = 0, fejl = false, gaet = false;
   let t;
   try{
     const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({navn:q}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
     if (s.status === 429) throw new Error("Du har søgt mange gange. Vent et minut, og prøv igen.");
     if (!s.ok) throw new Error("CVR svarer ikke lige nu. Prøv igen om lidt.");
-    const d = await s.json(); fundet = d.personer.length;
+    const d = await s.json(); fundet = d.personer.length; gaet = !!d.gaet;
     t = d.personer.map(p => `<h4>${esc(p.navn)}</h4><ul>${p.selskaber.map(a => `<li><a href="#${esc(a.cvr)}">${esc(a.navn)}</a><small>${esc(a.roller.join(" · "))}</small></li>`).join("")}${p.antal > p.selskaber.length ? `<li><small>og ${fmt(p.antal - p.selskaber.length)} mere</small></li>` : ""}</ul>`).join("")
       || '<p>Vi fandt ingen med det navn, som har en rolle i et aktivt selskab. Tjek stavningen, eller prøv uden mellemnavn.</p>';
+    if (d.gaet) t = '<p class="note">Vi fandt ingen, der staves sådan. Mente du en af de her?</p>' + t;
     if (d.flere) t += '<p class="note">Der er flere med det navn. Skriv også mellemnavnet.</p>';
     if (d.personer.length > 1) t += '<p class="note">Flere kan hedde det samme. Tjek selskabet, før du går ud fra, at det er den rigtige.</p>';
   }catch(e){ fejl = true; pSidst = null; t = `<p class="note">${esc(e.name === "Error" ? e.message : "CVR svarer ikke lige nu. Prøv igen om lidt.")}</p>`; }
   if (nr !== pNr) return;
-  S.innerHTML = t; $("pOver").textContent = `Personer med navnet “${q}”` + (fundet ? ` (${fmt(fundet)})` : "");
+  S.innerHTML = t; $("pOver").textContent = `Personer med navnet “${q}”` + (gaet ? ": mente du?" : fundet ? ` (${fmt(fundet)})` : "");
   P.hidden = !(fundet || valgt || fejl && !selskaber); P.open = valgt || !selskaber;
   if (fundet && !selskaber){ $("tomt").hidden = true; $("info").textContent = "Ingen virksomheder med det navn. Se personerne ovenfor."; }
   if (!P.hidden && P.getBoundingClientRect().top < 0) tilListen();
