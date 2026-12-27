@@ -183,7 +183,7 @@ let listeHentet = false, listeTop = 0, topTop = 0, fra = "#", nedTil = false;   
 const FANE = /^#(?:raadgiver|watchlist)(?:\/(nyt|virksomheder|opfoelgning|soegninger|konto))?$/;
 function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen virker
   const h = decodeURIComponent(location.hash), cvr = /^#\d{8}$/.test(h) ? h.slice(1) : null;
-  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : /^#mod(\/\d{8}){0,2}$/.test(h) ? "mod" : FANE.test(h) ? "raadgiver" : h === "#menu" ? "menu" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
+  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : /^#mod(\/\d{8}){0,5}$/.test(h) ? "mod" : FANE.test(h) ? "raadgiver" : h === "#menu" ? "menu" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
   $("firma").hidden = !cvr; $("oversigt").hidden = $("f").hidden = side !== "soeg";
   $("forside").hidden = side !== "forside"; $("mod").hidden = side !== "mod"; $("menu").hidden = side !== "menu"; $("raadgiver").hidden = side !== "raadgiver"; $("afmeld").hidden = side !== "afmeld";
   if (side === "afmeld") return;

@@ -425,6 +425,8 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 #hrV .hrz{display:flex;gap:8px;margin:6px 0 10px}#hrV .hrz button{width:48px;min-height:44px;font-size:20px}.hrr{flex:1;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px}.hrr iframe{border:0;transform-origin:0 0;display:block}.pdf{flex:1;border:1px solid var(--line);border-radius:8px;margin-top:14px}.hrb{display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none}
 @media(max-width:640px){.hrt .sp{display:none!important}#helregn .hrt th,#helregn .hrt td{padding:7px 9px;font-size:14px}#helregn .hrt th:first-child{min-width:150px;max-width:150px;hyphens:auto;-webkit-hyphens:auto;font-size:14px}}
 .hrk{margin:4px 0 10px}.hrk .link{min-height:44px}
+.modto.fl{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}.modr.fl{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}#mod .modr.fl .modt{min-width:calc(120px + var(--n,6)*132px)}#mod .modr.fl :is(tbody th,thead td){position:sticky;left:0;background:var(--panel);width:120px;padding-left:12px;z-index:1}#mod .modt.aar{--n:6}#mod .modt.aar tbody th{color:var(--ink);font-weight:600;width:170px}#mod .modt.aar .sp svg rect{fill:var(--m1)}#mod .modt.aar .sp svg rect.m{fill:var(--red)}
+@media(max-width:600px){.modto.fl{grid-template-columns:1fr 1fr}#mod .modt.aar tbody th{width:120px}}
 </style>
 </head>
 <body>
@@ -447,7 +449,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 <main class="wrap venter" id="forside" hidden>
   <div class="fhoved"><h2>Find en virksomhed og se regnskabet</h2><span class="hvernat">Opdateret hver nat</span></div>
   <div class="fsoeg"><form class="find" id="find"><input id="findq" type="search" aria-label="Navn, CVR eller person" placeholder="Firma, CVR eller person"><button class="btn" type="submit">Søg</button></form>
-    <a href="#soeg">Avanceret søgning</a><a href="#mod">Sammenlign to virksomheder</a></div>
+    <a href="#soeg">Avanceret søgning</a><a href="#mod">Sammenlign virksomheder</a></div>
   <a class="tilbage kt tilover" id="tilOver" href="#">← Til overblik</a>
   <div class="valg kt" id="valg">
     <label><span class="feltnavn">Område</span><select id="tSted"></select></label>
@@ -694,7 +696,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     <li><a href="#"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.500V9.500"/></svg><span>Lokalt overblik</span></a></li>
     <li><a href="#soeg"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Find virksomhed</span></a></li>
     <li><a href="#lister" id="menuT"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v-6M12 19V5M18 19v-9" stroke-width="4"/></svg><span>Toplister</span></a></li>
-    <li><a href="#mod"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 4 8l4 4M4 8h13M16 12l4 4-4 4M20 16H7"/></svg><span>Sammenlign to virksomheder</span></a></li>
+    <li><a href="#mod"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 4 8l4 4M4 8h13M16 12l4 4-4 4M20 16H7"/></svg><span>Sammenlign virksomheder</span></a></li>
   </ul>
   <h3>Udseende</h3>
   <div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div>
@@ -1670,14 +1672,14 @@ function hrExcel(knap){
   try{ hentFilNed(xlFil(hrArk(hr.d.saet[hr.art], hr.d, A.dataset.navn, A.dataset.cvr)), `${filNavn(A.dataset.navn)}-${A.dataset.cvr}${hr.art === "koncern" ? "-koncern" : ""}.xlsx`); knap.textContent = "Filen er hentet"; }
   catch(e){ console.error(e); knap.textContent = "Filen kunne ikke laves. Prøv igen"; }
 }
-/* ---------- To virksomheder side om side ---------- */
-let modNr = 0;
+/* ---------- To til fem virksomheder side om side ---------- */
+let modNr = 0; const MOD_MAX = 5;
 async function visMod(par){
-  const M = $("mod"), nr = ++modNr, h = location.hash, her = () => nr === modNr && location.hash === h, top = "<h2>Sammenlign to virksomheder</h2>";
-  par = [...new Set(par)];
+  const M = $("mod"), nr = ++modNr, h = location.hash, her = () => nr === modNr && location.hash === h, top = "<h2>Sammenlign virksomheder</h2>";
+  par = [...new Set(par)].slice(0, MOD_MAX);
   const soeg = (t, vaelg) => { const f = M.querySelector("#modq"); forslagTil(f, vaelg); };
   const felt = t => `<label class="modsoeg">${t}<input id="modq" type="search" placeholder="Firma eller CVR"></label>`;
-  if (!par.length){ M.innerHTML = `${top}<p class="intro">Hvem har det største overskud, og hvem er mest solid?</p>${felt("Vælg den første virksomhed")}`; return soeg("", x => location.hash = "#mod/" + x.cvr); }
+  if (!par.length){ M.innerHTML = `${top}<p class="intro">Hvem har det største overskud, og hvem er mest solid? Vælg op til fem.</p>${felt("Vælg den første virksomhed")}`; return soeg("", x => location.hash = "#mod/" + x.cvr); }
   M.innerHTML = top + '<p class="kunlyd" role="status">Henter…</p><div class="skitse" aria-hidden="true"><i style="height:140px"></i><i style="height:360px"></i></div>';
   let d;
   try{
@@ -1689,9 +1691,9 @@ async function visMod(par){
   }
   if (!her()) return;
   const vaek = par.filter((n, i) => !d[i].r);
-  if (vaek.length){ M.innerHTML = `${top}<p>CVR ${esc(vaek.join(" og "))} er ikke blandt de aktive selskaber hos os.</p><p><a href="#mod">Vælg to andre</a></p>`; return; }
+  if (vaek.length){ M.innerHTML = `${top}<p>CVR ${esc(vaek.join(", "))} er ikke blandt de aktive selskaber hos os.</p><p><a href="#mod">Vælg andre</a></p>`; return; }
   const navn = r => esc(r.navn || "Ukendt");
-  const kort = ({r}, anden) => `<div class="boks modk"><a href="#${esc(r.cvr_nummer)}"><b>${navn(r)}</b></a><small>${esc([r.bynavn, r.branche].filter(Boolean).join(" · "))}</small><small>${r.periode_slut ? "Regnskab til " + esc(dato(r.periode_slut)) : "Vi har ikke et regnskab"}</small>${r.reklamebeskyttet ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}${r.klasse === "IFRS" ? '<span class="rb ro">Hele koncernen</span>' : ""}${r.tjek_tal ? '<span class="rb tt">Tjek tal</span>' : valMaerke(r)}${anden ? `<a class="skift" href="#mod/${esc(anden.r.cvr_nummer)}">Skift</a>` : ""}</div>`;
+  const uden = n => "#mod/" + par.filter(x => x !== String(n)).join("/"), kort = ({r}, flere) => `<div class="boks modk"><a href="#${esc(r.cvr_nummer)}"><b>${navn(r)}</b></a><small>${esc([r.bynavn, r.branche].filter(Boolean).join(" · "))}</small><small>${r.periode_slut ? "Regnskab til " + esc(dato(r.periode_slut)) : "Vi har ikke et regnskab"}</small>${r.reklamebeskyttet ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}${r.klasse === "IFRS" ? '<span class="rb ro">Hele koncernen</span>' : ""}${r.tjek_tal ? '<span class="rb tt">Tjek tal</span>' : valMaerke(r)}${flere ? `<a class="skift" href="${uden(r.cvr_nummer)}" aria-label="Fjern ${navn(r)}">${d.length > 2 ? "Fjern" : "Skift"}</a>` : ""}</div>`;
   if (d.length === 1){
     const r = d[0].r;
     M.innerHTML = `${top}<div class="modto en1">${kort(d[0])}</div>${felt("Sammenlign med")}<div id="modnaer"></div>`;
@@ -1703,28 +1705,36 @@ async function visMod(par){
     }catch{}
     return;
   }
-  // Et tal bliver kun kåret som højest, når begge har det, og det giver mening at holde dem op mod hinanden
-  const [A, B] = d, sk = ({r}) => r.tjek_tal || val(r) && !omregnet(r), bank = [A, B].some(x => erBank(x.r)), p1 = v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %";
+  // Et tal bliver kun kåret som højest, når alle har det, og det giver mening at holde dem op mod hinanden
+  const [A, B] = d, to = d.length === 2, sk = ({r}) => r.tjek_tal || val(r) && !omregnet(r), bank = d.some(x => erBank(x.r)), p1 = v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %";
   const bal = x => x.r.balance ?? x.g.balance, soli = x => x.r.egenkapital != null && bal(x) > 0 ? 100 * x.r.egenkapital / bal(x) : null;
   const frem = x => { const f = x.r.resultat == null ? null : resultatFoer(x.r, x.g); return f == null ? null : x.r.resultat - f; };
-  const LINJER = [["Årets resultat", x => x.r.resultat, kr], ["Ændring siden året før", frem, v => (v > 0 ? "+" : "") + kr(v)], ["Egenkapital", x => x.r.egenkapital, kr], ["Soliditetsgrad", soli, p1, bank], ["Ansatte", x => x.r.ansatte, fmt, [A, B].some(x => x.r.klasse === "IFRS"), true]];
+  const LINJER = [["Årets resultat", x => x.r.resultat, kr], ["Ændring siden året før", frem, v => (v > 0 ? "+" : "") + kr(v)], ["Egenkapital", x => x.r.egenkapital, kr], ["Aktiver i alt", bal, kr], ["Soliditetsgrad", soli, p1, bank], ["Ansatte", x => x.r.ansatte, fmt, d.some(x => x.r.klasse === "IFRS"), true]];
   const vind = {}, rk = LINJER.map(([t, f, vis, uden, aabent]) => {
-    const v = [A, B].map(x => sk(x) && !aabent ? null : f(x)), hoej = uden || v[0] == null || v[1] == null || vis(v[0]) === vis(v[1]) ? -1 : v[0] > v[1] ? 0 : 1;
+    const v = d.map(x => sk(x) && !aabent ? null : f(x)), mx = Math.max(...v), hoej = uden || v.includes(null) || v.includes(undefined) || v.filter(x => vis(x) === vis(mx)).length > 1 ? -1 : v.indexOf(mx);
     vind[t] = hoej;
     return `<tr><th scope="row">${t}</th>${v.map((y, i) => `<td class="${i === hoej ? "hoej" : ""}"><b class="${y < 0 ? "neg" : ""}">${esc(y == null ? sk(d[i]) && !aabent ? "Skjult" : "Ikke oplyst" : vis(y))}</b>${i === hoej ? "<small>Højest</small>" : ""}</td>`).join("")}</tr>`;
   }).join("");
   const w = [vind["Årets resultat"], vind.Soliditetsgrad], R = i => `<b>${navn(d[i].r)}</b>`, stoerst = i => d[i].r.resultat > 0 ? "har det største overskud" : "har det mindste underskud";
   const kortsagt = w[0] >= 0 && w[0] === w[1] ? `${R(w[0])} ${stoerst(w[0])} og den højeste soliditetsgrad.` : [w[0] >= 0 && `${R(w[0])} ${stoerst(w[0])}.`, w[1] >= 0 && `${R(w[1])} har den højeste soliditetsgrad.`].filter(Boolean).join(" ");
-  const noter = [];
-  if (A.r.periode_slut && B.r.periode_slut && Math.abs(new Date(A.r.periode_slut) - new Date(B.r.periode_slut)) > 100 * 864e5) noter.push("Regnskaberne slutter ikke på samme tid. Derfor dækker tallene ikke den samme periode.");
-  if ((A.r.klasse === "IFRS") !== (B.r.klasse === "IFRS")) noter.push("Den ene viser tal for hele koncernen, og den anden kun for selskabet selv.");
+  const noter = [], slut = d.map(x => x.r.periode_slut).filter(Boolean).map(x => +new Date(x));
+  if (slut.length > 1 && Math.max(...slut) - Math.min(...slut) > 100 * 864e5) noter.push("Regnskaberne slutter ikke på samme tid. Derfor dækker tallene ikke den samme periode.");
+  if (new Set(d.map(x => x.r.klasse === "IFRS")).size > 1) noter.push(to ? "Den ene viser tal for hele koncernen, og den anden kun for selskabet selv." : 'Dem med mærket "Hele koncernen" viser tal for hele koncernen. De andre viser kun selskabet selv.');
   if (bank) noter.push("Bankers soliditetsgrad kan ikke holdes op mod andres. Derfor er ingen kåret som højest.");
-  if ([A, B].some(x => x.r.klasse === "IFRS" && x.r.ansatte != null)) noter.push("Ansatte gælder kun selve selskabet, også når de andre tal dækker hele koncernen.");
-  if ([A, B].some(x => omregnet(x.r) || x.h?.valuta && x.h.aar.length)) noter.push("Beløb i en anden valuta er regnet om til kroner og er cirkatal.");
-  M.innerHTML = `${top}<div class="modto">${kort(A, B)}${kort(B, A)}</div>${kortsagt ? `<p class="kortsagt">${kortsagt}</p>` : ""}
-    <table class="modt"><thead><tr><td></td><th scope="col">${navn(A.r)}</th><th scope="col">${navn(B.r)}</th></tr></thead><tbody>${rk}</tbody></table>${noter.map(x => `<p class="note">${x}</p>`).join("")}${modAar(A, B)}
-    <div class="knapper"><button class="btn" type="button" id="modDel">Del</button><a class="ghost" href="#mod">Vælg to andre</a></div><p class="note">Tallene kommer fra virksomhedernes nyeste offentlige regnskaber. Det er ikke en kreditvurdering.</p>`;
-  $("modDel").onclick = async () => { try{ if (navigator.share) await navigator.share({title:`${A.r.navn} og ${B.r.navn}`, url:location.href}); else { await navigator.clipboard.writeText(location.href); $("modDel").textContent = "Linket er kopieret"; } }catch{} };
+  if (d.some(x => x.r.klasse === "IFRS" && x.r.ansatte != null)) noter.push("Ansatte gælder kun selve selskabet, også når de andre tal dækker hele koncernen.");
+  if (d.some(x => omregnet(x.r) || x.h?.valuta && x.h.aar.length)) noter.push("Beløb i en anden valuta er regnet om til kroner og er cirkatal.");
+  M.innerHTML = `${top}<div class="modto${to ? "" : " fl"}">${d.map(x => kort(x, true)).join("")}</div>${kortsagt ? `<p class="kortsagt">${kortsagt}</p>` : ""}
+    <div class="modr${to ? "" : " fl"}" ${to ? "" : 'tabindex="0" role="region" aria-label="Tallene side om side"'}><table class="modt" style="--n:${d.length}"><thead><tr><td></td>${d.map(x => `<th scope="col">${navn(x.r)}</th>`).join("")}</tr></thead><tbody>${rk}</tbody></table></div>${noter.map(x => `<p class="note">${x}</p>`).join("")}
+    ${d.length < MOD_MAX ? felt("Tilføj en virksomhed mere") : ""}${to ? modAar(A, B) : modFlere(d)}
+    <div class="knapper"><button class="btn" type="button" id="modDel">Del</button><a class="ghost" href="#mod">Vælg andre</a></div><p class="note">Tallene kommer fra virksomhedernes nyeste offentlige regnskaber. Det er ikke en kreditvurdering.</p>`;
+  if (d.length < MOD_MAX) soeg("", x => { if (!par.includes(String(x.cvr))) location.hash = `#mod/${par.join("/")}/${x.cvr}`; });
+  $("modDel").onclick = async () => { try{ if (navigator.share) await navigator.share({title:d.map(x => x.r.navn).join(", "), url:location.href}); else { await navigator.clipboard.writeText(location.href); $("modDel").textContent = "Linket er kopieret"; } }catch{} };
+}
+function modFlere(d){   // tre til fem: årets resultat år for år, én række pr. virksomhed. Søjlerne passer kun til deres egen række
+  const l = d.map(({r, g, h}) => !h || !harAar(h) || r.tjek_tal || val(r) && !omregnet(r) || !r.periode_slut ? null : new Map(femRaekker(r, g, h).rk.map(x => [x.y, x.v[0]])));
+  const aar = [...new Set(l.flatMap(m => m ? [...m.keys()] : []))].sort((a, b) => b - a).slice(0, 5); if (l.filter(Boolean).length < 2 || aar.length < 2) return "";
+  return `<h3>Årets resultat år for år</h3><div class="modr fl" tabindex="0" role="region" aria-label="Årets resultat år for år"><table class="modt aar"><thead><tr><td></td>${aar.map(y => `<th scope="col">${y}</th>`).join("")}<th scope="col">Udvikling</th></tr></thead><tbody>${d.map((x, i) => { const v = aar.map(y => l[i]?.get(y) ?? null);
+    return `<tr><th scope="row">${esc(x.r.navn || "Ukendt")}</th>${v.map(y => `<td class="${y < 0 ? "neg" : ""}">${esc(y == null ? "–" : kr(y))}</td>`).join("")}${v.some(y => y != null) ? hrSpark(v) : "<td></td>"}</tr>`; }).join("")}</tbody></table></div><p class="note">– betyder, at vi ikke har tallet. Hver række søjler har sin egen højde, så de viser udviklingen og ikke størrelsen.</p>`;
 }
 function modAar(A, B){   // årets resultat år for år, når vi har mindst to år for dem begge
   const l = [A, B].map(({r, g, h}) => !h || !harAar(h) || r.tjek_tal || val(r) && !omregnet(r) || !r.periode_slut ? null : new Map(femRaekker(r, g, h).rk.filter(x => x.v[0] != null).map(x => [x.y, x])));
@@ -2007,7 +2017,7 @@ let listeHentet = false, listeTop = 0, topTop = 0, fra = "#", nedTil = false;   
 const FANE = /^#(?:raadgiver|watchlist)(?:\/(nyt|virksomheder|opfoelgning|soegninger|konto))?$/;
 function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen virker
   const h = decodeURIComponent(location.hash), cvr = /^#\d{8}$/.test(h) ? h.slice(1) : null;
-  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : /^#mod(\/\d{8}){0,2}$/.test(h) ? "mod" : FANE.test(h) ? "raadgiver" : h === "#menu" ? "menu" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
+  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : /^#mod(\/\d{8}){0,5}$/.test(h) ? "mod" : FANE.test(h) ? "raadgiver" : h === "#menu" ? "menu" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
   $("firma").hidden = !cvr; $("oversigt").hidden = $("f").hidden = side !== "soeg";
   $("forside").hidden = side !== "forside"; $("mod").hidden = side !== "mod"; $("menu").hidden = side !== "menu"; $("raadgiver").hidden = side !== "raadgiver"; $("afmeld").hidden = side !== "afmeld";
   if (side === "afmeld") return;
@@ -2888,7 +2898,7 @@ $("hoved").addEventListener("click", e => {
     const c = /^#(\d{8})$/.exec(location.hash)?.[1], navn = c && $("fi").querySelector("h2")?.textContent, inde = !!login();
     return [...(c && $("pFaner") ? [["Sammenlign " + navn + " med en anden", "Handling", til("#mod/" + c)], ["Se regnskabet", "Handling", () => { visPf("regnskab", true); }], ["Se ejere og ledelse", "Handling", () => { visPf("ejere", true); }]] : []),
       ...(inde ? [["Watchlist", "Gå til", til("#watchlist")], ["Mine virksomheder", "Gå til", til("#watchlist/virksomheder")], ["Opfølgning", "Gå til", til("#watchlist/opfoelgning")], ["Mine søgninger", "Gå til", til("#watchlist/soegninger")]] : []),
-      ["Overblik", "Gå til", til("#")], ["Find virksomhed", "Gå til", til("#soeg")], ["Toplister", "Gå til", til("#lister")], ["Sammenlign to virksomheder", "Gå til", til("#mod")], [inde ? "Min konto" : "Log ind", "Gå til", til(inde ? "#watchlist/konto" : "#raadgiver")],
+      ["Overblik", "Gå til", til("#")], ["Find virksomhed", "Gå til", til("#soeg")], ["Toplister", "Gå til", til("#lister")], ["Sammenlign virksomheder", "Gå til", til("#mod")], [inde ? "Min konto" : "Log ind", "Gå til", til(inde ? "#watchlist/konto" : "#raadgiver")],
       document.documentElement.dataset.tema === "moerk" ? ["Skift til lys", "Udseende", () => saetTema("lys")] : ["Skift til mørk", "Udseende", () => saetTema("moerk")]].map(([t, s, f]) => ({t, s, f}));
   };
   const maerk = i => { n = i; [...L.children].forEach((x, j) => x.setAttribute("aria-selected", j === i)); if (l[i]){ Q.setAttribute("aria-activedescendant", "kc" + i); L.children[i].scrollIntoView({block:"nearest"}); } else Q.removeAttribute("aria-activedescendant"); };
