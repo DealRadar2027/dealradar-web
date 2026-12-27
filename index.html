@@ -390,7 +390,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <div class="thead" id="toplister" tabindex="-1"><div><p class="kicker" id="tKicker"></p>
     <h2 id="tTitel"></h2>
     <p class="note" id="tAntal" aria-live="polite"></p></div>
-    <label>Mål på<select id="tMaal"><option value="res">Årets resultat</option><option value="mp">Fra minus til plus</option><option value="fk">Fremgang i kroner</option><option value="ek">Egenkapital</option><option value="vr">Vækst i procent</option><option value="sol">Soliditetsgrad</option></select></label></div>
+    <label>Mål på<select id="tMaal"><option value="res">Årets resultat</option><option value="mp">Fra minus til plus</option><option value="fem">Overskud fem år i træk</option><option value="fk">Fremgang i kroner</option><option value="ek">Egenkapital</option><option value="vr">Vækst i procent</option><option value="sol">Soliditetsgrad</option></select></label></div>
   <div class="topboks">
     <div class="thoved" aria-hidden="true"><span>Nr.</span><span>Virksomhed</span><span>By</span><span></span><span id="tKol"></span></div>
     <ol class="top10" id="tListe"></ol>
@@ -1114,7 +1114,8 @@ async function femAar(r, g, her){
   if (new Set(har.map(x => x.k)).size > 1) noter.push("Nogle år dækker hele koncernen, og andre kun selskabet selv. De kan ikke sammenlignes direkte.");
   const foer = resultatFoer(r, g), f = rk.find(x => x.y === sidst - 1); if (f?.v[0] != null && foer != null && Math.abs(f.v[0] - foer) > Math.max(2, Math.abs(foer) * .01)) noter.push(`I det nyeste regnskab er resultatet for ${f.y} opgjort til ${kr(foer)}. Her viser vi tallet fra det oprindelige regnskab.`);
   if (rk.some(x => x.v.some(v => v == null))) noter.push("Ikke oplyst betyder, at vi ikke har et regnskab, vi kan læse, eller at tallet mangler i det.");
-  A.innerHTML = `<h3>Udviklingen over ${rk.length} år</h3><div class="vaelg" role="group" aria-label="Vælg tal">${["Resultat", "Egenkapital", "Soliditet"].map((x, i) => `<button type="button" aria-pressed="${i === 0}">${x}</button>`).join("")}</div>
+  const plus = rk.length === 5 && rk.every((x, i) => x.v[0] > 0 && (i === 4 || Math.abs((x.md || 0) - 12) <= 1)) && new Set(rk.map(x => x.k)).size === 1;
+  A.innerHTML = `<h3>Udviklingen over ${rk.length} år</h3>${plus ? '<p><span class="pille op">Overskud fem år i træk</span></p>' : ""}<div class="vaelg" role="group" aria-label="Vælg tal">${["Resultat", "Egenkapital", "Soliditet"].map((x, i) => `<button type="button" aria-pressed="${i === 0}">${x}</button>`).join("")}</div>
     <div class="dia">${NAVN.map((x, i) => `<figure${i ? "" : ' class="vis"'}><figcaption>${x} ${sidst}<b>${esc(tx(i, rk.at(-1).v[i]))}</b></figcaption>${dia(i)}</figure>`).join("")}</div>
     <table><thead><tr><th scope="col">År</th><th scope="col">Resultat</th><th scope="col">Egenkapital</th><th scope="col">Soliditet</th></tr></thead><tbody>${[...rk].reverse().map(x => `<tr><th scope="row">${x.y}</th>${x.v.map((v, i) => `<td class="${v < 0 ? "neg" : ""}">${esc(tx(i, v))}</td>`).join("")}</tr>`).join("")}</tbody></table>
     ${noter.map(x => `<p class="note">${esc(x)}</p>`).join("")}`;
@@ -1343,7 +1344,7 @@ async function sammenlign(r, soli, her){
       <p class="note">Gruppen er ${type}, ${n === 6 ? `i branchen "${esc(r.branche)}"` : `i brancher, der ligner. Deres branchekode begynder med ${kode.slice(0, n)}, fordi der er for få i præcis samme branche`}. Regnskaberne slutter i ${aar}. Det er ikke en kreditvurdering.</p>`);
   }catch{}
 }
-const HVAD = {res:"årets resultat", ek:"egenkapital", mp:"fremgang fra minus til plus", fk:"fremgang i kroner", vr:"vækst i årets resultat", sol:"soliditetsgrad"};
+const HVAD = {res:"årets resultat", ek:"egenkapital", mp:"fremgang fra minus til plus", fem:"samlet overskud over fem år", fk:"fremgang i kroner", vr:"vækst i årets resultat", sol:"soliditetsgrad"};
 async function hentPlads(r, bl){   // {foerst, anden, alle, b}. Kom man fra en topliste, står placeringen på netop den liste først
   await topKlar;
   const navne = await hentTop("brancher");
@@ -2106,13 +2107,13 @@ $("soegListe").onclick = async e => {
 
 /* ---------- Toplister på forsiden ---------- */
 const TOP_URL = `${SUPABASE_URL}/storage/v1/object/public/toplister/`;
-const MAAL = {res:"Største årsresultat", ek:"Største egenkapital", mp:"Fra minus til plus", fk:"Største fremgang i kroner", vr:"Højeste vækst i procent", sol:"Højeste soliditetsgrad"};
+const MAAL = {res:"Største årsresultat", ek:"Største egenkapital", mp:"Fra minus til plus", fem:"Overskud fem år i træk", fk:"Største fremgang i kroner", vr:"Højeste vækst i procent", sol:"Højeste soliditetsgrad"};
 const OMR = {dk:"Hele Danmark", jylland:"Jylland", fyn:"Fyn", sjaelland:"Sjælland", "r-hovedstaden":"Region Hovedstaden", "r-midtjylland":"Region Midtjylland", "r-nordjylland":"Region Nordjylland", "r-sjaelland":"Region Sjælland", "r-syddanmark":"Region Syddanmark"};
 const valg = {b:"alle", o:"dk", m:"res", n:10};
 const topFil = {};
 // Kommunens fulde navn, så det er tydeligt, at hele kommunen er med og ikke kun byen
 const kicker = v => ({dk:"Danmarks", jylland:"Jyllands", fyn:"Fyns", sjaelland:"Sjællands"}[v.o] || (v.o.startsWith("r-") ? "Regionens" : "Kommunens"))
-  + " " + {res:"bedste bundlinje", ek:"største egenkapital", mp:"største skift fra minus til plus", fk:"største fremgang", vr:"vildeste vækst", sol:"mest solide"}[v.m];
+  + " " + {res:"bedste bundlinje", ek:"største egenkapital", mp:"største skift fra minus til plus", fem:"sikre overskud, år efter år", fk:"største fremgang", vr:"vildeste vækst", sol:"mest solide"}[v.m];
 const iOmr = o => o.startsWith("k-") && / Kommune$/.test(omrNavn(o)) ? "i " + omrNavn(o) : iSted(o);
 const iSted = o => `i ${o === "dk" ? "hele Danmark" : OMR[o]}`.replace(/^i (Fyn|Sjælland|Bornholm|Læsø|Samsø|Fanø|Ærø|Morsø|Langeland|Lolland|Stevns)$/, "på $1");
 const hentTop = n => topFil[n] ??= fetch(TOP_URL + n + ".json").then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete topFil[n]; throw e; });
@@ -2148,11 +2149,11 @@ async function visTop(){
     if (Object.keys(nu).some(x => nu[x] !== valg[x])) return;
     const l = d.o[valg.o]?.[valg.m];
     $("tTitel").textContent = `${!l || l.n > valg.n ? "Top " + valg.n : "Toplisten"} ${iOmr(valg.o)}`;
-    $("tAntal").textContent = l && valg.m === "mp" ? `${b} · ${plusTekst(l)} Opdateret ${dato(d.dato)}.` : l ? `${b} · ${l.n > valg.n ? valg.n + " af " : ""}${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"} · nyeste regnskab, højst 2 år gammelt · opdateret ${dato(d.dato)}` : b;
+    $("tAntal").textContent = l && (valg.m === "mp" || valg.m === "fem") ? `${b} · ${valg.m === "mp" ? plusTekst(l) : femTekst(l)} Opdateret ${dato(d.dato)}.` : l ? `${b} · ${l.n > valg.n ? valg.n + " af " : ""}${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"} · nyeste regnskab, højst 2 år gammelt · opdateret ${dato(d.dato)}` : b;
     $("tFlere").hidden = !(l?.n > 10); $("tFlere").textContent = valg.n === 100 ? "Vis kun top 10" : l?.n > 100 ? "Vis top 100" : `Vis alle ${l?.n}`;
     const max = l?.t[0]?.[1] || 1;
     $("tListe").innerHTML = l?.n ? l.t.map(([i, v, foer, slut, slutFoer], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span class="hv"><a href="#${c[0]}">${esc(c[1])}</a>${c[3] ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}<small>${esc([c[4] && "Hele koncernen", c[5] && "Omregnet fra " + valTekst(c[5]), slut && fraTil(v, foer, slut, slutFoer)].filter(Boolean).join(" · "))}</small></span><span class="by">${esc(c[2] || "")}</span><span class="sb"><span class="s" style="width:${Math.max(2, 100 * v / max)}%"></span></span><span class="v">${esc(maalTekst(valg.m, v))}</span></li>`; }).join("")
-      : tomVej(valg.m === "mp" ? plusTom(l) : `Ingen virksomheder ${iOmr(valg.o)} opfylder kravene${valg.b === "alle" ? "" : ` i branchen "${b}"`}.`);
+      : tomVej(valg.m === "mp" ? plusTom(l) : valg.m === "fem" ? femTom(l) : `Ingen virksomheder ${iOmr(valg.o)} opfylder kravene${valg.b === "alle" ? "" : ` i branchen "${b}"`}.`);
     await kort;
     const r = (await hentTop("alle")).raketter || [];
     $("raketter").hidden = !r.length;
@@ -2165,7 +2166,10 @@ async function visTop(){
 }
 const proevIgen = `<li class="tomvej">Der er en fejl i forbindelsen. Det betyder ikke, at der er nul resultater.<div class="knapper"><button class="ghost" type="button" data-igen>Prøv igen</button></div></li>`;
 const aarTekst = x => x.endsWith("-12-31") ? x.slice(0, 4) : "År slut " + dato(x);
-const fraTil = (v, foer, slut, slutFoer) => slutFoer ? `${aarTekst(slutFoer)}: ${kr(foer)} · ${aarTekst(slut)}: ${kr(foer + v)}` : `Fra ${kr(foer)} til ${kr(foer + v)}, år slut ${dato(slut)}`;
+const fraTil = (v, foer, slut, slutFoer) => valg.m === "fem" ? `Dårligste år: ${kr(foer)} · Nyeste år slut ${dato(slut)}` : fraKort(v, foer, slut, slutFoer);
+const fraKort = (v, foer, slut, slutFoer) => slutFoer ? `${aarTekst(slutFoer)}: ${kr(foer)} · ${aarTekst(slut)}: ${kr(foer + v)}` : `Fra ${kr(foer)} til ${kr(foer + v)}, år slut ${dato(slut)}`;
+const femTekst = l => l?.af ? `${fmt(l.n)} af ${fmt(l.af)} selskab${l.af === 1 ? "" : "er"} har haft overskud fem år i træk. Størst samlet overskud står først.` : "";
+const femTom = l => l?.af ? `Ingen af de ${fmt(l.af)} selskaber, vi kan følge i fem år, har haft overskud alle årene.` : valg.b === "banker" ? "Banker er ikke med på denne liste." : `Vi har ingen selskaber ${iOmr(valg.o)} med fem regnskabsår, der kan sammenlignes.`;
 const plusTekst = l => l?.af ? `${fmt(l.n)} af ${fmt(l.af)} selskab${l.af === 1 ? "" : "er"} vendte underskud til overskud.` : "";
 const plusTom = l => l?.af ? `Ingen af de ${fmt(l.af)} selskaber, vi kan sammenligne, gik fra underskud til overskud.` : valg.b === "banker" ? "Banker er ikke med i denne sammenligning." : `Vi har ingen selskaber ${iOmr(valg.o)} med to regnskabsår, der kan sammenlignes.`;
 // Når valget ikke giver noget: hvorfor, og hvordan man kommer videre
@@ -2182,7 +2186,7 @@ async function visIndsigt(m, x){   // de tre største på et mål. Hele listen e
   const l = d.o[valg.o]?.[m];
   $(x + "Intro").textContent = m === "mp" ? (l?.af ? plusTekst(l) + " Årets resultat efter skat i de to seneste regnskabsår." : "")
     : l ? `${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"} med ansatte ${iSted(valg.o)} har et bedre resultat end året før. Nyeste regnskab mod året før.` : "";
-  F.innerHTML = l?.n ? l.t.slice(0, 3).map(([i, v, foer, slut, slutFoer], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span><a href="#${c[0]}">${esc(c[1])}</a><small>${esc([fraTil(v, foer, slut, slutFoer), c[3] && "Reklamebeskyttet", c[4] && "Hele koncernen", c[5] && "Omregnet fra " + valTekst(c[5])].filter(Boolean).join(" · "))}</small></span><span class="v">${esc(maalTekst(m, v))}</span></li>`; }).join("")
+  F.innerHTML = l?.n ? l.t.slice(0, 3).map(([i, v, foer, slut, slutFoer], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span><a href="#${c[0]}">${esc(c[1])}</a><small>${esc([fraKort(v, foer, slut, slutFoer), c[3] && "Reklamebeskyttet", c[4] && "Hele koncernen", c[5] && "Omregnet fra " + valTekst(c[5])].filter(Boolean).join(" · "))}</small></span><span class="v">${esc(maalTekst(m, v))}</span></li>`; }).join("")
     : tomVej(m === "mp" ? plusTom(l) : "Ingen virksomheder med to resultater at sammenligne, hvor det nyeste er bedst.");
   $(x + "Alle").hidden = !(l?.n > 3); if (l) indsigtL[m] = l.t.map(x => d.s[x[0]][0]);
 }
@@ -2223,14 +2227,14 @@ $("oBladr").onclick = e => { const v = kortVenstre()[e.target.dataset?.n]; if (v
 $("oKort").addEventListener("scroll", visKortNr, {passive:true}); visKortNr();
 const SAMMENLIGN = "selskabets to seneste regnskabsår er på cirka 12 måneder og følger lige efter hinanden. Begge resultater står i det nyeste regnskab og er opgjort efter skat. Holdingselskaber, banker, forsikring og koncernregnskaber er ikke med. Det er selskaber, hvor et tal mangler eller ser forkert ud, heller ikke";
 $("pHvem").textContent = "Vi tæller et selskab med, når det har mindst 1 ansat, og når " + SAMMENLIGN + ".";
-const HVEM = {mp:"et underskud året før og et overskud nu. Præcis nul tæller ikke som nogen af delene", fk:"et bedre resultat end året før. Begge år må godt være et underskud. Er overskuddet over 50 gange så stort som før, tæller det som en fejl", res:"overskud i det nyeste regnskab", ek:"en egenkapital over 0", vr:"mindst 250.000 kr. i overskud året før, og et større overskud nu. Er det over 50 gange så stort, tæller det som en fejl", sol:"mindst 3 ansatte og værdier for mindst 5 mio. kr."};
+const HVEM = {mp:"et underskud året før og et overskud nu. Præcis nul tæller ikke som nogen af delene", fem:"overskud i alle fem seneste regnskabsår. Beløbet på listen er de fem års resultater lagt sammen", fk:"et bedre resultat end året før. Begge år må godt være et underskud. Er overskuddet over 50 gange så stort som før, tæller det som en fejl", res:"overskud i det nyeste regnskab", ek:"en egenkapital over 0", vr:"mindst 250.000 kr. i overskud året før, og et større overskud nu. Er det over 50 gange så stort, tæller det som en fejl", sol:"mindst 3 ansatte og værdier for mindst 5 mio. kr."};
 function visHvem(){   // de samme regler, som toplisterne bliver lavet efter
   const b = valg.b, bank = b === "banker";
   $("hvemTekst").innerHTML = `<p class="note">For at komme på denne liste skal en virksomhed have:</p><ul class="note">${[
     valg.o === "dk" ? "adresse i Danmark" : `adresse ${iSted(valg.o)}, som den står i CVR`,
     b === "alle" ? "en anden branche end bank, finans, forsikring, holding og ejendomme. Hovedkontoret for enkelte store koncerner er med" : `branchen "${$("tBranche").selectedOptions[0].text}" som sin hovedbranche i CVR`,
     bank ? "mindst 1 ansat, eller være en af de banker, vi selv har læst" : "mindst 1 ansat",
-    "et regnskab, der slutter inden for de sidste 2 år, og som vi har læst", HVEM[valg.m], ...(valg.m === "mp" ? ["to regnskabsår, der kan sammenlignes: " + SAMMENLIGN] : [])].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    "et regnskab, der slutter inden for de sidste 2 år, og som vi har læst", HVEM[valg.m], ...(valg.m === "mp" ? ["to regnskabsår, der kan sammenlignes: " + SAMMENLIGN] : valg.m === "fem" ? ["fem regnskabsår på cirka 12 måneder, som følger lige efter hinanden. Holdingselskaber, forsikring og koncernregnskaber er ikke med, og det er regnskaber i fremmed valuta heller ikke"] : [])].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     <p class="note">En koncern står kun én gang på listen. Holdingselskaber og personligt ejede virksomheder er ikke med. Det er heller ikke regnskaber, hvor tallene ser forkerte ud.</p>`;
   $("soegOmr").textContent = valg.o === "dk" ? "Søg i alle selskaber i Danmark" : `Søg i alle selskaber ${iOmr(valg.o)}`;
 }
