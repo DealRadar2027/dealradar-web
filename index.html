@@ -93,6 +93,8 @@ main.wrap{padding-block:16px 40px}
 .lign li:first-child{border-top:0}
 #ejere h4{margin:14px 0 2px;font-size:.85rem;color:var(--muted)}
 #ejere h4:first-child{margin-top:0}
+.personer{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 16px;margin:0 0 18px}.personer summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--blaatekst);cursor:pointer}
+.personer .gs{padding:4px 0 12px}.personer h4{margin:16px 0 0;font-size:16px;overflow-wrap:anywhere}.personer ul{margin:0;padding:0 0 6px;list-style:none;border-bottom:1px solid var(--line)}.personer li{padding:6px 0;overflow-wrap:anywhere}.personer small{display:block;color:var(--muted);font-size:14px}
 #ejere .lign>li{flex-wrap:wrap}.person{min-height:32px;padding:0;border:0;border-radius:4px;background:none;color:var(--blaatekst);font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #ejere .andre{flex:0 0 100%;background:var(--felt);border-radius:10px;padding:10px 14px;margin:6px 0;font-weight:400}.andre p{margin:0 0 6px}.andre ul{margin:0;padding:0;list-style:none}
 .andre li{display:block;border:0;padding:8px 0;overflow-wrap:anywhere}.andre small{display:block;color:var(--muted);font-size:14px}
@@ -282,7 +284,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 <main class="wrap" id="forside" hidden>
   <div class="dinboks"><h2>Hvilket nummer er din virksomhed?</h2>
     <p>Se, hvor den ligger i din kommune, og del det med andre.</p>
-    <form class="find" id="find"><input id="findq" type="search" aria-label="Navn eller CVR" placeholder="Skriv navn eller CVR"><button class="btn" type="submit">Søg</button></form></div>
+    <form class="find" id="find"><input id="findq" type="search" aria-label="Navn, CVR eller person" placeholder="Firma, CVR eller person"><button class="btn" type="submit">Søg</button></form></div>
   <h2>Hvem er størst i dit område?</h2>
   <p class="intro">Vælg din branche og dit område. Så ser du top 10, og du kan folde ud til top 100.</p>
   <div class="valg">
@@ -412,6 +414,10 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 <main class="wrap" id="firma" hidden></main>
 
 <main class="wrap" id="oversigt">
+  <details class="personer" id="personer"><summary>Søg på en person</summary>
+    <form class="gs" id="pForm"><input id="pNavn" type="search" maxlength="80" required aria-label="Personens navn" placeholder="Fornavn og efternavn" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Søg</button></form>
+    <div id="pSvar" role="status"></div>
+  </details>
   <div id="fejl"></div>
   <p class="krav" id="krav"></p>
   <div id="gemsoeg" hidden>
@@ -843,6 +849,27 @@ async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
       + '<p class="note">Kun ejere med mindst 5 % er registreret. Hentet fra CVR lige nu.' + (/data-p=/.test(dele) ? " Tryk på et navn for at se personens andre selskaber." : "") + ' <a href="persondata.html">Sådan behandler vi persondata</a></p>';
   }catch{ if (her()) E.innerHTML = top + '<p class="note">Kunne ikke hentes fra CVR lige nu. Prøv igen om lidt.</p>'; }
 }
+
+// Personsøgning. Slår op i CVR lige nu. Navne bliver ikke gemt og kommer ikke i adressen på siden
+let pNr = 0;
+async function soegPerson(){
+  const q = $("pNavn").value.trim(), S = $("pSvar"), nr = ++pNr; if (!q) return;
+  if (q.split(/\s+/).filter(x => /\p{L}/u.test(x)).length < 2){ S.innerHTML = '<p class="note">Skriv både fornavn og efternavn.</p>'; return; }
+  S.innerHTML = '<p class="note">Søger i CVR…</p>';
+  let t;
+  try{
+    const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({navn:q}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
+    if (s.status === 429) throw new Error("Du har søgt mange gange. Vent et minut, og prøv igen.");
+    if (!s.ok) throw new Error("CVR svarer ikke lige nu. Prøv igen om lidt.");
+    const d = await s.json();
+    t = d.personer.map(p => `<h4>${esc(p.navn)}</h4><ul>${p.selskaber.map(a => `<li><a href="#${esc(a.cvr)}">${esc(a.navn)}</a><small>${esc(a.roller.join(" · "))}</small></li>`).join("")}${p.antal > p.selskaber.length ? `<li><small>og ${fmt(p.antal - p.selskaber.length)} mere</small></li>` : ""}</ul>`).join("")
+      || '<p>Vi fandt ingen med det navn, som har en rolle i et aktivt selskab. Tjek stavningen, eller prøv uden mellemnavn.</p>';
+    if (d.flere) t += '<p class="note">Der er flere med det navn. Skriv også mellemnavnet.</p>';
+    if (d.personer.length > 1) t += '<p class="note">Flere kan hedde det samme. Tjek selskabet, før du går ud fra, at det er den rigtige.</p>';
+  }catch(e){ t = `<p class="note">${esc(e.name === "Error" ? e.message : "CVR svarer ikke lige nu. Prøv igen om lidt.")}</p>`; }
+  if (nr === pNr) S.innerHTML = t;
+}
+$("pForm").addEventListener("submit", e => { e.preventDefault(); $("pNavn").blur(); soegPerson(); });
 
 // En persons roller her og i andre aktive selskaber. Hentes fra CVR, når man trykker på navnet, og bliver ikke gemt
 $("firma").addEventListener("click", async e => {
@@ -1296,16 +1323,17 @@ function forslagTil(input){
   for (const [k, v] of Object.entries({role:"combobox", "aria-autocomplete":"list", "aria-expanded":"false", "aria-controls":ul.id, autocomplete:"off", autocapitalize:"off", spellcheck:"false"})) input.setAttribute(k, v);
   let l = [], valgt = -1, ur, stop;
   const luk = () => { clearTimeout(ur); stop?.abort(); ul.hidden = true; valgt = -1; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
-  const aabn = r => { luk(); input.blur(); location.hash = "#" + r.cvr; };
+  const aabn = r => { luk(); input.blur(); if (r.person){ $("personer").open = true; $("pNavn").value = r.person; listeTop = 0; if (location.hash !== "#soeg") location.hash = "#soeg"; $("personer").scrollIntoView({block:"center"}); return soegPerson(); } location.hash = "#" + r.cvr; };
   const marker = n => {
     valgt = n; const li = [...ul.querySelectorAll("[role=option]")];
     li.forEach((x, i) => x.setAttribute("aria-selected", i === n));
     if (li[n]){ input.setAttribute("aria-activedescendant", li[n].id); li[n].scrollIntoView({block:"nearest"}); } else input.removeAttribute("aria-activedescendant");
   };
   const vis = x => {
-    l = x; if (!l.length || document.activeElement !== input) return luk();
+    const q = input.value.trim(); l = /^[^\d]*\p{L}{2,}[^\d]*\s+[^\d]*\p{L}{2,}[^\d]*$/u.test(q) && !/(^|\s)(a\/s|aps|i\/s|p\/s|k\/s)$/i.test(q) ? [...x, {person:q}] : x;
+    if (!l.length || document.activeElement !== input) return luk();
     ul.innerHTML = (l[0].gaet ? '<li class="mente" role="presentation">Mente du en af de her?</li>' : "") + l.map((r, i) =>
-      `<li role="option" id="${ul.id}${i}" data-i="${i}" aria-selected="false">${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`).join("");
+      `<li role="option" id="${ul.id}${i}" data-i="${i}" aria-selected="false">${r.person ? `Søg efter personen “${esc(r.person)}”</li>` : `${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`}`).join("");
     ul.hidden = false; valgt = -1; input.setAttribute("aria-expanded", "true"); input.removeAttribute("aria-activedescendant");
   };
   const hent = async () => {
