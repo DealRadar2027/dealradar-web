@@ -67,6 +67,11 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .presets button{min-height:40px;font-size:14px;font-weight:600;padding:0 14px;border-radius:99px;border-color:transparent;background:var(--champlys);color:var(--bronze)}
 main.wrap{padding-block:16px 40px}
+#forside,#firma,#mod,#raadgiver,#menu{min-height:100svh}
+.skitse{display:grid;gap:16px;margin-top:20px}.skitse div{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}.skitse i{display:block;border-radius:var(--r);background:var(--line);opacity:.45;animation:puls 1.4s ease-in-out infinite alternate}@keyframes puls{to{opacity:.2}}
+@media(min-width:1000px){.skitse div{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}}@media(prefers-reduced-motion:reduce){.skitse i{animation:none}}
+#fsk{display:none}#forside.venter #fsk{display:grid}#forside.venter #fsk~*{display:none!important}
+#oversigt.venter .scroll{min-height:110svh;background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 76px)}#oversigt.venter details,#oversigt.venter .more{visibility:hidden}
 .status{align-items:center;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 12px;color:var(--muted);font-size:14px}
 [hidden]{display:none!important}
 .tilbage,.lign a{color:var(--bronze)}
@@ -379,7 +384,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   </div></nav>
 </header>
 
-<main class="wrap" id="forside" hidden>
+<main class="wrap venter" id="forside" hidden>
   <div class="fhoved"><h2>Find en virksomhed og se regnskabet</h2><span class="hvernat">Opdateret hver nat</span></div>
   <div class="fsoeg"><form class="find" id="find"><input id="findq" type="search" aria-label="Navn, CVR eller person" placeholder="Firma, CVR eller person"><button class="btn" type="submit">Søg</button></form>
     <a href="#soeg">Avanceret søgning</a><a href="#mod">Sammenlign to virksomheder</a></div>
@@ -396,6 +401,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
       <svg id="kort" viewBox="0 0 336 386" role="img" aria-label="Kort over Danmark. Tryk på en kommune, eller brug listen Område."></svg>
       <p class="note" style="margin:8px 0 0">Tryk på din kommune på kortet.</p>
   </div>
+  <div class="skitse" id="fsk" aria-hidden="true"><i style="width:min(70%,340px);height:28px"></i><div><i style="height:430px"></i><i style="height:430px"></i></div><i style="height:420px"></i></div>
   <div class="ohoved"><h2 id="oTitel"></h2></div>
   <div class="dagens">
   <section class="historie" id="plus" aria-labelledby="pTitel">
@@ -469,9 +475,9 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 </main>
 
 <main class="wrap" id="raadgiver" hidden>
-  <div class="dr"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24 24 5A19 19 0 0 1 43 24Z" fill="#EAC887" fill-opacity=".28"/><g fill="none" stroke="#EAC887" stroke-width="3" stroke-linecap="round"><path d="M31.3 6.5A19 19 0 1 0 41.5 16.7"/><path d="M24 14.5A9.5 9.5 0 1 0 33.5 24" stroke-opacity=".6"/><path d="M24 24 35 13"/></g><circle cx="24" cy="24" r="3" fill="#EAC887"/><circle cx="37" cy="11" r="4.5" fill="#fff"/></svg><div><b>Deal<i>Radar</i></b><span>En del af Regnskabskompasset</span></div></div>
+  <div class="dr"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24 24 5A19 19 0 0 1 43 24Z" fill="#EAC887" fill-opacity=".28"/><g fill="none" stroke="#EAC887" stroke-width="3" stroke-linecap="round"><path d="M31.3 6.5A19 19 0 1 0 41.5 16.7"/><path d="M24 14.5A9.5 9.5 0 1 0 33.5 24" stroke-opacity=".6"/><path d="M24 24 35 13"/></g><circle cx="24" cy="24" r="3" fill="#EAC887"/><circle cx="37" cy="11" r="4.5" fill="#fff"/></svg><div><b>Watch<i>list</i></b><span>En del af Regnskabskompasset</span></div></div>
   <section id="mine" hidden>
-    <h2 style="font-size:clamp(28px,5vw,44px)">Mine virksomheder</h2>
+    <h2 style="font-size:clamp(28px,5vw,44px)">Min watchlist</h2>
     <p class="intro" id="mineInfo"></p>
     <div id="opgaver" hidden></div>
     <div id="nyt" hidden></div>
@@ -481,13 +487,13 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
     <ul class="minliste" id="mineListe"></ul>
     <p><a class="btn" id="findflere" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:10px;text-decoration:none">Find virksomheder</a></p>
     <details class="konto" id="konto" hidden><summary>Min konto</summary>
-      <p class="note">Alt her er frivilligt. Kun du og DealRadar kan se det. Vi bruger det til at gøre DealRadar bedre.</p>
+      <p class="note">Alt her er frivilligt. Kun du og vi kan se det. Vi bruger det til at gøre siden bedre.</p>
       <form id="kForm">
         <label>Navn<input id="kNavn" maxlength="80" autocomplete="name"></label>
         <label>Arbejdsgiver eller firma<input id="kFirma" maxlength="80" autocomplete="organization"></label>
         <label>Jeg er<select id="kRolle"><option value="">Vælg</option><option value="raadgiver">Rådgiver</option><option value="revisor">Revisor eller bogholder</option><option value="ejer">Ejer af en virksomhed</option><option value="ansat">Ansat i en virksomhed</option><option value="andet">Andet</option></select></label>
         <label class="ja" id="kUgeLinje" hidden><input id="kUge" type="checkbox"> <span><b>Ja tak, send mig én mail om ugen, når der er nyt om mine virksomheder.</b> Dine noter kommer aldrig med i mailen.</span></label>
-        <label class="ja"><input id="kNyt" type="checkbox"> <span><b>Ja tak, send mig en mail, når der kommer nye funktioner i DealRadar og Regnskabskompasset.</b> Du kan altid sige nej igen her under Min konto.</span></label>
+        <label class="ja"><input id="kNyt" type="checkbox"> <span><b>Ja tak, send mig en mail, når der kommer nye funktioner i Regnskabskompasset.</b> Du kan altid sige nej igen her under Min konto.</span></label>
         <button class="btn" type="submit">Gem</button>
         <p id="kSvar" role="status"></p>
       </form>
@@ -573,7 +579,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 
 <main class="wrap" id="mod" hidden></main>
 
-<main class="wrap" id="oversigt">
+<main class="wrap venter" id="oversigt">
   <details class="personer" id="personer" hidden><summary id="pOver">Personer</summary>
     <div id="pSvar" role="status"></div>
   </details>
@@ -612,7 +618,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 </main>
 <main class="wrap" id="menu" hidden>
   <h2>Menu</h2>
-  <div class="drkort"><b>DealRadar</b><p id="menuTekst"></p><a class="btn" id="menuLogin" href="#raadgiver"></a></div>
+  <div class="drkort"><b>Watchlist</b><p id="menuTekst"></p><a class="btn" id="menuLogin" href="#raadgiver"></a></div>
   <h3>Udforsk</h3>
   <ul class="menuliste">
     <li><a href="#"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.500V9.500"/></svg><span>Lokalt overblik</span></a></li>
@@ -846,7 +852,7 @@ async function load(reset){
     if (e.name === "AbortError") return;
     if (min !== ctrl) return;
     if (reset){ total = 0; sidste = true; render(); $("kMedian").textContent = ""; }
-    showErr(e.message === "OMR" ? "Vi kunne ikke finde det område, du havde valgt. Derfor viser vi ingen selskaber. Fjern området, eller vælg det igen på Overblik." : /timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : "Kunne ikke hente data: " + e.message);
+    $("oversigt").classList.remove("venter");     showErr(e.message === "OMR" ? "Vi kunne ikke finde det område, du havde valgt. Derfor viser vi ingen selskaber. Fjern området, eller vælg det igen på Overblik." : /timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : "Kunne ikke hente data: " + e.message);
     $("info").textContent = "";
   }
   try { localStorage.setItem("dealradar3", JSON.stringify({f:readForm(), sort})); } catch {}
@@ -907,6 +913,7 @@ const valMaerke = r => val(r) ? `<span class="rb ro" title="${omregnet(r) ? "Omr
 const resultatFoer = (r, g) => g.resultat_forrige == null || g.periode_slut !== r.periode_slut ? null : !val(r) ? g.resultat_forrige : g.resultat ? r.resultat * g.resultat_forrige / g.resultat : null;
 
 function render(){
+  $("oversigt").classList.remove("venter");
   head();
   $("info").textContent = rows.length ? `Viser ${fmt(rows.length)}` + (total === null ? "" : ` af ${fmt(total)}`) : "Ingen selskaber matcher filtrene.";
   const mq = rows.length ? "" : $("q").value.trim();
@@ -952,7 +959,7 @@ async function csv(){
     const txt = "\ufeff" + [cols.join(";"), ...all.map(r => cols.map(c => cell(r[c])).join(";"))].join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([txt], {type:"text/csv;charset=utf-8"}));
-    a.download = `dealradar-${new Date().toLocaleDateString("sv-SE")}.csv`;
+    a.download = `regnskabskompasset-${new Date().toLocaleDateString("sv-SE")}.csv`;
     document.body.append(a); a.click(); a.remove();
   }catch(e){ showErr("CSV fejlede: " + e.message); }
   b.disabled = false; b.textContent = "Hent CSV";
@@ -1025,15 +1032,16 @@ async function visFirma(cvr, skift = false){
   };
   visListe(bl, cvr);
   if (skift && $("bladr")){ F.setAttribute("aria-busy", "true"); bevarFokus(() => $("bladr").outerHTML = bladrHtml(bl, cvr, "Henter…")); }
-  else F.innerHTML = top + "<p>Henter…</p>";
-  let r, link, g = {}, likv;
+  else F.innerHTML = top + '<p class="kunlyd" role="status">Henter…</p><div class="skitse" aria-hidden="true"><i style="width:min(80%,380px);height:32px"></i><i style="width:60%;height:18px"></i><i style="height:320px"></i><i style="height:180px"></i></div>';
+  let r, link, g = {}, likv, hist;
   try{
-    const [a, b, l] = await Promise.all([
+    const [a, b, l, h5] = await Promise.all([
       hent({select:"*", cvr_nummer:"eq."+cvr}),
       hent({select:"*", cvr_nummer:"eq."+cvr}, "radar").catch(() => []),
-      hent({select:"*", cvr_nummer:"eq."+cvr}, "radar_likviditet").catch(() => [])
+      hent({select:"*", cvr_nummer:"eq."+cvr}, "radar_likviditet").catch(() => []),
+      hent({select:"valuta,aar", cvr:"eq."+cvr}, "regnskab_historik").catch(() => [])
     ]);
-    r = a[0]; g = b[0] || {}; link = g.link; likv = l.find(x => x.periode_slut === g.periode_slut)?.likviditetsgrad;
+    r = a[0]; hist = h5[0]; g = b[0] || {}; link = g.link; likv = l.find(x => x.periode_slut === g.periode_slut)?.likviditetsgrad;
     if (r && erBank(r) && r.balance != null && g.balance == null){ r.fraRapport = true; g = {periode_slut:r.periode_slut, resultat:r.resultat, egenkapital:r.egenkapital, balance:r.balance}; }
   }catch(e){
     if (!her()) return;
@@ -1069,7 +1077,7 @@ async function visFirma(cvr, skift = false){
     ${r.klasse === "IFRS" ? '<p><span class="rb ro">Hele koncernen</span> Tallene dækker virksomheden og alle dens datterselskaber.</p>' : ""}
     </div><div class="phand">
       <details class="del"><summary>Del</summary><div><button type="button" id="del">Del eller kopiér link</button><button type="button" id="delplads" hidden>Del placeringen</button><button type="button" id="hentmaerke" hidden>Hent mærke</button></div></details>
-      <button class="btn" type="button" id="gem" ${login() ? "disabled" : ""}>${login() ? "Gem i DealRadar" : gemTekst()}</button>
+      <button class="btn" type="button" id="gem" ${login() ? "disabled" : ""}>${login() ? "☆ Føj til watchlist" : gemTekst()}</button>
       ${login() ? "" : '<p class="note">Gemmes kun i denne browser.</p>'}
     </div></div>
     <div class="overblik"><section><h3>Årets resultat${aar ? ` · ${forskudt ? "regnskab til " + esc(dato(r.periode_slut)) : aar}` : ""}</h3>
@@ -1118,7 +1126,7 @@ async function visFirma(cvr, skift = false){
   mit(r, her);
   if (!r.periode_slut) visHvorfor(r, her);
   if (pl === "senere") pladsLoefte.then(x => { if (her()){ $("plads").innerHTML = pladsHtml(x); pladsDel(r, x); } }); else pladsDel(r, pl);
-  sammenlign(r, soli, her); femAar(r, g, her);
+  sammenlign(r, soli, her); femAar(r, g, hist, her);
   if (skift) await new Promise(j => setTimeout(j, 500));   // den, der bladrer hurtigt, slår ikke ejere op for hvert selskab
   if (!her()) return;
   ejere(r, her); arbejdssteder(r, her);
@@ -1164,9 +1172,9 @@ function visKurve(r, g, h){
   K.innerHTML = `<p class="note">Årets resultat i ${e.t}</p><svg viewBox="0 0 ${W} ${H + 66}" role="img" aria-label="${esc("Årets resultat: " + l.map(p => `${p.y} ${kr(p.v)}`).join(", "))}"><line class="nul" x1="6" x2="${W - 6}" y1="${y(0)}" y2="${y(0)}"/>
     <polyline points="${l.map((p, i) => `${x(i)},${y(p.v)}`).join(" ")}"/>${l.map((p, i) => { const under = i > 0 && i < n ? p.v < l[i - 1].v && p.v < l[i + 1].v : p.v < l[i ? n - 1 : 1].v && p.v < 0; const op = i > 0 && i < n && !under && l[i - 1].v < p.v && l[i + 1].v > p.v; return `<circle class="${i === n ? "n" : ""}" cx="${x(i)}" cy="${y(p.v)}" r="5"/><text class="${i === n ? "n" : ""}" x="${x(i) + (op ? 8 : 0)}" y="${y(p.v) + (under ? 20 : op ? 17 : -11)}" text-anchor="${op ? "start" : "middle"}">${e.f(p.v)}</text><text class="aar" x="${x(i)}" y="${H + 60}" text-anchor="middle">${p.y}</text>`; }).join("")}</svg>`;
 }
-async function femAar(r, g, her){
+function femAar(r, g, h, her){
   if (!r.periode_slut || r.tjek_tal || val(r)) return visKurve(r, g, null);
-  const h = (await hent({select:"valuta,aar", cvr:"eq." + r.cvr_nummer}, "regnskab_historik").catch(() => []))[0], A = $("femaar");
+  const A = $("femaar");
   if (her()) visKurve(r, g, h);
   if (!her() || !h || !A) return;
   if (h.valuta){ A.innerHTML = '<h3>Fem år</h3><p class="note">Et af de tidligere regnskaber er ikke i kroner. Derfor viser vi ikke udviklingen.</p>'; return; }
@@ -1339,7 +1347,7 @@ async function visMod(par){
   const soeg = (t, vaelg) => { const f = M.querySelector("#modq"); forslagTil(f, vaelg); };
   const felt = t => `<label class="modsoeg">${t}<input id="modq" type="search" placeholder="Firma eller CVR"></label>`;
   if (!par.length){ M.innerHTML = `${top}<p class="intro">Hvem har det største overskud, og hvem er mest solid?</p>${felt("Vælg den første virksomhed")}`; return soeg("", x => location.hash = "#mod/" + x.cvr); }
-  M.innerHTML = top + '<p role="status">Henter…</p>';
+  M.innerHTML = top + '<p class="kunlyd" role="status">Henter…</p><div class="skitse" aria-hidden="true"><i style="height:140px"></i><i style="height:360px"></i></div>';
   let d;
   try{
     const i = `in.(${par.join(",")})`, [a, b, c] = await Promise.all([hent({select:"*", cvr_nummer:i}), hent({select:"*", cvr_nummer:i}, "radar"), par.length > 1 ? hent({select:"cvr,valuta,aar", cvr:i}, "regnskab_historik").catch(() => []) : []]);
@@ -1738,7 +1746,7 @@ let nytAntal = 0;   // det røde tal på fanen
 function visLogin(){
   $("navK").innerHTML = login() ? (nytAntal ? `<span class="antal" aria-label="${nytAntal} nye">${nytAntal > 99 ? "99+" : nytAntal}</span>` : "") + "Min konto" : "Min konto";
   $("navM").innerHTML = login() ? $("navK").innerHTML : "Log ind";
-  $("menuTekst").textContent = login() ? "Se dine virksomheder, nyheder og datoer." : "Gem virksomheder, og få besked, når der er nyt."; $("menuLogin").textContent = login() ? "Åbn DealRadar" : "Log ind til DealRadar";
+  $("menuTekst").textContent = login() ? "Se dine virksomheder, nyheder og datoer." : "Gem virksomheder, og få besked, når der er nyt."; $("menuLogin").textContent = login() ? "Åbn din watchlist" : "Log ind";
   $("mine").hidden = !login(); $("salg").hidden = !!login();
 }
 function lukLogin(){   // private data må ikke blive stående på siden, når login er væk eller udløbet
@@ -2063,7 +2071,7 @@ async function mit(r, her){   // boksen med noter på selskabets side
   try { k = (await min(`kunder?select=id,aarsag,opfoelg,kunde_noter(id,type,tekst,oprettet)&cvr=eq.${cvr}&kunde_noter.order=oprettet.desc`))[0]; }
   catch { if (her()) M.innerHTML = top + "<p>Noterne kunne ikke hentes. Prøv igen om lidt.</p>"; return; }
   if (!her()) return;
-  const G = $("gem"); G.disabled = false; G.textContent = k ? "★ På din liste" : "Gem i DealRadar"; G.className = k ? "ghost" : "btn";
+  const G = $("gem"); G.disabled = false; G.textContent = k ? "★ På din watchlist" : "☆ Føj til watchlist"; G.className = k ? "ghost" : "btn";
   G.onclick = () => k ? M.scrollIntoView() : $("paa").click();
   if (!k){
     M.innerHTML = `${top}<div class="logind" style="margin-top:0">
@@ -2210,13 +2218,14 @@ const kicker = v => ({dk:"Danmarks", jylland:"Jyllands", fyn:"Fyns", sjaelland:"
   + " " + {res:"bedste bundlinje", ek:"største egenkapital", mp:"største skift fra minus til plus", fem:"sikre overskud, år efter år", fk:"største fremgang", vr:"vildeste vækst", sol:"mest solide"}[v.m];
 const iOmr = o => o.startsWith("k-") && / Kommune$/.test(omrNavn(o)) ? "i " + omrNavn(o) : iSted(o);
 const iSted = o => `i ${o === "dk" ? "hele Danmark" : OMR[o]}`.replace(/^i (Fyn|Sjælland|Bornholm|Læsø|Samsø|Fanø|Ærø|Morsø|Langeland|Lolland|Stevns)$/, "på $1");
-const hentTop = n => topFil[n] ??= fetch(TOP_URL + n + ".json").then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete topFil[n]; throw e; });
+const tidlig = u => { const p = window.FORUD?.[u]; if (p){ delete FORUD[u]; return p.catch(() => fetch(u)); } return fetch(u); };
+const hentTop = n => topFil[n] ??= tidlig(TOP_URL + n + ".json").then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete topFil[n]; throw e; });
 const maalTekst = (m, v) => m === "sol" ? v.toLocaleString("da-DK") + " %" : m === "vr" ? (v >= 1000 ? `${fmt(Math.round(v / 100 + 1))} gange så stort` : `+${fmt(v)} %`) : m === "fk" || m === "mp" ? "+" + kr(v) : m === "fem" ? "Mindst " + kr(v) : kr(v);
 let kunTop = false;   // #lister/... viser kun toplisten. #top/... viser hele overblikket
 const hashTil = (kun, v = valg) => v.b === "alle" && v.o === "dk" && v.m === "res" && v.n === 10 ? (kun ? "#lister" : "#") : `#${kun ? "lister" : "top"}/${v.b}/${v.o}/${v.m}${v.n === 100 ? "/100" : ""}`;
 const topHash = () => hashTil(kunTop);
 let kommuner = null;
-const topKlar = Promise.all([hentTop("brancher"), fetch("kort.json").then(r => r.json())]).then(([b, k]) => {
+const topKlar = Promise.all([hentTop("brancher"), tidlig("kort.json").then(r => r.json())]).then(([b, k]) => {
   kommuner = k; for (const x of k) OMR[x[0]] = x[1] + (/^(Nordfyns|Vesthimmerlands)$/.test(x[1]) ? " Kommune" : "");
   $("tBranche").innerHTML = b.map(x => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join("");
   const op = a => a.map(o => `<option value="${esc(o)}">${esc(OMR[o])}</option>`).join("");
@@ -2228,6 +2237,8 @@ function laesTop(h){
   const [, b, o, m, n] = h.split("/");
   Object.assign(valg, /^#(top|lister)\//.test(h) ? {b: b || "alle", o: o || "dk", m: MAAL[m] ? m : "res", n: n === "100" ? 100 : 10} : {b:"alle", o:"dk", m:"res", n:10});
 }
+const synlig = () => $("forside").classList.remove("venter");   // vis først indholdet, når det er der, så siden ikke hopper
+setTimeout(synlig, 9000);
 async function visTop(){
   try{
     await topKlar;
@@ -2260,6 +2271,7 @@ async function visTop(){
     $("oTitel").textContent ||= "Hvad sker der i Danmark?"; $("tListe").innerHTML = proevIgen;
     for (const x of ["nIntro", "pIntro", "fIntro"]) if ($(x).textContent === "Henter…") $(x).textContent = "Tallene kunne ikke hentes.";
   }
+  synlig();
 }
 const proevIgen = `<li class="tomvej">Der er en fejl i forbindelsen. Det betyder ikke, at der er nul resultater.<div class="knapper"><button class="ghost" type="button" data-igen>Prøv igen</button></div></li>`;
 const aarTekst = x => x.endsWith("-12-31") ? x.slice(0, 4) : "År slut " + dato(x);
