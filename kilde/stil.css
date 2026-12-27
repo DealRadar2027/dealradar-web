@@ -407,3 +407,4 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 @media(min-width:760px){.ohero{padding:44px}.bento{grid-template-columns:repeat(3,1fr)}.bento .stor{grid-row:span 2}.bento .bred{grid-column:auto}}@media(min-width:900px){.ohero{grid-template-columns:1.1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.dkort>div{transition:none}.dkort .paa rect{animation:none}}
 .dkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}.dkg div{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}.dkg b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.dkg span{color:var(--muted);font-size:14px}.dkt{max-width:760px}#daekning h2{font-size:clamp(26px,4vw,36px);margin-top:16px}
+@media(max-width:360px){.dtrin{grid-template-columns:1fr 1fr}.demo .dtop{flex-wrap:wrap}}
