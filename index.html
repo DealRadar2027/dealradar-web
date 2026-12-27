@@ -840,7 +840,7 @@ async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
     };
     const dele = GRUPPER.filter(([k]) => d[k]?.length).map(([k, t]) => `<h4>${t}</h4><ul class="lign">${d[k].map(linje).join("")}</ul>`).join("");
     E.innerHTML = top + (dele ? `<div class="boks">${dele}</div>` : "<p>CVR oplyser ingen ejere eller ledelse for selskabet.</p>")
-      + '<p class="note">Kun ejere med mindst 5 % er registreret. Hentet fra CVR lige nu.${/data-p=/.test(dele) ? " Tryk på et navn for at se personens andre selskaber." : ""} <a href="persondata.html">Sådan behandler vi persondata</a></p>';
+      + '<p class="note">Kun ejere med mindst 5 % er registreret. Hentet fra CVR lige nu.' + (/data-p=/.test(dele) ? " Tryk på et navn for at se personens andre selskaber." : "") + ' <a href="persondata.html">Sådan behandler vi persondata</a></p>';
   }catch{ if (her()) E.innerHTML = top + '<p class="note">Kunne ikke hentes fra CVR lige nu. Prøv igen om lidt.</p>'; }
 }
 
