@@ -151,7 +151,7 @@ async function visFirma(cvr, skift = false){
     <p class="note">${[r.form && "Selskabsform: " + esc(r.form), r.startdato && "Startet " + esc(dato(r.startdato))].filter(Boolean).join(" · ")}</p>
     ${r.periode_slut ? `<h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
-    <div id="femaar"></div><div id="helregn" data-cvr="${esc(r.cvr_nummer)}" data-slut="${esc(r.periode_slut || "")}"></div>
+    <div id="femaar"></div><div id="helregn" data-cvr="${esc(r.cvr_nummer)}" data-slut="${esc(r.periode_slut || "")}" data-navn="${esc(r.navn || "Ukendt")}" data-rb="${r.reklamebeskyttet === false ? "" : 1}"></div>
     ${r.fraRapport ? `<p class="note">Banker sender ofte deres regnskab som PDF. Derfor har vi læst tallene fra bankens egen rapport hos Erhvervsstyrelsen.</p>` : ""}
     <details><summary>Hvad betyder nøgletallene?</summary>
       <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle selskabets værdier. Den viser, hvor meget selskabet selv ejer, og hvor meget der er lånt.</p>

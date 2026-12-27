@@ -1193,7 +1193,7 @@ async function visFirma(cvr, skift = false){
     <p class="note">${[r.form && "Selskabsform: " + esc(r.form), r.startdato && "Startet " + esc(dato(r.startdato))].filter(Boolean).join(" · ")}</p>
     ${r.periode_slut ? `<h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
-    <div id="femaar"></div><div id="helregn" data-cvr="${esc(r.cvr_nummer)}" data-slut="${esc(r.periode_slut || "")}"></div>
+    <div id="femaar"></div><div id="helregn" data-cvr="${esc(r.cvr_nummer)}" data-slut="${esc(r.periode_slut || "")}" data-navn="${esc(r.navn || "Ukendt")}" data-rb="${r.reklamebeskyttet === false ? "" : 1}"></div>
     ${r.fraRapport ? `<p class="note">Banker sender ofte deres regnskab som PDF. Derfor har vi læst tallene fra bankens egen rapport hos Erhvervsstyrelsen.</p>` : ""}
     <details><summary>Hvad betyder nøgletallene?</summary>
       <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle selskabets værdier. Den viser, hvor meget selskabet selv ejer, og hvor meget der er lånt.</p>
@@ -1451,13 +1451,28 @@ const hrFind = (s, tags) => { const l = Object.values(s.afsnit).flat(); for (con
 const hrG = (s, tag, i) => hrFind(s, tag)?.celler[i]?.v;
 const HR_AFSKR = "DepreciationAmortisationExpenseAndImpairmentLossesOfPropertyPlantAndEquipmentAndIntangibleAssetsRecognisedInProfitOrLoss DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss DepreciationAndAmortisationExpense AdjustmentsForDepreciationAndAmortisationExpenseAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss AdjustmentsForDepreciationAndAmortisationExpense", HR_DRIFT = "ProfitLossFromOrdinaryOperatingActivities ProfitLossFromOperatingActivities", HR_KG = "ShorttermLiabilitiesOtherThanProvisions CurrentLiabilities";
 const hrDel = (a, b) => a == null || !(b > 0) ? null : a / b;
-// [navn, art, forklaring, tæller, nævner]. art: p = procent, x = gange, k = beløb
-const HR_NOEGLE = [["Soliditetsgrad", "p", "Egenkapital delt med aktiver i alt", "Equity", "Assets"], ["Likviditetsgrad", "p", "Omsætningsaktiver delt med kortfristet gæld", "CurrentAssets", HR_KG],
-  ["Overskudsgrad", "p", "Resultat af primær drift delt med nettoomsætning", HR_DRIFT, "Revenue RevenueFromContractsWithCustomers"], ["Afkastningsgrad", "p", "Resultat af primær drift delt med aktiver i alt ved årets slutning", HR_DRIFT, "Assets"],
-  ["Egenkapitalens forrentning", "p", "Årets resultat delt med egenkapital ved årets slutning", "ProfitLoss", "Equity"], ["Gæld i forhold til egenkapital", "x", "Gæld i alt delt med egenkapital", "LiabilitiesOtherThanProvisions Liabilities", "Equity"],
-  ["EBITDA", "k", "Resultat af primær drift plus af- og nedskrivninger. Vi har selv regnet det ud", HR_DRIFT, HR_AFSKR]];
-const hrN = (s, n, i) => { const a = hrG(s, n[3], i), b = hrG(s, n[4], i); return n[1] === "k" ? a == null || b == null ? null : /^Adjust/.test(hrFind(s, n[4]).celler[i].tag) ? a + b : a - b : hrDel(a, b); };
-const hrNt = (n, v) => v == null ? "–" : n[1] === "p" ? (v * 100).toLocaleString("da-DK", {minimumFractionDigits:1, maximumFractionDigits:1}).replace(/^-0,0$/, "0,0").replace("-", "−") + " %" : n[1] === "x" ? v.toLocaleString("da-DK", {minimumFractionDigits:1, maximumFractionDigits:1}).replace(/^-0,0$/, "0,0").replace("-", "−") : hrTal(v);
+const HR_OMS = "Revenue RevenueFromContractsWithCustomers", HR_BRUTTO = "GrossProfitLoss GrossResult GrossProfit";
+// [navn, art, forklaring, A, B, regnestykke, gruppe]. art: p = procent, x = gange, k = beløb, h = hele beløb, d = dage. B = "foer" er samme post året før.
+// Regnestykket bliver både brugt her på siden og som formel i Excel-filen
+const HR_NOEGLE = [["Soliditetsgrad", "p", "Egenkapital delt med aktiver i alt", "Equity", "Assets", "A/B", "Styrke"], ["Likviditetsgrad", "p", "Omsætningsaktiver delt med kortfristet gæld", "CurrentAssets", HR_KG, "A/B", "Styrke"],
+  ["Arbejdskapital", "k", "Omsætningsaktiver minus kortfristet gæld", "CurrentAssets", HR_KG, "A-B", "Styrke"], ["Gæld i forhold til egenkapital", "x", "Gæld i alt delt med egenkapital", "LiabilitiesOtherThanProvisions Liabilities", "Equity", "A/B", "Styrke"],
+  ["Rentedækning", "x", "Resultat af primær drift delt med finansielle omkostninger. Renter til tilknyttede virksomheder er ikke med, når de står for sig selv", HR_DRIFT, "OtherFinanceExpenses FinanceCosts", "-A/B", "Styrke"],
+  ["Bruttomargin", "p", "Bruttofortjeneste delt med nettoomsætning", HR_BRUTTO, HR_OMS, "A/B", "Indtjening"], ["Overskudsgrad", "p", "Resultat af primær drift delt med nettoomsætning", HR_DRIFT, HR_OMS, "A/B", "Indtjening"],
+  ["Resultatgrad", "p", "Årets resultat delt med nettoomsætning", "ProfitLoss", HR_OMS, "A/B", "Indtjening"],
+  ["Afkastningsgrad", "p", "Resultat af primær drift delt med aktiver i alt ved årets slutning", HR_DRIFT, "Assets", "A/B", "Indtjening"], ["Egenkapitalens forrentning", "p", "Årets resultat delt med egenkapital ved årets slutning", "ProfitLoss", "Equity", "A/B", "Indtjening"],
+  ["EBITDA", "k", "Resultat af primær drift plus af- og nedskrivninger. Vi har selv regnet det ud", HR_DRIFT, HR_AFSKR, "A-B", "Indtjening"],
+  ["Personaleomkostninger af bruttofortjenesten", "p", "Personaleomkostninger delt med bruttofortjeneste", "EmployeeBenefitsExpense", HR_BRUTTO, "-A/B", "Drift"],
+  ["Omsætning pr. ansat, hele beløb", "h", "Nettoomsætning delt med det gennemsnitlige antal ansatte", HR_OMS, "AverageNumberOfEmployees", "A/B", "Drift"], ["Resultat pr. ansat, hele beløb", "h", "Årets resultat delt med det gennemsnitlige antal ansatte", "ProfitLoss", "AverageNumberOfEmployees", "A/B", "Drift"],
+  ["Tid før kunderne betaler", "d", "Tilgodehavender fra salg ved årets slutning delt med nettoomsætning, gange årets dage. Moms i tilgodehavender er ikke trukket fra", "ShorttermTradeReceivables CurrentTradeReceivables", HR_OMS, "A/B*D", "Drift"],
+  ["Vækst i omsætning", "p", "Nettoomsætning i år delt med året før, minus 1", HR_OMS, "foer", "A/B-1", "Vækst"], ["Vækst i bruttofortjeneste", "p", "Bruttofortjeneste i år delt med året før, minus 1", HR_BRUTTO, "foer", "A/B-1", "Vækst"],
+  ["Vækst i aktiver", "p", "Aktiver i alt i år delt med året før, minus 1", "Assets", "foer", "A/B-1", "Vækst"], ["Vækst i egenkapital", "p", "Egenkapital i år delt med året før, minus 1", "Equity", "foer", "A/B-1", "Vækst"]];
+const HR_BEREGN = {"A/B":(a, b) => b > 0 ? a / b : null, "-A/B":(a, b, d, n) => (n[4].startsWith("Other") ? b < 0 : b > 0) ? n[4].startsWith("Other") ? a / -b : -a / b : null, "A-B":(a, b) => a - b, "A/B*D":(a, b, d) => b > 0 ? a / b * d : null, "A/B-1":(a, b) => b > 0 ? a / b - 1 : null};
+// Vækst kræver to hele år i samme valuta. Ellers er sammenligningen skæv
+const hrLige = (s, i) => s.aar[i + 1]?.valuta === s.aar[i].valuta && [i, i + 1].every(j => !s.aar[j].dage || Math.abs(s.aar[j].dage - 365) <= 20);
+const hrN = (s, n, i) => { const foer = n[4] === "foer", a = hrG(s, n[3], i), b = foer ? hrLige(s, i) ? hrG(s, n[3], i + 1) : null : hrG(s, n[4], i); if (a == null || b == null) return null;
+  return n[0] === "EBITDA" && /^Adjust/.test(hrFind(s, n[4]).celler[i].tag) ? a + b : HR_BEREGN[n[5]](a, b, s.aar[i].dage || 365, n); };
+const hrP1 = v => v.toLocaleString("da-DK", {minimumFractionDigits:1, maximumFractionDigits:1}).replace(/^-0,0$/, "0,0").replace("-", "−");
+const hrNt = (n, v) => v == null ? "–" : n[1] === "p" ? hrP1(v * 100) + " %" : n[1] === "x" ? hrP1(v) : n[1] === "d" ? hrTal(v, 1) + (Math.abs(Math.round(v)) === 1 ? " dag" : " dage") : hrTal(v, n[1] === "h" ? 1 : hrEnh);
 const hrDok = u => `${HR_URL}?dok=${encodeURIComponent(u)}`;
 
 function hrSoejler(v, W, H, tekst, aar){
@@ -1492,8 +1507,9 @@ const hrHoved = s => { const n = hrAar || s.aar.length, md = a => Math.round((a.
 const hrSpark = (v, s) => { const j = s ? s.aar.findIndex(a => a.valuta !== s.aar[0].valuta) : -1; if (j > 0) v = v.slice(0, j); return `<td class="sp"><svg viewBox="0 0 80 26" width="80" height="26" aria-hidden="true">${hrSoejler(v.slice(0, 5), 80, 24)}</svg></td>`; };
 function hrTabel(){
   const s = hr.d.saet[hr.art], n = hrAar || s.aar.length;
-  if (hr.del === "noegle") return `<div class="hrt" tabindex="0" role="region" aria-label="Nøgletal"><table>${hrHoved(s)}<tbody>${HR_NOEGLE.map((x, i) => { const v = s.aar.map((_, j) => hrN(s, x, j)), d = v[0] == null || v[1] == null || x[1] === "k" && !hrEens(s) ? null : v[0] - v[1];
-    return `<tr><th scope="row"><button type="button" data-n="${i}">${x[0]}</button></th>${v.slice(0, n).map(y => `<td class="${y < 0 ? "neg" : ""}">${hrNt(x, y)}</td>`).join("")}<td>${d == null ? "–" : (d > 0 ? "+" : "") + (x[1] === "p" ? hrNt(x, d).replace(" %", " point") : hrNt(x, d))}</td>${hrSpark(v, x[1] === "k" ? s : null)}</tr>`; }).join("")}</tbody></table></div>`;
+  if (hr.del === "noegle") return `<div class="hrt" tabindex="0" role="region" aria-label="Nøgletal"><table>${hrHoved(s)}<tbody>${HR_NOEGLE.map((x, i) => { const v = s.aar.map((_, j) => hrN(s, x, j)), bel = x[1] === "k" || x[1] === "h", d = v[0] == null || v[1] == null || bel && !hrEens(s) ? null : v[0] - v[1];
+    if (v.slice(0, n).every(y => y == null)) return "";
+    return `<tr><th scope="row"><button type="button" data-n="${i}">${x[0]}</button></th>${v.slice(0, n).map(y => `<td class="${y < 0 ? "neg" : ""}">${hrNt(x, y)}</td>`).join("")}<td>${d == null ? "–" : (d > 0 ? "+" : "") + (x[1] === "p" ? hrNt(x, d).replace(" %", " point") : hrNt(x, d))}</td>${hrSpark(v, bel ? s : null)}</tr>`; }).join("")}</tbody></table></div>`;
   const q = hr.q.trim().toLowerCase(), l = s.afsnit[hr.del].map((x, i) => [x, i]).filter(([x]) => x.navn.toLowerCase().includes(q) && x.celler.slice(0, n).some(Boolean) && !(hr.nul && x.celler.every(c => !c?.v)));
   if (!l.length) return "<p>Ingen poster passer.</p>";
   return `<div class="hrt" tabindex="0" role="region" aria-label="${esc(HR_DEL.find(x => x[0] === hr.del)[1])}"><table>${hrHoved(s)}<tbody>${l.map(([x, i]) => { const e = hrAnt(x) ? 1 : hrEnh, a = x.celler[0], b = x.celler[1], d = a && b && (hrEens(s) || hrAnt(x)) ? a.v - b.v : null;
@@ -1514,7 +1530,7 @@ function hrNoter(){
   if (vist) u.push('Tal med * er ændret i regnskabet året efter. Tryk på posten for at se det nye tal.');
   if (hr.del === "noter" && s.afsnit.noter.some(hrAnt)) u.push('Antal ansatte er her gennemsnittet fra regnskabet. Øverst på siden står det nyeste tal fra CVR, og det kan være et andet.');
   if (hr.del === "andre") u.push(`Poster, vi ikke har et dansk navn til. De står med navnet og fortegnet fra datafilen.`);
-  if (hr.del === "noegle") u.push("Tryk på et nøgletal for at se regnestykket. Tallene er ikke en kreditvurdering.");
+  if (hr.del === "noegle") { u.push("Tryk på et nøgletal for at se regnestykket. Tallene er ikke en kreditvurdering."); const mgl = HR_NOEGLE.filter(x => s.aar.slice(0, hrAar || s.aar.length).every((_, j) => hrN(s, x, j) == null)).map(x => x[0]); if (mgl.length) u.push("Kan ikke regnes ud, fordi tal mangler: " + mgl.join(", ") + "."); }
   u.push('– betyder "Ikke oplyst". 0 betyder, at selskabet har oplyst nul. Tal fra Erhvervsstyrelsen.');
   return u.map(x => `<p class="note">${x}</p>`).join("");
 }
@@ -1534,7 +1550,7 @@ function tegnRegnskab(fokus){
     ${hr.del === "dok" ? hrRapporter() : `<div class="hrv">${hr.del === "noegle" ? "" : `<input type="search" id="hrQ" value="${esc(hr.q)}" placeholder="Find en post" aria-label="Find en post">`}
       <select id="hrA" aria-label="Antal år">${[[3, "3 år"], [5, "5 år"], [0, `Alle ${s.aar.length} år`]].filter(([n]) => n ? s.aar.length >= n || n === 3 : s.aar.length > 5).map(([n, t]) => `<option value="${n}" ${n === hrAar ? "selected" : ""}>${t}</option>`).join("")}</select>
       <select id="hrE" aria-label="Enhed">${[[1, hrValuta(s) === "kr." ? "Kroner" : hrValuta(s)], [1000, "1.000 " + hrValuta(s)], [1e6, "Mio. " + hrValuta(s)]].map(([n, t]) => `<option value="${n}" ${n === hrEnh ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
-      ${hr.del === "noegle" ? "" : `<label><input type="checkbox" id="hrN" ${hr.nul ? "checked" : ""}>Skjul nuller</label>`}</div><div id="hrT">${hrTabel()}</div>${hrNoter()}`}`;
+      ${hr.del === "noegle" ? "" : `<label><input type="checkbox" id="hrN" ${hr.nul ? "checked" : ""}>Skjul nuller</label>`}</div><div id="hrT">${hrTabel()}</div>${A.dataset.rb ? '<p class="note">Virksomheden er reklamebeskyttet. Derfor kan regnskabet ikke hentes som fil.</p>' : '<p><button type="button" class="ghost" id="hrX">Hent til Excel</button></p>'}${hrNoter()}`}`;
   if (fokus) A.querySelector(fokus)?.focus({preventScroll:true});
   const v = A.querySelector('.hrf [aria-pressed="true"]'); if (v){ const f = v.parentNode; if (f.scrollWidth > f.clientWidth) f.scrollLeft = v.offsetLeft - f.offsetLeft - 40; }
 }
@@ -1546,9 +1562,9 @@ function hrPost(x){
     ${x.beregnet ? "" : `<p class="note">Navn i datafilen: ${esc([...new Set(x.celler.map(c => c?.tag).filter(Boolean))].join(", "))}</p>`}`);
 }
 function hrRegnestykke(n){
-  const s = hr.d.saet[hr.art], v = s.aar.map((_, i) => hrN(s, n, i)), W = Math.min(520, innerWidth - 72), ens = s.aar.findIndex(a => a.valuta !== s.aar[0].valuta), m = Math.min(5, n[1] === "k" && ens > 0 ? ens : v.length), val = hrValuta(s), led = t => { const r = hrFind(s, t), y = hrG(s, t, 0); return `<div><b>${r ? esc(r.navn) : "Nettoomsætning"}</b><span>${y == null ? "Ikke oplyst" : hrTal(y, 1) + " " + esc(val)}</span></div>`; };
+  const s = hr.d.saet[hr.art], v = s.aar.map((_, i) => hrN(s, n, i)), W = Math.min(520, innerWidth - 72), ens = s.aar.findIndex(a => a.valuta !== s.aar[0].valuta), bel = n[1] === "k" || n[1] === "h", m = Math.min(5, bel && ens > 0 ? ens : v.length), val = hrValuta(s), led = (t, j = 0) => { const r = hrFind(s, t), y = hrG(s, t, j); return `<div><b>${r ? esc(r.navn) : t === HR_OMS ? "Nettoomsætning" : "Post i regnskabet"}${n[4] === "foer" ? ", " + esc(s.aar[j]?.slut.slice(0, 4) || "året før") : ""}</b><span>${y == null ? "Ikke oplyst" : hrTal(y, 1) + (r && hrAnt(r) ? "" : " " + esc(val))}</span></div>`; };
   hrVindue(`<h2>${n[0]}</h2><p>${n[2]}.</p>${v.some(y => y != null) ? `<svg class="hrg" viewBox="0 0 ${W} 200" role="img" aria-label="${esc(n[0] + ": " + v.slice(0, m).map((y, i) => s.aar[i].slut.slice(0, 4) + " " + hrNt(n, y)).join(", "))}">${hrSoejler(v.slice(0, m), W, 134, y => hrNt(n, y), s.aar.slice(0, m).map(a => a.slut.slice(0, 4)))}</svg>` : ""}
-    <h3>Regnestykket for ${esc(s.aar[0].slut.slice(0, 4))}</h3><div class="hrd">${led(n[3])}${led(n[4])}<div><b>${n[0]}</b><b class="r">${n[1] === "k" && v[0] != null ? hrTal(v[0], 1) + " " + esc(val) : hrNt(n, v[0]).replace("–", "Kan ikke regnes ud")}</b></div></div>`);
+    <h3>Regnestykket for ${esc(s.aar[0].slut.slice(0, 4))}</h3><div class="hrd">${led(n[3])}${n[4] === "foer" ? led(n[3], 1) : led(n[4])}<div><b>${n[0]}</b><b class="r">${bel && v[0] != null ? hrTal(v[0], 1) + " " + esc(val) : hrNt(n, v[0]).replace("–", "Kan ikke regnes ud")}</b></div></div>`);
 }
 function hrVindue(html, stor){
   const D = $("hrV"); D.className = stor ? "stor" : ""; D.innerHTML = `<button type="button" class="ghost luk" data-luk>Luk</button>${html}`; if (!D.open) D.showModal(); D.scrollTop = 0;
@@ -1584,6 +1600,7 @@ async function hrLaes(x, ja){
 }
 $("firma").addEventListener("click", e => {
   if (!e.target.closest("#helregn")) return; const b = e.target.closest("button"), t = e.target.closest("tbody tr")?.querySelector("button"), k = b || t; if (!k) return;
+  if (k.id === "hrX") return hrExcel(k);
   if (k.id === "hrByt"){ hr.art = hr.art === "koncern" ? "selskab" : "koncern"; tegnRegnskab("#hrByt"); }
   else if (k.dataset.d){ hr.del = k.dataset.d; hr.q = ""; tegnRegnskab(`[data-d="${k.dataset.d}"]`); }
   else if (k.dataset.r) hrPost(hr.d.saet[hr.art].afsnit[hr.del][k.dataset.r]); else if (k.dataset.n) hrRegnestykke(HR_NOEGLE[k.dataset.n]); else if (k.dataset.l) hrLaes(hr.d.dok[k.dataset.l]);
@@ -1598,6 +1615,61 @@ $("firma").addEventListener("change", e => {
 $("hrV").addEventListener("click", e => { if (e.target === $("hrV") || e.target.closest("[data-luk]")) $("hrV").close(); else { const l = e.target.closest("[data-l]"); if (l) hrLaes(hr.d.dok[l.dataset.l]); } });
 $("hrV").addEventListener("close", () => { $("hrV").innerHTML = ""; });
 addEventListener("hashchange", () => { if ($("hrV").open) $("hrV").close(); });
+/* ---------- Excel: hele regnskabet med rigtige tal og formler ---------- */
+// Filen bliver lavet her i browseren. Et ark er {navn, br:[bredder], rk:[rækker]}, og en celle er tekst, et tal eller {v, f:formel, s:stil}
+const XL = {fed:1, tal:2, pct:3, fedtal:4, een:5, hoved:6};
+const xlKol = i => (i > 25 ? String.fromCharCode(64 + Math.floor(i / 26)) : "") + String.fromCharCode(65 + i % 26);
+const xlEsc = t => String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "").replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]);
+function xlZip(filer){   // en zip uden pakning. Det er alt, hvad Excel kræver
+  const tab = xlZip.t ??= Uint32Array.from({length:256}, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n; });
+  const dele = [], reg = []; let pos = 0;
+  const hoved = (sig, felter) => { const b = new DataView(new ArrayBuffer(felter.reduce((a, x) => a + x[0], 4))); let p = 4; b.setUint32(0, sig, true); for (const [n, v] of felter){ n === 2 ? b.setUint16(p, v, true) : b.setUint32(p, v, true); p += n; } return new Uint8Array(b.buffer); };
+  for (const [navn, tekst] of filer){
+    const n = new TextEncoder().encode(navn), d = new TextEncoder().encode(tekst); let c = -1; for (const x of d) c = tab[(c ^ x) & 255] ^ c >>> 8; c = (c ^ -1) >>> 0;
+    const faelles = [[2, 20], [2, 2048], [2, 0], [2, 0], [2, 33], [4, c], [4, d.length], [4, d.length], [2, n.length], [2, 0]];
+    dele.push(hoved(0x04034b50, faelles), n, d); reg.push(hoved(0x02014b50, [[2, 20], ...faelles, [2, 0], [2, 0], [2, 0], [4, 0], [4, pos]]), n); pos += 30 + n.length + d.length;
+  }
+  const str = reg.reduce((a, x) => a + x.length, 0);
+  return new Blob([...dele, ...reg, hoved(0x06054b50, [[2, 0], [2, 0], [2, filer.length], [2, filer.length], [4, str], [4, pos], [2, 0]])], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function xlFil(ark){
+  const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', M = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", P = "http://schemas.openxmlformats.org/package/2006/";
+  const celle = (c, i, r) => { if (c == null || c === "") return ""; const o = typeof c === "object" ? c : {v:c}, a = `r="${xlKol(i)}${r}"${o.s ? ` s="${o.s}"` : ""}`;
+    return typeof o.v === "number" ? `<c ${a}>${o.f ? `<f>${xlEsc(o.f)}</f>` : ""}<v>${o.v}</v></c>` : `<c ${a} t="inlineStr"><is><t xml:space="preserve">${xlEsc(o.v)}</t></is></c>`; };
+  const xf = (n, f, b = 0) => `<xf numFmtId="${n}" fontId="${f}" fillId="${b}" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>`;
+  return xlZip([
+    ["[Content_Types].xml", `${H}<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${ark.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+    ["_rels/.rels", `${H}<Relationships xmlns="${P}relationships"><Relationship Id="r1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml", `${H}<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${ark.map((a, i) => `<sheet name="${xlEsc(a.navn)}" sheetId="${i + 1}" r:id="r${i + 1}"/>`).join("")}</sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels", `${H}<Relationships xmlns="${P}relationships">${ark.map((_, i) => `<Relationship Id="r${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="r${ark.length + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml", `${H}<styleSheet xmlns="${M}"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.0%"/><numFmt numFmtId="165" formatCode="#,##0.0"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF101F35"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7">${xf(0, 0)}${xf(0, 1)}${xf(3, 0)}${xf(164, 0)}${xf(3, 1)}${xf(165, 0)}${xf(0, 2, 2)}</cellXfs></styleSheet>`],
+    ...ark.map((a, i) => [`xl/worksheets/sheet${i + 1}.xml`, `${H}<worksheet xmlns="${M}">${a.fast ? `<sheetViews><sheetView workbookViewId="0"${i ? "" : ' tabSelected="1"'}><pane xSplit="1" ySplit="${a.fast}" topLeftCell="B${a.fast + 1}" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>` : ""}<cols>${a.br.map((b, j) => `<col min="${j + 1}" max="${j + 1}" width="${b}" customWidth="1"/>`).join("")}</cols><sheetData>${a.rk.map((r, j) => `<row r="${j + 1}">${r.map((c, k) => celle(c, k, j + 1)).join("")}</row>`).join("")}</sheetData></worksheet>`])]);
+}
+function hentFilNed(blob, navn){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = navn; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+const filNavn = t => t.toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+
+function hrArk(s, d, navn, cvr){
+  const f = (v, st) => ({v, s:st}), aar = s.aar, sted = new Map(), dele = HR_DEL.filter(([k]) => s.afsnit[k]?.length);
+  const top = (t, sidst) => [[f(t, XL.hoved), ...aar.map(a => f(a.slut, XL.hoved)), ...(sidst ? [f(sidst, XL.hoved)] : [])], ["Valuta", ...aar.map(a => a.valuta)], ["Dage i regnskabet", ...aar.map(a => a.dage || "")]];
+  const ark = dele.map(([k, t]) => { const rk = top(t, "Navn i datafilen");
+    for (const x of s.afsnit[k]){ rk.push([x.niveau ? f(x.navn, XL.fed) : x.navn, ...aar.map((_, i) => x.celler[i] ? f(x.celler[i].v, x.niveau ? XL.fedtal : XL.tal) : null), x.beregnet ? "Regnet ud af os" : [...new Set(x.celler.map(c => c?.tag).filter(Boolean))].join(", ")]); sted.set(x, [t, rk.length]); }
+    return {navn:t, fast:3, br:[52, ...aar.map(() => 17), 46], rk}; });
+  const ref = (tag, i) => { const x = sted.get(hrFind(s, tag)); return `'${x[0]}'!${xlKol(i + 1)}${x[1]}`; }, rk = top("Nøgletal", "Sådan er det regnet ud");
+  for (const n of HR_NOEGLE){ const v = aar.map((_, i) => hrN(s, n, i)); if (v.every(x => x == null)) continue;
+    rk.push([n[0], ...v.map((x, i) => { if (x == null) return null;
+      const A = ref(n[3], i), foer = n[4] === "foer", B = foer ? ref(n[3], i + 1) : ref(n[4], i), plus = n[0] === "EBITDA" && /^Adjust/.test(hrFind(s, n[4]).celler[i].tag);
+      return {v:x, f:(plus ? "A+B" : n[5]).replace(/[ABD]/g, c => c === "A" ? A : c === "B" ? B : aar[i].dage || 365), s:n[1] === "p" ? XL.pct : n[1] === "x" ? XL.een : XL.tal}; }), n[2]]); }
+  const skaev = aar.filter(a => a.tjek.some(t => !t.ok)).map(a => a.slut.slice(0, 4)), ret = dele.flatMap(([k, t]) => s.afsnit[k].flatMap(x => x.celler.map((c, i) => c?.rettet !== undefined ? [t, x.navn, aar[i].slut, f(c.v, XL.tal), f(c.rettet, XL.tal)] : null).filter(Boolean)));
+  const info = [[f(navn, XL.hoved), f("", XL.hoved)], ["CVR-nummer", String(cvr)], ["Tallene gælder", s.art === "koncern" ? "Hele koncernen" : "Kun selskabet selv"], ["Regnskabsregler", d.ifrs ? "IFRS" : "Årsregnskabsloven"], ["Beløb", "Hele beløb i den valuta, der står øverst i hver kolonne"], ["Kilde", "Erhvervsstyrelsen, offentliggjorte årsregnskaber"], ["Hentet fra", "regnskabskompasset.dk, " + iDag()],
+    [], ["En tom celle betyder, at tallet ikke er oplyst. 0 betyder, at selskabet har oplyst nul."], ["Omkostninger står med minus. Nøgletallene er formler, så du kan se, hvor de kommer fra."], ["Tallene er ikke en kreditvurdering."], ...(skaev.length ? [[f(`Tjek tallene for ${skaev.join(", ")}. En sum i datafilen stemmer ikke med delene. Vi har ikke rettet noget.`, XL.fed)]] : []),
+    [], [f("Regnskab", XL.fed), f("Offentliggjort", XL.fed)], ...aar.map(a => [`${a.start || ""} til ${a.slut}${a.kunSammenligning ? " (fra regnskabet året efter)" : ""}`, a.offentliggjort || ""])];
+  return [{navn:"Om filen", br:[58, 58], rk:info}, ...ark.slice(0, 1), {navn:"Nøgletal", fast:3, br:[44, ...aar.map(() => 17), 80], rk}, ...ark.slice(1), ...(ret.length ? [{navn:"Rettede tal", br:[18, 52, 14, 20, 26], rk:[["Del", "Post", "Regnskab", "Tal dengang", "Ændret til året efter"].map(x => f(x, XL.hoved)), ...ret]}] : [])];
+}
+function hrExcel(knap){
+  const A = $("helregn"); if (A.dataset.rb) return;   // reklamebeskyttede må ikke med i filer
+  try{ hentFilNed(xlFil(hrArk(hr.d.saet[hr.art], hr.d, A.dataset.navn, A.dataset.cvr)), `${filNavn(A.dataset.navn)}-${A.dataset.cvr}${hr.art === "koncern" ? "-koncern" : ""}.xlsx`); knap.textContent = "Filen er hentet"; }
+  catch(e){ console.error(e); knap.textContent = "Filen kunne ikke laves. Prøv igen"; }
+}
 /* ---------- To virksomheder side om side ---------- */
 let modNr = 0;
 async function visMod(par){
