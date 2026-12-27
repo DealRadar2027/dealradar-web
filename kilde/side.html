@@ -153,8 +153,17 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
       <div data-fane="nyt"><div id="mineTal" hidden></div><div id="nyt" hidden></div><div id="senest" hidden></div></div>
       <div data-fane="virksomheder" hidden>
         <p class="intro" id="mineInfo"></p>
+        <div id="listeValg" hidden></div>
         <div class="logknap" id="mineFilter" role="group" aria-label="Vis" hidden></div>
         <ul class="minliste" id="mineListe"></ul>
+        <details class="konto" id="imp"><summary>Tilføj mange på én gang</summary>
+          <p>Indsæt CVR-numre, eller vælg en fil fra Excel. Du ser navnene, før noget bliver gemt.</p>
+          <label>CVR-numre<textarea id="impTekst" rows="3" placeholder="Ét på hver linje"></textarea></label>
+          <p><button class="btn ghost" type="button" id="impFind">Find virksomhederne</button></p>
+          <label>Eller vælg en fil (Excel, CSV eller tekst)<input id="impFil" type="file" accept=".xlsx,.csv,.txt"></label>
+          <p class="note">Filen bliver på din egen enhed. Vi slår kun CVR-numrene op. Brug ikke en rigtig kundeliste endnu, for aftalerne er ikke på plads.</p>
+          <p id="impSvar" role="status"></p><div id="impVis"></div><datalist id="impNavne"></datalist>
+        </details>
         <p><a class="btn" id="findflere" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Find virksomheder</a></p>
       </div>
       <div data-fane="opfoelgning" hidden><div id="opfDatoer"></div><div id="opgaver" hidden></div></div>
