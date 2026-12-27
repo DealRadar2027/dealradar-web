@@ -31,7 +31,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
   saetTema(); m.addEventListener("change", () => saetTema()); addEventListener("storage", e => { if (e.key === "tema") saetTema(); }); addEventListener("click", e => { const b = e.target.closest?.(".tema button"); if (b) saetTema(b.dataset.t); }); addEventListener("DOMContentLoaded", () => saetTema()); }
 // Henter det første, siden skal bruge, mens resten af siden bliver læst. tidlig() giver svarene videre
 { const h = location.hash, T = SUPABASE_URL + "/storage/v1/object/public/toplister/", F = window.FORUD = {}, f = u => { (F[u] = fetch(u)).catch(() => {}); }, b = /^#(top|lister)\//.test(h) ? h.split("/")[1] : "alle";
-  if (!/^#(\d{8}|soeg|raadgiver|watchlist|menu|mod|afmeld)/.test(h)) for (const u of [T + "brancher.json", "kort.json", T + (b === "alle" && !/^#(top|lister)\//.test(h) ? "start" : b) + ".json", T + (b === "alle" ? "nye" : "nye-" + b) + ".json"]) f(u); }
+  if (!/^#(\d{8}|soeg|raadgiver|watchlist|om-watchlist|daekning|menu|mod|afmeld)/.test(h)) for (const u of [T + "brancher.json", "kort.json", T + (b === "alle" && !/^#(top|lister)\//.test(h) ? "start" : b) + ".json", T + (b === "alle" ? "nye" : "nye-" + b) + ".json"]) f(u); }
 </script>
 <style>
 @@STIL
