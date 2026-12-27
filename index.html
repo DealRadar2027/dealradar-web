@@ -223,13 +223,13 @@ details .note{margin:0 0 12px}
 .fsoeg{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;margin:12px 0 24px}.fsoeg .find{flex:1 1 280px;max-width:820px;margin:0;background:none;border:0}.fsoeg input,.fsoeg .btn{min-height:52px}
 .fsoeg a{display:inline-flex;align-items:center;min-height:44px;color:var(--blaatekst);font-weight:600;text-decoration:none}.fsoeg a::after{content:"›";margin-left:8px;font-size:20px}
 .kicker{margin:0;color:var(--up);font-weight:600;font-size:14px}#forside #tTitel{font-size:clamp(22px,3vw,30px);line-height:1.2}#tAntal{margin:4px 0 0;font-size:15px}
+.valg select{-webkit-appearance:none;appearance:none;height:46px;padding:0 32px 0 12px;text-overflow:ellipsis;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2353607a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center}#visKort{height:46px}
 .kortboks{margin-bottom:12px}#hvem{margin:6px 0}.thoved{display:none}
-#tListe li{grid-template-columns:34px minmax(0,1fr) auto;gap:3px 10px;padding:10px 0}#tListe li:first-child{border-top:0}#tListe .nr{grid-row:1/3;width:32px;height:32px}#tListe .hv{grid-column:2/4}#tListe .hv a{margin-right:6px}#tListe .hv .rb{margin-left:0}#tListe .v{grid-column:2;grid-row:2;text-align:left}#tListe .by{grid-column:3;grid-row:2;color:var(--muted);font-size:14px}#tListe .sb{grid-column:2/4}#tListe .s{margin:0}
+#tListe li{grid-template-columns:34px minmax(0,1fr) auto;gap:3px 10px;padding:10px 0}#tListe{margin:0}#tListe li:first-child{border-top:0;padding-top:0}#tListe .nr{grid-row:1/3;width:32px;height:32px}#tListe .hv{grid-column:2/4}#tListe .hv a{margin-right:6px}#tListe .hv .rb{margin-left:0}#tListe .v{grid-column:2;grid-row:2;text-align:left}#tListe .by{grid-column:3;grid-row:2;color:var(--muted);font-size:14px}#tListe .sb{grid-column:2/4}#tListe .s{margin:0}
 @media(hover:hover){#tListe li:hover{background:var(--blaabund);box-shadow:0 0 0 0 #0000,-8px 0 var(--blaabund),8px 0 var(--blaabund)}#tListe li:hover a{color:var(--blaatekst)}}
 @media(min-width:760px){.valg{grid-template-columns:repeat(3,minmax(0,1fr)) auto}
   .thoved,#tListe li{display:grid;grid-template-columns:40px minmax(0,2.4fr) minmax(0,1fr) minmax(80px,1.2fr) 130px;gap:14px;align-items:center}.thoved{color:var(--muted);font-size:14px;padding:0 0 8px}.thoved span:last-child{text-align:right}
-  #tListe .nr,#tListe .hv,#tListe .by,#tListe .sb,#tListe .v{grid-column:auto;grid-row:1}#tListe .v{text-align:right}#tListe li:first-child{border-top:1px solid var(--line)}#tListe .sb{width:100%;background:var(--felt);border-radius:9px}#tListe .by{font-size:16px}#tListe{margin:0}}
-.valg select{background:var(--panel)}
+  #tListe .nr,#tListe .hv,#tListe .by,#tListe .sb,#tListe .v{grid-column:auto;grid-row:1}#tListe .v{text-align:right}#tListe li:first-child{border-top:1px solid var(--line);padding-top:10px}#tListe .sb{width:100%;background:var(--felt);border-radius:9px}#tListe .by{font-size:16px}#tListe{margin:0}}
 .piller{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .piller button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
 .piller button[aria-pressed=true]{background:light-dark(#2450e0,#3f66f0);border-color:transparent;color:#fff}
@@ -291,7 +291,6 @@ details .note{margin:0 0 12px}
   .kortboks{padding:12px}
   #tDele{flex-wrap:nowrap;gap:6px;margin-bottom:6px}#tDele button{padding:0 10px;font-size:14px;flex:auto;white-space:nowrap}
   #kort{max-height:270px}
-  .valg select{padding-inline:8px}
   .raketter{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:230px;overflow-x:auto;margin-inline:-16px;padding:2px 16px 8px;scrollbar-width:none}
   .baand a{width:100%;justify-content:center}
   #soegOmr{width:100%}
@@ -324,7 +323,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <div class="fhoved"><h2>Find en virksomhed og se regnskabet</h2><span class="hvernat">Opdateret hver nat</span></div>
   <div class="fsoeg"><form class="find" id="find"><input id="findq" type="search" aria-label="Navn, CVR eller person" placeholder="Firma, CVR eller person"><button class="btn" type="submit">Søg</button></form>
     <a href="#soeg">Avanceret søgning</a></div>
-  <p class="kicker">Byens bedste bundlinje</p>
+  <p class="kicker" id="tKicker"></p>
   <h2 id="tTitel"></h2>
   <p class="note" id="tAntal" aria-live="polite"></p>
   <div class="valg">
@@ -1845,6 +1844,8 @@ const OMR = {dk:"Hele Danmark", jylland:"Jylland", fyn:"Fyn", sjaelland:"Sjælla
 const valg = {b:"alle", o:"dk", m:"res", n:10};
 const topFil = {};
 // Kommunens fulde navn, så det er tydeligt, at hele kommunen er med og ikke kun byen
+const kicker = v => ({dk:"Danmarks", jylland:"Jyllands", fyn:"Fyns", sjaelland:"Sjællands"}[v.o] || (v.o.startsWith("r-") ? "Regionens" : "Byens"))
+  + " " + {res:"bedste bundlinje", ek:"største egenkapital", vr:"vildeste vækst", sol:"mest solide"}[v.m];
 const iOmr = o => o.startsWith("k-") && / Kommune$/.test(omrNavn(o)) ? "i " + omrNavn(o) : iSted(o);
 const iSted = o => `i ${o === "dk" ? "hele Danmark" : OMR[o]}`.replace(/^i (Fyn|Sjælland|Bornholm|Læsø|Samsø|Fanø|Ærø|Morsø|Langeland|Lolland|Stevns)$/, "på $1");
 const hentTop = n => topFil[n] ??= fetch(TOP_URL + n + ".json").then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete topFil[n]; throw e; });
@@ -1869,7 +1870,7 @@ async function visTop(){
     if (!OMR[valg.o]) valg.o = "dk";
     $("tBranche").value = valg.b; if (!$("tBranche").value) $("tBranche").value = valg.b = "alle";
     $("tSted").value = valg.o;
-    $("tMaal").value = valg.m; $("tKol").textContent = $("tMaal").selectedOptions[0]?.text || "";
+    $("tMaal").value = valg.m; $("tKicker").textContent = kicker(valg); $("tKol").textContent = $("tMaal").selectedOptions[0]?.text || "";
     for (const x of document.querySelectorAll("#tDele button")) x.setAttribute("aria-pressed", x.dataset.o === valg.o);
     document.querySelectorAll("#kort path").forEach((p, i) => { const k = kommuner[i]; p.classList.toggle("valgt", valg.o === "dk" || [k[0], k[2], k[3]].includes(valg.o)); });
     visHvem();
