@@ -1,0 +1,25 @@
+"""
+Samler index.html af delene i mappen kilde/. Ret i delene, ikke i index.html.
+
+  python3 byg_index.py          samler index.html
+  python3 byg_index.py --tjek   fejler, hvis index.html ikke passer med delene
+
+Besøgende henter stadig kun én fil. Det er hurtigst og kan ikke komme ud af takt.
+side.html har linjerne @@STIL og @@KODE. Koden er filerne i kilde/kode i rækkefølge efter navn.
+"""
+import sys
+from pathlib import Path
+
+her = Path(__file__).parent
+side = (her / "kilde/side.html").read_text()
+stil = (her / "kilde/stil.css").read_text()
+kode = "".join(f.read_text() for f in sorted((her / "kilde/kode").glob("*.js")))
+assert side.count("@@STIL\n") == side.count("@@KODE\n") == 1
+ud = side.replace("@@STIL\n", stil).replace("@@KODE\n", kode)
+if "--tjek" in sys.argv:
+    if (her / "index.html").read_text() != ud:
+        sys.exit("index.html passer ikke med delene i kilde/. Kør: python3 byg_index.py")
+    print("index.html passer med delene")
+else:
+    (her / "index.html").write_text(ud)
+    print(f"index.html: {len(ud.encode()) // 1024} KB")

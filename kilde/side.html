@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="kompas.png">
+<meta name="apple-mobile-web-app-title" content="Regnskabskompasset">
+<meta name="theme-color" content="#101F35">
+<title>Regnskabskompasset · Find danske virksomheder og deres regnskaber</title>
+<meta name="description" content="Søg i alle aktive danske selskaber på branche, sted og nyeste regnskab: årets resultat, egenkapital, vækst og ansatte.">
+<link rel="canonical" href="https://regnskabskompasset.dk/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="da_DK">
+<meta property="og:site_name" content="Regnskabskompasset">
+<meta property="og:title" content="Regnskabskompasset">
+<meta property="og:description" content="Hvem er størst i dit område? Se toplister og regnskaber for alle aktive danske selskaber. Gratis.">
+<meta property="og:url" content="https://regnskabskompasset.dk/">
+<meta property="og:image" content="https://regnskabskompasset.dk/kompas.png">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* ======= INDSTILLINGER: ret kun disse to linjer ======= */
+const SUPABASE_URL = "https://dczaokqolbcdsktqnjzk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // starter med sb_publishable_
+/* ===================================================== */
+</script>
+<script>
+// Lys er standard. Valget gemmes kun i browseren
+{ const m = matchMedia("(prefers-color-scheme:dark)"), t = () => { try { return localStorage.getItem("tema") || "lys"; } catch { return "lys"; } };
+  window.saetTema = v => { try { if (v) localStorage.setItem("tema", v); } catch {} const x = v || t(); document.documentElement.dataset.tema = x === "moerk" || x === "auto" && m.matches ? "moerk" : "lys"; for (const b of document.querySelectorAll(".tema button")) b.setAttribute("aria-pressed", b.dataset.t === x); };
+  saetTema(); m.addEventListener("change", () => saetTema()); addEventListener("storage", e => { if (e.key === "tema") saetTema(); }); addEventListener("click", e => { const b = e.target.closest?.(".tema button"); if (b) saetTema(b.dataset.t); }); addEventListener("DOMContentLoaded", () => saetTema()); }
+// Henter det første, siden skal bruge, mens resten af siden bliver læst. tidlig() giver svarene videre
+{ const h = location.hash, T = SUPABASE_URL + "/storage/v1/object/public/toplister/", F = window.FORUD = {}, f = u => { (F[u] = fetch(u)).catch(() => {}); }, b = /^#(top|lister)\//.test(h) ? h.split("/")[1] : "alle";
+  if (!/^#(\d{8}|soeg|raadgiver|menu|mod|afmeld)/.test(h)) for (const u of [T + "brancher.json", "kort.json", T + b + ".json", T + (b === "alle" ? "nye" : "nye-" + b) + ".json"]) f(u); }
+</script>
+<style>
+@@STIL
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div>
+      <h1><a class="logo" href="#" id="logo" aria-label="Regnskabskompasset, gå til forsiden"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#D8C3A0" stroke-linecap="round"><circle cx="24" cy="24" r="19.5" stroke-width="3"/><path d="M24 10v2.5M38 24h-2.5M24 38v-2.5M10 24h2.5" stroke-width="2.5" stroke-opacity=".6"/></g><path d="M36.5 11.5 28 28 20 20Z" fill="#fff"/><path d="M11.5 36.5 20 20 28 28Z" fill="#D8C3A0"/><circle cx="24" cy="24" r="2.4" fill="#101F35"/></svg><span class="ord">Regnskabs<b>kompasset</b></span></a></h1>
+    </div>
+    <a class="kontoknap" id="navM" href="#raadgiver">Log ind</a>
+  </div>
+  <nav class="faner" aria-label="Faner"><div class="wrap">
+    <a href="#" data-side="forside" id="navO">Overblik</a>
+    <a href="#soeg" data-side="soeg">Find virksomhed</a>
+    <a href="#raadgiver" data-side="raadgiver" id="navK">Min konto</a>
+  </div></nav>
+</header>
+
+<main class="wrap venter" id="forside" hidden>
+  <div class="fhoved"><h2>Find en virksomhed og se regnskabet</h2><span class="hvernat">Opdateret hver nat</span></div>
+  <div class="fsoeg"><form class="find" id="find"><input id="findq" type="search" aria-label="Navn, CVR eller person" placeholder="Firma, CVR eller person"><button class="btn" type="submit">Søg</button></form>
+    <a href="#soeg">Avanceret søgning</a><a href="#mod">Sammenlign to virksomheder</a></div>
+  <a class="tilbage kt tilover" id="tilOver" href="#">← Til overblik</a>
+  <div class="valg kt" id="valg">
+    <label><span class="feltnavn">Område</span><select id="tSted"></select></label>
+    <label><span class="feltnavn">Branche</span><select id="tBranche"></select></label>
+    <button class="ghost" type="button" id="visKort" aria-expanded="false" aria-controls="kortboks"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>Vælg på kort</span></button>
+  </div>
+  <div class="kortboks kt" id="kortboks" hidden>
+      <div class="piller" id="tDele" role="group" aria-label="Landsdele" style="margin-top:0">
+        <button type="button" data-o="dk">Hele Danmark</button><button type="button" data-o="jylland">Jylland</button><button type="button" data-o="fyn">Fyn</button><button type="button" data-o="sjaelland">Sjælland</button>
+      </div>
+      <svg id="kort" viewBox="0 0 336 386" role="img" aria-label="Kort over Danmark. Tryk på en kommune, eller brug listen Område."></svg>
+      <p class="note" style="margin:8px 0 0">Tryk på din kommune på kortet.</p>
+  </div>
+  <div class="skitse" id="fsk" aria-hidden="true"><i style="width:min(70%,340px);height:28px"></i><div><i style="height:430px"></i><i style="height:430px"></i></div><i style="height:420px"></i></div>
+  <div class="ohoved"><h2 id="oTitel"></h2></div>
+  <div class="dagens">
+  <section class="historie" id="plus" aria-labelledby="pTitel">
+    <p class="hkik"><span>Dagens historie</span><span id="pAar"></span></p>
+    <h3 id="pTitel">Fra minus til plus</h3>
+    <p class="note" id="pIntro" role="status">Henter…</p>
+    <ol class="hist" id="pListe"></ol>
+    <p class="hforkl" id="pForkl" aria-hidden="true" hidden></p>
+    <button class="btn" type="button" id="pAlle">Se hele listen</button>
+    <details><summary>Hvem er talt med?</summary><p class="note" id="pHvem"></p></details>
+  </section>
+  <div>
+  <div class="obladr" id="oBladr" role="group" aria-label="Vælg liste. Du kan også stryge til siden"><button type="button" data-n="0" aria-pressed="true">Nye regnskaber</button><button type="button" data-n="1" aria-pressed="false">Største fremgang</button></div>
+  <div class="okort" id="oKort">
+    <section id="nye" aria-labelledby="nTitel">
+      <h3 id="nTitel">Nye regnskaber</h3>
+      <p class="note" id="nIntro" role="status">Henter…</p>
+      <ol class="top10" id="nListe"></ol>
+      <div class="knapper"><button class="ghost" type="button" id="nFlere" aria-expanded="false" hidden>Vis flere</button><button class="ghost" type="button" id="nAlle">Se alle nye</button></div>
+    </section>
+    <section id="frem" aria-labelledby="fTitel">
+      <h3 id="fTitel">Største fremgang i kroner</h3>
+      <p class="note" id="fIntro" role="status">Henter…</p>
+      <ol class="top10" id="fListe"></ol>
+      <div class="knapper"><button class="ghost" type="button" id="fAlle">Se hele listen</button></div>
+    </section>
+  </div></div></div>
+  <div class="thead kt" id="toplister" tabindex="-1"><div><p class="kicker" id="tKicker"></p>
+    <h2 id="tTitel"></h2>
+    <p class="note" id="tAntal" aria-live="polite"></p></div>
+    <label>Mål på<select id="tMaal"><option value="res">Årets resultat</option><option value="mp">Fra minus til plus</option><option value="fem">Overskud fem år i træk</option><option value="fk">Fremgang i kroner</option><option value="ek">Egenkapital</option><option value="vr">Vækst i procent</option><option value="sol">Soliditetsgrad</option></select></label></div>
+  <div class="topboks kt">
+    <div class="thoved" aria-hidden="true"><span>Nr.</span><span>Virksomhed</span><span>By</span><span></span><span id="tKol"></span></div>
+    <ol class="top10" id="tListe"></ol>
+    <div class="knapper"><button class="btn" type="button" id="tFlere" hidden>Vis top 100</button><button class="ghost" type="button" id="soegOmr">Søg i alle selskaber i området</button><button class="ghost" type="button" id="tDel">Del listen</button></div>
+  </div>
+  <details class="kt" id="hvem"><summary>Hvem er med på listen?</summary><div id="hvemTekst"></div>
+    <p class="note">Når du søger i alle selskaber, følger kun området med. Der er alle aktive selskaber med, også dem uden ansatte og uden regnskab.</p></details>
+  <section id="raketter" hidden>
+    <h3>Årets raketter i hele Danmark</h3>
+    <p class="intro" style="margin-bottom:0">Følger ikke dit valg af område og branche. Én fra hver region: størst vækst i procent i det nyeste regnskab, blandt virksomheder med mindst 2 mio. kr. i overskud.</p>
+    <div class="raketter" id="rListe"></div>
+  </section>
+  <h3>Forstå et regnskab på 1 minut</h3>
+  <p class="intro" style="margin-bottom:12px">Tænk på dit eget hjem. Så er det ikke så svært.</p>
+  <div class="plan">
+    <div><b>Årets resultat</b><p>Det, der er tilbage, når alle regninger og skatten er betalt. Som det, du har til overs, når året er gået.</p></div>
+    <div><b>Egenkapital</b><p>Det, virksomheden ejer, når gælden er trukket fra. Er dit hus 3 mio. kr. værd, og skylder du 2 mio. kr., er din egenkapital 1 mio. kr.</p></div>
+    <div><b>Soliditetsgrad</b><p>Hvor stor en del virksomheden selv ejer. I eksemplet med huset ejer du 1 ud af 3 mio. kr. Det er 33 %.</p></div>
+    <div><b>Vækst</b><p>Hvor meget tallet er vokset siden året før. Går overskuddet fra 1 til 1,5 mio. kr., er væksten 50 %.</p></div>
+  </div>
+  <details class="kt"><summary>Sådan laver vi listerne</summary>
+    <p class="note">Listerne bygger på hver virksomheds nyeste regnskab hos Erhvervsstyrelsen. Kun virksomheder med mindst 1 ansat er med. Holdingselskaber er ikke med. Under "Alle brancher" er banker, finansselskaber og ejendomsselskaber heller ikke med. Banker og sparekasser har deres egen liste.</p>
+    <p class="note"><b>Banker og sparekasser:</b> Tallene er læst fra bankernes egne rapporter for 2025. Hos Danske Bank, Jyske Bank, AL Sydbank, Realkredit Danmark og Saxo Bank er de fra delårsrapporten i 2026, hvor hele 2025 også står. Danske afdelinger af udenlandske banker er ikke med.</p>
+    <p class="note"><b>Hele koncernen</b> betyder, at tallene dækker virksomheden og alle dens datterselskaber. En koncern står kun én gang på hver liste. Er LEGO A/S med, er LEGO System A/S det ikke, for overskuddet er allerede talt med. Datterselskabet kan stadig stå på en liste, hvor moderselskabet ikke er med, fx i sin egen kommune eller branche.</p>
+    <p class="note">Vi følger ejerskabet i CVR. Det gælder kun koncerner, hvor vi ved, at regnskabet dækker det hele. Derfor kan der stadig være enkelte gengangere.</p>
+    <p class="note"><b>Fra minus til plus</b> viser selskaber, der gik fra underskud til overskud mellem to normale regnskabsår. Vi viser kun beløb og ikke procent, for procenter giver ikke mening fra et underskud. Tallene fortæller ikke hvorfor.</p>
+    <p class="note"><b>Fremgang i kroner</b> er årets resultat minus resultatet året før i det samme regnskab. Har et regnskabsår været kortere eller længere end 12 måneder, kan det påvirke tallet.</p>
+    <p class="note"><b>Vækst i procent</b> kræver mindst 250.000 kr. i overskud året før. En stor vækst kan skyldes en enkelt begivenhed, fx et salg.</p>
+    <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle værdier. Den kræver mindst 3 ansatte og en balance på mindst 5 mio. kr.</p>
+    <p class="note">Virksomheden er placeret dér, hvor den har adresse i CVR. Regnskaber med tal, der ser forkerte ud, er ikke med. Er regnskabet i fx euro eller dollar, er det regnet om til kroner med Den Europæiske Centralbanks kurser. Listerne er ikke en kreditvurdering.</p>
+    <p class="note">Kort: Danmarks Administrative Geografiske Inddeling, forenklet.</p>
+  </details>
+</main>
+
+<main class="wrap" id="afmeld" hidden>
+  <h2>Afmeld ugens mail</h2>
+  <p id="afmeldTekst" role="status">Vil du stoppe mailen med nyt om dine virksomheder?</p>
+  <p><button class="btn" type="button" id="afmeldKnap">Ja, afmeld mailen</button></p>
+  <p><a href="#">Til forsiden</a></p>
+</main>
+
+<main class="wrap" id="raadgiver" hidden>
+  <div class="dr"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24 24 5A19 19 0 0 1 43 24Z" fill="#D8C3A0" fill-opacity=".28"/><g fill="none" stroke="#D8C3A0" stroke-width="3" stroke-linecap="round"><path d="M31.3 6.5A19 19 0 1 0 41.5 16.7"/><path d="M24 14.5A9.5 9.5 0 1 0 33.5 24" stroke-opacity=".6"/><path d="M24 24 35 13"/></g><circle cx="24" cy="24" r="3" fill="#D8C3A0"/><circle cx="37" cy="11" r="4.5" fill="#fff"/></svg><div><b>Watch<i>list</i></b><span>En del af Regnskabskompasset</span></div></div>
+  <section id="mine" hidden>
+    <h2 style="font-size:clamp(28px,5vw,44px)">Min watchlist</h2>
+    <p class="intro" id="mineInfo"></p>
+    <div id="opgaver" hidden></div>
+    <div id="nyt" hidden></div>
+    <div id="mineSoeg" hidden><h3>Mine søgninger</h3><ul class="minliste soegliste" id="soegListe"></ul><h3>Gemte virksomheder</h3></div>
+    <div id="mineTal" hidden></div>
+    <div class="logknap" id="mineFilter" role="group" aria-label="Vis" hidden></div>
+    <ul class="minliste" id="mineListe"></ul>
+    <p><a class="btn" id="findflere" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:10px;text-decoration:none">Find virksomheder</a></p>
+    <details class="konto" id="konto" hidden><summary>Min konto</summary>
+      <p class="note">Alt her er frivilligt. Kun du og vi kan se det. Vi bruger det til at gøre siden bedre.</p>
+      <form id="kForm">
+        <label>Navn<input id="kNavn" maxlength="80" autocomplete="name"></label>
+        <label>Arbejdsgiver eller firma<input id="kFirma" maxlength="80" autocomplete="organization"></label>
+        <label>Jeg er<select id="kRolle"><option value="">Vælg</option><option value="raadgiver">Rådgiver</option><option value="revisor">Revisor eller bogholder</option><option value="ejer">Ejer af en virksomhed</option><option value="ansat">Ansat i en virksomhed</option><option value="andet">Andet</option></select></label>
+        <label class="ja" id="kUgeLinje" hidden><input id="kUge" type="checkbox"> <span><b>Ja tak, send mig én mail om ugen, når der er nyt om mine virksomheder.</b> Dine noter kommer aldrig med i mailen.</span></label>
+        <label class="ja"><input id="kNyt" type="checkbox"> <span><b>Ja tak, send mig en mail, når der kommer nye funktioner i Regnskabskompasset.</b> Du kan altid sige nej igen her under Min konto.</span></label>
+        <button class="btn" type="submit">Gem</button>
+        <p id="kSvar" role="status"></p>
+      </form>
+      <p class="note"><button class="link" type="button" id="sletMig">Slet min bruger</button></p>
+    </details>
+    <details class="konto" id="kodeBoks"><summary>Vælg eller skift kode</summary>
+      <p class="note">Så kan du logge ind med mail og kode. Du slipper for at vente på et link.</p>
+      <form id="nyKode">
+        <input id="nkMail" name="email" type="email" autocomplete="username" hidden>
+        <label>Ny kode, mindst 10 tegn<input id="nk" name="password" type="password" required minlength="10" maxlength="72" autocomplete="new-password"></label>
+        <label class="visk"><input id="visNk" type="checkbox"> Vis koden</label>
+        <button class="btn" type="submit">Gem kode</button>
+        <p id="nkSvar" role="status" style="margin:0"></p>
+      </form>
+    </details>
+    <p class="note">Logget ind som <span id="mineMail"></span>. <button class="link" type="button" id="logud">Log ud</button></p>
+  </section>
+  <section id="salg">
+  <p id="retur" hidden><a href="#soeg">← Fortsæt uden at logge ind</a><span class="note"> Din søgning er her stadig, når du har logget ind.</span></p>
+  <h2>Min konto</h2>
+  <p class="intro">Med en gratis konto kan du gemme virksomheder og søgninger og få besked, når der er nyt. Du behøver ingen konto for at søge og læse regnskaber.</p>
+  <div class="logind">
+    <div class="logknap" id="logindValg" role="group" aria-label="Log ind eller opret dig"><button type="button" data-v="ind" aria-pressed="true">Log ind</button><button type="button" data-v="ny" aria-pressed="false">Opret ny bruger</button></div>
+    <p id="logindTekst" style="margin:10px 0 0">Skriv din mail og din kode.</p>
+    <form id="logind">
+      <input id="mail" name="email" type="email" required autocomplete="username" aria-label="Din mail" placeholder="Din mail">
+      <input id="adgang" name="password" type="password" required maxlength="72" autocomplete="current-password" aria-label="Din kode" placeholder="Din kode">
+      <label class="visk"><input id="visKode" type="checkbox"> Vis koden</label>
+      <button class="btn" type="submit">Log ind</button>
+    </form>
+    <p id="glemtLinje" style="margin:10px 0 0"><button class="link" type="button" id="glemt">Glemt kode, eller har du ingen? Få et link på mail</button></p>
+    <p id="logindSvar" role="status" style="margin:10px 0 0"></p>
+    <p class="note" style="margin:10px 0 0">Vi gemmer din mail og det, du selv gemmer. <a href="persondata.html">Læs om persondata</a>. Skriv ikke følsomme eller fortrolige oplysninger i noterne.</p>
+  </div>
+  </section>
+</main>
+
+<form id="f" autocomplete="off">
+  <div class="wrap">
+    <div class="fhoved"><h2>Find virksomhed</h2></div>
+    <div class="grid" id="basis">
+      <label class="wide">Firma, CVR eller person<input id="q" type="search" placeholder="Fx stål eller Lars Hansen"></label>
+      <label class="wide">Branche<input id="branche" type="search" placeholder="Fx tømrer"></label>
+      <label class="wide">By eller kommune<input id="sted" type="search" placeholder="Fx Aarhus"></label>
+      <button class="btn" type="submit">Søg</button>
+    </div>
+    <input id="omr" type="hidden">
+    <label class="chk" id="arbVis" hidden><input id="arb" type="checkbox"> Har arbejdssted i byen eller kommunen, også når hovedsædet ligger et andet sted</label>
+    <div class="krav" id="krav" role="group" aria-label="Krav, der er slået til"></div>
+    <div class="bar">
+      <button class="ghost" type="button" id="mere" aria-expanded="false" aria-controls="ekstra">Flere filtre</button>
+      <div class="presets" aria-label="Hurtige søgninger">
+        <button class="ghost" type="button" data-p="vaekst">Vækstselskaber</button>
+        <button class="ghost" type="button" data-p="nye">Nye regnskaber, 7 dage</button>
+        <button class="ghost" type="button" data-p="generation">Modne og solide</button>
+        <button class="ghost" type="button" data-p="store">Største</button>
+        <button class="ghost" type="button" data-p="gemte">Mine gemte</button>
+      </div>
+    </div>
+    <div class="filtre" id="ekstra" hidden>
+      <details open><summary>Økonomi</summary>
+        <div class="grid"><label>Årets resultat fra · kr.<input id="minRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minResH" aria-live="polite"></small></label><label>Årets resultat til · kr.<input id="maxRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxResH" aria-live="polite"></small></label></div>
+        <label class="chk"><input id="positiv" type="checkbox"> Kun overskud</label>
+        <details><summary>Flere regnskabstal</summary>
+          <div class="grid"><label>Egenkapital fra · kr.<input id="minEk" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEkH" aria-live="polite"></small></label><label>Soliditetsgrad fra · %<input id="minSol" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Balance fra · kr.<input id="minBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBalH" aria-live="polite"></small></label><label>Balance til · kr.<input id="maxBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBalH" aria-live="polite"></small></label><label>Bruttofortjeneste fra · kr.<input id="minBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBruttoH" aria-live="polite"></small></label><label>Bruttofortjeneste til · kr.<input id="maxBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBruttoH" aria-live="polite"></small></label><label>Vækst i bruttofortjeneste fra · %<input id="minVaekst" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
+        </details>
+      </details>
+      <details><summary>Virksomhed og ansatte</summary>
+        <div class="grid"><label>Ansatte fra<input id="minAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Ansatte til<input id="maxAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label>
+          <label>Regnskabsklasse<select id="klasse"><option value="">Alle</option><option>B</option><option>C</option><option>D</option></select></label></div>
+        <label class="chk"><input id="skjul" type="checkbox"> Skjul reklamebeskyttede</label><label class="chk"><input id="gemte" type="checkbox"> Kun mine gemte</label>
+      </details>
+      <details><summary>Regnskabsperiode og status</summary>
+        <div class="grid"><label>Regnskabet slutter tidligst<input id="fra" type="date"></label><label>Offentliggjort tidligst<input id="off" type="date"></label></div>
+        <label class="chk"><input id="syv" type="checkbox"> Nyt regnskab de sidste 7 dage</label><label class="chk"><input id="regnskab" type="checkbox"> Kun med regnskab</label>
+      </details>
+      <button class="btn" type="submit">Vis virksomheder</button>
+    </div>
+  </div>
+</form>
+
+<main class="wrap" id="firma" hidden><aside id="bliste" aria-label="Listen, du kom fra" hidden></aside><div id="fi"></div><p id="bladrSig" class="kunlyd" role="status"></p></main>
+
+<main class="wrap" id="mod" hidden></main>
+
+<main class="wrap venter" id="oversigt">
+  <details class="personer" id="personer" hidden><summary id="pOver">Personer</summary>
+    <div id="pSvar" role="status"></div>
+  </details>
+  <div id="fejl"></div>
+  <div id="gemsoeg" hidden>
+    <button class="link" type="button" id="gsAaben">☆ Gem søgningen</button>
+    <form class="gs" id="gsForm" hidden><input id="gsNavn" maxlength="80" required aria-label="Navn på søgningen"><button class="btn" type="submit">Gem</button></form>
+    <p id="gsSvar" role="status"></p>
+  </div>
+  <div class="status"><span><span id="info">Henter…</span> <span id="kMedian"></span></span><span class="kunpc" id="sortinfo"></span><button class="ghost" type="button" id="csv">Hent CSV</button></div>
+  <label class="sorter">Sortér
+    <select id="sorter">
+      <option value="resultat.desc">Største årsresultat</option>
+      <option value="egenkapital.desc">Største egenkapital</option>
+      <option value="vaekst.desc">Højeste vækst i bruttofortjeneste</option>
+      <option value="brutto.desc">Største bruttofortjeneste</option>
+      <option value="ansatte.desc">Flest ansatte</option>
+      <option value="navn.asc">Navn A-Å</option>
+    </select></label>
+  <p class="sorthjaelp" id="sorthjaelp" hidden>Søg først, så kan du vælge en anden rækkefølge.</p>
+  <div class="tomt" id="tomt" hidden><b>Ingen virksomheder passer til alle krav</b><p>Fjern ét krav ad gangen, og se, hvad der kommer frem.</p><div class="krav" id="tomKrav"></div></div>
+  <div class="scroll">
+    <table>
+      <thead><tr id="hoved"></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="more"><button class="ghost" type="button" id="flere" hidden>Vis 100 mere</button></div>
+  <details><summary>Hvad betyder mærkerne og tallene?</summary>
+  <p class="note"><b>Reklamebeskyttet</b> betyder, at virksomheden i CVR har sagt nej tak til reklame. Du kan søge, se og gemme den som alle andre. Den kommer ikke med i CSV-filen. CSV-filen har højst 10.000 selskaber.</p>
+  <p class="note"><b>Tjek tal</b> betyder, at beløbene i regnskabet ser forkerte ud, fx 1.000 gange for store. De er derfor skjult. Tryk på navnet, og åbn regnskabet for at se de rigtige tal.</p>
+  <p class="note"><b>Omregnet fra euro</b> (eller en anden valuta) betyder, at regnskabet ikke er i kroner. Vi har regnet beløbene om med Den Europæiske Centralbanks kurser. De er cirkatal.</p>
+  <p class="note"><b>Vækst i bruttofortjeneste</b> viser, hvor meget virksomhedens bruttofortjeneste er vokset siden året før. På toplisterne måler vi vækst i årets resultat. Derfor kan de to tal være forskellige.</p>
+  <p class="note">Kilde: CVR og Erhvervsstyrelsens offentliggjorte årsrapporter (XBRL). Der vises kun hvert selskabs nyeste regnskab. Små selskaber oplyser ofte ikke omsætning, men kun bruttofortjeneste.</p>
+  </details>
+</main>
+<main class="wrap" id="menu" hidden>
+  <h2>Menu</h2>
+  <div class="drkort"><b>Watchlist</b><p id="menuTekst"></p><a class="btn" id="menuLogin" href="#raadgiver"></a></div>
+  <h3>Udforsk</h3>
+  <ul class="menuliste">
+    <li><a href="#"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.500V9.500"/></svg><span>Lokalt overblik</span></a></li>
+    <li><a href="#soeg"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Find virksomhed</span></a></li>
+    <li><a href="#lister" id="menuT"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v-6M12 19V5M18 19v-9" stroke-width="4"/></svg><span>Toplister</span></a></li>
+    <li><a href="#mod"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 4 8l4 4M4 8h13M16 12l4 4-4 4M20 16H7"/></svg><span>Sammenlign to virksomheder</span></a></li>
+  </ul>
+  <h3>Udseende</h3>
+  <div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div>
+  <h3>Om tallene</h3>
+  <p>Årets resultat viser selskabets overskud eller underskud efter skat. Beløbene står i kroner, medmindre andet er angivet. Tallene kommer fra selskabernes egne regnskaber hos Erhvervsstyrelsen og bliver opdateret hver nat.</p>
+  <p><a href="persondata.html">Læs om persondata</a></p>
+</main>
+
+<nav id="bund" aria-label="Hovedmenu">
+  <a href="#" data-b="forside" id="bundO"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.500V9.500"/></svg>Overblik</a><a href="#soeg" data-b="soeg"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg>Søg</a><a href="#lister" data-b="lister" id="bundT"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v-6M12 19V5M18 19v-9" stroke-width="4"/></svg>Toplister</a><a href="#menu" data-b="menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Menu</a>
+</nav>
+
+<footer><div class="wrap"><span>Regnskabskompasset · data fra CVR og regnskaber.virk.dk · <a href="persondata.html">Persondata</a></span><div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div></div></footer>
+
+<script>
+@@KODE
+</script>
+</body>
+</html>

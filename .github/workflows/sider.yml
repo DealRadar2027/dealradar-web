@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Byg siderne
-        run: python3 -u byg_sider.py _site
+        run: python3 byg_index.py --tjek && python3 -u byg_sider.py _site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

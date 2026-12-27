@@ -1,0 +1,151 @@
+/* ---------- To virksomheder side om side ---------- */
+let modNr = 0;
+async function visMod(par){
+  const M = $("mod"), nr = ++modNr, h = location.hash, her = () => nr === modNr && location.hash === h, top = "<h2>Sammenlign to virksomheder</h2>";
+  par = [...new Set(par)];
+  const soeg = (t, vaelg) => { const f = M.querySelector("#modq"); forslagTil(f, vaelg); };
+  const felt = t => `<label class="modsoeg">${t}<input id="modq" type="search" placeholder="Firma eller CVR"></label>`;
+  if (!par.length){ M.innerHTML = `${top}<p class="intro">Hvem har det største overskud, og hvem er mest solid?</p>${felt("Vælg den første virksomhed")}`; return soeg("", x => location.hash = "#mod/" + x.cvr); }
+  M.innerHTML = top + '<p class="kunlyd" role="status">Henter…</p><div class="skitse" aria-hidden="true"><i style="height:140px"></i><i style="height:360px"></i></div>';
+  let d;
+  try{
+    const i = `in.(${par.join(",")})`, [a, b, c] = await Promise.all([hent({select:"*", cvr_nummer:i}), hent({select:"*", cvr_nummer:i}, "radar"), par.length > 1 ? hent({select:"cvr,valuta,aar", cvr:i}, "regnskab_historik").catch(() => []) : []]);
+    d = par.map(n => ({r:a.find(x => x.cvr_nummer == n), g:b.find(x => x.cvr_nummer == n) || {}, h:c.find(x => x.cvr == n)}));
+  }catch{
+    if (!her()) return;
+    M.innerHTML = `${top}<div class="err" role="alert">Tallene kunne ikke hentes.</div><p><button class="btn" type="button">Prøv igen</button></p>`; M.querySelector("button").onclick = () => visMod(par); return;
+  }
+  if (!her()) return;
+  const vaek = par.filter((n, i) => !d[i].r);
+  if (vaek.length){ M.innerHTML = `${top}<p>CVR ${esc(vaek.join(" og "))} er ikke blandt de aktive selskaber hos os.</p><p><a href="#mod">Vælg to andre</a></p>`; return; }
+  const navn = r => esc(r.navn || "Ukendt");
+  const kort = ({r}, anden) => `<div class="boks modk"><a href="#${esc(r.cvr_nummer)}"><b>${navn(r)}</b></a><small>${esc([r.bynavn, r.branche].filter(Boolean).join(" · "))}</small><small>${r.periode_slut ? "Regnskab til " + esc(dato(r.periode_slut)) : "Vi har ikke et regnskab"}</small>${r.reklamebeskyttet ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}${r.klasse === "IFRS" ? '<span class="rb ro">Hele koncernen</span>' : ""}${r.tjek_tal ? '<span class="rb tt">Tjek tal</span>' : valMaerke(r)}${anden ? `<a class="skift" href="#mod/${esc(anden.r.cvr_nummer)}">Skift</a>` : ""}</div>`;
+  if (d.length === 1){
+    const r = d[0].r;
+    M.innerHTML = `${top}<div class="modto en1">${kort(d[0])}</div>${felt("Sammenlign med")}<div id="modnaer"></div>`;
+    soeg("", x => { if (String(x.cvr) !== par[0]) location.hash = `#mod/${par[0]}/${x.cvr}`; });
+    if (r.branchekode && r.kommune && r.resultat != null && !r.tjek_tal) try{
+      const l = (await hent({select:"cvr_nummer,navn,bynavn,resultat", branchekode:"eq." + r.branchekode, kommune:"eq." + r.kommune, resultat:"not.is.null", tjek_tal:"is.false", cvr_nummer:"neq." + r.cvr_nummer, order:"resultat.desc", limit:200}))
+        .sort((a, b) => Math.abs(a.resultat - r.resultat) - Math.abs(b.resultat - r.resultat)).slice(0, 5);
+      if (her() && l.length) $("modnaer").innerHTML = `<h3>Samme branche og kommune</h3><ul class="lign">${l.map(x => `<li><a href="#mod/${esc(r.cvr_nummer)}/${esc(x.cvr_nummer)}">${navn(x)}</a><span class="n">${esc(kr(x.resultat))}</span></li>`).join("")}</ul><p class="note">De virksomheder, hvis resultat ligger tættest på.</p>`;
+    }catch{}
+    return;
+  }
+  // Et tal bliver kun kåret som højest, når begge har det, og det giver mening at holde dem op mod hinanden
+  const [A, B] = d, sk = ({r}) => r.tjek_tal || val(r) && !omregnet(r), bank = [A, B].some(x => erBank(x.r)), p1 = v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %";
+  const bal = x => x.r.balance ?? x.g.balance, soli = x => x.r.egenkapital != null && bal(x) > 0 ? 100 * x.r.egenkapital / bal(x) : null;
+  const frem = x => { const f = x.r.resultat == null ? null : resultatFoer(x.r, x.g); return f == null ? null : x.r.resultat - f; };
+  const LINJER = [["Årets resultat", x => x.r.resultat, kr], ["Ændring siden året før", frem, v => (v > 0 ? "+" : "") + kr(v)], ["Egenkapital", x => x.r.egenkapital, kr], ["Soliditetsgrad", soli, p1, bank], ["Ansatte", x => x.r.ansatte, fmt, false, true]];
+  const vind = {}, rk = LINJER.map(([t, f, vis, uden, aabent]) => {
+    const v = [A, B].map(x => sk(x) && !aabent ? null : f(x)), hoej = uden || v[0] == null || v[1] == null || vis(v[0]) === vis(v[1]) ? -1 : v[0] > v[1] ? 0 : 1;
+    vind[t] = hoej;
+    return `<tr><th scope="row">${t}</th>${v.map((y, i) => `<td class="${i === hoej ? "hoej" : ""}"><b class="${y < 0 ? "neg" : ""}">${esc(y == null ? sk(d[i]) && !aabent ? "Skjult" : "Ikke oplyst" : vis(y))}</b>${i === hoej ? "<small>Højest</small>" : ""}</td>`).join("")}</tr>`;
+  }).join("");
+  const w = [vind["Årets resultat"], vind.Soliditetsgrad], R = i => `<b>${navn(d[i].r)}</b>`, stoerst = i => d[i].r.resultat > 0 ? "har det største overskud" : "har det mindste underskud";
+  const kortsagt = w[0] >= 0 && w[0] === w[1] ? `${R(w[0])} ${stoerst(w[0])} og den højeste soliditetsgrad.` : [w[0] >= 0 && `${R(w[0])} ${stoerst(w[0])}.`, w[1] >= 0 && `${R(w[1])} har den højeste soliditetsgrad.`].filter(Boolean).join(" ");
+  const noter = [];
+  if (A.r.periode_slut && B.r.periode_slut && Math.abs(new Date(A.r.periode_slut) - new Date(B.r.periode_slut)) > 100 * 864e5) noter.push("Regnskaberne slutter ikke på samme tid. Derfor dækker tallene ikke den samme periode.");
+  if ((A.r.klasse === "IFRS") !== (B.r.klasse === "IFRS")) noter.push("Den ene viser tal for hele koncernen, og den anden kun for selskabet selv.");
+  if (bank) noter.push("Bankers soliditetsgrad kan ikke holdes op mod andres. Derfor er ingen kåret som højest.");
+  if ([A, B].some(x => omregnet(x.r))) noter.push("Beløb i en anden valuta er regnet om til kroner og er cirkatal.");
+  M.innerHTML = `${top}<div class="modto">${kort(A, B)}${kort(B, A)}</div>${kortsagt ? `<p class="kortsagt">${kortsagt}</p>` : ""}
+    <table class="modt"><thead><tr><td></td><th scope="col">${navn(A.r)}</th><th scope="col">${navn(B.r)}</th></tr></thead><tbody>${rk}</tbody></table>${noter.map(x => `<p class="note">${x}</p>`).join("")}${modAar(A, B)}
+    <div class="knapper"><button class="btn" type="button" id="modDel">Del</button><a class="ghost" href="#mod">Vælg to andre</a></div><p class="note">Tallene kommer fra virksomhedernes nyeste offentlige regnskaber. Det er ikke en kreditvurdering.</p>`;
+  $("modDel").onclick = async () => { try{ if (navigator.share) await navigator.share({title:`${A.r.navn} og ${B.r.navn}`, url:location.href}); else { await navigator.clipboard.writeText(location.href); $("modDel").textContent = "Linket er kopieret"; } }catch{} };
+}
+function modAar(A, B){   // årets resultat år for år, når vi har mindst to år for dem begge
+  const l = [A, B].map(({r, g, h}) => !h || h.valuta || r.tjek_tal || val(r) || !r.periode_slut ? null : new Map(femRaekker(r, g, h).rk.filter(x => x.v[0] != null).map(x => [x.y, x])));
+  if (!l[0] || !l[1]) return "";
+  const aar = [...new Set([...l[0].keys(), ...l[1].keys()])].sort().slice(-5); if (aar.filter(y => l[0].has(y) && l[1].has(y)).length < 2) return "";
+  const v = aar.map(y => l.map(m => m.get(y)?.v[0] ?? null)), alle = v.flat().filter(x => x != null), hoej = Math.max(0, ...alle), lav = Math.min(0, ...alle), W = 340, H = 150, w = W / aar.length, b = Math.min(24, w * .36), y = x => 4 + H * (hoej - x) / (hoej - lav || 1);
+  const kr2 = x => x == null ? "Ikke oplyst" : kr(x), navne = [A, B].map(x => x.r.navn || "Ukendt");
+  const soejle = (x, i, j) => { const a = w * i + w / 2 + (j ? 1 : -b - 1); return x == null ? `<text x="${a + b / 2}" y="${y(0) + (hoej > 0 ? -6 : 14)}" text-anchor="middle">?</text>` : `<rect class="m${j}" x="${a}" y="${Math.min(y(x), y(0))}" width="${b}" height="${Math.max(2, Math.abs(y(x) - y(0)))}" rx="3"/>`; };
+  const kort = l.some(m => aar.some(q => m.get(q)?.md && Math.abs(m.get(q).md - 12) > 1));
+  return `<h3>Årets resultat år for år</h3><figure class="modf"><figcaption>${navne.map((n, j) => `<span><i class="m${j}"></i>${esc(n)}</span>`).join("")}</figcaption>
+    <svg viewBox="0 0 ${W} ${H + 28}" role="img" aria-label="Årets resultat for ${esc(navne.join(" og "))}. Tallene står i tabellen under.">${aar.map((q, i) => `<g><title>${esc(`${q}. ${navne[0]}: ${kr2(v[i][0])}. ${navne[1]}: ${kr2(v[i][1])}`)}</title><rect x="${w * i}" width="${w}" height="${H + 28}" fill="transparent"/>${soejle(v[i][0], i, 0)}${soejle(v[i][1], i, 1)}<text x="${w * i + w / 2}" y="${H + 23}" text-anchor="middle">${q}</text></g>`).join("")}<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/></svg></figure>
+    <table class="modt smal"><thead><tr><th scope="col">År</th>${navne.map(n => `<th scope="col">${esc(n)}</th>`).join("")}</tr></thead><tbody>${aar.map((q, i) => `<tr><th scope="row">${q}</th>${v[i].map((x, j) => `<td class="${x < 0 ? "neg" : ""}">${esc(x == null && q > +[A, B][j].r.periode_slut.slice(0, 4) ? "Ikke kommet endnu" : kr2(x))}</td>`).join("")}</tr>`).reverse().join("")}</tbody></table>${kort ? '<p class="note">Et eller flere af regnskaberne dækker ikke præcis 12 måneder. Se årene på virksomhedens egen side.</p>' : ""}`;
+}
+
+// Hvilket nummer er virksomheden i sin branche? Bruger de samme tal som toplisterne
+// Branchens midterste soliditetsgrad. Bliver regnet ud hver nat i "dealradar" (toplister.py, medianer)
+const MED_MINDST = 20;
+async function sammenlign(r, soli, her){
+  if (!r.periode_slut || soli == null || r.tjek_tal) return;
+  const vis = h => { if (her() && $("sammen")) $("sammen").innerHTML = `<div class="boks">${h}</div>`; }, p1 = v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %";
+  if (erBank(r)) return vis("<p>Banker og sparekasser bliver ikke sammenlignet med andre brancher på soliditetsgrad. Resten af pengene i en bank er mest kundernes penge og lån.</p>");
+  const kode = r.branchekode || ""; if (kode.length !== 6) return;
+  try{
+    const d = (await hentTop("medianer")).g, aar = r.periode_slut.slice(0, 4);
+    const g = r.klasse === "IFRS" ? "k" : kode.startsWith("642") || /holding/i.test(r.navn || "") ? "h" : "d";
+    const n = [6, 4, 2].find(n => d[g + kode.slice(0, n)]?.[aar]?.[1] >= MED_MINDST);
+    const type = {k:"regnskaber for hele koncernen", h:"holdingselskaber", d:"almindelige selskaber, ikke holdingselskaber eller koncerner"}[g];
+    if (!n) return vis(`<p>Der er for få regnskaber fra ${aar} i samme branche til en rimelig sammenligning. Vi kræver mindst ${MED_MINDST}.</p>`);
+    const [m, antal] = d[g + kode.slice(0, n)][aar], x = Math.round(soli * 10) / 10;
+    vis(`<p><b>Branchens midterste soliditetsgrad er ${p1(m)}.</b> ${x === m ? "Selskabet ligger lige i midten" : `Selskabet ligger ${x > m ? "over" : "under"} med ${p1(x)}`}.</p>
+      <p class="note">Halvdelen af de ${fmt(antal)} selskaber ligger over, og halvdelen ligger under. Selskabet selv er talt med.</p>
+      <p class="note">Gruppen er ${type}, ${n === 6 ? `i branchen "${esc(r.branche)}"` : `i brancher, der ligner. Deres branchekode begynder med ${kode.slice(0, n)}, fordi der er for få i præcis samme branche`}. Regnskaberne slutter i ${aar}. Det er ikke en kreditvurdering.</p>`);
+  }catch{}
+}
+const HVAD = {res:"årets resultat", ek:"egenkapital", mp:"fremgang fra minus til plus", fem:"laveste overskud i fem år", fk:"fremgang i kroner", vr:"vækst i årets resultat", sol:"soliditetsgrad"};
+async function hentPlads(r, bl){   // {foerst, anden, alle, b}. Kom man fra en topliste, står placeringen på netop den liste først
+  await topKlar;
+  const navne = await hentTop("brancher");
+  let b = null, langt = 0, fraListe = null;
+  for (const x of navne) for (const k of x[2] || []) if ((r.branchekode || "").startsWith(k) && k.length > langt){ b = x; langt = k.length; }
+  b ??= ["alle", "Alle brancher"];
+  if (bl?.k === "top"){
+    const v = bl.v, d = await hentTop(topFilNavn(v)), l = d.o[v.o]?.[v.m], i = l ? l.t.findIndex(x => d.s[x[0]][0] === r.cvr_nummer) : -1;
+    if (i >= 0) fraListe = {o:v.o, m:v.m, nr:i + 1, n:l.n, b:v.b, bn:navne.find(x => x[0] === v.b)?.[1] || "Alle brancher", liste:true};
+  }
+  let alle = [];
+  if (!r.tjek_tal && (r.resultat > 0 || r.egenkapital > 0)){
+    const d = await hentTop(b[0] + "-nr"), kom = komNoegle(r.kommune), region = kommuner.find(k => k[0] === kom)?.[3];
+    const nr = (o, m) => {   // m: res eller ek
+      const l = d.o[o]?.[m], v = m === "res" ? r.resultat : r.egenkapital, i = l && v > 0 ? l.indexOf(v) : -1;
+      return i < 0 || l.length < 3 ? null : {o, m, nr:i + 1, n:l.length, b:b[0], bn:b[1]};
+    };
+    alle = [kom, region, "dk"].filter(Boolean).flatMap(o => [nr(o, "res"), nr(o, "ek")]).filter(Boolean);
+  }
+  if (!alle.length && !fraListe) return null;
+  // Uden en liste: den placering, der er tættest på toppen, og blandt flest når det står lige
+  const foerst = fraListe || alle.reduce((a, x) => x.nr < a.nr || x.nr === a.nr && x.n > a.n ? x : a);
+  const resten = alle.filter(x => !(x.o === foerst.o && x.m === foerst.m && x.b === foerst.b));
+  const anden = resten.find(x => x.o === foerst.o && x.m === foerst.m) || resten.find(x => x.m === foerst.m) || resten[0];
+  return {foerst, anden, resten:resten.filter(x => x !== anden), alle, b};
+}
+let konc = null;   // [cvr, navn] på moderselskabet, når overskuddet er talt med dér
+function pladsHtml(p){
+  const kon = konc && p !== "senere" ? `<p class="note">Selskabet er en del af koncernen <a href="#${esc(konc[0])}">${esc(konc[1])}</a>. Det er ikke med på lister, hvor koncernen står, for ellers talte det samme overskud to gange.</p>` : "";
+  return (kon && !p ? "<h3>Placering</h3>" : pladsNr(p)) + kon;
+}
+function pladsNr(p){
+  if (p === "senere") return '<h3>Placering</h3><p class="note">Henter…</p>';
+  if (!p) return '<h3>Placering</h3><p class="note">Ingen placering. Kun virksomheder med overskud eller positiv egenkapital, mindst 1 ansat og et regnskab hos os er talt med.</p>';
+  const li = x => `<li${x === p.foerst ? ' class="foerst"' : ""}><b>Nr. ${fmt(x.nr)} af ${fmt(x.n)}</b><span>${esc(x.bn)}<small>${esc(omrNavn(x.o).replace(/^ukendt$/, ""))} · ${HVAD[x.m]}</small></span></li>`;
+  return `<h3>${p.foerst.liste ? "Placering på listen, du kom fra" : "Placering"}</h3><ul class="pl">${[p.foerst, p.anden].filter(Boolean).map(li).join("")}</ul>
+    <details><summary>Se alle placeringer</summary>${p.resten.length ? `<ul class="pl">${p.resten.map(li).join("")}</ul>` : ""}<p class="note">Kun virksomheder med overskud eller positiv egenkapital, mindst 1 ansat og et regnskab hos os er talt med. <a href="#lister/${p.foerst.b}/${p.foerst.o}/${p.foerst.m}">Se listen</a></p></details>`;
+}
+function visMaerkeKnap(r){   // kaldes, når placeringen eller de fem år er hentet
+  const l = [...(r.mPlads || []).filter(x => x.trin === 1), ...(r.mFem ? [r.mFem] : []), ...(r.mPlads || []).filter(x => x.trin !== 1)];
+  $("hentmaerke").hidden = !l.length;
+  $("hentmaerke").onclick = () => { const m = $("maerke"); lukDel(); m.hidden = !m.hidden; if (!m.hidden){ visMaerke(r, r.mb || ["alle", ""], l); m.scrollIntoView({block:"nearest"}); } };
+}
+function pladsDel(r, p){   // "Del placeringen" og "Hent mærke" i Del-menuen
+  if (!p) return visMaerkeKnap(r);
+  const top = p.foerst, sted = iSted(top.o), b = p.b;
+  const maerker = p.alle.map(x => ({...x, ...maerke(x)})).filter(x => x.titel).sort((a, c) => a.trin - c.trin || (a.m === "res" ? 0 : 1) - (c.m === "res" ? 0 : 1) || c.n - a.n);
+  $("delplads").hidden = false; r.mb = b; r.mPlads = maerker; visMaerkeKnap(r);
+  $("delplads").onclick = async () => {
+    const k = $("delplads"), tekst = `${r.navn} er nr. ${fmt(top.nr)} af ${fmt(top.n)} ${sted} målt på ${HVAD[top.m]} (${top.bn}). Hvilket nummer er din virksomhed?`, url = location.origin + location.pathname + "#" + r.cvr_nummer;
+    try{
+      const fil = new File([await pladsBillede(r.navn, top.bn, sted, top, HVAD[top.m])], "placering.png", {type:"image/png"});
+      if (navigator.canShare?.({files:[fil]})) await navigator.share({files:[fil], text:tekst + " " + url});
+      else if (navigator.share) await navigator.share({text:tekst, url});
+      else { await navigator.clipboard.writeText(tekst + " " + url); k.textContent = "Tekst og link er kopieret"; }
+    }catch(e){ if (e.name !== "AbortError") k.textContent = "Det lykkedes ikke. Prøv igen"; }
+  };
+}
+const lukDel = () => { const d = document.querySelector(".del[open]"); if (d) d.open = false; };
+addEventListener("click", e => { if (!e.target.closest(".del")) lukDel(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && document.querySelector(".del[open]")){ const k = document.querySelector(".del summary"); lukDel(); k.focus(); } });
+

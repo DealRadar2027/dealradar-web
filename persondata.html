@@ -5,15 +5,24 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Persondata · Regnskabskompasset</title>
+<script>{let t="lys";try{t=localStorage.getItem("tema")||t}catch{}document.documentElement.dataset.tema=t==="moerk"||t==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches?"moerk":"lys"}</script>
 <link rel="icon" href="ikon.png">
 <style>
 @font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light;
-  /* Alle farver på siden. Champagne bruges kun på marineblå og på knapper. Bronze er til links og det, der er valgt */
-  --head:#111E39;--champ:#EAC887;--champkant:#946828;--champlys:#F8F1E2;--bronze:#78501D;--nyt:#936621;--foer:#63656A;
-  --bg:#FAF9F6;--panel:#fff;--felt:#F3F0E9;--ink:#111E39;--muted:#5C5E63;--line:#DEDAD0;--kant:#8A8B8F;
-  --up:#006552;--upbund:#EEF0E6;--red:#A43A37;--redbund:#F9EBE8;--gul:#7A4B00;--gulbund:#FBEFD8;
-  --headink:#fff;--headsvag:#C9C7C2;--r:14px;--skygge:0 1px 2px #111e3912}
+  /* Alle farver på siden, lys og mørk. Champagne er en accent. Bronze er til links og det, der er valgt.
+     --paa... er teksten oven på en farve. Ret farver her og ikke ude i reglerne */
+  --head:#101F35;--headink:#fff;--headsvag:#C6CFDA;--champ:#D8C3A0;--champlys:#F5EDDD;
+  --bg:#F7F7F5;--panel:#fff;--felt:#F1F0EC;--ink:#142033;--muted:#586577;--line:#E0DDD5;--kant:#838C99;
+  --knap:#101F35;--paaknap:#fff;--knapkant:#101F35;--bronze:#765A2F;--paabronze:#fff;
+  --nyt:#101F35;--foer:#76808F;--m1:#A98349;--up:#1F7350;--upbund:#EAF1EC;--red:#B53D3D;--redbund:#F9EBE8;--gul:#7D530D;--gulbund:#FAEFD9;
+  --r:12px;--r2:8px;--skygge:0 1px 2px #1420330d}
+:root[data-tema=moerk]{color-scheme:dark;
+  --head:#101F35;--champlys:#26313F;
+  --bg:#0B1626;--panel:#101F35;--felt:#192D46;--ink:#F0F2F5;--muted:#A3AFBF;--line:#263B57;--kant:#6F8097;
+  --knap:#D8C3A0;--paaknap:#101F35;--knapkant:#D8C3A0;--bronze:#D8C3A0;--paabronze:#101F35;
+  --nyt:#D8C3A0;--foer:#7C8BA1;--m1:#D8C3A0;--up:#6CC79C;--upbund:#17342F;--red:#F29A9A;--redbund:#3A2430;--gul:#E5B86C;--gulbund:#3A3020;
+  --skygge:none}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
 main{max-width:680px;margin:0 auto;padding:24px 20px 60px}
