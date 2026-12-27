@@ -129,7 +129,7 @@ async function visFirma(cvr, skift = false){
       <div class="stort"><b class="${r.resultat < 0 ? "neg" : ""}">${esc(aar ? kb(r.resultat) : "Ikke oplyst")}</b>${pille}</div>
       ${foer < 0 && r.resultat > 0 ? `<p class="note">Resultatet var ${esc(kr(foer))} året før. Forskellen er ${esc(kr(r.resultat - foer))}</p>` : ""}
       <div id="kurve" class="kv5"></div>
-      <div class="tre"><div><small>Egenkapital</small><b class="${r.egenkapital < 0 ? "neg" : ""}">${esc(aar ? kb(r.egenkapital) : "Ikke oplyst")}</b></div><div><small>Soliditetsgrad</small><b class="${soli < 0 ? "neg" : ""}">${esc(grad(soli))}</b></div><div><small>Ansatte</small><b>${r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte)}</b></div></div>
+      <div class="tre"><div><small>Egenkapital</small><b class="${r.egenkapital < 0 ? "neg" : ""}">${esc(aar ? kb(r.egenkapital) : "Ikke oplyst")}</b></div><div><small>Soliditetsgrad</small><b class="${soli < 0 ? "neg" : ""}">${esc(grad(soli))}</b></div><div><small>${r.klasse === "IFRS" ? "Ansatte i selve selskabet" : "Ansatte"}</small><b>${r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte)}</b></div></div>
       <div class="ovl">${aar ? '<button type="button" id="alletal">Vis alle regnskabstal</button>' : ""}<a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button>${rapport}</div></section>
       <section id="plads" aria-label="Placering">${pladsHtml(pl)}</section></div></div>
     ${bl?.l.length > 1 ? '<p class="note hint"><span class="stryg">Stryg til siden på tallene for at skifte virksomhed.</span><span class="taster">Du kan også skifte med piletasterne ← og →</span></p>' : ""}
@@ -146,7 +146,7 @@ async function visFirma(cvr, skift = false){
     <div class="tal">
       ${r.periode_slut ? t("Årets resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "")
         + (erBank(r) ? t("Balance", kb(r.balance)) : t("Vækst i bruttofortj.", pct(r.vaekst), fv(r.vaekst)) + t("Bruttofortjeneste", kb(r.brutto)) + t("Bruttofortj. året før", kb(r.brutto_forrige)) + t("Omsætning", kb(r.omsaetning))) : ""}
-      ${t("Ansatte", r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte))}
+      ${t(r.klasse === "IFRS" ? "Ansatte i selve selskabet" : "Ansatte", r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte))}
     </div>
     <p class="note">${[r.form && "Selskabsform: " + esc(r.form), r.startdato && "Startet " + esc(dato(r.startdato))].filter(Boolean).join(" · ")}</p>
     ${r.periode_slut ? `<h3>Nøgletal</h3>
@@ -200,6 +200,8 @@ $("arbVis").hidden = !ARB_KLAR;
 // Arbejdssteder hentes direkte fra CVR og bliver ikke gemt
 // Fem år: det nyeste regnskab har vi, og de tidligere år ligger i regnskab_historik.
 // aar: [slutdato, måneder, årets resultat, egenkapital, balance, bruttofortjeneste, hele koncernen]
+// Er et af årene i en anden valuta, er beløbene regnet om til kroner. Kunne de ikke regnes om, er listen tom
+const harAar = h => !h.valuta || h.aar.length > 0;
 function femRaekker(r, g, h){
   const sidst = +r.periode_slut.slice(0, 4), start = +(r.startdato || "").slice(0, 4) || 0, alle = [[r.periode_slut, 12, r.resultat, r.egenkapital, r.balance ?? g.balance, r.brutto, r.klasse === "IFRS" ? 1 : 0], ...h.aar];
   const rk = [];
@@ -214,7 +216,7 @@ function femRaekker(r, g, h){
 function visKurve(r, g, h, K = $("kurve")){
   if (!K || r.resultat == null || r.tjek_tal || val(r) && !omregnet(r)) return;
   let l = [];
-  if (h && !h.valuta && !val(r)){
+  if (h && harAar(h)){
     const {rk} = femRaekker(r, g, h), nyest = rk.at(-1);
     for (const x of [...rk].reverse()){ if (x.v[0] == null || x !== nyest && Math.abs((x.md || 0) - 12) > 1 || !!x.k !== !!nyest.k) break; l.unshift({y:x.y, v:x.v[0]}); }
   }
@@ -227,11 +229,11 @@ function visKurve(r, g, h, K = $("kurve")){
     <polyline points="${l.map((p, i) => `${x(i)},${y(p.v)}`).join(" ")}"/>${l.map((p, i) => { const under = i > 0 && i < n ? p.v < l[i - 1].v && p.v < l[i + 1].v : p.v < l[i ? n - 1 : 1].v && p.v < 0; const op = i > 0 && i < n && !under && l[i - 1].v < p.v && l[i + 1].v > p.v; return `<circle class="${i === n ? "n" : ""}" cx="${x(i)}" cy="${y(p.v)}" r="5"/><text class="${i === n ? "n" : ""}" x="${x(i) + (op ? 8 : 0)}" y="${y(p.v) + (under ? 20 : op ? 17 : -11)}" text-anchor="${op ? "start" : "middle"}">${e.f(p.v)}</text><text class="aar" x="${x(i)}" y="${H + 60}" text-anchor="middle">${p.y}</text>`; }).join("")}</svg>`;
 }
 function femAar(r, g, h, her){
-  if (!r.periode_slut || r.tjek_tal || val(r)) return visKurve(r, g, null);
+  if (!r.periode_slut || r.tjek_tal || val(r) && !omregnet(r)) return visKurve(r, g, null);
   const A = $("femaar");
   if (her()) visKurve(r, g, h);
   if (!her() || !h || !A) return;
-  if (h.valuta){ A.innerHTML = '<h3>Fem år</h3><p class="note">Et af de tidligere regnskaber er ikke i kroner. Derfor viser vi ikke udviklingen.</p>'; return; }
+  if (!harAar(h)){ A.innerHTML = '<h3>Fem år</h3><p class="note">Et af de tidligere regnskaber er ikke i kroner. Derfor viser vi ikke udviklingen.</p>'; return; }
   const {rk, sidst, start} = femRaekker(r, g, h);
   const har = rk.filter(x => x.v[0] != null || x.v[1] != null);
   if (har.length < 2) return;
@@ -248,7 +250,8 @@ function femAar(r, g, h, her){
   const noter = [], af = rk.filter(x => x.v[2] < -100).map(x => x.y); if (af.length) noter.push(`Søjlen for soliditet i ${af.join(" og ")} er gjort kortere, fordi tallet er under -100 %.`);
   const kort = rk.filter(x => x.md && Math.abs(x.md - 12) > 1); if (kort.length) noter.push(kort.map(x => `Regnskabet for ${x.y} dækker ${x.md} måneder`).join(". ") + ". Vær varsom med at sammenligne.");
   if (new Set(har.map(x => x.k)).size > 1) noter.push("Nogle år dækker hele koncernen, og andre kun selskabet selv. De kan ikke sammenlignes direkte.");
-  const foer = resultatFoer(r, g), f = rk.find(x => x.y === sidst - 1); if (f?.v[0] != null && foer != null && Math.abs(f.v[0] - foer) > Math.max(2, Math.abs(foer) * .01)) noter.push(`I det nyeste regnskab er resultatet for ${f.y} opgjort til ${kr(foer)}. Her viser vi tallet fra det oprindelige regnskab.`);
+  if (h.valuta || val(r)) noter.push(`Beløb i ${esc(valTekst(h.valuta || val(r)))} er regnet om til kroner med hvert års egen kurs. Derfor er de cirkatal, og udviklingen kan afvige lidt fra regnskabet.`);
+  const foer = h.valuta || val(r) ? null : resultatFoer(r, g), f = rk.find(x => x.y === sidst - 1); if (f?.v[0] != null && foer != null && Math.abs(f.v[0] - foer) > Math.max(2, Math.abs(foer) * .01)) noter.push(`I det nyeste regnskab er resultatet for ${f.y} opgjort til ${kr(foer)}. Her viser vi tallet fra det oprindelige regnskab.`);
   if (rk.some(x => x.v.some(v => v == null))) noter.push("Ikke oplyst betyder, at vi ikke har et regnskab, vi kan læse, eller at tallet mangler i det.");
   const plus = rk.length === 5 && rk.every((x, i) => x.v[0] > 0 && (i === 4 || Math.abs((x.md || 0) - 12) <= 1)) && new Set(rk.map(x => x.k)).size === 1;
   if (plus){ r.mFem = {fem:true, trin:3, titel:"OVERSKUD FEM ÅR I TRÆK", stort:`Overskud fem år i træk`, aar:`${rk[0].y} til ${sidst}`}; visMaerkeKnap(r); }

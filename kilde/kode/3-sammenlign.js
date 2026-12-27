@@ -47,14 +47,15 @@ async function visMod(par){
   if (A.r.periode_slut && B.r.periode_slut && Math.abs(new Date(A.r.periode_slut) - new Date(B.r.periode_slut)) > 100 * 864e5) noter.push("Regnskaberne slutter ikke på samme tid. Derfor dækker tallene ikke den samme periode.");
   if ((A.r.klasse === "IFRS") !== (B.r.klasse === "IFRS")) noter.push("Den ene viser tal for hele koncernen, og den anden kun for selskabet selv.");
   if (bank) noter.push("Bankers soliditetsgrad kan ikke holdes op mod andres. Derfor er ingen kåret som højest.");
-  if ([A, B].some(x => omregnet(x.r))) noter.push("Beløb i en anden valuta er regnet om til kroner og er cirkatal.");
+  if ([A, B].some(x => x.r.klasse === "IFRS" && x.r.ansatte != null)) noter.push("Ansatte gælder kun selve selskabet, også når de andre tal dækker hele koncernen.");
+  if ([A, B].some(x => omregnet(x.r) || x.h?.valuta && x.h.aar.length)) noter.push("Beløb i en anden valuta er regnet om til kroner og er cirkatal.");
   M.innerHTML = `${top}<div class="modto">${kort(A, B)}${kort(B, A)}</div>${kortsagt ? `<p class="kortsagt">${kortsagt}</p>` : ""}
     <table class="modt"><thead><tr><td></td><th scope="col">${navn(A.r)}</th><th scope="col">${navn(B.r)}</th></tr></thead><tbody>${rk}</tbody></table>${noter.map(x => `<p class="note">${x}</p>`).join("")}${modAar(A, B)}
     <div class="knapper"><button class="btn" type="button" id="modDel">Del</button><a class="ghost" href="#mod">Vælg to andre</a></div><p class="note">Tallene kommer fra virksomhedernes nyeste offentlige regnskaber. Det er ikke en kreditvurdering.</p>`;
   $("modDel").onclick = async () => { try{ if (navigator.share) await navigator.share({title:`${A.r.navn} og ${B.r.navn}`, url:location.href}); else { await navigator.clipboard.writeText(location.href); $("modDel").textContent = "Linket er kopieret"; } }catch{} };
 }
 function modAar(A, B){   // årets resultat år for år, når vi har mindst to år for dem begge
-  const l = [A, B].map(({r, g, h}) => !h || h.valuta || r.tjek_tal || val(r) || !r.periode_slut ? null : new Map(femRaekker(r, g, h).rk.filter(x => x.v[0] != null).map(x => [x.y, x])));
+  const l = [A, B].map(({r, g, h}) => !h || !harAar(h) || r.tjek_tal || val(r) && !omregnet(r) || !r.periode_slut ? null : new Map(femRaekker(r, g, h).rk.filter(x => x.v[0] != null).map(x => [x.y, x])));
   if (!l[0] || !l[1]) return "";
   const aar = [...new Set([...l[0].keys(), ...l[1].keys()])].sort().slice(-5); if (aar.filter(y => l[0].has(y) && l[1].has(y)).length < 2) return "";
   const v = aar.map(y => l.map(m => m.get(y)?.v[0] ?? null)), alle = v.flat().filter(x => x != null), hoej = Math.max(0, ...alle), lav = Math.min(0, ...alle), W = 340, H = 150, w = W / aar.length, b = Math.min(24, w * .36), y = x => 4 + H * (hoej - x) / (hoej - lav || 1);

@@ -131,7 +131,7 @@ def firma(r, brancher, naboer, har_liste):
     krumme = '<a href="/virksomheder">Danmark</a>' + (f' › <a href="/kommune/{adresse(r["k"][2:])}">{e(kommune)}</a>' if r["k"] else "") \
         + (f' › <a href="{liste}">{e(branche)}</a>' if liste else "")
     fakta = [("CVR-nummer", r["cvr"]), ("Selskabsform", r["form"] or "Ikke oplyst"), ("Branche", r["branche"] or "Ikke oplyst"),
-             ("By", " ".join(x for x in (r["postnr"], by) if x) or "Ikke oplyst"), ("Startet", dato(r["startdato"])), ("Ansatte", tal(r["ansatte"]))]
+             ("By", " ".join(x for x in (r["postnr"], by) if x) or "Ikke oplyst"), ("Startet", dato(r["startdato"])), ("Ansatte i selve selskabet" if r["klasse"] == "IFRS" else "Ansatte", tal(r["ansatte"]))]
     tabel = lambda x: '<div class="boks"><table>' + "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td></tr>' for a, b in x) + "</table></div>"
     fortalt = kort_fortalt(r)
     krop = f"""<nav>{krumme}</nav><h1>{e(r['navn'])}</h1>
