@@ -267,8 +267,10 @@ details .note{margin:0 0 12px}
   .topboks h3{font-size:20px;line-height:1.25}
   .raketter{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:230px;overflow-x:auto;margin-inline:-16px;padding:2px 16px 8px;scrollbar-width:none}
   .baand a{width:100%;justify-content:center}
+  #soegOmr{width:100%}
 }
 @media(max-width:360px){#tDele{flex-wrap:wrap}h1{font-size:23px}}
+.omrchip{margin:10px 0 0}#hvem{margin-top:12px}#hvem ul{padding-left:20px;margin:6px 0}#hvem li{margin:4px 0}
 footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -317,6 +319,9 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
       </div>
       <svg id="kort" viewBox="0 0 336 386" role="img" aria-label="Kort over Danmark. Tryk på en kommune, eller brug listen Område."></svg>
       <p class="note" style="margin:8px 0 0">Tryk på din kommune på kortet.</p>
+      <details id="hvem"><summary>Hvem er med?</summary><div id="hvemTekst"></div>
+        <button class="ghost" type="button" id="soegOmr">Søg i alle selskaber i området</button>
+        <p class="note">Kun området følger med over i søgningen. Der er alle aktive selskaber med, også dem uden ansatte og uden regnskab.</p></details>
     </div>
   </div>
   <section id="nye" hidden>
@@ -397,6 +402,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
     <p class="note">Logget ind som <span id="mineMail"></span>. <button class="link" type="button" id="logud">Log ud</button></p>
   </section>
   <section id="salg">
+  <p id="retur" hidden><a href="#soeg">← Fortsæt uden at logge ind</a><span class="note"> Din søgning er her stadig, når du har logget ind.</span></p>
   <h2 style="font-size:clamp(28px,5vw,44px)">Find virksomheden. Skriv noter. Følg op.</h2>
   <p class="intro">Gem virksomheder, skriv noter, og se, hvad der er nyt. Det er gratis, mens vi tester.</p>
   <div class="logind">
@@ -430,6 +436,8 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
       <label class="wide">Branche<input id="branche" type="search" placeholder="Fx tømrer"></label>
       <label class="wide">By eller kommune<input id="sted" type="search" placeholder="Fx Aarhus"></label>
     </div>
+    <input id="omr" type="hidden">
+    <p class="omrchip" id="omrVis" hidden>Område: <b></b> <button class="link" type="button" id="omrFjern">Fjern</button></p>
     <div class="bar">
       <button class="btn" type="submit">Søg</button>
       <button class="ghost" type="button" id="nulstil">Nulstil</button>
@@ -519,7 +527,7 @@ const COLS = [
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","klasse","fra","off","syv","positiv","gemte"];
+const FIELDS = ["q","branche","sted","omr","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","klasse","fra","off","syv","positiv","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -570,13 +578,15 @@ const listerKlar = () => _lister ??= Promise.all([
 // Viser, hvilke krav der er slået til, så man kan se, hvorfor listen er kort
 // Alle selskaber på én gang kan kun sorteres efter største årsresultat. Resten er for tungt for databasen.
 const letSort = s => s.col === "resultat" && s.dir === "desc";
-const kanSortere = f => !!(f.q || f.branche || f.sted || f.gemte || f.syv || f.off || f.minBrutto !== "" || f.minVaekst !== "");
+const kanSortere = f => !!(f.q || f.branche || f.sted || f.omr || f.gemte || f.syv || f.off || f.minBrutto !== "" || f.minVaekst !== "");
+const omrNavn = o => (OMR[o] || "ukendt") + (o.startsWith("k-") && OMR[o] && !/Kommune$|^Bornholm$/.test(OMR[o]) ? " Kommune" : "");
 function kravTekst(f){
   const k = [];
   const n = (id, foer, efter = "") => { if (f[id] !== "") k.push(`${foer} ${fmt(f[id])}${efter}`); };
   if (f.q) k.push(`navn/CVR "${f.q}"`);
   if (f.branche) k.push(`branche "${f.branche}"`);
   if (f.sted) k.push(`sted "${f.sted}"`);
+  if (f.omr) k.push(`område ${omrNavn(f.omr)}`);
   n("minBrutto","bruttofortj. mindst"," t.dkk."); n("maxBrutto","bruttofortj. højst"," t.dkk.");
   n("minVaekst","vækst mindst"," %"); n("minAns","ansatte mindst"); n("maxAns","ansatte højst");
   n("minRes","resultat mindst"," t.dkk."); n("maxRes","resultat højst"," t.dkk."); n("minEk","egenkapital mindst"," t.dkk.");
@@ -592,11 +602,20 @@ function kravTekst(f){
   return k.join(" · ");
 }
 function visKrav(f){
+  $("omrVis").hidden = !f.omr; $("omrVis").querySelector("b").textContent = f.omr ? omrNavn(f.omr) : "";
   const k = kravTekst(f);
   $("krav").textContent = (k ? "Krav slået til: " + k : "Ingen krav. Alle selskaber er med.") + (kunNye ? " · kun nyt siden sidst" : "");
   visGemSoeg(f);
 }
 
+// Kommunerne i det valgte område, som de er skrevet i CVR. Kan området ikke findes, stopper søgningen i stedet for at vise hele landet
+const komNoegle = k => "k-" + (k || "").toUpperCase().replace("BORNHOLMS REGIONSKOMMUNE", "BORNHOLM").trim();
+function omrKommuner(o){
+  const med = new Set((kommuner || []).filter(k => [k[0], k[2], k[3]].includes(o)).map(k => k[0]));
+  const ud = (steder || []).filter(x => med.has(komNoegle(x.kommune))).map(x => x.kommune);
+  if (!ud.length) throw new Error("OMR");
+  return ud;
+}
 // I dag og de seks dage før, i dansk tid
 const syvDage = () => { const d = new Date(new Date().toLocaleDateString("sv-SE", {timeZone:"Europe/Copenhagen"}) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 6); return d.toISOString().slice(0, 10); };
 function buildQuery(f){
@@ -622,6 +641,7 @@ function buildQuery(f){
       p.append("or", `(kommune.${liste(kom)},postnr.${liste(nr)})`);
     }
   }
+  if (f.omr) p.append("kommune", liste(omrKommuner(f.omr)));
   const num = (k, col, op) => { if (f[k] !== "" && !isNaN(f[k])) p.append(col, op+"."+Number(f[k])); };
   num("minBrutto","brutto","gte"); num("maxBrutto","brutto","lte");
   num("minVaekst","vaekst","gte");
@@ -669,7 +689,8 @@ async function load(reset){
   $("sortinfo").textContent = fri ? "Klik på en kolonne for at sortere" : "Søg først, så kan du sortere på alle kolonner";
   $("sorthjaelp").hidden = fri;
   try{
-    if (f.branche || f.sted) await listerKlar();
+    if (f.branche || f.sted || f.omr) await listerKlar();
+    if (f.omr){ await topKlar.catch(() => {}); if (min === ctrl) visKrav(f); }
     if (min !== ctrl) return;   // en nyere søgning er startet
     const p = buildQuery(f);
     p.set("limit", PAGE); p.set("offset", offset);
@@ -684,7 +705,7 @@ async function load(reset){
     if (e.name === "AbortError") return;
     if (min !== ctrl) return;
     if (reset){ total = 0; sidste = true; render(); $("kMedian").textContent = ""; }
-    showErr(/timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : "Kunne ikke hente data: " + e.message);
+    showErr(e.message === "OMR" ? "Vi kunne ikke finde det område, du havde valgt. Derfor viser vi ingen selskaber. Fjern området, eller vælg det igen på kortet under Toplister." : /timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : "Kunne ikke hente data: " + e.message);
     $("info").textContent = "";
   }
   try { localStorage.setItem("dealradar3", JSON.stringify({f:readForm(), sort})); } catch {}
@@ -986,7 +1007,7 @@ async function placering(r, her){
     for (const x of await hentTop("brancher")) for (const k of x[2] || []) if ((r.branchekode || "").startsWith(k) && k.length > langt){ b = x; langt = k.length; }
     b ??= ["alle", "Alle brancher"];
     const d = await hentTop(b[0] + "-nr");
-    const kom = "k-" + (r.kommune || "").toUpperCase().replace("BORNHOLMS REGIONSKOMMUNE", "BORNHOLM").trim(), region = kommuner.find(k => k[0] === kom)?.[3];
+    const kom = komNoegle(r.kommune), region = kommuner.find(k => k[0] === kom)?.[3];
     const nr = (o, m) => {   // m: res eller ek
       const l = d.o[o]?.[m], v = m === "res" ? r.resultat : r.egenkapital, i = l && v > 0 ? l.indexOf(v) : -1;
       return i < 0 || l.length < 3 ? null : {o, m, nr:i + 1, n:l.length};
@@ -1114,6 +1135,7 @@ async function lignende(r, her){   // samme branche og kommune, tættest på i s
   }catch{}
 }
 
+let sidstVist = null;   // den side, man kom fra
 let listeHentet = false, listeTop = 0, topTop = 0, fra = "#";
 function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen virker
   const h = decodeURIComponent(location.hash), cvr = /^#\d{8}$/.test(h) ? h.slice(1) : null;
@@ -1122,7 +1144,7 @@ function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen v
   $("forside").hidden = side !== "forside"; $("raadgiver").hidden = side !== "raadgiver"; $("afmeld").hidden = side !== "afmeld";
   if (side === "afmeld") return;
   for (const a of document.querySelectorAll(".faner a")) if (a.dataset.side === side) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-  if (cvr){ visFirma(cvr); scrollTo(0, 0); return; }
+  if (cvr){ sidstVist = h; visFirma(cvr); scrollTo(0, 0); return; }
   fra = location.hash || "#";
   document.title = TITEL;
   if (side === "soeg"){
@@ -1132,7 +1154,11 @@ function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen v
     else if (!listeHentet){ listeHentet = true; load(true); }
     scrollTo(0, listeTop);
   } else if (side === "forside"){ laesTop(h); visTop().then(() => { if (topTop){ scrollTo(0, topTop); topTop = 0; } }); scrollTo(0, 0); }
-  else { visMine(); scrollTo(0, 0); }
+  else {
+    if (!login()){ huskRetur(sidstVist); const r = retur(); $("retur").hidden = !r; if (r) $("retur").querySelector("a").href = r.h; }
+    visMine(); scrollTo(0, 0);
+  }
+  if (side !== "raadgiver") sidstVist = location.hash;
 }
 
 /* ---------- Login og Mine virksomheder ---------- */
@@ -1150,6 +1176,21 @@ async function auth(sti, body, extra = {}){
   if (!r.ok) throw Object.assign(new Error(j.msg || j.message || "fejl"), {status:r.status});
   return j;
 }
+const RETUR = "dealradar_retur", EJER = "dealradar_ejer";
+// Hvor man var, da man gik til login. Virker også, når linket i mailen åbner en ny fane. Gælder et døgn
+const retur = () => { const r = laes(RETUR); return r && Date.now() - r.t < 864e5 && /^#(soeg$|\d{8}$|top\/)/.test(r.h) ? r : null; };
+function huskRetur(h){
+  if (/^#(soeg$|\d{8}$|top\/)/.test(h)) localStorage.setItem(RETUR, JSON.stringify({h, t:Date.now(), f:readForm(), sort}));
+  else if (h !== null) localStorage.removeItem(RETUR);
+}
+function tilbage(){   // giver adressen at gå til, og sætter søgningen, som den var
+  const r = retur(); localStorage.removeItem(RETUR); if (!r) return null;
+  writeForm(r.f || {}); if (r.sort) sort = r.sort;
+  return r.h;
+}
+// Rydder det, den forrige bruger har efterladt i browseren
+const glem = () => { for (const n of [RETUR, EJER, SET, "dealradar3"]) localStorage.removeItem(n); };
+const nytLogin = j => { const id = j.user?.id, foer = laes(EJER); if (foer && foer !== id){ glem(); writeForm({}); } gemLogin(j); localStorage.setItem(EJER, JSON.stringify(id)); };
 const gemLogin = j => localStorage.setItem(LOGIN, JSON.stringify({a:j.access_token, r:j.refresh_token, u:Date.now() + j.expires_in * 1000, mail:j.user?.email || ""}));
 let nytAntal = 0;   // det røde tal på fanen
 function visLogin(){
@@ -1211,8 +1252,8 @@ $("logind").onsubmit = e => {
     return mailSendt + " Kommer der ingen mail, har du måske allerede en bruger. Så tryk på Log ind.";
   });
   logindKnap(knap, "Logger ind…", async () => {
-    gemLogin(await auth("token?grant_type=password", {email, password}).catch(e => fejlTekst(e, /confirm/i.test(e.message) ? "Du mangler at bekræfte din mail. Tryk på knappen i den mail, vi har sendt." : "Mail eller kode er forkert. Har du ikke valgt en kode endnu, så få et link på mail herunder.")));
-    $("adgang").value = ""; visMine(); scrollTo(0, 0);
+    nytLogin(await auth("token?grant_type=password", {email, password}).catch(e => fejlTekst(e, /confirm/i.test(e.message) ? "Du mangler at bekræfte din mail. Tryk på knappen i den mail, vi har sendt." : "Mail eller kode er forkert. Har du ikke valgt en kode endnu, så få et link på mail herunder.")));
+    $("adgang").value = ""; const h = tilbage(); if (h){ visLogin(); location.hash = h; } else { visMine(); scrollTo(0, 0); }
   });
 };
 $("glemt").onclick = e => {
@@ -1235,9 +1276,11 @@ $("nyKode").onsubmit = async e => {
   knap.disabled = false;
 };
 $("logud").onclick = async () => {
-  const l = login(); lukLogin();
-  if (l) fetch(`${SUPABASE_URL}/auth/v1/logout?scope=local`, {method:"POST", headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + l.a}}).catch(() => {});
+  const l = login(); lukLogin(); glem();
+  if (l) await fetch(`${SUPABASE_URL}/auth/v1/logout?scope=local`, {method:"POST", keepalive:true, headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + l.a}, signal:AbortSignal.timeout(3000)}).catch(() => {});
+  location.reload();   // så intet fra den ene bruger bliver stående til den næste
 };
+addEventListener("storage", e => { if (e.key === LOGIN && e.oldValue && !e.newValue) location.reload(); });   // logget ud i en anden fane
 async function fraMail(){   // brugeren kommer fra linket i mailen
   const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), fejl = q.get("error") || h.get("error"), code = q.get("code");
   if (!fejl && !code) return;
@@ -1245,8 +1288,9 @@ async function fraMail(){   // brugeren kommer fra linket i mailen
   const kode = laes(KODE); localStorage.removeItem(KODE);
   try{
     if (fejl || !kode) throw 0;
-    gemLogin(await auth("token?grant_type=pkce", {auth_code:code, code_verifier:kode}));
+    nytLogin(await auth("token?grant_type=pkce", {auth_code:code, code_verifier:kode}));
     if (localStorage.getItem(NYKODE)){ $("kodeBoks").open = true; setTimeout(() => $("kodeBoks").scrollIntoView({block:"center"}), 1200); }
+    else { const h = tilbage(); if (h) history.replaceState(null, "", location.pathname + h); }
     localStorage.removeItem(NYKODE);
   }catch{ $("logindSvar").textContent = kode ? "Linket virker ikke længere. Få et nyt." : "Åbn linket i den samme browser, som du bad om det i. Eller få et nyt her."; }
 }
@@ -1283,7 +1327,7 @@ $("kForm").onsubmit = async e => {
 };
 $("sletMig").onclick = async () => {
   if (!confirm("Vil du slette din bruger? Dine gemte virksomheder, noter og søgninger bliver også slettet. Det kan ikke fortrydes.")) return;
-  try{ await min("rpc/slet_mig", "POST", {}); lukLogin(); alert("Din bruger er slettet."); location.hash = ""; }
+  try{ await min("rpc/slet_mig", "POST", {}); lukLogin(); glem(); alert("Din bruger er slettet."); history.replaceState(null, "", location.pathname); location.reload(); }
   catch{ $("kSvar").textContent = "Brugeren blev ikke slettet. Prøv igen, eller skriv til kontakt@regnskabskompasset.dk."; }
 };
 let mine = [], mineVis = "alle";
@@ -1434,7 +1478,7 @@ function visGemSoeg(f){
 }
 const periode = d => d ? Number(d.slice(0, 7).replace("-", "")) : 0;
 async function traef(krav){   // {cvr: seneste regnskab}, eller null når der er for mange at holde øje med
-  await listerKlar();
+  await listerKlar(); if (krav.omr) await topKlar;
   const gl = [nyt, kunNye]; kunNye = false;
   const p = buildQuery(fuldForm(krav)); [nyt, kunNye] = gl;
   p.set("select", "cvr_nummer,periode_slut"); p.delete("order"); p.set("limit", 1000);
@@ -1531,6 +1575,7 @@ async function visTop(){
     for (const x of document.querySelectorAll("#tMaal button")) x.setAttribute("aria-pressed", x.dataset.m === valg.m);
     for (const x of document.querySelectorAll("#tDele button")) x.setAttribute("aria-pressed", x.dataset.o === valg.o);
     document.querySelectorAll("#kort path").forEach((p, i) => { const k = kommuner[i]; p.classList.toggle("valgt", valg.o === "dk" || [k[0], k[2], k[3]].includes(valg.o)); });
+    visHvem();
     const b = $("tBranche").selectedOptions[0].text, nu = {...valg}, fil = valg.n === 100 ? `${valg.b}-100-${valg.o.startsWith("k-") ? kommuner.find(k => k[0] === valg.o)[3] : "land"}` : valg.b;
     const d = await hentTop(fil);
     if (Object.keys(nu).some(x => nu[x] !== valg[x])) return;
@@ -1565,6 +1610,18 @@ async function visNye(){
 }
 $("nMaal").onclick = e => { const m = e.target.dataset.m; if (m){ nMaal = m; visNye(); } };
 $("nFlere").onclick = () => { nAlle = !nAlle; visNye(); };
+const HVEM = {res:"overskud i det nyeste regnskab", ek:"en egenkapital over 0", vr:"mindst 250.000 kr. i overskud året før, og et større overskud nu. Er det over 50 gange så stort, tæller det som en fejl", sol:"mindst 3 ansatte og værdier for mindst 5 mio. kr."};
+function visHvem(){   // de samme regler, som toplisterne bliver lavet efter
+  const b = valg.b, bank = b === "banker";
+  $("hvemTekst").innerHTML = `<p class="note">For at komme på denne liste skal en virksomhed have:</p><ul class="note">${[
+    valg.o === "dk" ? "adresse i Danmark" : `adresse ${iSted(valg.o)}, som den står i CVR`,
+    b === "alle" ? "en anden branche end bank, finans, forsikring, holding og ejendomme. Hovedkontoret for enkelte store koncerner er med" : `branchen "${$("tBranche").selectedOptions[0].text}" som sin hovedbranche i CVR`,
+    bank ? "mindst 1 ansat, eller være en af de banker, vi selv har læst" : "mindst 1 ansat",
+    "et regnskab, der slutter inden for de sidste 2 år, og som vi har læst", HVEM[valg.m]].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <p class="note">Holdingselskaber og personligt ejede virksomheder er ikke med. Det er heller ikke regnskaber, hvor tallene ser forkerte ud.</p>`;
+  $("soegOmr").textContent = valg.o === "dk" ? "Søg i alle selskaber i Danmark" : `Søg i alle selskaber ${iSted(valg.o)}`;
+}
+$("soegOmr").onclick = () => { nyt = null; kunNye = false; writeForm({omr: valg.o === "dk" ? "" : valg.o}); sort = {col:"resultat",dir:"desc"}; listeHentet = false; listeTop = 0; topTop = scrollY; location.hash = "#soeg"; };
 function vaelg(o){ Object.assign(valg, o); history.replaceState(null, "", topHash() === "#" ? location.pathname : topHash()); fra = topHash(); visTop(); }
 $("tBranche").onchange = e => vaelg({b:e.target.value});
 $("tSted").onchange = e => vaelg({o:e.target.value});
@@ -1646,6 +1703,8 @@ $("findflere").addEventListener("click", () => visMere(true));
 
 function tilListen(){ if (matchMedia("(max-width:700px)").matches){ document.activeElement?.blur(); $("oversigt").scrollIntoView(); } }
 $("f").addEventListener("submit", e => { e.preventDefault(); nyt = null; kunNye = false; load(true); tilListen(); });
+$("omrFjern").onclick = () => { $("omr").value = ""; load(true); };
+$("sted").addEventListener("input", () => { if ($("omr").value){ $("omr").value = ""; $("omrVis").hidden = true; } });   // en ny by afløser området
 $("nulstil").addEventListener("click", () => { nyt = null; kunNye = false; writeForm({}); sort = {col:"resultat",dir:"desc"}; load(true); });
 $("logo").addEventListener("click", e => {   // forsiden: ingen krav, øverst på siden
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -1664,7 +1723,7 @@ $("flere").addEventListener("click", () => load(false));
 $("csv").addEventListener("click", csv);
 document.querySelector(".presets").addEventListener("click", e => {
   const k = e.target.dataset?.p; if (!k) return;
-  nyt = null; kunNye = false; writeForm(PRESETS[k]); sort = {col: k === "vaekst" ? "vaekst" : "resultat", dir:"desc"}; load(true); tilListen();
+  nyt = null; kunNye = false; { const f = readForm(); writeForm(k === "gemte" ? PRESETS[k] : k === "nye" ? {...f, gemte:false, off:"", syv:true} : {branche:f.branche, sted:f.sted, omr:f.omr, ...PRESETS[k]}); } sort = {col: k === "vaekst" ? "vaekst" : "resultat", dir:"desc"}; load(true); tilListen();
 });
 $("hoved").addEventListener("click", e => {
   const c = e.target.closest("button")?.dataset.c; if (!c) return;
