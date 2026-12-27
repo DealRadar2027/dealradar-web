@@ -1844,7 +1844,7 @@ const OMR = {dk:"Hele Danmark", jylland:"Jylland", fyn:"Fyn", sjaelland:"Sjælla
 const valg = {b:"alle", o:"dk", m:"res", n:10};
 const topFil = {};
 // Kommunens fulde navn, så det er tydeligt, at hele kommunen er med og ikke kun byen
-const kicker = v => ({dk:"Danmarks", jylland:"Jyllands", fyn:"Fyns", sjaelland:"Sjællands"}[v.o] || (v.o.startsWith("r-") ? "Regionens" : "Byens"))
+const kicker = v => ({dk:"Danmarks", jylland:"Jyllands", fyn:"Fyns", sjaelland:"Sjællands"}[v.o] || (v.o.startsWith("r-") ? "Regionens" : "Kommunens"))
   + " " + {res:"bedste bundlinje", ek:"største egenkapital", vr:"vildeste vækst", sol:"mest solide"}[v.m];
 const iOmr = o => o.startsWith("k-") && / Kommune$/.test(omrNavn(o)) ? "i " + omrNavn(o) : iSted(o);
 const iSted = o => `i ${o === "dk" ? "hele Danmark" : OMR[o]}`.replace(/^i (Fyn|Sjælland|Bornholm|Læsø|Samsø|Fanø|Ærø|Morsø|Langeland|Lolland|Stevns)$/, "på $1");
