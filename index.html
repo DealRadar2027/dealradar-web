@@ -468,9 +468,9 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <section id="salg">
   <p id="retur" hidden><a href="#soeg">← Fortsæt uden at logge ind</a><span class="note"> Din søgning er her stadig, når du har logget ind.</span></p>
   <h2>Min konto</h2>
-  <p class="intro">For dig, der allerede har en konto. Alt andet på siden kan du bruge uden at logge ind.</p>
+  <p class="intro">Med en gratis konto kan du gemme virksomheder og søgninger og få besked, når der er nyt. Du behøver ingen konto for at søge og læse regnskaber.</p>
   <div class="logind">
-    <div class="logknap" id="logindValg" hidden role="group" aria-label="Log ind eller opret dig"><button type="button" data-v="ind" aria-pressed="true">Log ind</button><button type="button" data-v="ny" aria-pressed="false">Opret ny bruger</button></div>
+    <div class="logknap" id="logindValg" role="group" aria-label="Log ind eller opret dig"><button type="button" data-v="ind" aria-pressed="true">Log ind</button><button type="button" data-v="ny" aria-pressed="false">Opret ny bruger</button></div>
     <p id="logindTekst" style="margin:10px 0 0">Skriv din mail og din kode.</p>
     <form id="logind">
       <input id="mail" name="email" type="email" required autocomplete="username" aria-label="Din mail" placeholder="Din mail">
@@ -1908,7 +1908,7 @@ async function mit(r, her){   // boksen med noter på selskabets side
     <label style="margin-top:8px">Forhold til virksomheden<select id="grund">${Object.entries(AARSAG).map(([v, t]) => `<option value="${v}" ${v === k.aarsag ? "selected" : ""}>${t}</option>`).join("")}</select></label>`
     : `<p style="margin:14px 0 0">Hvad skete der?</p><div class="logknap" id="type" role="group" aria-label="Hvad skete der?">${Object.entries(LOG).map(([v, t]) => `<button type="button" data-t="${v}" aria-pressed="false">${t}</button>`).join("")}</div>`}
     ${k.aarsag === "overblik" ? "" : `<details class="ark"><summary>Forbered mødet</summary><p class="note">Tryk på et spørgsmål. Så kommer det ned i noten, og du kan skrive svaret.</p><div class="spm" id="spm">${spoergsmaal(r).map(x => `<button type="button">${esc(x)}</button>`).join("")}</div></details>`}
-    <label style="display:block;margin-top:12px">Note<textarea id="note" maxlength="4000"></textarea></label>
+    <label style="display:block;margin-top:12px">Note<textarea id="note" maxlength="4000"></textarea></label><p class="note" style="margin:4px 0 0">Siden er under test. Skriv ikke fortrolige oplysninger eller noget om kunder.</p>
     <p class="note" style="margin:4px 0 10px">Skriv kun det, der er nødvendigt. Ingen CPR-numre eller følsomme oplysninger.</p>
     <button class="btn" type="button" id="gemnote">Gem</button><p class="svar" role="status"></p>
     <label style="margin:6px 0 14px;max-width:260px">Følg op den<input id="opf" type="date" value="${esc(k.opfoelg || "")}"></label>
