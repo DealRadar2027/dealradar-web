@@ -93,6 +93,8 @@ main.wrap{padding-block:16px 40px}
 .lign li:first-child{border-top:0}
 #ejere h4{margin:14px 0 2px;font-size:.85rem;color:var(--muted)}
 #ejere h4:first-child{margin-top:0}
+.nytliste{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}.nytliste li{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.nytliste small{display:block;color:var(--muted);font-size:14px}
+.antal{display:inline-block;min-width:22px;padding:1px 6px;margin-right:6px;border-radius:11px;background:#b3261e;color:#fff;font-size:13px;font-weight:700;line-height:20px;text-align:center}
 .konto{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 16px;margin:18px 0;max-width:640px}.konto summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--blaatekst);cursor:pointer}
 .konto form{background:none;border:0;display:grid;gap:14px}.konto form .btn{justify-self:start}.konto .ja{display:flex;gap:12px;align-items:flex-start;font-size:16px;color:var(--ink);font-weight:400}.konto .ja input{width:24px;height:24px;min-height:0;flex:none;margin:2px 0 0}.konto #kSvar{margin:0;min-height:1.5em}
 .personer{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 16px;margin:0 0 18px}.personer summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--blaatekst);cursor:pointer}
@@ -343,6 +345,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <section id="mine" hidden>
     <h2 style="font-size:clamp(28px,5vw,44px)">Mine virksomheder</h2>
     <p class="intro" id="mineInfo"></p>
+    <div id="nyt" hidden></div>
     <div id="mineSoeg" hidden><h3>Mine søgninger</h3><ul class="minliste soegliste" id="soegListe"></ul><h3>Gemte virksomheder</h3></div>
     <div id="mineTal" hidden></div>
     <div class="logknap" id="mineFilter" role="group" aria-label="Vis" hidden></div>
@@ -1023,11 +1026,12 @@ async function auth(sti, body, extra = {}){
   return j;
 }
 const gemLogin = j => localStorage.setItem(LOGIN, JSON.stringify({a:j.access_token, r:j.refresh_token, u:Date.now() + j.expires_in * 1000, mail:j.user?.email || ""}));
+let nytAntal = 0;   // det røde tal på fanen
 function visLogin(){
-  document.querySelector('[data-side=raadgiver]').textContent = login() ? "Mine virksomheder" : "Opret / log ind";
+  document.querySelector('[data-side=raadgiver]').innerHTML = login() ? (nytAntal ? `<span class="antal" aria-label="${nytAntal} nye">${nytAntal > 99 ? "99+" : nytAntal}</span>` : "") + "Mine virksomheder" : "Opret / log ind";
   $("mine").hidden = !login(); $("salg").hidden = !!login();
 }
-function lukLogin(){ localStorage.removeItem(LOGIN); visLogin(); }
+function lukLogin(){ localStorage.removeItem(LOGIN); nytAntal = 0; visLogin(); }
 async function nyNoegle(){   // låst, så to faner ikke fornyer på samme tid
   const f = async () => {
     const l = login(); if (!l) throw new Error("login");
@@ -1099,22 +1103,52 @@ $("sletMig").onclick = async () => {
 let mine = [], mineVis = "alle";
 const omDage = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("sv-SE"); };
 const MINE = {alle:["Alle", () => true], nu:["Følg op nu", x => x.opfoelg && x.opfoelg <= iDag()], uge:["Næste 7 dage", x => x.opfoelg > iDag() && x.opfoelg <= omDage(7)], nyt:["Nyt regnskab", x => x.nyt], uden:["Ikke kontaktet", x => !x.status], moede:["Møde booket", x => x.status === "moede"], kunde:["Kunder", x => x.status === "kunde"]};
+// Nyt om de gemte virksomheder: nye regnskaber og ændringer i CVR de sidste 30 dage
+const SET = "dealradar_set";   // hvad man allerede har set, i denne browser
+const NYT = {navn:x => `Nyt navn: ${x.efter}. Før: ${x.foer}`, adresse:x => `Flyttet til ${x.efter}`, branche:x => `Ny branche: ${x.efter}`, form:x => `Ny selskabsform: ${x.efter}`,
+  reklame:x => x.efter === "ja" ? "Er blevet reklamebeskyttet" : "Er ikke længere reklamebeskyttet", ansatte:x => `Fra ${x.foer} til ${x.efter} ansatte`,
+  ledelse:() => "Ændring i ledelsen", ejere:() => "Ændring i ejerne", lukket:() => "Er ikke længere aktiv i CVR", regnskab:() => "Nyt regnskab"};
+async function hentNyt(cvr){   // {nyt, regnskab:{cvr: dato}}
+  const regnskab = {}, ud = [];
+  for (let i = 0; i < cvr.length; i += 100)
+    for (const x of await hent({select:"cvr_nummer,offentliggjort", offentliggjort:"gte." + omDage(-30), cvr_nummer:`in.(${cvr.slice(i, i + 100).join(",")})`}, "radar").catch(() => [])){
+      regnskab[x.cvr_nummer] = x.offentliggjort; ud.push({cvr:x.cvr_nummer, dato:x.offentliggjort.slice(0, 10), type:"regnskab"});
+    }
+  if (cvr.length) ud.push(...await min(`nyheder?select=cvr,dato,type,foer,efter&dato=gte.${omDage(-30)}&order=dato.desc&limit=300`).catch(() => []));
+  const set = new Set(laes(SET) || []), mit = new Set(cvr.map(Number));
+  const nyt = ud.filter(x => NYT[x.type] && mit.has(Number(x.cvr))).map(x => ({...x, id:`${x.cvr}|${x.dato}|${x.type}`})).map(x => ({...x, ny:!set.has(x.id)}))
+    .sort((a, b) => b.ny - a.ny || b.dato.localeCompare(a.dato));
+  return {nyt, regnskab};
+}
+async function tjekNyt(){   // kun tallet på fanen
+  const hvem = login()?.mail; if (!hvem) return;
+  try{
+    const {nyt} = await hentNyt((await min("kunder?select=cvr&limit=1000")).map(x => x.cvr));
+    if (login()?.mail === hvem && $("raadgiver").hidden){ nytAntal = nyt.filter(x => x.ny).length; visLogin(); }
+  }catch{}
+}
+function tegnNyt(nyt, navne, alle = false){
+  $("nyt").hidden = !mine.length;
+  const vis = alle ? nyt : nyt.slice(0, 8);
+  $("nyt").innerHTML = "<h3>Nyt om dine virksomheder</h3>" + (nyt.length ? `<ul class="nytliste">${vis.map(x => `<li>${x.ny ? '<span class="maerke">Ny</span> ' : ""}<a href="#${esc(x.cvr)}">${esc(navne[x.cvr]?.navn || (x.type === "lukket" && x.foer) || "CVR " + x.cvr)}</a><small>${esc(NYT[x.type](x))} · ${esc(dato(x.dato))}</small></li>`).join("")}</ul>${vis.length < nyt.length ? `<p><button class="ghost" type="button" id="nytAlle">Vis alle ${nyt.length}</button></p>` : ""}`
+    : '<p class="note">Intet nyt de sidste 30 dage. Her kommer nye regnskaber, nyt navn, ny adresse og ændringer i ledelse og ejere.</p>');
+  if ($("nytAlle")) $("nytAlle").onclick = () => tegnNyt(nyt, navne, true);
+}
 async function visMine(){
   visLogin();
   if (!login()){ $("mineSoeg").hidden = true; return; }
   visSoegninger(); visKonto();
-  $("mineMail").textContent = login().mail; $("mineInfo").textContent = "Henter…"; $("mineListe").innerHTML = ""; $("mineFilter").hidden = true;
+  $("mineMail").textContent = login().mail; $("mineInfo").textContent = "Henter…"; $("mineListe").innerHTML = ""; $("mineFilter").hidden = $("nyt").hidden = true;
   try{
     const k = await min("kunder?select=id,cvr,aarsag,opfoelg,oprettet,kunde_noter(type,tekst,oprettet)&order=oprettet.desc&kunde_noter.order=oprettet.desc&kunde_noter.limit=30&limit=1000");
     const navne = {};
     for (let i = 0; i < k.length; i += 100)
       for (const x of await hent({select:"cvr_nummer,navn,branche,postnr,bynavn,reklamebeskyttet", cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`})) navne[x.cvr_nummer] = x;
-    const nye = {};   // regnskaber, der er kommet inden for 30 dage
-    for (let i = 0; i < k.length; i += 100)
-      for (const x of await hent({select:"cvr_nummer,offentliggjort", offentliggjort:"gte." + omDage(-30), cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`}, "radar").catch(() => [])) nye[x.cvr_nummer] = x.offentliggjort;
+    const {nyt, regnskab:nye} = await hentNyt(k.map(x => x.cvr));
     mine = k.map(x => ({...x, r:navne[x.cvr], nyt:nye[x.cvr], status:x.kunde_noter.find(n => n.type)?.type, note:x.kunde_noter.find(n => n.tekst)}))
       .sort((a, b) => (a.opfoelg || "9999").localeCompare(b.opfoelg || "9999"));   // dem, der skal følges op på, først
-    tegnMine();
+    tegnMine(); tegnNyt(nyt, navne);
+    localStorage.setItem(SET, JSON.stringify(nyt.map(x => x.id))); nytAntal = 0; visLogin();
   }catch{ if (login()) $("mineInfo").textContent = "Listen kunne ikke hentes. Prøv igen om lidt."; }
 }
 function tegnMine(){
@@ -1439,7 +1473,7 @@ try {
 } catch {}
 head();
 history.scrollRestoration = "manual";
-fraMail().finally(() => { visLogin(); vis(); });
+fraMail().finally(() => { visLogin(); vis(); setTimeout(() => { if ($("raadgiver").hidden) tjekNyt(); }, 1500); });
 }
 </script>
 </body>
