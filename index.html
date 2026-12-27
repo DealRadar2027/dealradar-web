@@ -341,6 +341,13 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   </details>
 </main>
 
+<main class="wrap" id="afmeld" hidden>
+  <h2>Afmeld ugens mail</h2>
+  <p id="afmeldTekst" role="status">Vil du stoppe mailen med nyt om dine virksomheder?</p>
+  <p><button class="btn" type="button" id="afmeldKnap">Ja, afmeld mailen</button></p>
+  <p><a href="#">Til forsiden</a></p>
+</main>
+
 <main class="wrap" id="raadgiver" hidden>
   <div class="dr"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24 24 5A19 19 0 0 1 43 24Z" fill="#5fe0bd" fill-opacity=".28"/><g fill="none" stroke="#5fe0bd" stroke-width="3" stroke-linecap="round"><path d="M31.3 6.5A19 19 0 1 0 41.5 16.7"/><path d="M24 14.5A9.5 9.5 0 1 0 33.5 24" stroke-opacity=".6"/><path d="M24 24 35 13"/></g><circle cx="24" cy="24" r="3" fill="#5fe0bd"/><circle cx="37" cy="11" r="4.5" fill="#fff"/></svg><div><b>Deal<i>Radar</i></b><span>En del af Regnskabskompasset</span></div></div>
   <section id="mine" hidden>
@@ -358,6 +365,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
         <label>Navn<input id="kNavn" maxlength="80" autocomplete="name"></label>
         <label>Arbejdsgiver eller firma<input id="kFirma" maxlength="80" autocomplete="organization"></label>
         <label>Jeg er<select id="kRolle"><option value="">Vælg</option><option value="raadgiver">Rådgiver</option><option value="revisor">Revisor eller bogholder</option><option value="ejer">Ejer af en virksomhed</option><option value="ansat">Ansat i en virksomhed</option><option value="andet">Andet</option></select></label>
+        <label class="ja" id="kUgeLinje" hidden><input id="kUge" type="checkbox"> <span><b>Ja tak, send mig én mail om ugen, når der er nyt om mine virksomheder.</b> Dine noter kommer aldrig med i mailen.</span></label>
         <label class="ja"><input id="kNyt" type="checkbox"> <span><b>Ja tak, send mig en mail, når der kommer nye funktioner i DealRadar og Regnskabskompasset.</b> Du kan altid sige nej igen her under Min konto.</span></label>
         <button class="btn" type="submit">Gem</button>
         <p id="kSvar" role="status"></p>
@@ -1010,9 +1018,10 @@ async function lignende(r, her){   // samme branche og kommune, tættest på i s
 let listeHentet = false, listeTop = 0, topTop = 0, fra = "#";
 function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen virker
   const h = decodeURIComponent(location.hash), cvr = /^#\d{8}$/.test(h) ? h.slice(1) : null;
-  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : h === "#raadgiver" ? "raadgiver" : "forside";
+  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : h === "#raadgiver" ? "raadgiver" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
   $("firma").hidden = !cvr; $("oversigt").hidden = $("f").hidden = side !== "soeg";
-  $("forside").hidden = side !== "forside"; $("raadgiver").hidden = side !== "raadgiver";
+  $("forside").hidden = side !== "forside"; $("raadgiver").hidden = side !== "raadgiver"; $("afmeld").hidden = side !== "afmeld";
+  if (side === "afmeld") return;
   for (const a of document.querySelectorAll(".faner a")) if (a.dataset.side === side) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   if (cvr){ visFirma(cvr); scrollTo(0, 0); return; }
   fra = location.hash || "#";
@@ -1142,12 +1151,23 @@ async function fraMail(){   // brugeren kommer fra linket i mailen
     localStorage.removeItem(NYKODE);
   }catch{ $("logindSvar").textContent = kode ? "Linket virker ikke længere. Få et nyt." : "Åbn linket i den samme browser, som du bad om det i. Eller få et nyt her."; }
 }
+$("afmeldKnap").onclick = async () => {
+  const knap = $("afmeldKnap"); knap.disabled = true;
+  try{
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/afmeld_ugemail`, {method:"POST", headers:{apikey:SUPABASE_KEY, "Content-Type":"application/json"}, body:JSON.stringify({kode:location.hash.slice(8)})});
+    if (!r.ok) throw 0;
+    $("afmeldTekst").textContent = "Mailen er afmeldt. Du kan slå den til igen under Min konto."; knap.hidden = true;
+  }catch{ $("afmeldTekst").textContent = "Det gik galt. Prøv igen om lidt, eller skriv til kontakt@regnskabskompasset.dk."; knap.disabled = false; }
+};
 async function visKonto(){   // vises først, når tabellen "profiler" findes i Supabase
   const hvem = login().mail;
   try{
-    const l = await min("profiler?select=navn,arbejdsgiver,rolle,nyhedsbrev"), k = l[0] || {};
+    const felter = "profiler?select=navn,arbejdsgiver,rolle,nyhedsbrev";
+    let uge = true, l;   // ugemail vises først, når kolonnen findes i Supabase
+    try{ l = await min(felter + ",ugemail"); }catch{ uge = false; l = await min(felter); }
+    const k = l[0] || {};
     if (login()?.mail !== hvem) return;
-    $("kNavn").value = k.navn || ""; $("kFirma").value = k.arbejdsgiver || ""; $("kRolle").value = k.rolle || ""; $("kNyt").checked = !!k.nyhedsbrev;
+    $("kNavn").value = k.navn || ""; $("kFirma").value = k.arbejdsgiver || ""; $("kRolle").value = k.rolle || ""; $("kNyt").checked = !!k.nyhedsbrev; $("kUge").checked = !!k.ugemail; $("kUgeLinje").hidden = !uge;
     $("kSvar").textContent = ""; $("konto").open = !l.length; $("konto").hidden = false;   // åben, til man har gemt første gang
   }catch{ $("konto").hidden = true; }
 }
@@ -1156,8 +1176,9 @@ $("kForm").onsubmit = async e => {
   const knap = e.target.querySelector("button"), tekst = id => $(id).value.trim() || null;
   knap.disabled = true; $("kSvar").textContent = "Gemmer…";
   try{
-    await min("profiler?on_conflict=bruger", "POST", {navn:tekst("kNavn"), arbejdsgiver:tekst("kFirma"), rolle:$("kRolle").value || null, nyhedsbrev:$("kNyt").checked}, "resolution=merge-duplicates,return=representation");
-    $("kSvar").textContent = "Gemt. " + ($("kNyt").checked ? "Du får besked, når der er nyt." : "Du får ikke nyhedsmail.");
+    await min("profiler?on_conflict=bruger", "POST", {navn:tekst("kNavn"), arbejdsgiver:tekst("kFirma"), rolle:$("kRolle").value || null, nyhedsbrev:$("kNyt").checked, ...($("kUgeLinje").hidden ? {} : {ugemail:$("kUge").checked})}, "resolution=merge-duplicates,return=representation");
+    const ja = [$("kUge").checked && "nyt om dine virksomheder", $("kNyt").checked && "nye funktioner"].filter(Boolean);
+    $("kSvar").textContent = "Gemt. " + (ja.length ? "Du får mail om " + ja.join(" og ") + "." : "Du får ingen mails.");
   }catch{ $("kSvar").textContent = "Det blev ikke gemt. Prøv igen om lidt."; }
   knap.disabled = false;
 };
