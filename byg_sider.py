@@ -20,7 +20,7 @@ BASE = "https://dczaokqolbcdsktqnjzk.supabase.co/storage/v1/object/public/toplis
 URL = "https://regnskabskompasset.dk"
 MINDST = 20_000   # færre virksomheder end det er en fejl, og så bliver den gamle side liggende
 MAKS = 180_000    # flere kan ikke være på GitHub Pages (1.000 MB). Så er det dem med flest ansatte, der får en side
-FASTE = ["CNAME", "index.html", "persondata.html", "kort.json", "kompas.png", "ikon.png", "robots.txt"]
+FASTE = ["CNAME", "index.html", "persondata.html", "kort.json", "kompas.png", "ikon.png", "robots.txt", "inter.woff2", "inter-licens.txt"]
 REGION = {"r-hovedstaden": "Region Hovedstaden", "r-sjaelland": "Region Sjælland", "r-syddanmark": "Region Syddanmark",
           "r-midtjylland": "Region Midtjylland", "r-nordjylland": "Region Nordjylland"}
 # Brancher, der er samlet af flere. Håndværkerne er også med på byggelisten
@@ -60,15 +60,16 @@ def adresse(tekst):
     return re.sub(r"[^a-z0-9]+", "-", tekst).strip("-")
 
 
-LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#5fe0bd" stroke-linecap="round"><circle cx="24" cy="24" r="19.5" stroke-width="3"/></g><path d="M36.5 11.5 28 28 20 20Z" fill="#fff"/><path d="M11.5 36.5 20 20 28 28Z" fill="#5fe0bd"/><circle cx="24" cy="24" r="2.4" fill="#111a36"/></svg>'
-CSS = """:root{color-scheme:light;--bg:light-dark(#f2f5fa,#0c1222);--panel:light-dark(#fff,#151d33);--ink:light-dark(#121a30,#eaeffa);--muted:light-dark(#53607a,#a0adc8);--line:light-dark(#dbe2ee,#29344f);--link:light-dark(#2045c4,#9db4ff)}
+LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#EAC887" stroke-linecap="round"><circle cx="24" cy="24" r="19.5" stroke-width="3"/></g><path d="M36.5 11.5 28 28 20 20Z" fill="#fff"/><path d="M11.5 36.5 20 20 28 28Z" fill="#EAC887"/><circle cx="24" cy="24" r="2.4" fill="#111E39"/></svg>'
+CSS = """:root{color-scheme:light;--bg:#FAF9F6;--panel:#fff;--ink:#111E39;--muted:#5C5E63;--line:#DEDAD0;--link:#78501D}
+@font-face{font-family:Inter;src:url(/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
-header{background:#111a36}.w{max-width:820px;margin:0 auto;padding:0 20px}header a{display:inline-flex;align-items:center;gap:10px;min-height:64px;color:#fff;font-size:21px;font-weight:700;text-decoration:none}header svg{width:32px;height:32px;flex:none}
+header{background:#111E39}.w{max-width:820px;margin:0 auto;padding:0 20px}header a{display:inline-flex;align-items:center;gap:10px;min-height:64px;color:#fff;font-size:21px;font-weight:700;text-decoration:none}header svg{width:32px;height:32px;flex:none}
 main.w{padding-block:20px 40px}h1{font-size:clamp(24px,6vw,36px);line-height:1.15;margin:8px 0;overflow-wrap:anywhere}h2{font-size:20px;margin:28px 0 10px}
 a{color:var(--link)}nav,.m{color:var(--muted);font-size:14px}.boks{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 18px}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child>*{border:0}th{font-weight:400;color:var(--muted);padding-right:14px}td{text-align:right;font-weight:600;overflow-wrap:anywhere}
 ul,ol{margin:10px 0;padding-left:20px}li{padding:5px 0}.l li{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:10px 0}.l{list-style:none;padding:0}.l li:last-child{border:0}.l span:last-child{text-align:right;flex:none;max-width:48%}
-.k{display:inline-block;background:#2450e0;color:#fff;padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none;margin:18px 0 4px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 18px;list-style:none;padding:0}
+.k{display:inline-block;background:#EAC887;border:1px solid #946828;color:#111E39;padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none;margin:18px 0 4px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 18px;list-style:none;padding:0}
 .rb{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 10px;font-size:13px;color:var(--muted)}footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:18px 0 40px}
 """
 

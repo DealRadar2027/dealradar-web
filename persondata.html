@@ -7,16 +7,18 @@
 <title>Persondata · Regnskabskompasset</title>
 <link rel="icon" href="ikon.png">
 <style>
+@font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light;
-  --bg:light-dark(#f2f5fa,#0c1222);--panel:light-dark(#fff,#151d33);--felt:light-dark(#f2f5fa,#0e1528);--ink:light-dark(#121a30,#eaeffa);
-  --muted:light-dark(#53607a,#a0adc8);--line:light-dark(#dbe2ee,#29344f);--blaa:light-dark(#2450e0,#4a72ff);--blaatekst:light-dark(#2045c4,#9db4ff);
-  --blaabund:light-dark(#e8eeff,#1d2a50);--red:light-dark(#c62b2b,#ff8a80);--up:light-dark(#0a7a4b,#4fd69a);--gul:light-dark(#8a5300,#f2bd5c);
-  --head:#111a36;--headink:#fff;--mint:#5fe0bd;--r:14px;--skygge:light-dark(0 1px 2px #121a3012,0 0 0 #0000)}
+  /* Alle farver på siden. Champagne bruges kun på marineblå og på knapper. Bronze er til links og det, der er valgt */
+  --head:#111E39;--champ:#EAC887;--champkant:#946828;--champlys:#F8F1E2;--bronze:#78501D;--nyt:#936621;--foer:#63656A;
+  --bg:#FAF9F6;--panel:#fff;--felt:#F3F0E9;--ink:#111E39;--muted:#5C5E63;--line:#DEDAD0;--kant:#8A8B8F;
+  --up:#006552;--upbund:#EEF0E6;--red:#A43A37;--redbund:#F9EBE8;--gul:#7A4B00;--gulbund:#FBEFD8;
+  --headink:#fff;--headsvag:#C9C7C2;--r:14px;--skygge:0 1px 2px #111e3912}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
 main{max-width:680px;margin:0 auto;padding:24px 20px 60px}
 h1{font-size:32px;line-height:1.1;margin:16px 0}h2{font-size:20px;margin:28px 0 6px}
-a{color:var(--blaatekst)}li{margin:4px 0}
+a{color:var(--bronze)}li{margin:4px 0}
 </style>
 </head>
 <body>
