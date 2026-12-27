@@ -88,6 +88,8 @@ main.wrap{padding-block:16px 40px}
 .plads small{display:block;color:#d5defa;font-size:1rem}.plads strong{display:block;font-size:2.5rem;line-height:1.15;margin:2px 0}
 .plads ul{list-style:none;margin:14px 0 0;padding:0}.plads li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin:0;border-top:1px solid rgba(255,255,255,.22);padding:9px 0}.plads li b{white-space:nowrap}
 .plads .knapper{margin:14px 0 0}.plads .knapper button{background:#fff;color:#101a35;border-color:#fff}.plads a{color:#fff}
+#maerke img{display:block;width:100%;max-width:440px;height:auto;margin:12px 0;border-radius:14px}
+#maerke select{max-width:440px}
 .lign{list-style:none;margin:0;padding:0}
 .lign li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);min-height:48px;padding:6px 0}
 .lign li:first-child{border-top:0}
@@ -290,8 +292,8 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
   <div class="dinboks"><h2>Hvilket nummer er din virksomhed?</h2>
     <p>Se, hvor den ligger i din kommune, og del det med andre.</p>
     <form class="find" id="find"><input id="findq" type="search" aria-label="Navn, CVR eller person" placeholder="Firma, CVR eller person"><button class="btn" type="submit">Søg</button></form></div>
-  <h2>Hvem er størst i dit område?</h2>
-  <p class="intro">Vælg din branche og dit område. Så ser du top 10, og du kan folde ud til top 100.</p>
+  <h2>Byens bedste bundlinje</h2>
+  <p class="intro">Hvem tjener mest i dit område? Vælg din branche og din by. Så ser du top 10, og du kan folde ud til top 100.</p>
   <div class="valg">
     <label>Branche<select id="tBranche"></select></label>
     <label>Område<select id="tSted"></select></label>
@@ -953,10 +955,12 @@ async function placering(r, her){
     // Den placering, folk helst vil se: tættest på toppen, og blandt flest når det står lige
     const top = alle.reduce((a, x) => x.nr < a.nr || x.nr === a.nr && x.n > a.n ? x : a);
     const hvad = {res:"årets resultat", ek:"egenkapital"}, sted = iSted(top.o);
+    const maerker = alle.map(x => ({...x, ...maerke(x)})).filter(x => x.titel).sort((a, c) => a.trin - c.trin || (a.m === "res" ? 0 : 1) - (c.m === "res" ? 0 : 1) || c.n - a.n);
     $("plads").innerHTML = `<div class="plads"><small>${esc(b[1])} ${esc(sted)}</small><strong>Nr. ${fmt(top.nr)} af ${fmt(top.n)}</strong><small>Målt på ${hvad[top.m]}</small>
       <ul>${alle.filter(x => x !== top).map(x => `<li><span>${esc(OMR[x.o])}, ${hvad[x.m]}</span><b>nr. ${fmt(x.nr)} af ${fmt(x.n)}</b></li>`).join("")}</ul>
-      <div class="knapper"><button class="ghost" type="button" id="delplads">Del placeringen</button><a class="ghost" style="background:none" href="#top/${b[0]}/${top.o}/${top.m}">Se listen</a></div></div>
-      <p class="note">Kun virksomheder med overskud eller positiv egenkapital, mindst 1 ansat og et regnskab hos os er talt med.</p>`;
+      <div class="knapper"><button class="ghost" type="button" id="delplads">Del placeringen</button>${maerker.length ? '<button class="ghost" type="button" id="hentmaerke" aria-expanded="false">Hent mærke</button>' : ""}<a class="ghost" style="background:none" href="#top/${b[0]}/${top.o}/${top.m}">Se listen</a></div></div>
+      <p class="note">Kun virksomheder med overskud eller positiv egenkapital, mindst 1 ansat og et regnskab hos os er talt med.</p><div id="maerke" hidden></div>`;
+    if (maerker.length) $("hentmaerke").onclick = () => { const m = $("maerke"); m.hidden = !m.hidden; $("hentmaerke").setAttribute("aria-expanded", !m.hidden); if (!m.hidden){ visMaerke(r, b, maerker); m.scrollIntoView({block:"nearest", behavior:"smooth"}); } };
     $("delplads").onclick = async () => {
       const k = $("delplads"), tekst = `${r.navn} er nr. ${fmt(top.nr)} af ${fmt(top.n)} ${sted} målt på ${hvad[top.m]} (${b[1]}). Hvilket nummer er din virksomhed?`, url = location.origin + location.pathname + "#" + r.cvr_nummer;
       try{
@@ -967,6 +971,55 @@ async function placering(r, her){
       }catch(e){ if (e.name !== "AbortError") k.textContent = "Det lykkedes ikke. Prøv igen"; }
     };
   }catch{}
+}
+// Mærket, en virksomhed kan vise frem. Der skal være nok at måle sig med, så "Top 10" ikke er 10 ud af 11
+function maerke({o, nr, n}){
+  const hvor = o === "dk" ? 2 : o.startsWith("r-") ? 1 : 0, sted = iSted(o);
+  if (nr === 1 && n >= 10) return {trin:1, titel:["LOKAL MESTER", "REGIONENS MESTER", "DANMARKS NR. 1"][hvor], stort:`Nr. 1 ${sted}`};
+  const top = nr <= 3 && n >= 15 ? 3 : nr <= 10 && n >= 40 ? 10 : hvor === 2 && nr <= 100 && n >= 500 ? 100 : 0;
+  return top ? {trin:top === 3 ? 2 : 3, titel:["LOKAL TOPSPILLER", "REGIONENS TOPSPILLER", "DANMARKS TOPSPILLER"][hvor], stort:`Top ${top} ${sted}`} : {};
+}
+async function maerkeBillede(r, branche, x){   // bredt billede til hjemmeside og mail
+  await document.fonts?.ready;
+  const c = document.createElement("canvas"); c.width = 1200; c.height = 520;
+  const g = c.getContext("2d"), farve = {1:"#ffcf4a", 2:"#dfe6f3", 3:"#5fe0bd"}[x.trin];
+  const f = g.createLinearGradient(0, 0, 1200, 520); f.addColorStop(0, "#101a35"); f.addColorStop(1, "#1f3f9f");
+  g.fillStyle = f; g.fillRect(0, 0, 1200, 520); g.strokeStyle = farve; g.lineWidth = 10; g.strokeRect(17, 17, 1166, 486);
+  // Pokal
+  g.save(); g.translate(70, 120); g.fillStyle = g.strokeStyle = farve; g.lineWidth = 15; g.lineCap = "round";
+  g.beginPath(); g.moveTo(52, 0); g.lineTo(188, 0); g.bezierCurveTo(188, 95, 165, 145, 120, 150); g.bezierCurveTo(75, 145, 52, 95, 52, 0); g.fill();
+  g.beginPath(); g.arc(50, 48, 36, Math.PI * .5, Math.PI * 1.6); g.stroke(); g.beginPath(); g.arc(190, 48, 36, Math.PI * 1.4, Math.PI * .5); g.stroke();
+  g.fillRect(109, 145, 22, 55); g.beginPath(); g.roundRect(62, 196, 116, 30, 8); g.fill();
+  g.fillStyle = "#101a35"; g.font = "800 72px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.fillText(x.trin === 1 ? "1" : "★", 120, 92); g.restore();
+  g.textAlign = "left";
+  const linje = (t, y, px, col, fed) => { do g.font = `${fed} ${px}px Inter, system-ui, sans-serif`; while (g.measureText(t).width > 790 && px-- > 20); g.fillStyle = col; g.fillText(t, 350, y); };
+  linje(`${x.titel} ${r.periode_slut.slice(0, 4)}`, 105, 50, farve, 800); linje(r.navn, 172, 44, "#fff", 700); linje(x.stort, 262, 78, "#fff", 800);
+  linje(branche, 322, 38, "#d5defa", 600); linje(`Målt på ${x.m === "res" ? "årets resultat" : "egenkapital"} blandt ${fmt(x.n)} virksomheder`, 372, 32, "#d5defa", 500);
+  linje("regnskabskompasset.dk", 452, 38, "#5fe0bd", 800);
+  return new Promise((ok, nej) => c.toBlob(b => b ? ok(b) : nej(Error("billede")), "image/png"));
+}
+function visMaerke(r, b, maerker){
+  const M = $("maerke"), side = `https://regnskabskompasset.dk/${r.ansatte > 0 ? "virksomhed/" : "#"}${r.cvr_nummer}`;
+  M.innerHTML = `<h3>Vis det frem</h3><p>Er det din virksomhed? Så hent mærket, og sæt det på hjemmesiden, i mailen eller på Facebook.</p>
+    ${maerker.length > 1 ? `<label>Vælg mærke<select id="mvalg">${maerker.map((x, i) => `<option value="${i}">${esc(x.stort)}, ${x.m === "res" ? "årets resultat" : "egenkapital"}</option>`).join("")}</select></label>` : ""}
+    <img id="mbillede" width="1200" height="520" alt="">
+    <div class="knapper"><a class="btn" id="mhent">Hent billedet</a><button class="ghost" type="button" id="mlink">Kopiér link</button></div>
+    <p class="note">Sæt linket på billedet. Så kan dine kunder trykke på det og se tallene.</p>
+    <p class="note">Mærket er regnet ud fra det nyeste regnskab hos os. Placeringen kan ændre sig, når der kommer nye regnskaber. Mærket er ikke en kreditvurdering og siger ikke noget om kvaliteten af arbejdet.</p>`;
+  const tegn = async i => {
+    const x = maerker[i], blob = await maerkeBillede(r, b[0] === "alle" ? "På tværs af brancher" : b[1], x), url = URL.createObjectURL(blob), a = $("mhent"), img = $("mbillede");
+    if (!img) return;
+    if (img.src) URL.revokeObjectURL(img.src);
+    img.src = url; img.alt = `${x.titel} ${r.periode_slut.slice(0, 4)}: ${x.stort}`;
+    a.href = url; a.download = `maerke-${r.cvr_nummer}.png`;
+    a.onclick = async e => {   // på telefon kan billedet gemmes i Fotos fra delemenuen
+      const fil = new File([blob], a.download, {type:"image/png"});
+      if (!matchMedia("(pointer:coarse)").matches || !navigator.canShare?.({files:[fil]})) return;
+      e.preventDefault(); try { await navigator.share({files:[fil]}); } catch {}
+    };
+  };
+  tegn(0); if ($("mvalg")) $("mvalg").onchange = e => tegn(+e.target.value);
+  $("mlink").onclick = async () => { try { await navigator.clipboard.writeText(side); $("mlink").textContent = "Linket er kopieret"; } catch { $("mlink").textContent = side; } };
 }
 async function pladsBillede(navn, branche, sted, top, hvad){   // kvadratisk billede til fx Facebook og LinkedIn
   const c = document.createElement("canvas"); c.width = c.height = 1080;
