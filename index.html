@@ -436,6 +436,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
       <button class="ghost" type="button" id="mere" aria-expanded="false" aria-controls="ekstra">Flere filtre</button>
       <div class="presets" aria-label="Hurtige søgninger">
         <button class="ghost" type="button" data-p="vaekst">Vækstselskaber</button>
+        <button class="ghost" type="button" data-p="nye">Nye regnskaber, 7 dage</button>
         <button class="ghost" type="button" data-p="generation">Modne og solide</button>
         <button class="ghost" type="button" data-p="store">Største</button>
         <button class="ghost" type="button" data-p="gemte">Mine gemte</button>
@@ -457,6 +458,8 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
         <select id="klasse"><option value="">Alle</option><option>B</option><option>C</option><option>D</option></select>
       </label>
       <label>Periode slut fra<input id="fra" type="date"></label>
+      <label>Offentliggjort fra<input id="off" type="date"></label>
+      <label class="chk"><input id="syv" type="checkbox"> Nyt regnskab de sidste 7 dage</label>
       <label class="chk"><input id="positiv" type="checkbox"> Kun overskud</label>
       <label class="chk"><input id="regnskab" type="checkbox"> Kun med regnskab</label>
       <label class="chk"><input id="skjul" type="checkbox"> Skjul reklamebeskyttede</label>
@@ -516,10 +519,11 @@ const COLS = [
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","klasse","fra","positiv","gemte"];
+const FIELDS = ["q","branche","sted","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","klasse","fra","off","syv","positiv","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
+  nye:{syv:true},
   store:{minBrutto:50000},
   gemte:{gemte:true}
 };
@@ -566,7 +570,7 @@ const listerKlar = () => _lister ??= Promise.all([
 // Viser, hvilke krav der er slået til, så man kan se, hvorfor listen er kort
 // Alle selskaber på én gang kan kun sorteres efter største årsresultat. Resten er for tungt for databasen.
 const letSort = s => s.col === "resultat" && s.dir === "desc";
-const kanSortere = f => !!(f.q || f.branche || f.sted || f.gemte || f.minBrutto !== "" || f.minVaekst !== "");
+const kanSortere = f => !!(f.q || f.branche || f.sted || f.gemte || f.syv || f.off || f.minBrutto !== "" || f.minVaekst !== "");
 function kravTekst(f){
   const k = [];
   const n = (id, foer, efter = "") => { if (f[id] !== "") k.push(`${foer} ${fmt(f[id])}${efter}`); };
@@ -579,6 +583,8 @@ function kravTekst(f){
   n("minBal","balance mindst"," t.dkk."); n("maxBal","balance højst"," t.dkk."); n("minSol","soliditetsgrad mindst"," %");
   if (f.klasse) k.push(`klasse ${f.klasse}`);
   if (f.fra) k.push(`periode slut fra ${dato(f.fra)}`);
+  if (f.off) k.push(`offentliggjort fra ${dato(f.off)}`);
+  if (f.syv) k.push("nyt regnskab de sidste 7 dage");
   if (f.positiv) k.push("kun overskud");
   if (f.regnskab) k.push("kun med regnskab");
   if (f.skjul) k.push("reklamebeskyttede skjult");
@@ -591,6 +597,8 @@ function visKrav(f){
   visGemSoeg(f);
 }
 
+// I dag og de seks dage før, i dansk tid
+const syvDage = () => { const d = new Date(new Date().toLocaleDateString("sv-SE", {timeZone:"Europe/Copenhagen"}) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 6); return d.toISOString().slice(0, 10); };
 function buildQuery(f){
   const p = new URLSearchParams();
   p.set("select", "*");
@@ -598,6 +606,7 @@ function buildQuery(f){
   if (q){
     const cvr = q.replace(/\s/g,"");
     if (/^\d{8}$/.test(cvr)) p.append("cvr_nummer","eq."+cvr);
+    else if (/^\d{3,7}$/.test(cvr)) p.append("or", `(and(cvr_nummer.gte.${cvr.padEnd(8, "0")},cvr_nummer.lte.${cvr.padEnd(8, "9")}),navn.ilike."*${cvr}*")`);
     else p.append("navn","ilike.*"+rens(q)+"*");
   }
   const b = rens(f.branche), st = rens(f.sted);
@@ -621,6 +630,8 @@ function buildQuery(f){
   num("minBal","balance","gte"); num("maxBal","balance","lte"); num("minSol","soliditet","gte");
   if (f.klasse) p.append("klasse","eq."+f.klasse);
   if (f.fra) p.append("periode_slut","gte."+f.fra);
+  if (f.off) p.append("offentliggjort","gte."+f.off);
+  if (f.syv) p.append("offentliggjort","gte."+syvDage());   // regnes ud hver gang, så en gemt søgning flytter sig med
   if (f.positiv) p.append("resultat","gt.0");
   if (f.regnskab) p.append("periode_slut","not.is.null");
   if (f.skjul) p.append("reklamebeskyttet","is.false");
@@ -737,7 +748,8 @@ function render(){
   head();
   $("info").textContent = rows.length ? `Viser ${fmt(rows.length)}` + (total === null ? "" : ` af ${fmt(total)}`) : "Ingen selskaber matcher filtrene.";
   const mq = rows.length ? "" : $("q").value.trim();
-  if (mq) hentForslag(mq).then(l => { if (l.length && !rows.length && $("q").value.trim() === mq) $("info").innerHTML = "Ingen selskaber matcher filtrene. Mente du " + l.slice(0, 3).map(r => `<a href="#${esc(r.cvr)}">${esc(r.navn)}</a>`).join(", ") + "?"; }).catch(() => {});
+  if (/^\d{8}$/.test(mq.replace(/\s/g, ""))) $("info").textContent = `Vi finder ikke et aktivt selskab med CVR ${mq}, der passer til filtrene. Tjek nummeret, og prøv igen.`;
+  else if (mq) hentForslag(mq).then(l => { if (l.length && !rows.length && $("q").value.trim() === mq) $("info").innerHTML = "Ingen selskaber matcher filtrene. Mente du " + l.slice(0, 3).map(r => `<a href="#${esc(r.cvr)}">${esc(r.navn)}</a>`).join(", ") + "?"; }).catch(() => {});
   $("rows").innerHTML = rows.map(r => {
     const v = r.vaekst;
     const vt = v == null ? "" : `<span class="${v >= 0 ? "pos" : "neg"}">${v > 0 ? "+" : ""}${fmt(v)} %</span>`;
@@ -876,6 +888,7 @@ async function visFirma(cvr){
     ${kortFortalt(r, g, soli, likv)}
     <h3>${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
     ${r.periode_slut ? "" : '<div class="boks" id="hvorfor" role="status"><p>Vi undersøger, hvorfor tallene mangler…</p></div>'}
+    ${r.periode_slut ? `<p class="note">Offentliggjort: ${esc(dato((g.periode_slut === r.periode_slut && g.offentliggjort || r.offentliggjort || "").slice(0, 10))) || "Ikke oplyst"}</p>` : ""}
     <div class="tal">
       ${r.periode_slut ? t("Årets resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "")
         + (erBank(r) ? t("Balance", kb(r.balance)) : t("Vækst i bruttofortj.", pct(r.vaekst), fv(r.vaekst)) + t("Bruttofortjeneste", kb(r.brutto)) + t("Bruttofortj. året før", kb(r.brutto_forrige)) + t("Omsætning", kb(r.omsaetning))) : ""}
@@ -1587,17 +1600,17 @@ function forslagTil(input){
   for (const [k, v] of Object.entries({role:"combobox", "aria-autocomplete":"list", "aria-expanded":"false", "aria-controls":ul.id, autocomplete:"off", autocapitalize:"off", spellcheck:"false"})) input.setAttribute(k, v);
   let l = [], valgt = -1, ur, stop;
   const luk = () => { clearTimeout(ur); stop?.abort(); ul.hidden = true; valgt = -1; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
-  const aabn = r => { luk(); input.blur(); if (r.person){ $("personer").open = true; $("pNavn").value = r.person; listeTop = 0; if (location.hash !== "#soeg") location.hash = "#soeg"; $("personer").scrollIntoView({block:"center"}); return soegPerson(); } location.hash = "#" + r.cvr; };
+  const aabn = r => { luk(); input.blur(); if (r.alle){ nyt = null; kunNye = false; writeForm({q:r.alle}); listeTop = 0; listeHentet = true; location.hash = "#soeg"; load(true); return tilListen(); } if (r.person){ $("personer").open = true; $("pNavn").value = r.person; listeTop = 0; if (location.hash !== "#soeg") location.hash = "#soeg"; $("personer").scrollIntoView({block:"center"}); return soegPerson(); } location.hash = "#" + r.cvr; };
   const marker = n => {
     valgt = n; const li = [...ul.querySelectorAll("[role=option]")];
     li.forEach((x, i) => x.setAttribute("aria-selected", i === n));
     if (li[n]){ input.setAttribute("aria-activedescendant", li[n].id); li[n].scrollIntoView({block:"nearest"}); } else input.removeAttribute("aria-activedescendant");
   };
   const vis = x => {
-    const q = input.value.trim(); l = /^[^\d]*\p{L}{2,}[^\d]*\s+[^\d]*\p{L}{2,}[^\d]*$/u.test(q) && !/(^|\s)(a\/s|aps|i\/s|p\/s|k\/s)$/i.test(q) ? [...x, {person:q}] : x;
+    const q = input.value.trim(); l = /^[^\d]*\p{L}{2,}[^\d]*\s+[^\d]*\p{L}{2,}[^\d]*$/u.test(q) && !/(^|\s)(a\/s|aps|i\/s|p\/s|k\/s)$/i.test(q) ? [...x, {person:q}] : /^[\d\s]+$/.test(q) && x.length === 7 ? [...x, {alle:q}] : x;
     if (!l.length || document.activeElement !== input) return luk();
     ul.innerHTML = (l[0].gaet ? '<li class="mente" role="presentation">Mente du en af de her?</li>' : "") + l.map((r, i) =>
-      `<li role="option" id="${ul.id}${i}" data-i="${i}" aria-selected="false">${r.person ? `Søg efter personen “${esc(r.person)}”</li>` : `${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`}`).join("");
+      `<li role="option" id="${ul.id}${i}" data-i="${i}" aria-selected="false">${r.alle ? `Se alle, der begynder med ${esc(r.alle)}</li>` : r.person ? `Søg efter personen “${esc(r.person)}”</li>` : `${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`}`).join("");
     ul.hidden = false; valgt = -1; input.setAttribute("aria-expanded", "true"); input.removeAttribute("aria-activedescendant");
   };
   const hent = async () => {
