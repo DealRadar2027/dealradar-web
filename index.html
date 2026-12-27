@@ -93,6 +93,8 @@ main.wrap{padding-block:16px 40px}
 .lign li:first-child{border-top:0}
 #ejere h4{margin:14px 0 2px;font-size:.85rem;color:var(--muted)}
 #ejere h4:first-child{margin-top:0}
+.konto{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 16px;margin:18px 0;max-width:640px}.konto summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--blaatekst);cursor:pointer}
+.konto form{background:none;border:0;display:grid;gap:14px}.konto form .btn{justify-self:start}.konto .ja{display:flex;gap:12px;align-items:flex-start;font-size:16px;color:var(--ink);font-weight:400}.konto .ja input{width:24px;height:24px;min-height:0;flex:none;margin:2px 0 0}.konto #kSvar{margin:0;min-height:1.5em}
 .personer{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 16px;margin:0 0 18px}.personer summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--blaatekst);cursor:pointer}
 .personer .gs{padding:4px 0 12px}.personer h4{margin:16px 0 0;font-size:16px;overflow-wrap:anywhere}.personer ul{margin:0;padding:0 0 6px;list-style:none;border-bottom:1px solid var(--line)}.personer li{padding:6px 0;overflow-wrap:anywhere}.personer small{display:block;color:var(--muted);font-size:14px}
 #ejere .lign>li{flex-wrap:wrap}.person{min-height:32px;padding:0;border:0;border-radius:4px;background:none;color:var(--blaatekst);font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -346,6 +348,18 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
     <div class="logknap" id="mineFilter" role="group" aria-label="Vis" hidden></div>
     <ul class="minliste" id="mineListe"></ul>
     <p><a class="btn" id="findflere" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:10px;text-decoration:none">Find virksomheder</a></p>
+    <details class="konto" id="konto" hidden><summary>Min konto</summary>
+      <p class="note">Alt her er frivilligt. Kun du og DealRadar kan se det. Vi bruger det til at gøre DealRadar bedre.</p>
+      <form id="kForm">
+        <label>Navn<input id="kNavn" maxlength="80" autocomplete="name"></label>
+        <label>Arbejdsgiver eller firma<input id="kFirma" maxlength="80" autocomplete="organization"></label>
+        <label>Jeg er<select id="kRolle"><option value="">Vælg</option><option value="raadgiver">Rådgiver</option><option value="revisor">Revisor eller bogholder</option><option value="ejer">Ejer af en virksomhed</option><option value="ansat">Ansat i en virksomhed</option><option value="andet">Andet</option></select></label>
+        <label class="ja"><input id="kNyt" type="checkbox"> <span><b>Ja tak, send mig en mail, når der kommer nye funktioner i DealRadar og Regnskabskompasset.</b> Du kan altid sige nej igen her under Min konto.</span></label>
+        <button class="btn" type="submit">Gem</button>
+        <p id="kSvar" role="status"></p>
+      </form>
+      <p class="note"><button class="link" type="button" id="sletMig">Slet min bruger</button></p>
+    </details>
     <p class="note">Logget ind som <span id="mineMail"></span>. <button class="link" type="button" id="logud">Log ud</button></p>
   </section>
   <section id="salg">
@@ -1023,12 +1037,12 @@ async function nyNoegle(){   // låst, så to faner ikke fornyer på samme tid
   };
   return navigator.locks ? navigator.locks.request("dealradar_login", f) : f();
 }
-async function min(sti, metode = "GET", body){
+async function min(sti, metode = "GET", body, prefer = "return=representation"){
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${sti}`, {method:metode, body:body && JSON.stringify(body),
-    headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + await nyNoegle(), "Content-Type":"application/json", Prefer:"return=representation"}});
+    headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + await nyNoegle(), "Content-Type":"application/json", Prefer:prefer}});
   if (r.status === 401) lukLogin();
   if (!r.ok) throw new Error(r.status);
-  return r.json();
+  return r.status === 204 ? null : r.json();
 }
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 $("logind").onsubmit = async e => {
@@ -1058,13 +1072,37 @@ async function fraMail(){   // brugeren kommer fra linket i mailen
     gemLogin(await auth("token?grant_type=pkce", {auth_code:code, code_verifier:kode}));
   }catch{ $("logindSvar").textContent = kode ? "Linket virker ikke længere. Få et nyt." : "Åbn linket i den samme browser, som du bad om det i. Eller få et nyt her."; }
 }
+async function visKonto(){   // vises først, når tabellen "profiler" findes i Supabase
+  const hvem = login().mail;
+  try{
+    const l = await min("profiler?select=navn,arbejdsgiver,rolle,nyhedsbrev"), k = l[0] || {};
+    if (login()?.mail !== hvem) return;
+    $("kNavn").value = k.navn || ""; $("kFirma").value = k.arbejdsgiver || ""; $("kRolle").value = k.rolle || ""; $("kNyt").checked = !!k.nyhedsbrev;
+    $("kSvar").textContent = ""; $("konto").open = !l.length; $("konto").hidden = false;   // åben, til man har gemt første gang
+  }catch{ $("konto").hidden = true; }
+}
+$("kForm").onsubmit = async e => {
+  e.preventDefault();
+  const knap = e.target.querySelector("button"), tekst = id => $(id).value.trim() || null;
+  knap.disabled = true; $("kSvar").textContent = "Gemmer…";
+  try{
+    await min("profiler?on_conflict=bruger", "POST", {navn:tekst("kNavn"), arbejdsgiver:tekst("kFirma"), rolle:$("kRolle").value || null, nyhedsbrev:$("kNyt").checked}, "resolution=merge-duplicates,return=representation");
+    $("kSvar").textContent = "Gemt. " + ($("kNyt").checked ? "Du får besked, når der er nyt." : "Du får ikke nyhedsmail.");
+  }catch{ $("kSvar").textContent = "Det blev ikke gemt. Prøv igen om lidt."; }
+  knap.disabled = false;
+};
+$("sletMig").onclick = async () => {
+  if (!confirm("Vil du slette din bruger? Dine gemte virksomheder, noter og søgninger bliver også slettet. Det kan ikke fortrydes.")) return;
+  try{ await min("rpc/slet_mig", "POST", {}); lukLogin(); alert("Din bruger er slettet."); location.hash = ""; }
+  catch{ $("kSvar").textContent = "Brugeren blev ikke slettet. Prøv igen, eller skriv til kontakt@regnskabskompasset.dk."; }
+};
 let mine = [], mineVis = "alle";
 const omDage = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("sv-SE"); };
 const MINE = {alle:["Alle", () => true], nu:["Følg op nu", x => x.opfoelg && x.opfoelg <= iDag()], uge:["Næste 7 dage", x => x.opfoelg > iDag() && x.opfoelg <= omDage(7)], nyt:["Nyt regnskab", x => x.nyt], uden:["Ikke kontaktet", x => !x.status], moede:["Møde booket", x => x.status === "moede"], kunde:["Kunder", x => x.status === "kunde"]};
 async function visMine(){
   visLogin();
   if (!login()){ $("mineSoeg").hidden = true; return; }
-  visSoegninger();
+  visSoegninger(); visKonto();
   $("mineMail").textContent = login().mail; $("mineInfo").textContent = "Henter…"; $("mineListe").innerHTML = ""; $("mineFilter").hidden = true;
   try{
     const k = await min("kunder?select=id,cvr,aarsag,opfoelg,oprettet,kunde_noter(type,tekst,oprettet)&order=oprettet.desc&kunde_noter.order=oprettet.desc&kunde_noter.limit=30&limit=1000");
