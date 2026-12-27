@@ -132,6 +132,9 @@ main.wrap{padding-block:16px 40px}
 #ejere .lign>li{flex-wrap:wrap}.lukp{float:right}.person{min-height:32px;padding:0;border:0;border-radius:4px;background:none;color:var(--blaatekst);font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #ejere .andre{flex:0 0 100%;background:var(--felt);border-radius:10px;padding:10px 14px;margin:6px 0;font-weight:400}.andre p{margin:0 0 6px}.andre ul{margin:0;padding:0;list-style:none}
 .andre li{display:block;border:0;padding:8px 0;overflow-wrap:anywhere}.andre small{display:block;color:var(--muted);font-size:14px}
+#ejersti{background:var(--blaabund);border-radius:var(--r);padding:14px 16px;margin:0 0 18px}#ejersti h3{margin:0;font-size:16px}#ejersti ol{list-style:none;margin:4px 0;padding:0;display:flex;flex-wrap:wrap;align-items:center}#ejersti li{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}#ejersti li+li::before{content:"›";padding:0 10px;color:var(--muted)}#ejersti li a,#ejersti li button{display:flex;align-items:center;min-height:44px}#ejersti li button{padding:0;border:0;background:none;color:var(--blaatekst);font:inherit;text-decoration:underline;cursor:pointer}#ejersti ol:not(.hele) .midt,#ejersti ol.hele .flere{display:none}#ejersti p{margin:0 0 10px;font-size:15px}#ejersti .knapper{margin:0}#ejersti .ghost{min-height:44px;background:var(--panel)}
+.ejl{list-style:none;margin:8px 0;padding:0;display:grid;gap:10px}.er{display:grid;grid-template-columns:minmax(0,1fr) 130px 130px 20px;gap:12px;align-items:center;min-height:64px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--ink);text-decoration:none}a.er:hover{border-color:var(--blaa)}a.er b{color:var(--blaatekst)}.er small{display:block;color:var(--muted);font-size:14px}.en{overflow-wrap:anywhere}.et{font-variant-numeric:tabular-nums}.ep{font-size:22px;color:var(--blaatekst)}#legale .boks .ghost{min-height:44px}#legaleT:focus,#fi h2:focus{outline:none}
+@media(max-width:640px){.er{grid-template-columns:1fr 1fr 20px}.en{grid-column:1/3}.ep{grid-column:3;grid-row:1/3}}
 #ejere .n{text-align:right}
 #ejere .n .meta{display:block;font-size:13px;color:var(--muted)}
 .lign .n{white-space:nowrap;flex:none}
@@ -951,8 +954,8 @@ async function visHvorfor(r, her){
 let fNr = 0, branSyn = null;
 const bevarFokus = f => { const d = document.activeElement?.closest?.("#bladr button")?.dataset.d; f(); if (d) $("bladr")?.querySelector(`[data-d="${d}"]`)?.focus({preventScroll:true}); };
 async function visFirma(cvr, skift = false){
-  const F = $("fi"), nr = ++fNr, her = () => nr === fNr && location.hash === "#" + cvr, bl = bladring(cvr);
-  const top = `<a class="tilbage" href="${esc(fra)}">← ${esc(bl ? bl.t : "Tilbage")}</a>`, bund = bladrHtml(bl, cvr);
+  const F = $("fi"), nr = ++fNr, her = () => nr === fNr && location.hash === "#" + cvr, bl = bladring(cvr), vej = sti(cvr);
+  const top = vej ? stiHtml(vej) : `<a class="tilbage" href="${esc(fra)}">← ${esc(bl ? bl.t : "Tilbage")}</a>`, bund = bladrHtml(bl, cvr);
   // Bladreknapperne bliver på samme sted på skærmen, og fokus bliver på den samme knap
   const saet = html => {
     const y = skift && $("bladr")?.getBoundingClientRect().top;
@@ -977,7 +980,7 @@ async function visFirma(cvr, skift = false){
     $("igenF").onclick = () => visFirma(cvr, skift); return;
   }
   if (!her()) return;
-  if (!r){ saet(top + `<h2>Ikke fundet</h2><p>CVR ${esc(cvr)} er ikke blandt de aktive selskaber.</p>` + bund); return; }
+  if (!r){ saet(top + `<h2>Ikke fundet</h2><p>CVR ${esc(cvr)} er ikke blandt de aktive selskaber${vej ? " hos os. Vi kan ikke følge dette led videre" : ""}.</p>` + bund); return; }
   const konLoefte = hentTop("koncern").then(k => { konc = k[r.cvr_nummer] || null; }).catch(() => { konc = null; });
   const pladsLoefte = konLoefte.then(() => hentPlads(r, bl)).catch(() => null), pl = await Promise.race([pladsLoefte, new Promise(j => setTimeout(j, 2500, "senere"))]);
   if (!her()) return;
@@ -1011,10 +1014,10 @@ async function visFirma(cvr, skift = false){
       <div class="stort"><b class="${r.resultat < 0 ? "neg" : ""}">${esc(aar ? kb(r.resultat) : "Ikke oplyst")}</b>${pille}</div>
       ${foer < 0 && r.resultat > 0 ? `<p class="note">Resultatet var ${esc(kr(foer))} året før. Forskellen er ${esc(kr(r.resultat - foer))}</p>` : ""}
       <div class="tre"><div><small>Egenkapital</small><b class="${r.egenkapital < 0 ? "neg" : ""}">${esc(aar ? kb(r.egenkapital) : "Ikke oplyst")}</b></div><div><small>Soliditetsgrad</small><b class="${soli < 0 ? "neg" : ""}">${esc(grad(soli))}</b></div><div><small>Ansatte</small><b>${r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte)}</b></div></div>
-      <div class="ovl">${aar ? '<button type="button" id="alletal">Vis alle regnskabstal</button>' : ""}${rapport}</div></section>
+      <div class="ovl">${aar ? '<button type="button" id="alletal">Vis alle regnskabstal</button>' : ""}<button type="button" id="tilEjere">Se legale ejere</button>${rapport}</div></section>
       <section id="plads" aria-label="Placering">${pladsHtml(pl)}</section></div></div>
     ${bund}
-    <div id="maerke" hidden></div>
+    <div id="maerke" hidden></div>${vej ? '<div id="legale"></div>' : ""}
     ${kortFortalt(r, g, soli, likv)}
     <h3 id="regnskab" tabindex="-1">${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
     ${r.periode_slut ? "" : '<div class="boks" id="hvorfor" role="status"><p>Vi undersøger, hvorfor tallene mangler…</p></div>'}
@@ -1036,9 +1039,11 @@ async function visFirma(cvr, skift = false){
       <p class="note">Vi er ved at hente likviditetsgraden for alle selskaber. Den kommer på lidt efter lidt.</p>
       <p class="note">Tallene er regnet ud fra det nyeste regnskab. De er ikke en kreditvurdering.</p>
     </details>` : ""}
-    <div id="mit"></div><div id="ejere"></div><div id="arbst"></div><div id="bran" style="min-height:1px"></div><div id="lign"></div>`);
+    <div id="mit"></div>${vej ? "" : '<div id="legale"></div>'}<div id="ejere"></div><div id="arbst"></div><div id="bran" style="min-height:1px"></div><div id="lign"></div>`);
   if (bl) $("bladrSig").textContent = `${r.navn}, ${bladrTekst(bl, cvr)} på listen`;
   if ($("alletal")) $("alletal").onclick = () => { $("regnskab").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); $("regnskab").focus({preventScroll:true}); };
+  $("tilEjere").onclick = () => { const m = $("legaleT") || $("legale"); m.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); m.focus({preventScroll:true}); };
+  if (vej){ const h = F.querySelector("h2"); h.tabIndex = -1; h.focus({preventScroll:true}); }
   if (!login()) $("gem").onclick = () => { skiftGemt(r.cvr_nummer); $("gem").textContent = gemTekst(); };
   $("del").onclick = async () => {
     try{
@@ -1129,24 +1134,64 @@ async function arbejdssteder(r, her){
     }catch{ if (her()){ b.disabled = false; s.textContent = "Kunne ikke hentes fra CVR lige nu. Prøv igen om lidt."; } }
   };
 }
-const GRUPPER = [["ejere","Ejere"],["direktion","Direktion"],["bestyrelse","Bestyrelse"],["ansvarlige","Fuldt ansvarlige deltagere"],["stiftere","Stiftere"]];
+const GRUPPER = [["direktion","Direktion"],["bestyrelse","Bestyrelse"],["ansvarlige","Fuldt ansvarlige deltagere"],["stiftere","Stiftere"]];
+/* Vejen gennem legale ejere, ét selskab ad gangen. sti: [{c: cvr, n: navn, k: kapital, s: stemmer}], hvor k og s er andelen i selskabet før.
+   Den ligger i browserens historik ved netop det besøg og rummer kun selskaber, aldrig personer. Nummeret i stien passer med antal trin i historikken.
+   Et delt link har ingen sti, og så viser vi heller ingen. */
+let nySti = null, stiMaal = null;
+const sti = cvr => { const x = history.state?.sti; return x?.length > 1 && x.at(-1).c === Number(cvr) ? x : null; };
+const oplyst = x => x || "Ikke oplyst";
+const forhold = (a, b) => `${a.n} er registreret med ${a.k ? a.k + " af kapitalen" : "en andel af kapitalen, der ikke er oplyst,"} og ${a.s ? a.s + " af stemmerne" : "stemmer, der ikke er oplyst,"} i ${b.n}.`;
+function stiHtml(x){
+  if (!x) return "";
+  const led = (y, i) => `<li${x.length > 3 && i > 0 && i < x.length - 2 ? ' class="midt"' : ""}>${i === x.length - 1 ? `<b aria-current="page">${esc(y.n)}</b>` : `<a href="#${y.c}" data-led="${i}">${esc(y.n)}</a>`}</li>`;
+  const l = x.map(led); if (x.length > 3) l.splice(1, 0, `<li class="flere"><button type="button" id="heleSti">Vis ${x.length - 3} led mere</button></li>`);
+  const f = history.state.fra;
+  return `<nav id="ejersti" aria-label="Din vej gennem ejerne"><h3>Din vej gennem ejerne</h3><ol>${l.join("")}</ol><p>${esc(forhold(x.at(-1), x.at(-2)))}</p>
+    <div class="knapper"><button class="ghost" type="button" data-led="${x.length - 2}">← Ét led tilbage</button><button class="ghost" type="button" data-led="-1">${f?.liste ? "Til listen" : f?.h === "#soeg" ? "Til søgningen" : f?.h === "#raadgiver" ? "Til Min konto" : "Til forsiden"}</button></div></nav>`;
+}
+function gaaTil(led){   // led -1 er listen, man kom fra
+  const x = sti(location.hash.slice(1)), f = history.state.fra; if (!x) return;
+  if (led < 0 && !f?.liste){ location.hash = f?.h || "#"; return; }
+  stiMaal = led < 0 ? null : {sti:x.slice(0, led + 1), fra:f}; history.go(led - (x.length - 1));
+}
+$("firma").addEventListener("click", e => {
+  if (e.target.closest("#heleSti")){ const o = $("ejersti").querySelector("ol"); o.classList.add("hele"); o.querySelector(".midt a").focus(); return; }
+  const l = e.target.closest("[data-led]");
+  if (l && (l.tagName === "BUTTON" || almKlik(e))){ e.preventDefault(); return gaaTil(Number(l.dataset.led)); }
+  const a = e.target.closest("a[data-ejer]"); if (!a || !almKlik(e)) return;
+  const cvr = Number(location.hash.slice(1)), nu = sti(cvr) || [{c:cvr, n:a.dataset.i}], bl = history.state?.bl;
+  nySti = {sti:[...nu, {c:Number(a.hash.slice(1)), n:a.dataset.ejer, k:a.dataset.k || null, s:a.dataset.s || null}], fra:history.state?.fra || {h:fra, liste:!!bl}};
+});
 async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
-  const E = $("ejere"), top = "<h3>Ejere og ledelse</h3>";
-  E.innerHTML = top + '<p class="note">Henter fra CVR…</p>';
+  const E = $("ejere"), J = $("legale"), top = "<h3>Ledelse og stiftere</h3>", jt = `<h3 id="legaleT" tabindex="-1">Legale ejere af ${esc(r.navn || "selskabet")}</h3>`;
+  E.innerHTML = ""; J.innerHTML = jt + '<p class="note" role="status">Henter fra CVR…</p>';
   try{
     const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?cvr=${r.cvr_nummer}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
-    if (!s.ok) throw 0;
-    const d = await s.json();
+    if (s.status === 404){ if (her()) J.innerHTML = jt + "<p>CVR har ingen oplysninger om ejere af selskabet. Vi kan ikke følge dette led videre.</p>"; return; }
+    if (!s.ok) throw s.status;
+    const d = await s.json(); if (!Array.isArray(d.ejere)) throw 0;
     if (!her()) return;
+    const x0 = sti(r.cvr_nummer) || [{c:Number(r.cvr_nummer)}], hentet = new Date(d.hentet || Date.now());
+    const ejer = x => {
+      const tal = `<span class="et"><small>Kapital</small>${esc(oplyst(x.andel))}</span><span class="et"><small>Stemmer</small>${esc(oplyst(x.stemmer))}</span>`, siden = x.siden ? `Registreret siden ${esc(dato(x.siden))}` : "Dato ikke oplyst";
+      if (!x.cvr) return `<li><div class="er"><span class="en"><b>${esc(x.navn)}</b><small>${x.type === "person" || x.id ? "Person. Vejen stopper her" : "Ejeren har ikke et dansk CVR-nummer i registeret. Vi kan ikke følge dette led videre"}</small><small>${siden}</small></span>${tal}</div></li>`;
+      const led = x0.findIndex(y => y.c === Number(x.cvr));
+      return `<li><a class="er" href="#${esc(x.cvr)}" ${led >= 0 ? `data-led="${led}"` : `data-ejer="${esc(x.navn)}" data-i="${esc(r.navn || "Ukendt")}" data-k="${esc(x.andel || "")}" data-s="${esc(x.stemmer || "")}"`}><span class="en"><b>${esc(x.navn)}</b><small>${led >= 0 ? (led === x0.length - 1 ? "Det er selskabet selv" : "Du har allerede været her. Gå tilbage til selskabet") : "Se, hvem der ejer selskabet"}</small><small>${siden}</small></span>${tal}<span class="ep" aria-hidden="true">${led >= 0 ? "↩" : "›"}</span></a></li>`;
+    };
+    J.innerHTML = jt + (d.ejere.length ? `${d.ejere.filter(x => x.cvr).length > 1 ? '<p class="note">Flere selskaber ejer en del. Vælg, hvem du vil følge.</p>' : ""}<ul class="ejl">${d.ejere.map(ejer).join("")}</ul>` : `<div class="boks"><p>CVR oplyser ingen legale ejere med mindst 5 %. Vi kan ikke følge ejerne videre herfra.</p></div>`)
+      + `<p class="note">Vi viser registrerede legale ejere i hvert selskab. Ejerkæden viser ikke alle aftaler om kontrol.</p><p class="note">Kilde: CVR, hentet ${esc(dato(hentet.toLocaleDateString("sv-SE")))} kl. ${hentet.toLocaleTimeString("da-DK", {hour:"2-digit", minute:"2-digit"})}. Kun ejere med mindst 5 % er registreret. <a href="persondata.html">Sådan behandler vi persondata</a></p>`;
     const linje = x => {
       const navn = x.cvr ? `<a href="#${esc(x.cvr)}">${esc(x.navn)}</a>` : x.id ? `<button type="button" class="person" data-p="${esc(x.id)}" aria-expanded="false">${esc(x.navn)}</button>` : esc(x.navn);
-      const hoejre = x.andel ? `${esc(x.andel)}${x.stemmer && x.stemmer !== x.andel ? `<span class="meta">Stemmer: ${esc(x.stemmer)}</span>` : ""}` : esc(x.rolle || "");
-      return `<li><span>${navn}</span><span class="n">${hoejre}</span></li>`;
+      return `<li><span>${navn}</span><span class="n">${esc(x.rolle || "")}</span></li>`;
     };
     const dele = GRUPPER.filter(([k]) => d[k]?.length).map(([k, t]) => `<h4>${t}</h4><ul class="lign">${d[k].map(linje).join("")}</ul>`).join("");
-    E.innerHTML = top + (dele ? `<div class="boks">${dele}</div>` : "<p>CVR oplyser ingen ejere eller ledelse for selskabet.</p>")
-      + '<p class="note">Kun ejere med mindst 5 % er registreret. Hentet fra CVR lige nu.' + (/data-p=/.test(dele) ? " Tryk på et navn for at se alle personens roller." : "") + ' <a href="persondata.html">Sådan behandler vi persondata</a></p>';
-  }catch{ if (her()) E.innerHTML = top + '<p class="note">Kunne ikke hentes fra CVR lige nu. Prøv igen om lidt.</p>'; }
+    E.innerHTML = top + (dele ? `<div class="boks">${dele}</div>` : "<p>CVR oplyser ingen ledelse for selskabet.</p>") + (/data-p=/.test(dele) ? '<p class="note">Tryk på et navn for at se alle personens roller.</p>' : "");
+  }catch(e){
+    if (!her()) return;
+    J.innerHTML = jt + `<div class="boks" role="alert"><p>${e === 429 ? "Du har slået mange selskaber op. Vent et minut, og prøv igen." : "Ejerne kunne ikke hentes fra CVR lige nu. Det er en fejl hos os eller CVR og siger ikke noget om selskabet."}</p><p><button class="ghost" type="button" id="igenE">Prøv igen</button></p></div>`;
+    $("igenE").onclick = () => ejere(r, her);
+  }
 }
 
 // Personsøgning. Slår op i CVR lige nu. Navne bliver ikke gemt og kommer ikke i adressen på siden
@@ -1329,7 +1374,7 @@ $("fi").addEventListener("click", e => {
 });
 addEventListener("keydown", e => {
   if (!/^Arrow(Left|Right)$/.test(e.key) || e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || $("firma").hidden) return;
-  if (e.target.closest?.("input,select,textarea,table,[contenteditable],[role=listbox],[role=menu],.del")) return;
+  if (e.target.closest?.("input,select,textarea,table,[contenteditable],[role=listbox],[role=menu],.del,#legale,#ejersti")) return;
   bladr(e.key === "ArrowRight" ? 1 : -1);
 });
 // Strøg: én finger, tydeligt vandret, ikke fra skærmkanten og ikke fra en knap eller et link. Skifter først, når fingeren slipper
@@ -1446,6 +1491,8 @@ async function lignende(r, her){   // samme branche og kommune, tættest på i s
   }catch{}
 }
 
+let frisk = null;   // det selskab på listen, som får fokus igen, når man kommer tilbage
+function fokusIgen(id){ const c = frisk; frisk = null; const nu = document.activeElement; if (c && (!nu || nu === document.body || $("firma").contains(nu))) $(id).querySelector(`a[href="#${c}"]`)?.focus({preventScroll:true}); }
 let sidstVist = null;   // den side, man kom fra
 let tilToplister = false, listeHentet = false, listeTop = 0, topTop = 0, fra = "#";
 function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen virker
@@ -1457,10 +1504,13 @@ function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen v
   for (const a of document.querySelectorAll(".faner a")) if (a.dataset.side === side) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   if (side !== "forside") tilToplister = false;
   if (cvr){
-    if (nyListe?.l.includes(Number(cvr))) history.replaceState({bl:nyListe}, "");
-    nyListe = null; sidstVist = h; visFirma(cvr); scrollTo(0, 0); return;
+    if (nySti?.sti.at(-1).c === Number(cvr)) history.replaceState(nySti, "");
+    else if (nyListe?.l.includes(Number(cvr))) history.replaceState({bl:nyListe}, "");
+    // Peger historikken et andet sted hen, fordi man har bladret på listen imens, viser vi det led, man bad om
+    if (stiMaal && stiMaal.sti.at(-1).c !== Number(cvr)){ const m = stiMaal; stiMaal = null; history.replaceState(m, "", "#" + m.sti.at(-1).c); return vis(); }
+    nySti = nyListe = stiMaal = null; frisk = sti(cvr)?.[0].c || Number(cvr); sidstVist = h; visFirma(cvr); scrollTo(0, 0); return;
   }
-  nyListe = null; fNr++;
+  nySti = nyListe = stiMaal = null; fNr++;
   fra = location.hash || "#";
   document.title = TITEL;
   if (side === "soeg"){
@@ -1468,8 +1518,8 @@ function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen v
     const klar = hentPaaListe();
     if ($("gemte").checked){ listeHentet = true; klar.then(() => load(true)); }
     else if (!listeHentet){ listeHentet = true; load(true); }
-    scrollTo(0, listeTop);
-  } else if (side === "forside"){ laesTop(h); const hop = tilToplister || h === "#top"; tilToplister = false; visTop().then(() => { if (topTop){ scrollTo(0, topTop); topTop = 0; } else if (hop) tilTop(); navNu(); }); scrollTo(0, 0); }
+    scrollTo(0, listeTop); fokusIgen("rows");
+  } else if (side === "forside"){ laesTop(h); const hop = tilToplister || h === "#top"; tilToplister = false; visTop().then(() => { if (topTop){ scrollTo(0, topTop); topTop = 0; } else if (hop) tilTop(); navNu(); fokusIgen("forside"); }); scrollTo(0, 0); }
   else {
     if (!login()){ huskRetur(sidstVist); const r = retur(); $("retur").hidden = !r; if (r) $("retur").querySelector("a").href = r.h; }
     visMine(); scrollTo(0, 0);
