@@ -1,6 +1,6 @@
 /* ---------- Kommune-duel og kapløb på forsiden. Penge-ur, brancheviser og regnskabet som historie på virksomhedens side ---------- */
 const reklTxt = x => x ? '<small class="drb">Reklamebeskyttet</small>' : "";
-// Duellen: fem runder mellem to kommuner. Andele, hvor det ellers kun ville være et spørgsmål om størrelse
+// Duellen: seks runder mellem to kommuner. Andele, hvor det ellers kun ville være et spørgsmål om størrelse
 // Duellen og kapløbet henter først tal, når man er på vej ned til dem
 let sjovSyn = null, sjovSet = false;
 function visSjov(){
@@ -20,6 +20,7 @@ function duelRunder(d, a, b){
     par("Overskud fem år i træk", o => del(o, "fem"), andelTxt),
     par("Vendte minus til plus", o => del(o, "mp"), andelTxt),
     par("Største fremgang", o => top(o, "fk"), v => v == null ? "Ingen" : "+" + kr(v)),
+    par("Største egenkapital", o => top(o, "ek"), v => v == null ? "Ingen" : kr(v)),
     par("Største overskud", o => top(o, "res"), v => v == null ? "Ingen" : kr(v)),
   ].map(r => ({...r, vinder:r.x.v == null || r.y.v == null || r.x.v === r.y.v ? 0 : r.x.v > r.y.v ? 1 : 2}));
 }
@@ -37,7 +38,7 @@ async function visDuel(){
 }
 function duelKlar(){
   clearTimeout(dTid); duel.nr = (duel.nr || 0) + 1; $("dA").value = duel.a; $("dB").value = duel.b;
-  $("dRunder").innerHTML = ""; $("dStilling").innerHTML = "<b>0</b><i>–</i><b>0</b>"; $("dSvar").textContent = "Hvem vinder flest af de fem runder?";
+  $("dRunder").innerHTML = ""; $("dStilling").innerHTML = "<b>0</b><i>–</i><b>0</b>"; $("dSvar").textContent = "Hvem vinder flest af de seks runder?";
   $("dStart").hidden = false; $("dStart").textContent = "Start duellen"; $("dDel").hidden = true;
 }
 async function duelKoer(){
@@ -123,9 +124,15 @@ function visUr(r, her){
   clearInterval(uTid); const U = $("uret"), foerste = r.startdato && (new Date(r.periode_slut) - new Date(r.startdato)) / 864e5 < 330;
   if (!U || !talOk(r) || !(r.resultat >= 50) || foerste) return;
   const sek = r.resultat * 1000 / (365 * 86400), f = (v, dec = 0) => v.toLocaleString("da-DK", {minimumFractionDigits:dec, maximumFractionDigits:dec}), dec = sek < 10 ? 2 : 0, time = sek * 3600, fra = performance.now();
-  U.hidden = false; U.innerHTML = `<h3>Penge-uret</h3><p class="note">Overskud, mens du har kigget</p><p class="urtal" aria-hidden="true"><b>${f(0, dec)}</b> kr.</p><p>Det er cirka <b>${f(time >= 100 ? Math.round(time) : time, time >= 100 ? 0 : 2)} kr. i timen</b>, døgnet rundt.</p><p class="note">Et gennemsnit ud fra regnskabet, der slutter ${esc(dato(r.periode_slut))}. Det er ikke tal fra lige nu.</p>`;
-  const b = U.querySelector(".urtal b");
-  uTid = setInterval(() => { if (!her() || !b.isConnected) return clearInterval(uTid); if (!document.hidden) b.textContent = f(sek * (performance.now() - fra) / 1000, dec); }, roligt() ? 1000 : 80);
+  // Den lange viser går en omgang på et minut. Beløbene på skiven er overskuddet efter 15, 30, 45 og 60 sekunder
+  const O = 2 * Math.PI * 88, skive = (n, x, y) => `<text x="${x}" y="${y}">${f(sek * n, dec)}</text>`;
+  U.hidden = false; U.innerHTML = `<h3>Penge-uret</h3><div class="ur"><svg viewBox="0 0 220 220" aria-hidden="true"><circle class="uk" cx="110" cy="110" r="104"/><circle class="us" cx="110" cy="110" r="96"/><circle class="ub" cx="110" cy="110" r="88" stroke-dasharray="0 ${O}" transform="rotate(-90 110 110)"/>${Array.from({length:60}, (_, n) => `<path class="${n % 5 ? "" : "t"}" d="M110 ${n % 5 ? 17 : 15}V${n % 5 ? 21 : 26}" transform="rotate(${n * 6} 110 110)"/>`).join("")}${skive(60, 110, 46) + skive(15, 164, 114) + skive(30, 110, 184) + skive(45, 56, 114)}<path class="um" d="M107 118 108.6 58H111.4L113 118Z"/><path class="uv" d="M110 130V28"/><circle class="un" cx="110" cy="110" r="6"/></svg><div><p class="note">Overskud, mens du har kigget</p><p class="urtal" aria-hidden="true"><b>${f(0, dec)}</b> kr.</p><p>Det er cirka <b>${f(time >= 100 ? Math.round(time) : time, time >= 100 ? 0 : 2)} kr. i timen</b>, døgnet rundt.</p><p class="note">Skiven viser kroner på et minut. Et gennemsnit ud fra regnskabet, der slutter ${esc(dato(r.periode_slut))}. Det er ikke tal fra lige nu.</p></div></div>`;
+  const b = U.querySelector(".urtal b"), v = U.querySelector(".uv"), m = U.querySelector(".um"), bue = U.querySelector(".ub");
+  uTid = setInterval(() => {
+    if (!her() || !b.isConnected) return clearInterval(uTid); if (document.hidden) return;
+    const s = (performance.now() - fra) / 1000, vs = roligt() ? Math.floor(s) : s, del = vs % 60 / 60;
+    b.textContent = f(sek * s, dec); v.setAttribute("transform", `rotate(${360 * del} 110 110)`); m.setAttribute("transform", `rotate(${vs / 10} 110 110)`); bue.setAttribute("stroke-dasharray", `${O * del} ${O}`);
+  }, roligt() ? 1000 : 50);
 }
 // Brancheviseren: hvor mange af 100 i samme branche har et mindre overskud? Bruger de samme tal som placeringen
 function visMaaler(r, p){

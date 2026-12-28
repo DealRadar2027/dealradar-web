@@ -473,6 +473,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 #maaler svg{display:block;width:100%;max-width:250px;margin:4px auto 0}#maaler path{fill:none;stroke-width:16}.mb1{stroke:var(--line)}.mb2{stroke:var(--foer)}.mb3{stroke:var(--m1)}#maaler .mnaal path{fill:var(--ink);stroke:none}.mnaal{transform:rotate(-90deg);transform-origin:100px 100px;transition:transform 1.3s cubic-bezier(.3,1.5,.5,1)}#maaler circle{fill:var(--ink)}.mtxt{text-align:center;font-size:18px}.mtxt b{white-space:nowrap}.mvalg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.mvalg button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}.mvalg [aria-pressed=true]{background:var(--knap);color:var(--paaknap);border-color:var(--knapkant)}
 .histk{width:100%;margin:14px 0 0;min-height:48px}.histk[hidden]{display:none}#histV{border:0;padding:0;margin:auto;width:min(440px,100vw);max-width:none;height:min(760px,100dvh);max-height:none;background:var(--head);color:#fff;border-radius:18px;--ink:#fff;--muted:#C6CFDA;--line:#2B4462;--nyt:#D8C3A0;--foer:#A3AFBF;--m1:#D8C3A0;--panel:#101F35;--bronze:#D8C3A0}#histV::backdrop{background:#000a}@media(max-width:500px){#histV{height:100dvh;border-radius:0}}.hboks{height:100%;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom))}.hprik{display:flex;gap:5px}.hprik i{flex:1;height:4px;border-radius:2px;background:#ffffff38}.hprik .ok{background:var(--champ)}.hprik .nu{background:var(--champ);transform-origin:0 0;animation:grox .5s both}.hhoved{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.hhoved b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hhoved button{flex:none;width:44px;height:44px;border:0;background:none;color:#fff;font-size:20px;cursor:pointer}.hind{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;overflow-y:auto;outline:0}.hind>*{animation:hop .5s both}.hind>:nth-child(2){animation-delay:.1s}.hind>:nth-child(3){animation-delay:.25s}.hind>:nth-child(4){animation-delay:.35s}@keyframes hop{from{opacity:0;transform:translateY(16px)}}.hl{margin:0;font-size:20px;color:var(--champ);font-weight:600}.hs{margin:0;font-size:clamp(40px,12vw,58px);line-height:1.08;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.hs.neg{color:#F29A9A}.hs.pos{color:#6CC79C}.hind .neg{color:#F29A9A}.hind .pos{color:#6CC79C}.ht{font-size:19px;line-height:1.5}.moent{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin-top:6px}.moent i{aspect-ratio:1;border-radius:50%;background:#ffffff26}.moent .n{background:var(--champ);animation:frem .2s both;animation-delay:calc(var(--i)*12ms + .3s)}.hknap{display:grid;gap:10px;margin-top:10px}.hfod{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px}.hfod span{color:var(--headsvag);font-size:14px}#histV .btn{background:var(--champ);border-color:var(--champ);color:#101F35;min-height:50px;min-width:112px}#histV .ghost{background:none;color:#fff;border-color:#8C9BB0;min-height:50px;min-width:112px}#histV .ghost:disabled{opacity:.4}#histV :focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.drunder li,.dbar i,.hind>*,.moent .n,.hprik .nu{animation:none}.mnaal,.lbane li{transition:none}}
+.ur{display:grid;gap:12px 22px;align-items:center;justify-items:center}@media(min-width:480px){.ur{grid-template-columns:minmax(190px,230px) minmax(0,1fr);justify-items:start}}@media(min-width:800px) and (max-width:1050px){.ur{grid-template-columns:1fr}}.ur>div{width:100%}.ur svg{display:block;width:100%;max-width:240px}.ur svg circle,.ur svg path{fill:none}.ur .uk{stroke:var(--champ);stroke-width:5}.ur .us{fill:#0B1626}.ur .ub{stroke:#D8C3A0;stroke-opacity:.32;stroke-width:14}.ur svg path{stroke:#8C9BB0;stroke-width:1}.ur svg .t{stroke:#fff;stroke-width:2.6}.ur text{font:600 12px Inter,sans-serif;fill:#C6CFDA;text-anchor:middle;font-variant-numeric:tabular-nums}.ur svg .um{fill:#fff;stroke:none}.ur svg .uv{stroke:var(--champ);stroke-width:2.6;stroke-linecap:round}.ur svg .un{fill:var(--champ)}
 </style>
 </head>
 <body>
@@ -566,7 +567,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     <ol class="drunder" id="dRunder"></ol>
     <p class="dsvar" id="dSvar" role="status"></p>
     <div class="knapper"><button class="btn" type="button" id="dStart">Start duellen</button><button class="ghost" type="button" id="dDel" hidden>Del duellen</button></div>
-    <details><summary>Sådan tæller vi</summary><p class="note">Fem runder med ét point i hver. Virksomheden hører til dér, hvor den har adresse i CVR. Tallene er fra det nyeste regnskab og følger de samme regler som toplisterne. Store kommuner har flest virksomheder. Derfor er to af runderne målt i procent af dem, vi kan sammenligne.</p></details>
+    <details><summary>Sådan tæller vi</summary><p class="note">Seks runder med ét point i hver. Virksomheden hører til dér, hvor den har adresse i CVR. Tallene er fra det nyeste regnskab og følger de samme regler som toplisterne. Store kommuner har flest virksomheder. Derfor er to af runderne målt i procent af dem, vi kan sammenligne.</p></details>
   </section>
   <section class="loeb" id="loeb" aria-labelledby="lT" hidden>
     <p class="kicker">Kapløbet</p>
@@ -3275,7 +3276,7 @@ function bevaeg(){
 }
 /* ---------- Kommune-duel og kapløb på forsiden. Penge-ur, brancheviser og regnskabet som historie på virksomhedens side ---------- */
 const reklTxt = x => x ? '<small class="drb">Reklamebeskyttet</small>' : "";
-// Duellen: fem runder mellem to kommuner. Andele, hvor det ellers kun ville være et spørgsmål om størrelse
+// Duellen: seks runder mellem to kommuner. Andele, hvor det ellers kun ville være et spørgsmål om størrelse
 // Duellen og kapløbet henter først tal, når man er på vej ned til dem
 let sjovSyn = null, sjovSet = false;
 function visSjov(){
@@ -3295,6 +3296,7 @@ function duelRunder(d, a, b){
     par("Overskud fem år i træk", o => del(o, "fem"), andelTxt),
     par("Vendte minus til plus", o => del(o, "mp"), andelTxt),
     par("Største fremgang", o => top(o, "fk"), v => v == null ? "Ingen" : "+" + kr(v)),
+    par("Største egenkapital", o => top(o, "ek"), v => v == null ? "Ingen" : kr(v)),
     par("Største overskud", o => top(o, "res"), v => v == null ? "Ingen" : kr(v)),
   ].map(r => ({...r, vinder:r.x.v == null || r.y.v == null || r.x.v === r.y.v ? 0 : r.x.v > r.y.v ? 1 : 2}));
 }
@@ -3312,7 +3314,7 @@ async function visDuel(){
 }
 function duelKlar(){
   clearTimeout(dTid); duel.nr = (duel.nr || 0) + 1; $("dA").value = duel.a; $("dB").value = duel.b;
-  $("dRunder").innerHTML = ""; $("dStilling").innerHTML = "<b>0</b><i>–</i><b>0</b>"; $("dSvar").textContent = "Hvem vinder flest af de fem runder?";
+  $("dRunder").innerHTML = ""; $("dStilling").innerHTML = "<b>0</b><i>–</i><b>0</b>"; $("dSvar").textContent = "Hvem vinder flest af de seks runder?";
   $("dStart").hidden = false; $("dStart").textContent = "Start duellen"; $("dDel").hidden = true;
 }
 async function duelKoer(){
@@ -3398,9 +3400,15 @@ function visUr(r, her){
   clearInterval(uTid); const U = $("uret"), foerste = r.startdato && (new Date(r.periode_slut) - new Date(r.startdato)) / 864e5 < 330;
   if (!U || !talOk(r) || !(r.resultat >= 50) || foerste) return;
   const sek = r.resultat * 1000 / (365 * 86400), f = (v, dec = 0) => v.toLocaleString("da-DK", {minimumFractionDigits:dec, maximumFractionDigits:dec}), dec = sek < 10 ? 2 : 0, time = sek * 3600, fra = performance.now();
-  U.hidden = false; U.innerHTML = `<h3>Penge-uret</h3><p class="note">Overskud, mens du har kigget</p><p class="urtal" aria-hidden="true"><b>${f(0, dec)}</b> kr.</p><p>Det er cirka <b>${f(time >= 100 ? Math.round(time) : time, time >= 100 ? 0 : 2)} kr. i timen</b>, døgnet rundt.</p><p class="note">Et gennemsnit ud fra regnskabet, der slutter ${esc(dato(r.periode_slut))}. Det er ikke tal fra lige nu.</p>`;
-  const b = U.querySelector(".urtal b");
-  uTid = setInterval(() => { if (!her() || !b.isConnected) return clearInterval(uTid); if (!document.hidden) b.textContent = f(sek * (performance.now() - fra) / 1000, dec); }, roligt() ? 1000 : 80);
+  // Den lange viser går en omgang på et minut. Beløbene på skiven er overskuddet efter 15, 30, 45 og 60 sekunder
+  const O = 2 * Math.PI * 88, skive = (n, x, y) => `<text x="${x}" y="${y}">${f(sek * n, dec)}</text>`;
+  U.hidden = false; U.innerHTML = `<h3>Penge-uret</h3><div class="ur"><svg viewBox="0 0 220 220" aria-hidden="true"><circle class="uk" cx="110" cy="110" r="104"/><circle class="us" cx="110" cy="110" r="96"/><circle class="ub" cx="110" cy="110" r="88" stroke-dasharray="0 ${O}" transform="rotate(-90 110 110)"/>${Array.from({length:60}, (_, n) => `<path class="${n % 5 ? "" : "t"}" d="M110 ${n % 5 ? 17 : 15}V${n % 5 ? 21 : 26}" transform="rotate(${n * 6} 110 110)"/>`).join("")}${skive(60, 110, 46) + skive(15, 164, 114) + skive(30, 110, 184) + skive(45, 56, 114)}<path class="um" d="M107 118 108.6 58H111.4L113 118Z"/><path class="uv" d="M110 130V28"/><circle class="un" cx="110" cy="110" r="6"/></svg><div><p class="note">Overskud, mens du har kigget</p><p class="urtal" aria-hidden="true"><b>${f(0, dec)}</b> kr.</p><p>Det er cirka <b>${f(time >= 100 ? Math.round(time) : time, time >= 100 ? 0 : 2)} kr. i timen</b>, døgnet rundt.</p><p class="note">Skiven viser kroner på et minut. Et gennemsnit ud fra regnskabet, der slutter ${esc(dato(r.periode_slut))}. Det er ikke tal fra lige nu.</p></div></div>`;
+  const b = U.querySelector(".urtal b"), v = U.querySelector(".uv"), m = U.querySelector(".um"), bue = U.querySelector(".ub");
+  uTid = setInterval(() => {
+    if (!her() || !b.isConnected) return clearInterval(uTid); if (document.hidden) return;
+    const s = (performance.now() - fra) / 1000, vs = roligt() ? Math.floor(s) : s, del = vs % 60 / 60;
+    b.textContent = f(sek * s, dec); v.setAttribute("transform", `rotate(${360 * del} 110 110)`); m.setAttribute("transform", `rotate(${vs / 10} 110 110)`); bue.setAttribute("stroke-dasharray", `${O * del} ${O}`);
+  }, roligt() ? 1000 : 50);
 }
 // Brancheviseren: hvor mange af 100 i samme branche har et mindre overskud? Bruger de samme tal som placeringen
 function visMaaler(r, p){
