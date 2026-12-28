@@ -13,13 +13,13 @@ function hopHen(id){   // ruller hen til delen og retter til, mens resten af sid
     if (performance.now() < (set ? set + 1800 : slut)) setTimeout(t, 120);
   }; t();
 }
-function gaaTil(id){
+function tilWidget(id){
   const o = id === "duel" && valg.o.startsWith("k-") ? "dk" : valg.o, her = !$("forside").hidden && !kunTop && !$("forside").classList.contains("venter");
   if (her && o === valg.o) return hopHen(id);
   hopTil = id; const h = hashTil(false, {...valg, o}, o !== valg.o);
   if (her){ history.pushState(null, "", h); vis(); } else location.hash = h;
 }
-addEventListener("click", e => { const b = e.target.closest?.("[data-hop]"); if (!b) return; if ($("skuffe").open) $("skuffe").close(); gaaTil(b.dataset.hop); });
+addEventListener("click", e => { const b = e.target.closest?.("[data-hop]"); if (!b) return; if ($("skuffe").open) $("skuffe").close(); tilWidget(b.dataset.hop); });
 $("menuFold").onclick = () => { const U = $("menuUnder"); U.hidden = !U.hidden; $("menuFold").setAttribute("aria-expanded", !U.hidden); $("menuO").href = hashTil(false); };
 $("skufKnap").onclick = () => {
   $("skufO").href = hashTil(false); $("skufL").href = hashTil(true);

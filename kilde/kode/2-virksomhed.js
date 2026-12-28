@@ -173,7 +173,7 @@ async function visFirma(cvr, skift = false){
       <p class="note">Tallene er regnet ud fra det nyeste regnskab. De er ikke en kreditvurdering.</p>
     </details>` : ""}
     </div>
-    <div id="pp-ejere" role="tabpanel" aria-labelledby="pf-ejere" hidden><div id="legale"></div><div id="ejere"></div><div id="arbst"></div></div>
+    <div id="pp-ejere" role="tabpanel" aria-labelledby="pf-ejere" hidden><div id="legale"></div><div id="ejere"></div><details id="hlog"><summary>Historik fra CVR</summary><div id="hlogI"></div></details><div id="arbst"></div></div>
     <div id="pp-noter" role="tabpanel" aria-labelledby="pf-noter" hidden>${login() ? "" : '<h3>Følg virksomheden</h3><p>Med en gratis konto får du besked, når der er et nyt regnskab eller en ændring i CVR. Du kan også skrive dine egne noter.</p><p><a class="btn" href="#raadgiver" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Log ind eller opret dig</a></p>'}<div id="mit"></div></div>`);
   if (!skift) pFane = vej ? "ejere" : "overblik";
   visPf(pFane); if (!skift) taelTal(F.querySelector(".stort b"), 700);
@@ -345,7 +345,7 @@ async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
     const mk = x => x.id && new URLSearchParams(location.search).has("skjul") ? `<small class="mk">Mærke: <code>${esc(r.cvr_nummer)}:${esc(x.id)}</code></small>` : "";
     const ejer = x => {
       const tal = `<span class="et"><small>Kapital</small>${esc(oplyst(x.andel))}</span><span class="et"><small>Stemmer</small>${esc(oplyst(x.stemmer))}</span>`, siden = x.siden ? `Registreret siden ${esc(dato(x.siden))}` : "Dato ikke oplyst";
-      if (!x.cvr) return `<li><div class="er"><span class="en"><b>${esc(x.navn)}</b><small>${x.type === "person" || x.id ? "Person. Vejen stopper her" : "Ejeren har ikke et dansk CVR-nummer i registeret. Vi kan ikke følge dette led videre"}</small><small>${siden}</small>${mk(x)}</span>${tal}</div></li>`;
+      if (!x.cvr) return `<li><div class="er"><span class="en">${x.id ? `<button type="button" class="person" data-p="${esc(x.id)}" aria-expanded="false">${esc(x.navn)}</button>` : `<b>${esc(x.navn)}</b>`}<small>${x.type === "person" || x.id ? x.id ? "Person. Tryk på navnet, og se rollerne" : "Person" : "Ejeren har ikke et dansk CVR-nummer i registeret. Vi kan ikke følge dette led videre"}</small><small>${siden}</small>${mk(x)}</span>${tal}</div></li>`;
       const led = x0.findIndex(y => y.c === Number(x.cvr));
       return `<li><a class="er" href="#${esc(x.cvr)}" ${led >= 0 ? `data-led="${led}"` : `data-ejer="${esc(x.navn)}" data-i="${esc(r.navn || "Ukendt")}" data-k="${esc(x.andel || "")}" data-s="${esc(x.stemmer || "")}"`}><span class="en"><b>${esc(x.navn)}</b><small>${led >= 0 ? (led === x0.length - 1 ? "Det er selskabet selv" : "Du har allerede været her. Gå tilbage til selskabet") : "Se, hvem der ejer selskabet"}</small><small>${siden}</small></span>${tal}<span class="ep" aria-hidden="true">${led >= 0 ? "↩" : "›"}</span></a></li>`;
     };
@@ -376,12 +376,12 @@ async function soegPerson(q, selskaber){
   S.innerHTML = '<p class="note">Søger i CVR…</p>'; let fundet = 0, fejl = false, gaet = false;
   let t;
   try{
-    const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({navn:q}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
+    const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({navn:q, tidligere:1}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
     if (s.status === 429) throw new Error("Du har søgt mange gange. Vent et minut, og prøv igen.");
     if (!s.ok) throw new Error("CVR svarer ikke lige nu. Prøv igen om lidt.");
     const d = await s.json(); fundet = d.personer.length; gaet = !!d.gaet;
-    t = d.personer.map(p => `<h4>${esc(p.navn)}</h4><ul>${p.selskaber.map(a => `<li><a href="#${esc(a.cvr)}">${esc(a.navn)}</a><small>${esc(a.roller.join(" · "))}</small></li>`).join("")}${p.antal > p.selskaber.length ? `<li><small>og ${fmt(p.antal - p.selskaber.length)} mere</small></li>` : ""}</ul>`).join("")
-      || '<p>Vi fandt ingen med det navn, som har en rolle i et aktivt selskab. Tjek stavningen, eller prøv uden mellemnavn.</p>';
+    t = d.personer.map(p => `<h4>${esc(p.navn)}</h4><ul>${p.selskaber.map(a => `<li><a href="#${esc(a.cvr)}">${esc(a.navn)}</a><small>${esc(a.roller.join(" · "))}</small></li>`).join("")}${p.antal > p.selskaber.length ? `<li><small>og ${fmt(p.antal - p.selskaber.length)} mere</small></li>` : ""}</ul>${p.selskaber.length ? "" : '<p class="note">Ingen roller i aktive selskaber lige nu.</p>'}${tidlRoller(p.tidligere, p.tidligereAntal, d.personer.length === 1)}`).join("")
+      || '<p>Vi fandt ingen med det navn, som har eller har haft en rolle i et selskab. Tjek stavningen, eller prøv uden mellemnavn.</p>';
     if (d.gaet) t = '<p class="note">Vi fandt ingen, der staves sådan. Mente du en af de her?</p>' + t;
     if (d.flere) t += '<p class="note">Der er flere med det navn. Skriv også mellemnavnet.</p>';
     if (d.personer.length > 1) t += '<p class="note">Flere kan hedde det samme. Tjek selskabet, før du går ud fra, at det er den rigtige.</p>';
@@ -393,6 +393,27 @@ async function soegPerson(q, selskaber){
   if (!P.hidden && P.getBoundingClientRect().top < 0) tilListen();
 }
 
+// Roller, der er slut. Lukkede selskaber har vi ingen side om, så de får intet link
+const rollePeriode = x => x.fra && x.til ? `${dato(x.fra)} til ${dato(x.til)}` : x.til ? `Til ${dato(x.til)}` : x.fra ? `Fra ${dato(x.fra)}` : "";
+const tidlRoller = (l, antal = l?.length, aaben = false) => !l?.length ? "" : `<details class="tidl"${aaben ? " open" : ""}><summary>Ophørte relationer (${fmt(antal)})</summary><ul>${l.map(a => `<li>${a.lukket ? `<b>${esc(a.navn)}</b>` : `<a href="#${esc(a.cvr)}">${esc(a.navn)}</a>`}${a.lukket ? `<small>Selskabet ophørte ${esc(dato(a.lukket))}</small>` : ""}${a.roller.map(r => `<small>${esc([r.rolle, rollePeriode(r)].filter(Boolean).join(" · "))}</small>`).join("")}</li>`).join("")}${antal > l.length ? `<li><small>og ${fmt(antal - l.length)} mere</small></li>` : ""}</ul></details>`;
+
+// Selskabets historik. Hentes fra CVR, når man folder den ud, og bliver ikke gemt
+const HSLAGS = {alt:"Alt", folk:"Ledelse og ejere", selskab:"Selskabet"};
+document.addEventListener("toggle", async e => {
+  const H = e.target; if (H.id !== "hlog" || !H.open || H.dataset.klar) return; H.dataset.klar = 1;
+  const I = $("hlogI"), cvr = location.hash.slice(1); let d; I.innerHTML = '<p class="note" role="status">Henter fra CVR…</p>';
+  try { const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({cvr, historik:1}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)}); if (!s.ok) throw s.status; d = await s.json(); if (!d.haendelser) throw 1; }
+  catch(f){ if (I.isConnected){ I.innerHTML = `<p class="note" role="alert">${f === 429 ? "Du har slået mange selskaber op. Vent et minut, og prøv igen." : f === 1 ? "Historikken er på vej. Kig forbi igen snart." : "Historikken kunne ikke hentes fra CVR lige nu. Prøv igen om lidt."}</p>`; delete H.dataset.klar; } return; }
+  if (!I.isConnected) return;
+  let vis = "alt", n = 12; const folk = x => ["ledelse", "ejer", "revisor"].includes(x.slags);
+  const linje = x => { const h = x.hvem, navn = h && (h.cvr ? `<a href="#${esc(h.cvr)}">${esc(h.navn)}</a>` : h.id ? `<button type="button" class="person" data-p="${esc(h.id)}" aria-expanded="false">${esc(h.navn)}</button>` : esc(h.navn));
+    return `<li><time datetime="${esc(x.dato)}">${esc(dato(x.dato))}</time><div><b>${esc(x.titel)}</b>${navn ? `<span>${navn}</span>` : ""}${x.fra && x.til ? `<span>Fra ${esc(x.fra)}<br>til ${esc(x.til)}</span>` : x.til || x.fra ? `<span>${esc(x.til || x.fra)}</span>` : ""}</div></li>`; };
+  const tegn = () => { const l = d.haendelser.filter(x => vis === "alt" || (vis === "folk") === folk(x));
+    I.innerHTML = `<div class="piller" role="group" aria-label="Vis">${Object.entries(HSLAGS).map(([k, t]) => `<button type="button" data-h="${k}" aria-pressed="${k === vis}">${t}</button>`).join("")}</div>${l.length ? `<ol class="hlog">${l.slice(0, n).map(linje).join("")}</ol>` : "<p>Ingen ændringer af den slags.</p>"}${l.length > n ? `<div class="knapper"><button type="button" class="ghost" data-h="mere">Vis alle ${fmt(l.length)}</button></div>` : ""}<p class="note">Datoen er den, ændringen gælder fra.${d.flere && n > 12 ? ` Vi viser de ${fmt(d.haendelser.length)} nyeste.` : ""} Kilde: CVR.</p>`; };
+  I.onclick = ev => { const k = ev.target.dataset?.h; if (!k) return; if (k === "mere") n = 999; else { vis = k; n = 12; } tegn(); if (k !== "mere") I.querySelector("[aria-pressed=true]").focus({preventScroll:true}); };
+  tegn();
+}, true);
+
 // En persons roller her og i andre aktive selskaber. Hentes fra CVR, når man trykker på navnet, og bliver ikke gemt
 const lukPerson = d => { const k = d.closest("li").querySelector(".person"); d.hidden = true; k.setAttribute("aria-expanded", "false"); k.focus(); };
 $("firma").addEventListener("keydown", e => { const d = e.key === "Escape" && e.target.closest(".lign>li")?.querySelector(".andre:not([hidden])"); if (d) lukPerson(d); });
@@ -403,13 +424,13 @@ $("firma").addEventListener("click", async e => {
   if (aaben){ aaben.hidden = !aaben.hidden; k.setAttribute("aria-expanded", !aaben.hidden); return; }
   const d = document.createElement("div"); d.className = "andre"; d.setAttribute("role", "status"); d.textContent = "Henter fra CVR…"; li.append(d); k.setAttribute("aria-expanded", "true");
   try{
-    const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({cvr, person:k.dataset.p}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
+    const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({cvr, person:k.dataset.p, tidligere:1}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
     if (!s.ok) throw 0;
     const x = await s.json();
     const her = (x.detaljer || x.roller.map(rolle => ({rolle}))).map(y => `<li>${esc(y.rolle)}<small>${esc([y.stemmer && "Stemmer: " + y.stemmer, y.siden && "Siden " + dato(y.siden)].filter(Boolean).join(" · "))}</small></li>`).join("");
-    d.innerHTML = `<button type="button" class="ghost lukp">Luk</button><p><b>I dette selskab:</b></p><ul>${her}</ul>` + (x.andre.length
+    d.innerHTML = `<button type="button" class="ghost lukp">Luk</button><p><b>I dette selskab:</b></p><ul>${her}${(x.her || []).map(y => `<li>${esc(y.rolle)}<small>${esc(rollePeriode(y))}</small></li>`).join("")}</ul>` + (x.andre.length
       ? `<p><b>Andre aktive selskaber (${fmt(x.andre.length)}${x.flere ? " eller flere" : ""}):</b></p><ul>` + x.andre.map(a => `<li><a href="#${esc(a.cvr)}">${esc(a.navn)}</a><small>${esc([a.by, ...a.roller].filter(Boolean).join(" · "))}</small></li>`).join("") + "</ul>"
-      : "<p>Har ingen roller i andre aktive selskaber.</p>");
+      : "<p>Har ingen roller i andre aktive selskaber.</p>") + tidlRoller(x.tidligere);
   }catch{ d.remove(); k.setAttribute("aria-expanded", "false"); if (!li.querySelector(".pfejl")) li.insertAdjacentHTML("beforeend", '<div class="andre pfejl">Rollerne kunne ikke hentes lige nu. Prøv igen om lidt.</div>'); setTimeout(() => li.querySelector(".pfejl")?.remove(), 4000); }
 });
 

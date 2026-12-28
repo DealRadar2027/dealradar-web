@@ -7,6 +7,7 @@ Samler index.html af delene i mappen kilde/. Ret i delene, ikke i index.html.
 Besøgende henter stadig kun én fil. Det er hurtigst og kan ikke komme ud af takt.
 side.html har linjerne @@STIL og @@KODE. Koden er filerne i kilde/kode i rækkefølge efter navn.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -18,6 +19,9 @@ assert side.count("@@STIL\n") == side.count("@@KODE\n") == 1
 ud = side.replace("@@STIL\n", stil).replace("@@KODE\n", kode)
 # byg_sider.py sætter et link ind ved netop dette stykke. Står det flere steder, fejler udgivelsen
 assert ud.count('<a href="persondata.html">Persondata</a>') == 1
+# To ting med samme navn i koden overskriver hinanden eller stopper hele siden
+navne = re.findall(r"^(?:const|let|class|(?:async )?function) ([\w$]+)", kode, re.M)
+assert len(navne) == len(set(navne)), "Samme navn to gange: " + ", ".join(sorted({n for n in navne if navne.count(n) > 1}))
 if "--tjek" in sys.argv:
     if (her / "index.html").read_text() != ud:
         sys.exit("index.html passer ikke med delene i kilde/. Kør: python3 byg_index.py")
