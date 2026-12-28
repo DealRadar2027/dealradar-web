@@ -214,12 +214,19 @@ function forslagTil(input, vaelgFirma){
     li.forEach((x, i) => x.setAttribute("aria-selected", i === n));
     if (li[n]){ input.setAttribute("aria-activedescendant", li[n].id); li[n].scrollIntoView({block:"nearest"}); } else input.removeAttribute("aria-activedescendant");
   };
+  // På en telefon dækker tastaturet det halve. Feltet rykker op i toppen, og listen bliver lige så høj, som der er plads til, så man kan nå det nederste
+  const vv = window.visualViewport, mobil = () => vv && matchMedia("(max-width:759px)").matches && matchMedia("(pointer:coarse)").matches;
+  const bjaelke = /iP(hone|ad|od)/.test(navigator.userAgent) ? 100 : 12;   // iPhone lægger sine egne knapper oven på siden lige over tastaturet
+  const tilpas = () => { if (ul.hidden) return; const top = ul.getBoundingClientRect().top, plads = innerHeight - top - 12; ul.style.maxHeight = mobil() ? Math.max(130, vv.offsetTop + vv.height - top - bjaelke) + "px" : plads > 220 && plads < 420 ? plads + "px" : ""; };
+  const op = () => { if (mobil()){ const y = input.getBoundingClientRect().top - vv.offsetTop - 14; if (y > 4) scrollBy({top:y, behavior:"instant"}); } };
+  vv?.addEventListener("resize", () => { if (!ul.hidden){ op(); tilpas(); } }); vv?.addEventListener("scroll", tilpas); addEventListener("scroll", tilpas, {passive:true});
   const vis = x => {
-    const q = input.value.trim(); l = vaelgFirma ? x : erPerson(q) ? [...x, {person:q}] : /^[\d\s]+$/.test(q) && x.length === 7 ? [...x, {alle:q}] : x;
+    const q = input.value.trim(), foerst = x.some(r => !r.gaet && r.navn.toLowerCase().includes(q.toLowerCase())); l = vaelgFirma ? x : erPerson(q) ? (foerst ? [...x, {person:q}] : [{person:q}, ...x]) : /^[\d\s]+$/.test(q) && x.length === 7 ? [...x, {alle:q}] : x;
     if (!l.length || document.activeElement !== input) return luk();
-    ul.innerHTML = (l[0].gaet ? '<li class="mente" role="presentation">Mente du en af de her?</li>' : "") + l.map((r, i) =>
-      `<li role="option" id="${ul.id}${i}" data-i="${i}" aria-selected="false">${r.alle ? `Se alle, der begynder med ${esc(r.alle)}</li>` : r.person ? `Søg efter personen “${esc(r.person)}”</li>` : `${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`}`).join("");
-    ul.hidden = false; valgt = -1; input.setAttribute("aria-expanded", "true"); input.removeAttribute("aria-activedescendant");
+    const g = l.findIndex(r => r.gaet), nyAabnet = ul.hidden;
+    ul.innerHTML = l.map((r, i) =>
+      `${i === g ? '<li class="mente" role="presentation">Mente du en af de her?</li>' : ""}<li role="option"${r.person ? ' class="pers"' : ""} id="${ul.id}${i}" data-i="${i}" aria-selected="false">${r.alle ? `Se alle, der begynder med ${esc(r.alle)}</li>` : r.person ? `Søg efter personen “${esc(r.person)}”</li>` : `${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`}`).join("");
+    ul.hidden = false; ul.scrollTop = 0; valgt = -1; input.setAttribute("aria-expanded", "true"); input.removeAttribute("aria-activedescendant"); if (nyAabnet) op(); tilpas();
   };
   const hent = async () => {
     const q = input.value.trim(); stop?.abort();

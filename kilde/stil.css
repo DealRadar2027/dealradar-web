@@ -452,3 +452,5 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 @media(max-width:1180px){#kcKnap{display:none!important}}#kcKnap{white-space:nowrap}
 @media(min-width:760px){header .top{margin-right:auto}#kcKnap{margin-left:0}}@media(min-width:760px) and (max-width:899px){#navO{display:none}}
 #skNaeste{white-space:nowrap}@media(max-width:360px){#skNaeste{font-size:14px;padding:0 4px}.sk1{padding-bottom:78px}}
+/* Forslag på telefonen: hele bredden, og kun listen ruller */
+.forslag ul{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.forslag li.pers{color:var(--bronze);font-weight:600}.hero .forslag li.pers{color:#76592A}:root[data-tema=moerk] .hero .forslag li.pers{color:var(--champ)}@media(max-width:759px){.find{position:relative}.find .forslag{position:static}}
