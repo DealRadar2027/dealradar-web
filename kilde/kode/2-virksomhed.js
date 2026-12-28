@@ -151,7 +151,7 @@ async function visFirma(cvr, skift = false){
       <div class="tre"><div><small>Egenkapital</small><b class="${r.egenkapital < 0 ? "neg" : ""}">${esc(aar ? kb(r.egenkapital) : "Ikke oplyst")}</b></div><div><small>Soliditetsgrad</small><b class="${soli < 0 ? "neg" : ""}">${esc(grad(soli))}</b></div><div><small>${r.klasse === "IFRS" ? "Ansatte i selve selskabet" : "Ansatte"}</small><b>${r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte)}</b></div></div>
       <button type="button" class="btn histk" id="histKnap" hidden>▶ Se regnskabet som en historie</button>
       <p class="note" id="bagved" hidden></p>
-      <div class="ovl">${aar ? '<button type="button" id="alletal">Vis alle regnskabstal</button>' : ""}<a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button>${rapport}</div></section>
+      <div class="ovl">${aar ? '<button type="button" id="alletal">Vis alle regnskabstal</button>' : ""}<a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button><a href="#koncern/${esc(r.cvr_nummer)}">Koncerndiagram</a>${rapport}</div></section>
       <section id="plads" aria-label="Placering">${pladsHtml(pl)}</section></div></div>
     ${bl?.l.length > 1 ? '<p class="note hint"><span class="stryg">Stryg til siden på tallene for at skifte virksomhed.</span><span class="taster">Du kan også skifte med piletasterne ← og →</span></p>' : ""}
     <div id="maerke" hidden></div>
@@ -186,7 +186,7 @@ async function visFirma(cvr, skift = false){
       <p class="note">Tallene er regnet ud fra det nyeste regnskab. De er ikke en kreditvurdering.</p>
     </details>` : ""}
     </div>
-    <div id="pp-ejere" role="tabpanel" aria-labelledby="pf-ejere" hidden><p class="kdknap"><a class="btn" href="#koncern/${esc(r.cvr_nummer)}">Koncerndiagram</a> <span class="note">Se, hvem der ejer hvad${login() ? "" : ". Kræver login"}</span></p><div id="legale"></div><div id="ejere"></div><details id="hlog"><summary>Historik fra CVR</summary><div id="hlogI"></div></details><div id="arbst"></div></div>
+    <div id="pp-ejere" role="tabpanel" aria-labelledby="pf-ejere" hidden><p class="kdknap"><a class="btn" href="#koncern/${esc(r.cvr_nummer)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v5H8zM2 16h8v5H2zM14 16h8v5h-8zM12 8v4M6 16v-4h12v4"/></svg><span>Koncerndiagram<small>Se, hvem der ejer hvad${login() ? "" : ". Kræver gratis login"}</small></span></a></p><div id="legale"></div><div id="ejere"></div><details id="hlog"><summary>Historik fra CVR</summary><div id="hlogI"></div></details><div id="arbst"></div></div>
     <div id="pp-noter" role="tabpanel" aria-labelledby="pf-noter" hidden>${login() ? "" : '<h3>Følg virksomheden</h3><p>Med en gratis konto får du besked, når der er et nyt regnskab eller en ændring i CVR. Du kan også skrive dine egne noter.</p><p><a class="btn" href="#raadgiver" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Log ind eller opret dig</a></p>'}<div id="mit"></div></div>`);
   if (!skift) pFane = vej ? "ejere" : "overblik";
   visPf(pFane); if (!skift) taelTal(F.querySelector(".stort b"), 700);

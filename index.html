@@ -513,8 +513,8 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 /* Gættespillets stime */
 .stime{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:12px;font-size:14px;font-weight:600}.stime ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}.stime li{width:18px;height:18px;border-radius:50%;border:2px solid var(--bronze)}.stime .fuld{background:var(--bronze)}#spil .knapper{display:flex;flex-wrap:wrap;gap:10px}#spilDel{background:none;color:var(--ink);border:1px solid var(--bronze)}
 /* Koncerndiagram */
-.kdknap{margin:14px 0 4px}.kdu{color:var(--muted);margin:4px 0 12px}.kdk{display:flex;gap:8px;margin:0 0 10px}.kdk button{min-height:44px;min-width:44px}
-.kdramme{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 12px;max-height:78vh;-webkit-overflow-scrolling:touch}.kdramme:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}#kdA{margin:0 auto}.kdi{position:relative;transform-origin:0 0}
+.kdknap{margin:16px 0 18px}.kdknap .btn{display:flex;align-items:center;gap:14px;width:max-content;max-width:100%;min-height:60px;padding:8px 20px;border-radius:12px;text-decoration:none;font-size:17px}.kdknap .btn svg{flex:none;width:28px;height:28px;fill:none;stroke:var(--champ);stroke-width:1.7;stroke-linejoin:round}.kdknap small{display:block;font-size:14px;font-weight:400;opacity:.85}.kdknap .btn::after{content:"›";font-size:24px;margin-left:6px}@media(max-width:700px){.kdknap .btn{width:100%}.kdknap .btn::after{margin-left:auto}}.kdu{color:var(--muted);margin:4px 0 12px}.kdk{display:flex;gap:8px;margin:0 0 10px}.kdk button{min-height:44px;min-width:44px}
+.kdramme{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 12px;-webkit-overflow-scrolling:touch}.kdramme:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}#kdA{margin:0 auto}.kdi{position:relative;transform-origin:0 0}
 .kds{position:absolute;inset:0;overflow:visible}.kds path{fill:none;stroke:var(--muted);stroke-width:2}.kds marker path{fill:var(--muted);stroke:none}.kds .stip{stroke:var(--bronze);stroke-dasharray:7 6}.kds .cirk{stroke-dasharray:2 5}.kds circle{fill:var(--champ);stroke:var(--bronze);stroke-width:2}
 .kdn{position:absolute;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font:inherit;overflow:hidden}.kdn>svg{flex:none;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.kdn>span{min-width:0;display:block}.kdn small{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--bronze)}.kdn b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;line-height:1.2;overflow-wrap:anywhere}.kdn i{display:block;font-style:normal;font-size:12.5px;color:var(--muted);line-height:1.3}
 .kdn.pers{background:#101F35;color:#fff;border-color:var(--muted)}.kdn.pers small,.kdn.pers>svg{color:#D8C3A0}.kdn.enk{background:var(--champlys);border-color:var(--champ)}.kdn[data-valgt]{border:3px solid var(--bronze)}.kdn:hover{border-color:var(--bronze)}.kdn[aria-pressed=true]{box-shadow:0 0 0 3px var(--champ)}
@@ -524,6 +524,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 .stknap{display:flex;gap:8px;flex-wrap:wrap}#tilWb{margin:0 0 14px}#tilWb h3{margin:0 0 8px}#tilWb input:not([type=checkbox]){max-width:360px}
 .linje .ltit{flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.25;max-width:42%}.ltit small{font-size:12px;font-weight:400;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.linje[hidden]{display:none}
 .nyudg{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center;width:max-content;max-width:calc(100vw - 24px);padding:12px 14px;background:var(--panel);color:var(--ink);border:1px solid var(--champ);border-radius:var(--r);box-shadow:0 8px 28px #0004}.nyudg[hidden]{display:none}@media(min-width:900px){.nyudg{bottom:24px}}
+@media(max-width:699px){.kdn{gap:8px;padding:8px 12px}.kdn>svg{width:24px;height:24px}.kdn small{font-size:10.8px;letter-spacing:0}}
 </style>
 </head>
 <body>
@@ -1436,7 +1437,7 @@ async function visFirma(cvr, skift = false){
       <div class="tre"><div><small>Egenkapital</small><b class="${r.egenkapital < 0 ? "neg" : ""}">${esc(aar ? kb(r.egenkapital) : "Ikke oplyst")}</b></div><div><small>Soliditetsgrad</small><b class="${soli < 0 ? "neg" : ""}">${esc(grad(soli))}</b></div><div><small>${r.klasse === "IFRS" ? "Ansatte i selve selskabet" : "Ansatte"}</small><b>${r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte)}</b></div></div>
       <button type="button" class="btn histk" id="histKnap" hidden>▶ Se regnskabet som en historie</button>
       <p class="note" id="bagved" hidden></p>
-      <div class="ovl">${aar ? '<button type="button" id="alletal">Vis alle regnskabstal</button>' : ""}<a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button>${rapport}</div></section>
+      <div class="ovl">${aar ? '<button type="button" id="alletal">Vis alle regnskabstal</button>' : ""}<a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button><a href="#koncern/${esc(r.cvr_nummer)}">Koncerndiagram</a>${rapport}</div></section>
       <section id="plads" aria-label="Placering">${pladsHtml(pl)}</section></div></div>
     ${bl?.l.length > 1 ? '<p class="note hint"><span class="stryg">Stryg til siden på tallene for at skifte virksomhed.</span><span class="taster">Du kan også skifte med piletasterne ← og →</span></p>' : ""}
     <div id="maerke" hidden></div>
@@ -1471,7 +1472,7 @@ async function visFirma(cvr, skift = false){
       <p class="note">Tallene er regnet ud fra det nyeste regnskab. De er ikke en kreditvurdering.</p>
     </details>` : ""}
     </div>
-    <div id="pp-ejere" role="tabpanel" aria-labelledby="pf-ejere" hidden><p class="kdknap"><a class="btn" href="#koncern/${esc(r.cvr_nummer)}">Koncerndiagram</a> <span class="note">Se, hvem der ejer hvad${login() ? "" : ". Kræver login"}</span></p><div id="legale"></div><div id="ejere"></div><details id="hlog"><summary>Historik fra CVR</summary><div id="hlogI"></div></details><div id="arbst"></div></div>
+    <div id="pp-ejere" role="tabpanel" aria-labelledby="pf-ejere" hidden><p class="kdknap"><a class="btn" href="#koncern/${esc(r.cvr_nummer)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v5H8zM2 16h8v5H2zM14 16h8v5h-8zM12 8v4M6 16v-4h12v4"/></svg><span>Koncerndiagram<small>Se, hvem der ejer hvad${login() ? "" : ". Kræver gratis login"}</small></span></a></p><div id="legale"></div><div id="ejere"></div><details id="hlog"><summary>Historik fra CVR</summary><div id="hlogI"></div></details><div id="arbst"></div></div>
     <div id="pp-noter" role="tabpanel" aria-labelledby="pf-noter" hidden>${login() ? "" : '<h3>Følg virksomheden</h3><p>Med en gratis konto får du besked, når der er et nyt regnskab eller en ændring i CVR. Du kan også skrive dine egne noter.</p><p><a class="btn" href="#raadgiver" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Log ind eller opret dig</a></p>'}<div id="mit"></div></div>`);
   if (!skift) pFane = vej ? "ejere" : "overblik";
   visPf(pFane); if (!skift) taelTal(F.querySelector(".stort b"), 700);
@@ -1991,7 +1992,7 @@ function hrExcel(knap){
 }
 /* ---------- Koncerndiagram. Kun efter login. Diagram og liste bliver tegnet af de samme data, og intet bliver gemt ---------- */
 let kd = null, kdNr = 0;
-const KDB = 270, KDH = 104, KDX = 26, KDENK = 100;   // kortets bredde og højde, luft imellem og hvor langt sidegrenen hænger under personen
+const KDH = 104, KDX = 26; let KDB = 270, KDS = 46;   // kortets højde, luft imellem, kortets bredde og længden på sidegrenen. Telefonen får smallere kort
 async function hentKoncern(param){
   const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({koncern:1, ...param}), {headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + await nyNoegle()}, cache:"no-store", signal:AbortSignal.timeout(25000)});
   if (s.status === 401){ lukLogin(); throw new Error("login"); }
@@ -2041,13 +2042,13 @@ function kdPlan(){
   for (const k of kd.kanter) if (k.type === "indehaver") enk.set(k.fra, [...(enk.get(k.fra) || []), k.til]);
   const side = new Set([...enk.values()].flat());
   for (const [id, l] of led) if (!side.has(id)) raekker.set(l, [...(raekker.get(l) || []), id]);
-  const orden = [...raekker.keys()].sort((a, b) => a - b), enh = id => enk.has(id) ? 2 * KDB + 46 : KDB;
+  const orden = [...raekker.keys()].sort((a, b) => a - b), enh = id => enk.has(id) ? 2 * KDB + KDS : KDB;
   // Rækkefølgen i hvert led følger dem, man er forbundet med, så stregerne krydser mindst muligt
   const nabo = (id, l) => { const x = kd.kanter.filter(k => k.type !== "indehaver" && (k.til === id && raekker.get(l)?.includes(k.fra) || k.fra === id && raekker.get(l)?.includes(k.til))).map(k => raekker.get(l).indexOf(k.til === id ? k.fra : k.til)); return x.length ? x.reduce((a, b) => a + b) / x.length : 1e3; };
   for (const l of orden.filter(x => x > 0)){ const m = new Map(raekker.get(l).map(x => [x, nabo(x, l - 1)])); raekker.get(l).sort((a, b) => m.get(a) - m.get(b)); }
   for (const l of orden.filter(x => x < 0).reverse()){ const m = new Map(raekker.get(l).map(x => [x, nabo(x, l + 1)])); raekker.get(l).sort((a, b) => m.get(a) - m.get(b)); }
   // Mange selskaber i samme led bliver brudt over flere linjer, så diagrammet ikke bliver meget bredt
-  const PR = 5, linjer = []; for (const l of orden){ const r = raekker.get(l); for (let i = 0; i < r.length; i += PR) linjer.push({l, ids:r.slice(i, i + PR), brudt:i > 0}); }
+  const PR = innerWidth < 700 ? 2 : 5, linjer = []; for (const l of orden){ const r = raekker.get(l); for (let i = 0; i < r.length; i += PR) linjer.push({l, ids:r.slice(i, i + PR), brudt:i > 0}); }
   const brede = linjer.map(x => x.ids.reduce((s, id) => s + enh(id) + KDX, -KDX)), venstre = linjer.map((x, i) => x.ids.length === 1 ? KDB / 2 : brede[i] / 2), C = Math.max(...venstre), W = C + Math.max(...brede.map((b, i) => b - venstre[i]));   // et enligt kort står midt for, også når det har en sidegren
   const ud = new Map(), ind = new Map(); for (const k of kd.kanter) if (k.type !== "indehaver"){ ud.set(k.fra, (ud.get(k.fra) || 0) + 1); ind.set(k.til, (ind.get(k.til) || 0) + 1); }
   // Tallene står under ejeren, når den kun ejer ét selskab. Ellers står de over det ejede selskab, også med ejerens navn, hvis der er flere ejere
@@ -2056,18 +2057,19 @@ function kdPlan(){
   let y = 0; linjer.forEach((x, i) => {
     const antal = Math.max(0, ...x.ids.map(id => over(id).length)), foer = linjer[i - 1]?.ids.some(id => kd.kanter.some(k => k.fra === id && k.type !== "indehaver" && under(k)));
     if (i) y += (foer ? 72 : 26) + (antal ? 22 + antal * (antal > 1 ? 58 : 42) : 20) + 16;
-    x.top = y; let px = C - venstre[i]; for (const id of x.ids){ pos.set(id, {x:px, y}); (enk.get(id) || []).forEach((e, n) => pos.set(e, {x:px + KDB + 46, y:y + KDENK + n * (KDH + 14)})); px += enh(id) + KDX; }
-    y += Math.max(KDH, ...x.ids.map(id => enk.has(id) ? KDENK + enk.get(id).length * (KDH + 14) - 14 : 0));
+    x.top = y; let px = C - venstre[i]; for (const id of x.ids){ pos.set(id, {x:px, y}); (enk.get(id) || []).forEach((e, n) => pos.set(e, {x:px + KDB + KDS, y:y + n * (KDH + 14)})); px += enh(id) + KDX; }
+    y += Math.max(KDH, ...x.ids.map(id => enk.has(id) ? enk.get(id).length * (KDH + 14) - 14 : 0));
   });
   return {pos, W, H:y, under, over, cirkel, linjeAf, linjer};
 }
 const KDIKON = {person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-8 8-8s8 3 8 8"/>', hold:'<path d="M4 21V4h9v17M13 9h7v12M2 21h20M7 8h3M7 12h3M7 16h3M16 13h1M16 17h1"/>', firma:'<path d="M4 10v11h16V10M3 10l2-6h14l2 6zM10 21v-6h4v6"/>', ukendt:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
 function kdTegn(){
+  const mob = innerWidth < 700; KDB = mob ? 226 : 270; KDS = mob ? 28 : 46;
   const p = kdPlan(), A = $("kdA"), {pos} = p, S = [], T = []; let H = p.H, bane = new Map(), yderst = p.W;
   const m = id => pos.get(id).x + KDB / 2, pil = 'marker-end="url(#kdpil)"';
   for (const k of kd.kanter){
     const a = pos.get(k.fra), b = pos.get(k.til); if (!a || !b) continue;
-    if (k.type === "indehaver"){ const y = a.y + KDH + 14, yb = b.y + KDH / 2; S.push(`<path class="stip" d="M${m(k.fra)} ${a.y + KDH}V${y}M${m(k.fra)} ${y}H${b.x - 34}q12 0 12 12V${yb - 12}q0 12 12 12H${b.x}"/><circle cx="${m(k.fra)}" cy="${y}" r="5"/>`); continue; }
+    if (k.type === "indehaver"){ const x = a.x + KDB, y = a.y + KDH / 2, yb = b.y + KDH / 2; S.push(`<path class="stip" d="M${x} ${y}${yb === y ? "" : `h${KDS / 2}V${yb}`}H${b.x}"/><circle cx="${x}" cy="${y}" r="5"/>`); continue; }
     const x1 = m(k.fra), x2 = m(k.til), y1 = a.y + KDH, y2 = b.y, un = p.under(k), naer = p.linjeAf.get(k.til) === p.linjeAf.get(k.fra) + 1;
     const ov = p.over(k.til).length, bus = y2 - 16 - (ov ? 12 + ov * (ov > 1 ? 58 : 42) : 6);
     if (naer) S.push(`<path d="M${x1} ${y1}V${bus}H${x2}V${y2 - 2}" ${pil}/>`);
@@ -2084,8 +2086,9 @@ function kdTegn(){
   kdZoom(kd.z || 0); kdListe(); kdNoter();
   if (kd.vis) kdVaelg(kd.vis, true);
 }
-function kdZoom(z){   // 0 er hele diagrammet. Teksten må ikke blive for lille på en telefon, så dér starter vi ved det valgte selskab
-  const R = $("kdR"), hel = Math.min(1, (R.clientWidth - 24) / kd.W), foerste = !kd.z && !kd.hel; if (!z){ z = foerste ? Math.max(hel, .72) : hel; kd.hel = true; }
+function kdZoom(z){   // 0 er hele diagrammet på skærmen på én gang. Meget store koncerner starter ved det valgte selskab, så teksten kan læses
+  const R = $("kdR"), top = R.getBoundingClientRect().top + scrollY, plads = Math.max(300, innerHeight - Math.min(top, innerHeight * .45) - (innerWidth < 900 ? 100 : 24) - 30);
+  const bred = (R.clientWidth - 24) / kd.W, hel = Math.max(.15, Math.min(1, bred, plads / kd.H)), foerste = !kd.z; if (!z) z = foerste ? Math.max(hel, Math.min(bred, .6), .45) : hel;
   kd.z = z; const I = $("kdA").firstChild; I.style.transform = `scale(${z})`; $("kdA").style.cssText = `width:${kd.W * z}px;height:${kd.H * z}px`;
   if (foerste){ const v = I.querySelector("[data-valgt]"); if (v) R.scrollLeft = (parseFloat(v.style.left) + KDB / 2) * z - R.clientWidth / 2; }
 }

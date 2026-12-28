@@ -1,6 +1,6 @@
 /* ---------- Koncerndiagram. Kun efter login. Diagram og liste bliver tegnet af de samme data, og intet bliver gemt ---------- */
 let kd = null, kdNr = 0;
-const KDB = 270, KDH = 104, KDX = 26, KDENK = 100;   // kortets bredde og højde, luft imellem og hvor langt sidegrenen hænger under personen
+const KDH = 104, KDX = 26; let KDB = 270, KDS = 46;   // kortets højde, luft imellem, kortets bredde og længden på sidegrenen. Telefonen får smallere kort
 async function hentKoncern(param){
   const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({koncern:1, ...param}), {headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + await nyNoegle()}, cache:"no-store", signal:AbortSignal.timeout(25000)});
   if (s.status === 401){ lukLogin(); throw new Error("login"); }
@@ -50,13 +50,13 @@ function kdPlan(){
   for (const k of kd.kanter) if (k.type === "indehaver") enk.set(k.fra, [...(enk.get(k.fra) || []), k.til]);
   const side = new Set([...enk.values()].flat());
   for (const [id, l] of led) if (!side.has(id)) raekker.set(l, [...(raekker.get(l) || []), id]);
-  const orden = [...raekker.keys()].sort((a, b) => a - b), enh = id => enk.has(id) ? 2 * KDB + 46 : KDB;
+  const orden = [...raekker.keys()].sort((a, b) => a - b), enh = id => enk.has(id) ? 2 * KDB + KDS : KDB;
   // Rækkefølgen i hvert led følger dem, man er forbundet med, så stregerne krydser mindst muligt
   const nabo = (id, l) => { const x = kd.kanter.filter(k => k.type !== "indehaver" && (k.til === id && raekker.get(l)?.includes(k.fra) || k.fra === id && raekker.get(l)?.includes(k.til))).map(k => raekker.get(l).indexOf(k.til === id ? k.fra : k.til)); return x.length ? x.reduce((a, b) => a + b) / x.length : 1e3; };
   for (const l of orden.filter(x => x > 0)){ const m = new Map(raekker.get(l).map(x => [x, nabo(x, l - 1)])); raekker.get(l).sort((a, b) => m.get(a) - m.get(b)); }
   for (const l of orden.filter(x => x < 0).reverse()){ const m = new Map(raekker.get(l).map(x => [x, nabo(x, l + 1)])); raekker.get(l).sort((a, b) => m.get(a) - m.get(b)); }
   // Mange selskaber i samme led bliver brudt over flere linjer, så diagrammet ikke bliver meget bredt
-  const PR = 5, linjer = []; for (const l of orden){ const r = raekker.get(l); for (let i = 0; i < r.length; i += PR) linjer.push({l, ids:r.slice(i, i + PR), brudt:i > 0}); }
+  const PR = innerWidth < 700 ? 2 : 5, linjer = []; for (const l of orden){ const r = raekker.get(l); for (let i = 0; i < r.length; i += PR) linjer.push({l, ids:r.slice(i, i + PR), brudt:i > 0}); }
   const brede = linjer.map(x => x.ids.reduce((s, id) => s + enh(id) + KDX, -KDX)), venstre = linjer.map((x, i) => x.ids.length === 1 ? KDB / 2 : brede[i] / 2), C = Math.max(...venstre), W = C + Math.max(...brede.map((b, i) => b - venstre[i]));   // et enligt kort står midt for, også når det har en sidegren
   const ud = new Map(), ind = new Map(); for (const k of kd.kanter) if (k.type !== "indehaver"){ ud.set(k.fra, (ud.get(k.fra) || 0) + 1); ind.set(k.til, (ind.get(k.til) || 0) + 1); }
   // Tallene står under ejeren, når den kun ejer ét selskab. Ellers står de over det ejede selskab, også med ejerens navn, hvis der er flere ejere
@@ -65,18 +65,19 @@ function kdPlan(){
   let y = 0; linjer.forEach((x, i) => {
     const antal = Math.max(0, ...x.ids.map(id => over(id).length)), foer = linjer[i - 1]?.ids.some(id => kd.kanter.some(k => k.fra === id && k.type !== "indehaver" && under(k)));
     if (i) y += (foer ? 72 : 26) + (antal ? 22 + antal * (antal > 1 ? 58 : 42) : 20) + 16;
-    x.top = y; let px = C - venstre[i]; for (const id of x.ids){ pos.set(id, {x:px, y}); (enk.get(id) || []).forEach((e, n) => pos.set(e, {x:px + KDB + 46, y:y + KDENK + n * (KDH + 14)})); px += enh(id) + KDX; }
-    y += Math.max(KDH, ...x.ids.map(id => enk.has(id) ? KDENK + enk.get(id).length * (KDH + 14) - 14 : 0));
+    x.top = y; let px = C - venstre[i]; for (const id of x.ids){ pos.set(id, {x:px, y}); (enk.get(id) || []).forEach((e, n) => pos.set(e, {x:px + KDB + KDS, y:y + n * (KDH + 14)})); px += enh(id) + KDX; }
+    y += Math.max(KDH, ...x.ids.map(id => enk.has(id) ? enk.get(id).length * (KDH + 14) - 14 : 0));
   });
   return {pos, W, H:y, under, over, cirkel, linjeAf, linjer};
 }
 const KDIKON = {person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-8 8-8s8 3 8 8"/>', hold:'<path d="M4 21V4h9v17M13 9h7v12M2 21h20M7 8h3M7 12h3M7 16h3M16 13h1M16 17h1"/>', firma:'<path d="M4 10v11h16V10M3 10l2-6h14l2 6zM10 21v-6h4v6"/>', ukendt:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
 function kdTegn(){
+  const mob = innerWidth < 700; KDB = mob ? 226 : 270; KDS = mob ? 28 : 46;
   const p = kdPlan(), A = $("kdA"), {pos} = p, S = [], T = []; let H = p.H, bane = new Map(), yderst = p.W;
   const m = id => pos.get(id).x + KDB / 2, pil = 'marker-end="url(#kdpil)"';
   for (const k of kd.kanter){
     const a = pos.get(k.fra), b = pos.get(k.til); if (!a || !b) continue;
-    if (k.type === "indehaver"){ const y = a.y + KDH + 14, yb = b.y + KDH / 2; S.push(`<path class="stip" d="M${m(k.fra)} ${a.y + KDH}V${y}M${m(k.fra)} ${y}H${b.x - 34}q12 0 12 12V${yb - 12}q0 12 12 12H${b.x}"/><circle cx="${m(k.fra)}" cy="${y}" r="5"/>`); continue; }
+    if (k.type === "indehaver"){ const x = a.x + KDB, y = a.y + KDH / 2, yb = b.y + KDH / 2; S.push(`<path class="stip" d="M${x} ${y}${yb === y ? "" : `h${KDS / 2}V${yb}`}H${b.x}"/><circle cx="${x}" cy="${y}" r="5"/>`); continue; }
     const x1 = m(k.fra), x2 = m(k.til), y1 = a.y + KDH, y2 = b.y, un = p.under(k), naer = p.linjeAf.get(k.til) === p.linjeAf.get(k.fra) + 1;
     const ov = p.over(k.til).length, bus = y2 - 16 - (ov ? 12 + ov * (ov > 1 ? 58 : 42) : 6);
     if (naer) S.push(`<path d="M${x1} ${y1}V${bus}H${x2}V${y2 - 2}" ${pil}/>`);
@@ -93,8 +94,9 @@ function kdTegn(){
   kdZoom(kd.z || 0); kdListe(); kdNoter();
   if (kd.vis) kdVaelg(kd.vis, true);
 }
-function kdZoom(z){   // 0 er hele diagrammet. Teksten må ikke blive for lille på en telefon, så dér starter vi ved det valgte selskab
-  const R = $("kdR"), hel = Math.min(1, (R.clientWidth - 24) / kd.W), foerste = !kd.z && !kd.hel; if (!z){ z = foerste ? Math.max(hel, .72) : hel; kd.hel = true; }
+function kdZoom(z){   // 0 er hele diagrammet på skærmen på én gang. Meget store koncerner starter ved det valgte selskab, så teksten kan læses
+  const R = $("kdR"), top = R.getBoundingClientRect().top + scrollY, plads = Math.max(300, innerHeight - Math.min(top, innerHeight * .45) - (innerWidth < 900 ? 100 : 24) - 30);
+  const bred = (R.clientWidth - 24) / kd.W, hel = Math.max(.15, Math.min(1, bred, plads / kd.H)), foerste = !kd.z; if (!z) z = foerste ? Math.max(hel, Math.min(bred, .6), .45) : hel;
   kd.z = z; const I = $("kdA").firstChild; I.style.transform = `scale(${z})`; $("kdA").style.cssText = `width:${kd.W * z}px;height:${kd.H * z}px`;
   if (foerste){ const v = I.querySelector("[data-valgt]"); if (v) R.scrollLeft = (parseFloat(v.style.left) + KDB / 2) * z - R.clientWidth / 2; }
 }
