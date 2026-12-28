@@ -26,13 +26,13 @@ forslagTil($("branche"), r => { $("branche").value = r.v; brValg(); nySoeg(); },
 forslagTil($("sted"), r => { $("sted").value = r.v; stedAuto = ""; $("stedNote").hidden = true; $("omr").value = ""; nySoeg(); }, stedForslag);
 
 // Vælg noget fra: ét felt til både brancher og virksomhedsformer. Det valgte står som "Uden ..." under boksen og kan fjernes igen
-const formForslag = () => Object.entries(UDENFORM).map(([k, t]) => ({v:"f:" + k, navn:t[0].toUpperCase() + t.slice(1), under:"Virksomhedsform"}));
+const formForslag = () => Object.entries(UDENFORM).map(([k, t]) => ({v:"f:" + k, navn:t[0].toUpperCase() + t.slice(1), under:k === "PROC" ? "Står i CVR" : "Virksomhedsform"}));
 function udenForslag(q, gaa){
   const valgt = new Set([...dele($("uden").value), ...dele($("udenForm").value).map(x => "f:" + x)]), fri = l => l.filter(x => !valgt.has(x.v)), med = (l, o) => l.map((x, i) => i ? x : {...x, o});
   if (gaa) return fri(brancheForslag("", gaa));
   const f = formForslag();
   if (q) return fri([...f.filter(x => naer(x.navn, ens(q)) < 2 || x.navn.includes("(" + q)), ...brancheForslag(q)]).slice(0, 60);
-  const ofte = [HOLDING, {v:"68-68", navn:"Fast ejendom", under:"Hele gruppen"}, ...["ENK", "FOR", "FON", "OFF"].map(k => f.find(x => x.v === "f:" + k))], o = new Set(ofte.map(x => x.v));
+  const ofte = [HOLDING, {v:"68-68", navn:"Fast ejendom", under:"Hele gruppen"}, ...["PROC", "ENK", "FOR", "FON", "OFF"].map(k => f.find(x => x.v === "f:" + k))], o = new Set(ofte.map(x => x.v));
   return [...med(fri(ofte), "Ofte valgt fra"), ...med(fri(f.filter(x => !o.has(x.v))), "Andre virksomhedsformer"), ...med(fri(grupper().filter(x => !o.has(x.v))), "Brancher")];
 }
 forslagTil($("udenQ"), r => {
@@ -60,7 +60,7 @@ function zip(filer){
 }
 // [overskrift, bredde, stil, værdi]. Stil: 0 tekst, 2 hele tal, 3 dato, 4 én decimal, 5 tal uden punktum. Beløb er i t.DKK, altså tusinde kroner
 const exDato = d => d ? Math.round(Date.parse(d + "T00:00:00Z") / 864e5) + 25569 : null;
-const EXCEL = [["Virksomhed",38,0,r => r.navn],["CVR-nummer",13,5,r => Number(r.cvr_nummer)],["Virksomhedsform",22,0,r => r.form],["Branche",38,0,r => r.branche],["Branchekode",13,0,r => r.branchekode],["Postnr.",9,0,r => r.postnr],["By",18,0,r => r.bynavn],["Kommune",20,0,r => r.kommune && penKommune(r.kommune)],["Stiftet",12,3,r => exDato(r.startdato)],["Ansatte",10,2,r => r.ansatte],["Regnskab slutter",16,3,r => exDato(r.periode_slut)],["Omsætning, t.DKK",18,2,r => r.omsaetning],["Bruttofortjeneste, t.DKK",21,2,r => r.brutto],["Vækst i bruttofortjeneste, %",27,2,r => r.vaekst],["Primært resultat (EBIT), t.DKK",26,2,r => r.ebit],["Årets resultat, t.DKK",19,2,r => r.resultat],["Egenkapital, t.DKK",18,2,r => r.egenkapital],["Balance, t.DKK",18,2,r => r.balance],["Soliditetsgrad, %",17,4,r => r.soliditet],["Regnskabsklasse",16,0,r => r.klasse],["Bemærkning",34,0,r => r.tjek_tal ? "Beløbene ser forkerte ud og er udeladt" : val(r) ? (omregnet(r) ? "Omregnet fra " : "Regnskab i ") + valTekst(val(r)) : null]];
+const EXCEL = [["Virksomhed",38,0,r => r.navn],["CVR-nummer",13,5,r => Number(r.cvr_nummer)],["Virksomhedsform",22,0,r => r.form],["Branche",38,0,r => r.branche],["Branchekode",13,0,r => r.branchekode],["Postnr.",9,0,r => r.postnr],["By",18,0,r => r.bynavn],["Kommune",20,0,r => r.kommune && penKommune(r.kommune)],["Stiftet",12,3,r => exDato(r.startdato)],["Ansatte",10,2,r => r.ansatte],["Regnskab slutter",16,3,r => exDato(r.periode_slut)],["Omsætning, t.DKK",18,2,r => r.omsaetning],["Bruttofortjeneste, t.DKK",21,2,r => r.brutto],["Vækst i bruttofortjeneste, %",27,2,r => r.vaekst],["Primært resultat (EBIT), t.DKK",26,2,r => r.ebit],["Årets resultat, t.DKK",19,2,r => r.resultat],["Egenkapital, t.DKK",18,2,r => r.egenkapital],["Balance, t.DKK",18,2,r => r.balance],["Soliditetsgrad, %",17,4,r => r.soliditet],["Regnskabsklasse",16,0,r => r.klasse],["Status i CVR",24,0,r => PROCES[r.proces]],["Bemærkning",34,0,r => r.tjek_tal ? "Beløbene ser forkerte ud og er udeladt" : val(r) ? (omregnet(r) ? "Omregnet fra " : "Regnskab i ") + valTekst(val(r)) : null]];
 const kolB = i => (i >= 26 ? String.fromCharCode(64 + Math.floor(i / 26)) : "") + String.fromCharCode(65 + i % 26);
 function excel(all){
   const x = s => esc(String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "")).replace(/&#39;/g, "&apos;"), ord = (a, s, v) => `<c r="${a}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;

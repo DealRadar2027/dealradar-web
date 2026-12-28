@@ -497,3 +497,5 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 svg.smaa text{font-size:10.5px}
 .logo{white-space:nowrap}@media(max-width:345px){body.inde .logo{font-size:15px}body.inde #navM{padding-inline:8px;font-size:13px}}
 @media(max-width:359px){.kf select{padding:0 22px 0 7px;font-size:15px;background-position:right 7px center}}
+.krav #nulstil{min-height:44px;font-size:16px}
+.advar{display:grid;gap:2px;max-width:620px;margin:10px 0 12px;padding:12px 16px;border-left:4px solid var(--red);border-radius:var(--r2);background:var(--redbund);color:var(--ink)}.advar b{color:var(--red);font-size:18px}

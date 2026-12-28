@@ -1,3 +1,4 @@
+const PROCESTXT = {konkurs:"En kurator har overtaget virksomheden.", tvang:"Myndighederne er ved at lukke virksomheden.", likvidation:"Ejerne har selv valgt at lukke virksomheden.", rekonstruktion:"Virksomheden prøver at komme gennem en økonomisk krise.", genaabnet:"Virksomheden var lukket, men er taget op igen."};
 /* ---------- Selskabets egen side: #CVR-nummer ---------- */
 const GEMT = "dealradar_gemte";   // gemmes kun i brugerens egen browser
 function gemte(){ try { return JSON.parse(localStorage.getItem(GEMT) || "[]").filter(Number.isInteger); } catch { return []; } }
@@ -130,6 +131,7 @@ async function visFirma(cvr, skift = false){
   saet(`${top}<div>
     <div class="phoved"><div><h2>${esc(r.navn || "Ukendt")}</h2>
     <p class="fakta">CVR ${esc(r.cvr_nummer)}${sted ? " · " + esc(sted) : ""} · ${esc(r.branche || "Branche ikke oplyst")}${off ? `<br>Offentliggjort ${esc(new Date(off + "T12:00").toLocaleDateString("da-DK", {day:"numeric", month:"long", year:"numeric"}))}` : ""}</p>
+    ${PROCES[r.proces] && !r.lukket ? `<div class="advar" role="note"><b>${PROCES[r.proces]}${r.proces_siden ? " siden " + esc(new Date(r.proces_siden + "T12:00").toLocaleDateString("da-DK", {day:"numeric", month:"long", year:"numeric"})) : ""}</b><span>${PROCESTXT[r.proces]}${r.periode_slut && r.proces_siden && r.periode_slut < r.proces_siden ? " Tallene herunder er fra før." : ""} Kilde: CVR.</span></div>` : ""}
     ${r.lukket ? `<p><span class="rb tt">Lukket</span> ${esc(r.status || "Ophørt")} ${esc(dato(r.lukket))}. Oplysningerne er de sidste, CVR har.</p>` : ""}
     ${/^(Enkeltmands|Personligt ejet)/.test(r.form || "") ? '<p><span class="rb ro">Ejet af én person</span> Ejeren hæfter selv for virksomhedens gæld.</p>' : ""}
     ${r.reklamebeskyttet ? '<p><span class="rb ro">Reklamebeskyttet</span> Virksomheden har i CVR sagt nej tak til reklame.</p>' : ""}

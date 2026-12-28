@@ -293,7 +293,7 @@ const MINE = {alle:["Alle", () => true], nyt:["Nyt regnskab", x => x.nyt], uden:
 const SET = "dealradar_set";   // hvad man allerede har set, i denne browser
 const NYT = {navn:x => `Nyt navn: ${x.efter}. Før: ${x.foer}`, adresse:x => `Flyttet til ${x.efter}`, branche:x => `Ny branche: ${x.efter}`, form:x => `Ny selskabsform: ${x.efter}`,
   reklame:x => x.efter === "ja" ? "Er blevet reklamebeskyttet" : "Er ikke længere reklamebeskyttet", ansatte:x => `Fra ${x.foer} til ${x.efter} ansatte`,
-  ledelse:() => "Ændring i ledelsen", ejere:() => "Ændring i ejerne", lukket:() => "Er ikke længere aktiv i CVR", regnskab:() => "Nyt regnskab"};
+  ledelse:() => "Ændring i ledelsen", ejere:() => "Ændring i ejerne", lukket:() => "Er ikke længere aktiv i CVR", proces:x => PROCES[x.efter] || "Er ikke længere " + (PROCES[x.foer] || "under opløsning").toLowerCase(), regnskab:() => "Nyt regnskab"};
 async function hentNyt(cvr){   // {nyt, regnskab:{cvr: dato}}
   const regnskab = {}, ud = [];
   for (let i = 0; i < cvr.length; i += 100)
@@ -378,7 +378,7 @@ function tegnMine(){
   if (log.length) $("opfDatoer").insertAdjacentHTML("beforeend", `<p class="note">Dine sidste 30 dage: ${stk(["talt", "forsoegt"], "kontakt", "kontakter")}, ${stk(["moede"], "møde booket", "møder booket")} og ${stk(["kunde"], "ny kunde", "nye kunder")}.</p>`);
   visOpfAntal();
   $("mineFilter").innerHTML = Object.entries(MINE).filter(([k, [, f]]) => k === "alle" || k === mineVis || paa.some(f)).map(([k, [t, f]]) => `<button type="button" data-v="${k}" aria-pressed="${k === mineVis}">${t} (${paa.filter(f).length})</button>`).join("");
-  $("mineListe").innerHTML = vis.length || !mine.length ? vis.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a> ${x.r?.reklamebeskyttet ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}
+  $("mineListe").innerHTML = vis.length || !mine.length ? vis.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a> ${procesMaerke(x.r)}${x.r?.reklamebeskyttet ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}
       <span class="meta">${x.r ? esc([x.r.branche, [x.r.postnr, x.r.bynavn].filter(Boolean).join(" ")].filter(Boolean).join(" · ")) : "Ikke længere aktiv i CVR"}${x.aarsag ? "<br>" + esc(AARSAG[x.aarsag]) : ""}</span>
       ${x.r?.periode_slut && !x.r.tjek_tal && !(val(x.r) && !omregnet(x.r)) ? `<span class="tl"><span>Årets resultat <b>${esc(kr(x.r.resultat))}</b></span><span>Egenkapital <b>${esc(kr(x.r.egenkapital))}</b></span></span>` : ""}
       ${x.status || x.opfoelg || x.nyt ? `<p>${logMaerke(x.status)} ${opfMaerke(x.opfoelg)} ${x.nyt ? `<span class="maerke">Nyt regnskab ${esc(dato(x.nyt))}</span>` : ""}</p>` : ""}

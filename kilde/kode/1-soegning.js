@@ -5,7 +5,7 @@ const COLS = [
   ["periode_slut","Periode slut"]
 ];
 const BELOEB = ["resultat","egenkapital","brutto","omsaetning"];
-const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte";
+const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte,proces";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
 const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","uden","udenForm","fraAar","tilAar","klasse","fra","off","syv","positiv","gemte"];
@@ -93,7 +93,10 @@ function stedOpslag(st){
   const s = k ? k[1] : st; return {kom:a.filter(x => har(x.kommune, s)).map(x => x.kommune), nr:a.filter(x => har(x.bynavn, s)).map(x => x.postnr), s};
 }
 // Fravalg står som "6421,68-68" og "ENK,FOR"
-const UDENFORM = {ENK:"enkeltmandsvirksomheder", FOR:"foreninger", FON:"fonde", OFF:"stat og kommune", ApS:"anpartsselskaber (ApS)", AS:"aktieselskaber (A/S)", IS:"interessentskaber (I/S)", KS:"kommanditselskaber (K/S)", PS:"partnerselskaber (P/S)", AND:"andelsselskaber og a.m.b.a.", IVS:"iværksætterselskaber (IVS)", UDL:"udenlandske selskaber og filialer", KIR:"folkekirken", REST:"andre former"};
+// Det, der står i CVR om konkurs og lukning. Kun selskaber (tabellen cvr_status)
+const PROCES = {konkurs:"Under konkurs", tvang:"Under tvangsopløsning", likvidation:"Under likvidation", rekonstruktion:"Under rekonstruktion", genaabnet:"Genoptaget"};
+const procesMaerke = r => PROCES[r?.proces] ? `<span class="rb">${PROCES[r.proces]}</span>` : "";
+const UDENFORM = {PROC:"virksomheder under konkurs eller lukning", ENK:"enkeltmandsvirksomheder", FOR:"foreninger", FON:"fonde", OFF:"stat og kommune", ApS:"anpartsselskaber (ApS)", AS:"aktieselskaber (A/S)", IS:"interessentskaber (I/S)", KS:"kommanditselskaber (K/S)", PS:"partnerselskaber (P/S)", AND:"andelsselskaber og a.m.b.a.", IVS:"iværksætterselskaber (IVS)", UDL:"udenlandske selskaber og filialer", KIR:"folkekirken", REST:"andre former"};
 const dele = s => String(s || "").split(",").filter(Boolean);
 const udenDele = f => dele(f.uden).filter(x => /^\d{2,6}$|^\d\d-\d\d$/.test(x)), udenFormer = f => dele(f.udenForm).filter(x => UDENFORM[x]);
 const udenTekst = b => b === "6421" ? "holdingselskaber" : (t => /^(IT|EDB)\b/.test(t) ? t : t[0].toLowerCase() + t.slice(1))(brNavn(b) || `branche ${b}`);
@@ -151,7 +154,7 @@ const kravTekst = f => kravDele(f).map(x => x[1]).join(" · ");
 const kravKnap = ([id, t]) => `<button type="button" class="kravk" data-fjern="${id}" aria-label="Fjern kravet: ${esc(t)}">${esc(t)}<span aria-hidden="true">×</span></button>`;
 function visKrav(f){
   const k = kravDele(f); if (kunNye) k.push(["kunNye", "Kun nyt siden sidst"]);
-  $("krav").innerHTML = k.length ? k.map(kravKnap).join("") + '<button class="link" type="button" id="nulstil">Nulstil alle</button>' : "";
+  $("krav").innerHTML = k.length ? k.map(kravKnap).join("") + '<button class="btn" type="button" id="nulstil">Nulstil alle</button>' : "";
   $("tomKrav").innerHTML = k.map(kravKnap).join(""); brValg(); $("stedNote").hidden = !stedAuto || f.sted !== stedAuto;
   visGemSoeg(f);
 }
@@ -211,7 +214,8 @@ function buildQuery(f){
   num("minBal","balance","gte"); num("maxBal","balance","lte"); num("minSol","soliditet","gte"); if (EBIT_KLAR) num("minEbit","ebit","gte");
   if (f.form) p.append("form", liste(FORMER[f.form] || [f.form]));
   // Virksomheder uden branche eller form bliver på listen, når man fravælger
-  const u = udenDele(f).flatMap(forled), uf = udenFormer(f).flatMap(x => FORMER[x]);
+  const u = udenDele(f).flatMap(forled), uf = udenFormer(f).flatMap(x => FORMER[x] || []);
+  if (udenFormer(f).includes("PROC")) p.append("proces", "is.null");
   if (u.length) p.append("or", `(branchekode.is.null,and(${u.map(x => `branchekode.not.like.${x}*`).join(",")}))`);
   if (uf.length) p.append("or", `(form.is.null,form.not.${liste(uf)})`);
   if (/^\d{4}$/.test(f.fraAar)) p.append("startdato", `gte.${f.fraAar}-01-01`); if (/^\d{4}$/.test(f.tilAar)) p.append("startdato", `lte.${f.tilAar}-12-31`);
@@ -230,9 +234,10 @@ function buildQuery(f){
 }
 
 async function api(params, extra = {}, kilde = "radar_alle", signal = ctrl?.signal){
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${kilde}?${params}`, {
-    headers:{apikey:SUPABASE_KEY, ...extra}, signal
-  });
+  const spoerg = () => fetch(`${SUPABASE_URL}/rest/v1/${kilde}?${params}`, {headers:{apikey:SUPABASE_KEY, ...extra}, signal});
+  let r = await spoerg();
+  // Databasen er af og til væk i få sekunder, når den bliver opdateret. Prøv selv igen to gange, før vi siger det til brugeren
+  for (const ms of [1500, 4000]){ if (r.status < 502 || r.status === 504) break; await new Promise(ok => setTimeout(ok, ms)); if (signal?.aborted) break; r = await spoerg(); }
   if (!r.ok){
     let msg = r.status + " " + r.statusText, nede = r.status >= 502 && r.status !== 504;
     try { const j = await r.json(); msg = j.message || j.hint || msg; nede ||= /^PGRST00[0-3]$/.test(j.code); } catch {}
@@ -345,7 +350,7 @@ function render(){
     const v = r.vaekst;
     const vt = v == null ? "" : `<span class="${v >= 0 ? "pos" : "neg"}">${v > 0 ? "+" : ""}${fmt(v)} %</span>`;
     const res = r.resultat == null ? "" : `<span class="${r.resultat < 0 ? "neg" : ""}">${bel(r.resultat)}</span>`;
-    const rb = r.reklamebeskyttet ? '<span class="rb ro" title="Virksomheden har sagt nej tak til reklame">Reklamebeskyttet</span>' : "";
+    const rb = procesMaerke(r) + (r.reklamebeskyttet ? '<span class="rb ro" title="Virksomheden har sagt nej tak til reklame">Reklamebeskyttet</span>' : "");
     const sted = [r.postnr, r.bynavn].filter(Boolean).join(" ");
     const navn = `<a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "Ukendt")}</a>`;
     const tt = r.tjek_tal ? '<span class="rb tt" title="Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.">Tjek tal</span>' : valMaerke(r);

@@ -534,6 +534,8 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 svg.smaa text{font-size:10.5px}
 .logo{white-space:nowrap}@media(max-width:345px){body.inde .logo{font-size:15px}body.inde #navM{padding-inline:8px;font-size:13px}}
 @media(max-width:359px){.kf select{padding:0 22px 0 7px;font-size:15px;background-position:right 7px center}}
+.krav #nulstil{min-height:44px;font-size:16px}
+.advar{display:grid;gap:2px;max-width:620px;margin:10px 0 12px;padding:12px 16px;border-left:4px solid var(--red);border-radius:var(--r2);background:var(--redbund);color:var(--ink)}.advar b{color:var(--red);font-size:18px}
 </style>
 </head>
 <body>
@@ -939,7 +941,7 @@ const COLS = [
   ["periode_slut","Periode slut"]
 ];
 const BELOEB = ["resultat","egenkapital","brutto","omsaetning"];
-const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte";
+const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte,proces";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
 const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","uden","udenForm","fraAar","tilAar","klasse","fra","off","syv","positiv","gemte"];
@@ -1027,7 +1029,10 @@ function stedOpslag(st){
   const s = k ? k[1] : st; return {kom:a.filter(x => har(x.kommune, s)).map(x => x.kommune), nr:a.filter(x => har(x.bynavn, s)).map(x => x.postnr), s};
 }
 // Fravalg står som "6421,68-68" og "ENK,FOR"
-const UDENFORM = {ENK:"enkeltmandsvirksomheder", FOR:"foreninger", FON:"fonde", OFF:"stat og kommune", ApS:"anpartsselskaber (ApS)", AS:"aktieselskaber (A/S)", IS:"interessentskaber (I/S)", KS:"kommanditselskaber (K/S)", PS:"partnerselskaber (P/S)", AND:"andelsselskaber og a.m.b.a.", IVS:"iværksætterselskaber (IVS)", UDL:"udenlandske selskaber og filialer", KIR:"folkekirken", REST:"andre former"};
+// Det, der står i CVR om konkurs og lukning. Kun selskaber (tabellen cvr_status)
+const PROCES = {konkurs:"Under konkurs", tvang:"Under tvangsopløsning", likvidation:"Under likvidation", rekonstruktion:"Under rekonstruktion", genaabnet:"Genoptaget"};
+const procesMaerke = r => PROCES[r?.proces] ? `<span class="rb">${PROCES[r.proces]}</span>` : "";
+const UDENFORM = {PROC:"virksomheder under konkurs eller lukning", ENK:"enkeltmandsvirksomheder", FOR:"foreninger", FON:"fonde", OFF:"stat og kommune", ApS:"anpartsselskaber (ApS)", AS:"aktieselskaber (A/S)", IS:"interessentskaber (I/S)", KS:"kommanditselskaber (K/S)", PS:"partnerselskaber (P/S)", AND:"andelsselskaber og a.m.b.a.", IVS:"iværksætterselskaber (IVS)", UDL:"udenlandske selskaber og filialer", KIR:"folkekirken", REST:"andre former"};
 const dele = s => String(s || "").split(",").filter(Boolean);
 const udenDele = f => dele(f.uden).filter(x => /^\d{2,6}$|^\d\d-\d\d$/.test(x)), udenFormer = f => dele(f.udenForm).filter(x => UDENFORM[x]);
 const udenTekst = b => b === "6421" ? "holdingselskaber" : (t => /^(IT|EDB)\b/.test(t) ? t : t[0].toLowerCase() + t.slice(1))(brNavn(b) || `branche ${b}`);
@@ -1085,7 +1090,7 @@ const kravTekst = f => kravDele(f).map(x => x[1]).join(" · ");
 const kravKnap = ([id, t]) => `<button type="button" class="kravk" data-fjern="${id}" aria-label="Fjern kravet: ${esc(t)}">${esc(t)}<span aria-hidden="true">×</span></button>`;
 function visKrav(f){
   const k = kravDele(f); if (kunNye) k.push(["kunNye", "Kun nyt siden sidst"]);
-  $("krav").innerHTML = k.length ? k.map(kravKnap).join("") + '<button class="link" type="button" id="nulstil">Nulstil alle</button>' : "";
+  $("krav").innerHTML = k.length ? k.map(kravKnap).join("") + '<button class="btn" type="button" id="nulstil">Nulstil alle</button>' : "";
   $("tomKrav").innerHTML = k.map(kravKnap).join(""); brValg(); $("stedNote").hidden = !stedAuto || f.sted !== stedAuto;
   visGemSoeg(f);
 }
@@ -1145,7 +1150,8 @@ function buildQuery(f){
   num("minBal","balance","gte"); num("maxBal","balance","lte"); num("minSol","soliditet","gte"); if (EBIT_KLAR) num("minEbit","ebit","gte");
   if (f.form) p.append("form", liste(FORMER[f.form] || [f.form]));
   // Virksomheder uden branche eller form bliver på listen, når man fravælger
-  const u = udenDele(f).flatMap(forled), uf = udenFormer(f).flatMap(x => FORMER[x]);
+  const u = udenDele(f).flatMap(forled), uf = udenFormer(f).flatMap(x => FORMER[x] || []);
+  if (udenFormer(f).includes("PROC")) p.append("proces", "is.null");
   if (u.length) p.append("or", `(branchekode.is.null,and(${u.map(x => `branchekode.not.like.${x}*`).join(",")}))`);
   if (uf.length) p.append("or", `(form.is.null,form.not.${liste(uf)})`);
   if (/^\d{4}$/.test(f.fraAar)) p.append("startdato", `gte.${f.fraAar}-01-01`); if (/^\d{4}$/.test(f.tilAar)) p.append("startdato", `lte.${f.tilAar}-12-31`);
@@ -1164,9 +1170,10 @@ function buildQuery(f){
 }
 
 async function api(params, extra = {}, kilde = "radar_alle", signal = ctrl?.signal){
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${kilde}?${params}`, {
-    headers:{apikey:SUPABASE_KEY, ...extra}, signal
-  });
+  const spoerg = () => fetch(`${SUPABASE_URL}/rest/v1/${kilde}?${params}`, {headers:{apikey:SUPABASE_KEY, ...extra}, signal});
+  let r = await spoerg();
+  // Databasen er af og til væk i få sekunder, når den bliver opdateret. Prøv selv igen to gange, før vi siger det til brugeren
+  for (const ms of [1500, 4000]){ if (r.status < 502 || r.status === 504) break; await new Promise(ok => setTimeout(ok, ms)); if (signal?.aborted) break; r = await spoerg(); }
   if (!r.ok){
     let msg = r.status + " " + r.statusText, nede = r.status >= 502 && r.status !== 504;
     try { const j = await r.json(); msg = j.message || j.hint || msg; nede ||= /^PGRST00[0-3]$/.test(j.code); } catch {}
@@ -1279,7 +1286,7 @@ function render(){
     const v = r.vaekst;
     const vt = v == null ? "" : `<span class="${v >= 0 ? "pos" : "neg"}">${v > 0 ? "+" : ""}${fmt(v)} %</span>`;
     const res = r.resultat == null ? "" : `<span class="${r.resultat < 0 ? "neg" : ""}">${bel(r.resultat)}</span>`;
-    const rb = r.reklamebeskyttet ? '<span class="rb ro" title="Virksomheden har sagt nej tak til reklame">Reklamebeskyttet</span>' : "";
+    const rb = procesMaerke(r) + (r.reklamebeskyttet ? '<span class="rb ro" title="Virksomheden har sagt nej tak til reklame">Reklamebeskyttet</span>' : "");
     const sted = [r.postnr, r.bynavn].filter(Boolean).join(" ");
     const navn = `<a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "Ukendt")}</a>`;
     const tt = r.tjek_tal ? '<span class="rb tt" title="Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.">Tjek tal</span>' : valMaerke(r);
@@ -1328,6 +1335,7 @@ function csv(all){
   gemFil(new Blob(["\ufeff" + [cols.join(";"), ...all.map(r => cols.map(c => cell(r[c])).join(";"))].join("\n")], {type:"text/csv;charset=utf-8"}), "csv");
 }
 
+const PROCESTXT = {konkurs:"En kurator har overtaget virksomheden.", tvang:"Myndighederne er ved at lukke virksomheden.", likvidation:"Ejerne har selv valgt at lukke virksomheden.", rekonstruktion:"Virksomheden prøver at komme gennem en økonomisk krise.", genaabnet:"Virksomheden var lukket, men er taget op igen."};
 /* ---------- Selskabets egen side: #CVR-nummer ---------- */
 const GEMT = "dealradar_gemte";   // gemmes kun i brugerens egen browser
 function gemte(){ try { return JSON.parse(localStorage.getItem(GEMT) || "[]").filter(Number.isInteger); } catch { return []; } }
@@ -1460,6 +1468,7 @@ async function visFirma(cvr, skift = false){
   saet(`${top}<div>
     <div class="phoved"><div><h2>${esc(r.navn || "Ukendt")}</h2>
     <p class="fakta">CVR ${esc(r.cvr_nummer)}${sted ? " · " + esc(sted) : ""} · ${esc(r.branche || "Branche ikke oplyst")}${off ? `<br>Offentliggjort ${esc(new Date(off + "T12:00").toLocaleDateString("da-DK", {day:"numeric", month:"long", year:"numeric"}))}` : ""}</p>
+    ${PROCES[r.proces] && !r.lukket ? `<div class="advar" role="note"><b>${PROCES[r.proces]}${r.proces_siden ? " siden " + esc(new Date(r.proces_siden + "T12:00").toLocaleDateString("da-DK", {day:"numeric", month:"long", year:"numeric"})) : ""}</b><span>${PROCESTXT[r.proces]}${r.periode_slut && r.proces_siden && r.periode_slut < r.proces_siden ? " Tallene herunder er fra før." : ""} Kilde: CVR.</span></div>` : ""}
     ${r.lukket ? `<p><span class="rb tt">Lukket</span> ${esc(r.status || "Ophørt")} ${esc(dato(r.lukket))}. Oplysningerne er de sidste, CVR har.</p>` : ""}
     ${/^(Enkeltmands|Personligt ejet)/.test(r.form || "") ? '<p><span class="rb ro">Ejet af én person</span> Ejeren hæfter selv for virksomhedens gæld.</p>' : ""}
     ${r.reklamebeskyttet ? '<p><span class="rb ro">Reklamebeskyttet</span> Virksomheden har i CVR sagt nej tak til reklame.</p>' : ""}
@@ -2864,7 +2873,7 @@ const MINE = {alle:["Alle", () => true], nyt:["Nyt regnskab", x => x.nyt], uden:
 const SET = "dealradar_set";   // hvad man allerede har set, i denne browser
 const NYT = {navn:x => `Nyt navn: ${x.efter}. Før: ${x.foer}`, adresse:x => `Flyttet til ${x.efter}`, branche:x => `Ny branche: ${x.efter}`, form:x => `Ny selskabsform: ${x.efter}`,
   reklame:x => x.efter === "ja" ? "Er blevet reklamebeskyttet" : "Er ikke længere reklamebeskyttet", ansatte:x => `Fra ${x.foer} til ${x.efter} ansatte`,
-  ledelse:() => "Ændring i ledelsen", ejere:() => "Ændring i ejerne", lukket:() => "Er ikke længere aktiv i CVR", regnskab:() => "Nyt regnskab"};
+  ledelse:() => "Ændring i ledelsen", ejere:() => "Ændring i ejerne", lukket:() => "Er ikke længere aktiv i CVR", proces:x => PROCES[x.efter] || "Er ikke længere " + (PROCES[x.foer] || "under opløsning").toLowerCase(), regnskab:() => "Nyt regnskab"};
 async function hentNyt(cvr){   // {nyt, regnskab:{cvr: dato}}
   const regnskab = {}, ud = [];
   for (let i = 0; i < cvr.length; i += 100)
@@ -2949,7 +2958,7 @@ function tegnMine(){
   if (log.length) $("opfDatoer").insertAdjacentHTML("beforeend", `<p class="note">Dine sidste 30 dage: ${stk(["talt", "forsoegt"], "kontakt", "kontakter")}, ${stk(["moede"], "møde booket", "møder booket")} og ${stk(["kunde"], "ny kunde", "nye kunder")}.</p>`);
   visOpfAntal();
   $("mineFilter").innerHTML = Object.entries(MINE).filter(([k, [, f]]) => k === "alle" || k === mineVis || paa.some(f)).map(([k, [t, f]]) => `<button type="button" data-v="${k}" aria-pressed="${k === mineVis}">${t} (${paa.filter(f).length})</button>`).join("");
-  $("mineListe").innerHTML = vis.length || !mine.length ? vis.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a> ${x.r?.reklamebeskyttet ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}
+  $("mineListe").innerHTML = vis.length || !mine.length ? vis.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a> ${procesMaerke(x.r)}${x.r?.reklamebeskyttet ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}
       <span class="meta">${x.r ? esc([x.r.branche, [x.r.postnr, x.r.bynavn].filter(Boolean).join(" ")].filter(Boolean).join(" · ")) : "Ikke længere aktiv i CVR"}${x.aarsag ? "<br>" + esc(AARSAG[x.aarsag]) : ""}</span>
       ${x.r?.periode_slut && !x.r.tjek_tal && !(val(x.r) && !omregnet(x.r)) ? `<span class="tl"><span>Årets resultat <b>${esc(kr(x.r.resultat))}</b></span><span>Egenkapital <b>${esc(kr(x.r.egenkapital))}</b></span></span>` : ""}
       ${x.status || x.opfoelg || x.nyt ? `<p>${logMaerke(x.status)} ${opfMaerke(x.opfoelg)} ${x.nyt ? `<span class="maerke">Nyt regnskab ${esc(dato(x.nyt))}</span>` : ""}</p>` : ""}
@@ -4137,13 +4146,13 @@ forslagTil($("branche"), r => { $("branche").value = r.v; brValg(); nySoeg(); },
 forslagTil($("sted"), r => { $("sted").value = r.v; stedAuto = ""; $("stedNote").hidden = true; $("omr").value = ""; nySoeg(); }, stedForslag);
 
 // Vælg noget fra: ét felt til både brancher og virksomhedsformer. Det valgte står som "Uden ..." under boksen og kan fjernes igen
-const formForslag = () => Object.entries(UDENFORM).map(([k, t]) => ({v:"f:" + k, navn:t[0].toUpperCase() + t.slice(1), under:"Virksomhedsform"}));
+const formForslag = () => Object.entries(UDENFORM).map(([k, t]) => ({v:"f:" + k, navn:t[0].toUpperCase() + t.slice(1), under:k === "PROC" ? "Står i CVR" : "Virksomhedsform"}));
 function udenForslag(q, gaa){
   const valgt = new Set([...dele($("uden").value), ...dele($("udenForm").value).map(x => "f:" + x)]), fri = l => l.filter(x => !valgt.has(x.v)), med = (l, o) => l.map((x, i) => i ? x : {...x, o});
   if (gaa) return fri(brancheForslag("", gaa));
   const f = formForslag();
   if (q) return fri([...f.filter(x => naer(x.navn, ens(q)) < 2 || x.navn.includes("(" + q)), ...brancheForslag(q)]).slice(0, 60);
-  const ofte = [HOLDING, {v:"68-68", navn:"Fast ejendom", under:"Hele gruppen"}, ...["ENK", "FOR", "FON", "OFF"].map(k => f.find(x => x.v === "f:" + k))], o = new Set(ofte.map(x => x.v));
+  const ofte = [HOLDING, {v:"68-68", navn:"Fast ejendom", under:"Hele gruppen"}, ...["PROC", "ENK", "FOR", "FON", "OFF"].map(k => f.find(x => x.v === "f:" + k))], o = new Set(ofte.map(x => x.v));
   return [...med(fri(ofte), "Ofte valgt fra"), ...med(fri(f.filter(x => !o.has(x.v))), "Andre virksomhedsformer"), ...med(fri(grupper().filter(x => !o.has(x.v))), "Brancher")];
 }
 forslagTil($("udenQ"), r => {
@@ -4171,7 +4180,7 @@ function zip(filer){
 }
 // [overskrift, bredde, stil, værdi]. Stil: 0 tekst, 2 hele tal, 3 dato, 4 én decimal, 5 tal uden punktum. Beløb er i t.DKK, altså tusinde kroner
 const exDato = d => d ? Math.round(Date.parse(d + "T00:00:00Z") / 864e5) + 25569 : null;
-const EXCEL = [["Virksomhed",38,0,r => r.navn],["CVR-nummer",13,5,r => Number(r.cvr_nummer)],["Virksomhedsform",22,0,r => r.form],["Branche",38,0,r => r.branche],["Branchekode",13,0,r => r.branchekode],["Postnr.",9,0,r => r.postnr],["By",18,0,r => r.bynavn],["Kommune",20,0,r => r.kommune && penKommune(r.kommune)],["Stiftet",12,3,r => exDato(r.startdato)],["Ansatte",10,2,r => r.ansatte],["Regnskab slutter",16,3,r => exDato(r.periode_slut)],["Omsætning, t.DKK",18,2,r => r.omsaetning],["Bruttofortjeneste, t.DKK",21,2,r => r.brutto],["Vækst i bruttofortjeneste, %",27,2,r => r.vaekst],["Primært resultat (EBIT), t.DKK",26,2,r => r.ebit],["Årets resultat, t.DKK",19,2,r => r.resultat],["Egenkapital, t.DKK",18,2,r => r.egenkapital],["Balance, t.DKK",18,2,r => r.balance],["Soliditetsgrad, %",17,4,r => r.soliditet],["Regnskabsklasse",16,0,r => r.klasse],["Bemærkning",34,0,r => r.tjek_tal ? "Beløbene ser forkerte ud og er udeladt" : val(r) ? (omregnet(r) ? "Omregnet fra " : "Regnskab i ") + valTekst(val(r)) : null]];
+const EXCEL = [["Virksomhed",38,0,r => r.navn],["CVR-nummer",13,5,r => Number(r.cvr_nummer)],["Virksomhedsform",22,0,r => r.form],["Branche",38,0,r => r.branche],["Branchekode",13,0,r => r.branchekode],["Postnr.",9,0,r => r.postnr],["By",18,0,r => r.bynavn],["Kommune",20,0,r => r.kommune && penKommune(r.kommune)],["Stiftet",12,3,r => exDato(r.startdato)],["Ansatte",10,2,r => r.ansatte],["Regnskab slutter",16,3,r => exDato(r.periode_slut)],["Omsætning, t.DKK",18,2,r => r.omsaetning],["Bruttofortjeneste, t.DKK",21,2,r => r.brutto],["Vækst i bruttofortjeneste, %",27,2,r => r.vaekst],["Primært resultat (EBIT), t.DKK",26,2,r => r.ebit],["Årets resultat, t.DKK",19,2,r => r.resultat],["Egenkapital, t.DKK",18,2,r => r.egenkapital],["Balance, t.DKK",18,2,r => r.balance],["Soliditetsgrad, %",17,4,r => r.soliditet],["Regnskabsklasse",16,0,r => r.klasse],["Status i CVR",24,0,r => PROCES[r.proces]],["Bemærkning",34,0,r => r.tjek_tal ? "Beløbene ser forkerte ud og er udeladt" : val(r) ? (omregnet(r) ? "Omregnet fra " : "Regnskab i ") + valTekst(val(r)) : null]];
 const kolB = i => (i >= 26 ? String.fromCharCode(64 + Math.floor(i / 26)) : "") + String.fromCharCode(65 + i % 26);
 function excel(all){
   const x = s => esc(String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "")).replace(/&#39;/g, "&apos;"), ord = (a, s, v) => `<c r="${a}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
