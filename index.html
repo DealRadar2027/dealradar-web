@@ -503,6 +503,12 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 .rak .krop{fill:#EDF1F6}.rak .finne{fill:#8FA0B6}.rak .rude{fill:#101F35}.rak .ild{fill:#E9A23B;transform-origin:17px 45px}.rak[aria-pressed=true] .krop{fill:#D8C3A0}.rak[aria-pressed=true] .finne{fill:#F1E5CF}.rak[aria-pressed=true] b{color:#F1E5CF}.oppe .ild{animation:ild .18s ease-in-out 14 alternate}@keyframes ild{to{transform:scaleY(.6)}}
 #rKort{max-width:640px;margin:14px auto 0;padding:16px;border-radius:var(--r);background:var(--panel);color:var(--ink);min-height:760px;display:flex;flex-direction:column}#rKort b{font-size:20px;line-height:1.25;overflow-wrap:anywhere}#rKort p{margin:6px 0}#rKort strong{color:var(--up)}#rKort small{color:var(--muted);font-size:14px}#rKort .rse{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;margin-top:12px;border-radius:var(--r2);background:var(--knap);color:var(--paaknap);font-weight:600;text-decoration:none}#rKort .rse span{font-size:22px;line-height:1}.rtopti h4{margin:20px 0 4px;font-size:16px}.rtopti ol{list-style:none;margin:0;padding:0}.rtopti li{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 8px;align-items:center;min-height:50px;padding:7px 0 9px}.rtopti li::after{content:"";position:absolute;left:30px;bottom:3px;width:calc((100% - 30px)*var(--n,1));height:4px;border-radius:4px;background:linear-gradient(90deg,var(--champ) var(--b),var(--line) var(--b))}.rtopti li span{color:var(--muted);font-variant-numeric:tabular-nums}.rtopti li a{color:var(--ink);font-weight:600;text-decoration:none;overflow-wrap:anywhere}.rtopti li a::before{content:"";position:absolute;inset:0}.rtopti li a:hover{text-decoration:underline}#rKort .rtopti li b{font-size:15px;color:var(--up);white-space:nowrap}.rtopti li small{grid-column:2/-1}.ralle{display:flex;align-items:center;min-height:48px;margin-top:4px;color:var(--bronze);font-weight:600;text-decoration:none}
 #raketter details{max-width:640px;margin:10px auto 0}#raketter details p{color:#C6CFDB;font-size:14px}#raketter summary{color:#F1E5CF}#raketter :is(.rak,#rIgen,summary,#rKort a):focus-visible{outline:3px solid #D8C3A0;outline-offset:2px}@media(max-width:360px){.rhimmel{gap:2px}.rak{font-size:11.500px}}:root[data-tema=moerk] #rKort{border:1px solid var(--line)}@media(prefers-reduced-motion:reduce){.opad{transition:none}.ild{animation:none!important}}
+/* Forstå et regnskab: huset */
+#forstaa{margin:36px 0 18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px 16px}#forside #forT{margin:0 0 4px}#forstaa .intro{margin-bottom:16px}.husgrid{display:grid;gap:20px;align-items:center}.husb{text-align:center}#hus{display:block;width:100%;max-width:280px;margin:auto;cursor:pointer}.heget{fill:#D8C3A0;background:#D8C3A0}.hlaan{fill:#8494AB;background:#8494AB}#husEget{transition:transform .35s cubic-bezier(.2,.8,.3,1)}.hkant{fill:none;stroke:var(--ink);stroke-width:4;stroke-linejoin:round}.hrude{fill:var(--panel);stroke:var(--ink);stroke-width:3}.hjord{stroke:var(--line);stroke-width:3}
+.husnogle{display:flex;justify-content:center;gap:20px;margin:10px 0 0;font-size:14px}.husnogle span{display:flex;align-items:center;gap:7px}.husnogle i{width:14px;height:14px;border-radius:4px}.huspris{margin:0 0 6px}#forstaa label{display:block;font-size:17px;color:var(--ink)}#husLaan{display:block;width:100%;height:44px;margin:0;padding:0;border:0;background:none;accent-color:var(--bronze);cursor:pointer}.ophjaelp{margin:0 0 14px;color:var(--muted);font-size:14px}.hustal{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hustal div{border-left:4px solid var(--champ);padding-left:12px}.hustal b{display:block;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}.hustal b.ned{color:var(--red)}.hustal small{color:var(--muted);font-size:14px}.hustal p{margin:2px 0 0;font-size:14px;color:var(--muted)}.hussig{margin:14px 0 0;min-height:72px;font-weight:600}
+.husto{display:grid;gap:16px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.husto p{margin:6px 0 0;color:var(--muted)}.maalt{display:flex;justify-content:space-between;color:var(--muted)}.maal{display:flex;height:12px;border-radius:4px;overflow:hidden;margin-top:8px;gap:2px}@media(min-width:760px){#forstaa{padding:28px}.husgrid{grid-template-columns:1fr 1.3fr;gap:36px}.husto{grid-template-columns:1fr 1fr;gap:36px}.hussig{min-height:48px}}@media(prefers-reduced-motion:reduce){#husEget{transition:none}}
+/* Gættespillets stime */
+.stime{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:12px;font-size:14px;font-weight:600}.stime ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}.stime li{width:18px;height:18px;border-radius:50%;border:2px solid var(--bronze)}.stime .fuld{background:var(--bronze)}#spil .knapper{display:flex;flex-wrap:wrap;gap:10px}#spilDel{background:none;color:var(--ink);border:1px solid var(--bronze)}
 </style>
 </head>
 <body>
@@ -629,9 +635,10 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     <p class="kicker">Gæt med</p>
     <h3 id="spilT">Hvem tjener mest?</h3>
     <p class="note" id="spilSted"></p>
+    <div class="stime"><ol id="spilStime" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol><span id="spilRek"></span></div>
     <div class="spilvalg" id="spilValg"></div>
     <p class="spilsvar" id="spilSvar" role="status"></p>
-    <div class="knapper"><button class="btn" type="button" id="spilNaeste" hidden>Næste par</button></div>
+    <div class="knapper"><button class="btn" type="button" id="spilNaeste" hidden>Næste par</button><button class="btn lys" type="button" id="spilDel" hidden>Del dit resultat</button></div>
     <div class="spillinks" id="spilLinks"></div>
   </section>
   <section id="raketter" hidden>
@@ -640,14 +647,30 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     <div id="rKort"></div><p class="kunlyd" id="rSig" role="status"></p>
     <details><summary>Sådan er de fundet</summary><p>Raketten er den virksomhed i regionen, hvis resultat er vokset mest i procent i det nyeste regnskab, blandt dem med mindst 2 mio. kr. i overskud. På top 10 skal de have tjent mindst 250.000 kr. året før. Listerne følger ikke dit valg af område og branche.</p></details>
   </section>
-  <h3 id="forstaa">Forstå et regnskab på 1 minut</h3>
-  <p class="intro" style="margin-bottom:12px">Tænk på dit eget hjem. Så er det ikke så svært.</p>
-  <div class="plan">
-    <div><b>Årets resultat</b><p>Det, der er tilbage, når alle regninger og skatten er betalt. Som det, du har til overs, når året er gået.</p></div>
-    <div><b>Egenkapital</b><p>Det, virksomheden ejer, når gælden er trukket fra. Er dit hus 3 mio. kr. værd, og skylder du 2 mio. kr., er din egenkapital 1 mio. kr.</p></div>
-    <div><b>Soliditetsgrad</b><p>Hvor stor en del virksomheden selv ejer. I eksemplet med huset ejer du 1 ud af 3 mio. kr. Det er 33 %.</p></div>
-    <div><b>Vækst</b><p>Hvor meget tallet er vokset siden året før. Går overskuddet fra 1 til 1,5 mio. kr., er væksten 50 %.</p></div>
-  </div>
+  <section id="forstaa" aria-labelledby="forT">
+    <h3 id="forT">Forstå et regnskab på 1 minut</h3>
+    <p class="intro">En virksomhed er lidt som et hus. Noget ejer man selv, og resten har man lånt.</p>
+    <div class="husgrid">
+      <div class="husb">
+        <svg id="hus" viewBox="0 0 240 216" aria-hidden="true"><defs><clipPath id="husK"><path d="M120 6 232 92h-20v112H28V92H8z"/></clipPath></defs>
+          <g clip-path="url(#husK)"><rect class="hlaan" width="240" height="216"/><rect class="heget" id="husEget" x="0" y="6" width="240" height="198"/></g>
+          <path class="hkant" d="M120 6 232 92h-20v112H28V92H8z"/><path class="hrude" d="M52 112h38v34H52zM150 112h38v34h-38zM103 150h34v54h-34z"/><path class="hjord" d="M0 206h240"/></svg>
+        <p class="husnogle"><span><i class="heget"></i>Dit eget</span><span><i class="hlaan"></i>Lånt</span></p>
+      </div>
+      <div>
+        <p class="huspris">Huset er <b>3 mio. kr.</b> værd</p>
+        <label for="husLaan">Du skylder <b id="husLaanT">2 mio. kr.</b></label>
+        <input type="range" id="husLaan" min="0" max="3.5" step="0.1" value="2">
+        <p class="ophjaelp">Træk i knappen, og se hvad der sker.</p>
+        <div class="hustal"><div><small>Egenkapital</small><b id="husEk"></b><p>Det, du selv ejer, når gælden er trukket fra.</p></div><div><small>Soliditetsgrad</small><b id="husSol"></b><p>Hvor stor en del af huset du selv ejer.</p></div></div>
+        <p id="husSig" class="hussig" role="status"></p>
+      </div>
+    </div>
+    <div class="husto">
+      <div><b>Årets resultat</b><span class="maal"><i class="hlaan" style="width:88%"></i><i class="heget" style="width:12%"></i></span><span class="maalt"><small>Regninger og skat</small><small>Tilbage</small></span><p>Det, der er tilbage, når alle regninger og skatten er betalt. Som det, du har til overs, når året er gået.</p></div>
+      <div><b>Vækst</b><span class="maal"><i class="hlaan" style="width:66.7%"></i></span><span class="maalt"><small>Sidste år</small></span><span class="maal"><i class="heget" style="width:100%"></i></span><span class="maalt"><small>I år</small></span><p>Hvor meget tallet er vokset siden året før. Går overskuddet fra 1 til 1,5 mio. kr., er væksten 50 %.</p></div>
+    </div>
+  </section>
   <details class="kt"><summary>Sådan laver vi listerne</summary>
     <p class="note">Listerne bygger på hver virksomheds nyeste regnskab hos Erhvervsstyrelsen. Kun virksomheder med mindst 1 ansat er med. Holdingselskaber er ikke med. Under "Alle brancher" er banker, finansselskaber og ejendomsselskaber heller ikke med. Banker og sparekasser har deres egen liste.</p>
     <p class="note"><b>Banker og sparekasser:</b> Tallene er læst fra bankernes egne rapporter for 2025. Hos Danske Bank, Jyske Bank, AL Sydbank, Realkredit Danmark og Saxo Bank er de fra delårsrapporten i 2026, hvor hele 2025 også står. Danske afdelinger af udenlandske banker er ikke med.</p>
@@ -3404,12 +3427,12 @@ async function visLinje(){
   L.classList.add("koer");
 }
 // Gættespillet: to virksomheder fra toplisten over årets resultat. Følger valgt område og branche
-let spil = null, stime = 0;
+let spil = null, stime = 0, rekord = 0, delStime = 0;
 async function visSpil(){
   const nu = {...valg}, G = $("spil"); let d;
   try { d = await hentValg(nu); } catch { G.hidden = true; return; }
   if (nu.o !== valg.o || nu.b !== valg.b) return;
-  spil = {n:nu, i:[], ...spilListe(d, nu.o)}; stime = 0;
+  spil = {n:nu, i:[], ...spilListe(d, nu.o)}; stime = rekord = delStime = 0; visStime();
   G.hidden = spil.l.length < 4; if (!G.hidden) nytSpil();
 }
 const spilListe = (d, o) => ({s:d.s, l:(d.o[o]?.res?.t || []).filter(x => x[1] > 0)});
@@ -3422,20 +3445,31 @@ function nytSpil(){
   spil.p = Math.random() < .5 ? p : [p[1], p[0]]; spil.svar = null;
   $("spilSted").textContent = `Fra toplisten ${iOmr(valg.o)}${valg.b === "alle" ? "" : " · " + $("tBranche").selectedOptions[0].text}. Årets resultat i det nyeste regnskab.`;
   $("spilValg").innerHTML = spil.p.map((x, i) => { const c = spil.s[l[x][0]]; return `<button type="button" data-g="${i}"><b>${esc(c[1])}</b><small>${esc([c[2], c[4] && "Hele koncernen", c[3] && "Reklamebeskyttet"].filter(Boolean).join(" · "))}</small><span class="sm"><i></i></span><span class="st"></span></button>`; }).join("");
-  $("spilSvar").textContent = stime ? `${stime} rigtige i træk` : "Tryk på den, du tror tjener mest."; $("spilNaeste").hidden = true; $("spilLinks").innerHTML = "";
+  $("spilSvar").textContent = stime ? `${stime} rigtige i træk` : "Tryk på den, du tror tjener mest."; $("spilNaeste").hidden = $("spilDel").hidden = true; $("spilLinks").innerHTML = ""; if (!stime) visStime();
 }
 function gaet(g){
   if (!spil || spil.svar != null) return; spil.svar = g;
   const v = spil.p.map(x => spil.l[x][1]), bedst = v[0] > v[1] ? 0 : 1, rigtigt = g === bedst, maks = Math.max(...v);
-  stime = rigtigt ? stime + 1 : 0;
+  const foer = stime, slog = foer > 0 && foer === rekord; stime = rigtigt ? stime + 1 : 0; rekord = Math.max(rekord, stime); visStime(rigtigt);
   [...$("spilValg").children].forEach((b, i) => { b.classList.add(i === bedst ? "vandt" : "tabte"); b.setAttribute("aria-disabled", "true"); b.setAttribute("aria-pressed", i === g); b.querySelector("i").style.width = Math.max(2, 100 * v[i] / maks) + "%"; b.querySelector(".st").textContent = kr(v[i]); });
   const navn = i => spil.s[spil.l[spil.p[i]][0]];
-  $("spilSvar").textContent = `${rigtigt ? "Rigtigt!" : "Ikke denne gang."} ${navn(bedst)[1]} tjener mest.${stime > 1 ? ` ${stime} rigtige i træk.` : ""}`;
+  $("spilSvar").textContent = `${rigtigt ? "Rigtigt!" : "Ikke denne gang."} ${navn(bedst)[1]} tjener mest.${stime > 1 ? ` ${stime} rigtige i træk.${ROS[stime] ? " " + ROS[stime] : ""}` : !rigtigt && foer > 1 ? ` Du nåede ${foer} i træk${slog ? ", og det er din rekord her" : ""}.` : ""}`;
+  delStime = stime || foer; $("spilDel").hidden = delStime < 2; $("spilDel").textContent = "Del dit resultat";
   $("spilLinks").innerHTML = [0, 1].map(i => `<a href="#${navn(i)[0]}">Se ${esc(navn(i)[1])}</a>`).join("");
   $("spilNaeste").hidden = false;
   const s = spil, f = topFilNavn({...s.n, n:100});   // flere at vælge mellem, når man først er i gang
   if (!s.stor){ s.stor = true; hentTop(f).then(d => { const x = spilListe(d, s.n.o); if (spil === s && x.l.length > s.l.length) s.ny = x; }).catch(() => {}); }
 }
+const ROS = {3:"Godt set!", 5:"Skarpt øje!", 10:"Du er jo ekspert!", 20:"Det er vildt!"};
+function visStime(ny){   // fem prikker pr. runde. Er de fulde, begynder en ny række
+  const fyldt = stime ? (stime - 1) % 5 + 1 : 0;
+  [...$("spilStime").children].forEach((x, i) => { x.className = i < fyldt ? "fuld" : ""; if (ny && i === fyldt - 1 && !roligt()) x.animate([{transform:"scale(.4)"}, {transform:"scale(1.5)"}, {transform:"none"}], 450); });
+  $("spilRek").textContent = rekord ? `${stime} i træk · Bedste: ${rekord}` : "Hvor mange kan du få i træk?";
+}
+$("spilDel").onclick = async () => {
+  const url = `${location.origin}${location.pathname}?spil${hashTil(false, spil.n, true)}`, tekst = `Jeg gættede ${delStime} rigtige i træk i "Hvem tjener mest?" ${iOmr(spil.n.o)}. Kan du slå mig?`;
+  try { if (navigator.share) await navigator.share({text:tekst, url}); else { await navigator.clipboard.writeText(tekst + " " + url); $("spilDel").textContent = "Tekst og link er kopieret"; } } catch {}
+};
 $("spilValg").onclick = e => { const b = e.target.closest("[data-g]"); if (b) gaet(+b.dataset.g); };
 $("spilNaeste").onclick = () => { if (spil.ny){ Object.assign(spil, spil.ny, {ny:null, i:[]}); } nytSpil(); $("spilValg").firstElementChild?.focus({preventScroll:true}); };
 // Søjlerne på toplisten vokser frem, første gang man ser dem
@@ -3469,6 +3503,19 @@ async function vaelgRaket(i, valgt){
 }
 $("rListe").onclick = e => { const b = e.target.closest(".rak"); if (b) vaelgRaket(+b.dataset.i, true); };
 $("rIgen").onclick = () => { const L = $("rListe"); L.classList.add("ned"); L.classList.remove("oppe"); setTimeout(() => { L.classList.remove("ned"); L.classList.add("oppe"); }, 60); };
+// Forstå et regnskab: et hus til 3 mio. kr., hvor man selv vælger gælden
+// Farverne følger husets flade og ikke højden, så 33 % også ser ud som 33 %. Taget er en trekant på 9.632, og væggene er 20.608
+const husHoejde = del => del * 30240 <= 20608 ? del * 30240 / 184 : 198 - 86 * Math.sqrt((1 - del) * 30240 / 9632);
+const husDel = h => h <= 112 ? h * 184 / 30240 : 1 - 9632 * ((198 - h) / 86) ** 2 / 30240;
+function visHus(){
+  const g = +$("husLaan").value, ek = Math.round((3 - g) * 10) / 10, sol = Math.round(100 * ek / 3), mio = v => v.toLocaleString("da-DK") + " mio. kr.";
+  $("husLaanT").textContent = $("husLaan").ariaValueText = mio(g); $("husEk").textContent = mio(ek); $("husSol").textContent = fmt(sol) + " %";
+  $("husEk").className = $("husSol").className = ek < 0 ? "ned" : ""; $("husEget").style.transform = `translateY(${(198 - husHoejde(Math.max(0, ek) / 3)).toFixed(1)}px)`;
+  const t = ek < 0 ? "Du skylder mere, end huset er værd. Egenkapitalen er negativ. Det kan også ske for en virksomhed." : !ek ? "Banken har lånt dig hele huset. Du ejer ikke noget af det endnu." : g ? `Falder huset ${mio(ek)} i værdi, er din egenkapital væk.` : "Du skylder ikke noget. Hele huset er dit.";
+  if ($("husSig").textContent !== t) $("husSig").textContent = t;
+}
+$("husLaan").oninput = visHus; visHus();
+$("hus").onclick = e => { const r = $("hus").getBoundingClientRect(), y = (e.clientY - r.top) / r.height * 216; $("husLaan").value = 3 * (1 - husDel(Math.min(198, Math.max(0, 204 - y)))); visHus(); };
 /* ---------- Kommune-duel og kapløb på forsiden. Penge-ur, brancheviser og regnskabet som historie på virksomhedens side ---------- */
 const reklTxt = x => x ? '<small class="drb">Reklamebeskyttet</small>' : "";
 // Duellen: seks runder mellem to kommuner. Andele, hvor det ellers kun ville være et spørgsmål om størrelse
@@ -3795,6 +3842,7 @@ $("skufKnap").onclick = () => {
 $("skufLuk").onclick = () => $("skuffe").close();
 $("skuffe").onclick = e => { if (e.target === $("skuffe") && e.clientX > $("skuffe").getBoundingClientRect().right || e.target.closest("a")) $("skuffe").close(); };
 addEventListener("hashchange", () => { if ($("skuffe").open) $("skuffe").close(); });
+if (new URLSearchParams(location.search).has("spil")){ hopTil = "spil"; history.replaceState(null, "", location.pathname + location.hash); }   // delt fra gættespillet
 /* ---------- Hurtig søgning: Cmd/Ctrl + K ---------- */
 {
   const D = $("kc"), Q = $("kcQ"), L = $("kcL"); let l = [], n = 0, ur, stop;

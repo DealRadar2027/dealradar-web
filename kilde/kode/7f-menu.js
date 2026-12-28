@@ -30,3 +30,4 @@ $("skufKnap").onclick = () => {
 $("skufLuk").onclick = () => $("skuffe").close();
 $("skuffe").onclick = e => { if (e.target === $("skuffe") && e.clientX > $("skuffe").getBoundingClientRect().right || e.target.closest("a")) $("skuffe").close(); };
 addEventListener("hashchange", () => { if ($("skuffe").open) $("skuffe").close(); });
+if (new URLSearchParams(location.search).has("spil")){ hopTil = "spil"; history.replaceState(null, "", location.pathname + location.hash); }   // delt fra gættespillet

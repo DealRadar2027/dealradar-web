@@ -162,9 +162,10 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     <p class="kicker">Gæt med</p>
     <h3 id="spilT">Hvem tjener mest?</h3>
     <p class="note" id="spilSted"></p>
+    <div class="stime"><ol id="spilStime" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol><span id="spilRek"></span></div>
     <div class="spilvalg" id="spilValg"></div>
     <p class="spilsvar" id="spilSvar" role="status"></p>
-    <div class="knapper"><button class="btn" type="button" id="spilNaeste" hidden>Næste par</button></div>
+    <div class="knapper"><button class="btn" type="button" id="spilNaeste" hidden>Næste par</button><button class="btn lys" type="button" id="spilDel" hidden>Del dit resultat</button></div>
     <div class="spillinks" id="spilLinks"></div>
   </section>
   <section id="raketter" hidden>
@@ -173,14 +174,30 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     <div id="rKort"></div><p class="kunlyd" id="rSig" role="status"></p>
     <details><summary>Sådan er de fundet</summary><p>Raketten er den virksomhed i regionen, hvis resultat er vokset mest i procent i det nyeste regnskab, blandt dem med mindst 2 mio. kr. i overskud. På top 10 skal de have tjent mindst 250.000 kr. året før. Listerne følger ikke dit valg af område og branche.</p></details>
   </section>
-  <h3 id="forstaa">Forstå et regnskab på 1 minut</h3>
-  <p class="intro" style="margin-bottom:12px">Tænk på dit eget hjem. Så er det ikke så svært.</p>
-  <div class="plan">
-    <div><b>Årets resultat</b><p>Det, der er tilbage, når alle regninger og skatten er betalt. Som det, du har til overs, når året er gået.</p></div>
-    <div><b>Egenkapital</b><p>Det, virksomheden ejer, når gælden er trukket fra. Er dit hus 3 mio. kr. værd, og skylder du 2 mio. kr., er din egenkapital 1 mio. kr.</p></div>
-    <div><b>Soliditetsgrad</b><p>Hvor stor en del virksomheden selv ejer. I eksemplet med huset ejer du 1 ud af 3 mio. kr. Det er 33 %.</p></div>
-    <div><b>Vækst</b><p>Hvor meget tallet er vokset siden året før. Går overskuddet fra 1 til 1,5 mio. kr., er væksten 50 %.</p></div>
-  </div>
+  <section id="forstaa" aria-labelledby="forT">
+    <h3 id="forT">Forstå et regnskab på 1 minut</h3>
+    <p class="intro">En virksomhed er lidt som et hus. Noget ejer man selv, og resten har man lånt.</p>
+    <div class="husgrid">
+      <div class="husb">
+        <svg id="hus" viewBox="0 0 240 216" aria-hidden="true"><defs><clipPath id="husK"><path d="M120 6 232 92h-20v112H28V92H8z"/></clipPath></defs>
+          <g clip-path="url(#husK)"><rect class="hlaan" width="240" height="216"/><rect class="heget" id="husEget" x="0" y="6" width="240" height="198"/></g>
+          <path class="hkant" d="M120 6 232 92h-20v112H28V92H8z"/><path class="hrude" d="M52 112h38v34H52zM150 112h38v34h-38zM103 150h34v54h-34z"/><path class="hjord" d="M0 206h240"/></svg>
+        <p class="husnogle"><span><i class="heget"></i>Dit eget</span><span><i class="hlaan"></i>Lånt</span></p>
+      </div>
+      <div>
+        <p class="huspris">Huset er <b>3 mio. kr.</b> værd</p>
+        <label for="husLaan">Du skylder <b id="husLaanT">2 mio. kr.</b></label>
+        <input type="range" id="husLaan" min="0" max="3.5" step="0.1" value="2">
+        <p class="ophjaelp">Træk i knappen, og se hvad der sker.</p>
+        <div class="hustal"><div><small>Egenkapital</small><b id="husEk"></b><p>Det, du selv ejer, når gælden er trukket fra.</p></div><div><small>Soliditetsgrad</small><b id="husSol"></b><p>Hvor stor en del af huset du selv ejer.</p></div></div>
+        <p id="husSig" class="hussig" role="status"></p>
+      </div>
+    </div>
+    <div class="husto">
+      <div><b>Årets resultat</b><span class="maal"><i class="hlaan" style="width:88%"></i><i class="heget" style="width:12%"></i></span><span class="maalt"><small>Regninger og skat</small><small>Tilbage</small></span><p>Det, der er tilbage, når alle regninger og skatten er betalt. Som det, du har til overs, når året er gået.</p></div>
+      <div><b>Vækst</b><span class="maal"><i class="hlaan" style="width:66.7%"></i></span><span class="maalt"><small>Sidste år</small></span><span class="maal"><i class="heget" style="width:100%"></i></span><span class="maalt"><small>I år</small></span><p>Hvor meget tallet er vokset siden året før. Går overskuddet fra 1 til 1,5 mio. kr., er væksten 50 %.</p></div>
+    </div>
+  </section>
   <details class="kt"><summary>Sådan laver vi listerne</summary>
     <p class="note">Listerne bygger på hver virksomheds nyeste regnskab hos Erhvervsstyrelsen. Kun virksomheder med mindst 1 ansat er med. Holdingselskaber er ikke med. Under "Alle brancher" er banker, finansselskaber og ejendomsselskaber heller ikke med. Banker og sparekasser har deres egen liste.</p>
     <p class="note"><b>Banker og sparekasser:</b> Tallene er læst fra bankernes egne rapporter for 2025. Hos Danske Bank, Jyske Bank, AL Sydbank, Realkredit Danmark og Saxo Bank er de fra delårsrapporten i 2026, hvor hele 2025 også står. Danske afdelinger af udenlandske banker er ikke med.</p>
