@@ -38,14 +38,16 @@ let wKlar = null;   // hvem arbejdspladsen er hentet for. Nulstilles, når man g
 const prik = n => n ? `<span class="antal" aria-label="${n} nye">${n > 99 ? "99+" : n}</span>` : "";
 function visLogin(){
   const l = !!login(); document.body.classList.toggle("inde", l);
-  $("navW").innerHTML = (l ? prik(nytAntal) : "") + (l ? "Min watchlist" : "Watchlist"); $("bundW").querySelector(".antal")?.remove(); if (l) $("bundW").insertAdjacentHTML("beforeend", prik(nytAntal));
+  $("navW").textContent = l ? "Min watchlist" : "Watchlist";
   $("navK").hidden = l; $("navM").textContent = l ? "Watchlist" : "Log ind"; $("navM").href = l ? "#watchlist" : "#raadgiver";
   $("menuTekst").textContent = l ? "Se nyt om de virksomheder, du følger." : "Følg virksomheder, og få besked, når der er nyt."; $("menuLogin").textContent = l ? "Åbn din watchlist" : "Log ind";
   $("navW").href = l ? "#watchlist" : "#om-watchlist"; $("mine").hidden = !l; $("salg").hidden = $("wMaerke").hidden = l; visOpfAntal();
 }
 function visOpfAntal(){
   const n = login() ? mine.filter(x => x.opfoelg && x.opfoelg <= iDag()).length + opgaver.filter(x => x.status === "ny").length : 0;
-  for (const x of [$("bundF"), $("wNav").querySelector("[data-f=opfoelgning]")]){ x.querySelector(".antal")?.remove(); x.insertAdjacentHTML("beforeend", prik(n).replace("nye", "at følge op på")); }
+  const saet = (x, hvor, antal, t) => { x.querySelector(".antal")?.remove(); x.insertAdjacentHTML(hvor, prik(antal).replace("nye", t)); };
+  saet($("wNav").querySelector("[data-f=opfoelgning]"), "beforeend", n, "at følge op på");
+  const ialt = login() ? nytAntal + n : 0; saet($("bundW"), "beforeend", ialt, "at se på"); saet($("navW"), "afterbegin", ialt, "at se på");   // nyt og opfølgning under ét
 }
 const FANER = {nyt:"Min watchlist", virksomheder:"Mine virksomheder", opfoelgning:"Opfølgning", soegninger:"Mine søgninger", konto:"Min konto"};
 function visFane(f){

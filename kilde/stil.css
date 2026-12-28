@@ -350,11 +350,11 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 .tema{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 20px}.tema button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px;min-height:44px;font-size:15px;font-weight:600;cursor:pointer}.tema button[aria-pressed=true]{background:var(--bronze);border-color:transparent;color:var(--paabronze)}
 footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}@media(max-width:759px){footer .tema{display:none}}
 /* Watchlist: arbejdspladsen efter login */
-.kuninde{display:none!important}body.inde #bund .kuninde{display:flex!important}body.inde #bundT{display:none}body.inde #bund{grid-template-columns:repeat(5,1fr)}
+.kuninde{display:none!important}body.inde .skufl .kuninde{display:list-item!important}body.inde #bund .kuninde{display:flex!important}body.inde #bund{grid-template-columns:repeat(5,1fr)}
 #bund .antal{position:absolute;top:4px;left:calc(50% + 4px);margin:0;min-width:18px;padding:0 5px;font-size:12px;line-height:18px}
 .wind>h2{font-size:clamp(24px,4vw,30px);outline:0;margin:0 0 4px}.wnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 16px;padding:2px 16px}.wnav::-webkit-scrollbar{display:none}
 .wnav a{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:var(--r2);color:var(--muted);font-weight:600;font-size:15px;text-decoration:none}.wnav svg{flex:none}.wnav a[aria-current]{background:var(--champlys);color:var(--ink)}.wnav a[aria-current] svg{color:var(--bronze)}.wnav a:focus-visible,.felter a:focus-visible,.hn a:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}.wnav .antal{margin:0 0 0 auto}
-@media(max-width:999px){.wnav svg{display:none}}@media(max-width:759px){.wnav [data-f=konto]{display:none}}
+@media(max-width:999px){.wnav svg{display:none}}@media(max-width:759px){.wnav [data-f=konto]{display:none}.wnav{gap:2px;margin:0 -10px 16px;padding:2px 0}.wnav a{flex:1 1 auto;justify-content:center;gap:4px;padding:0 6px;font-size:14px}.wnav .antal{margin:0;min-width:18px;padding:0 4px;font-size:12px;line-height:18px}}@media(max-width:360px){.wnav a{font-size:13px;padding:0 3px}}.skufl li.under a{padding-left:18px}
 @media(min-width:1000px){.arb:not([hidden]){display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;align-items:start}.wnav{position:sticky;top:20px;flex-direction:column;margin:0;padding:0;overflow:visible;border-right:1px solid var(--line);padding-right:16px;min-height:60vh}}
 .felter a{display:block;font-size:14px;line-height:1.3;color:inherit;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px}@media(hover:hover){.felter a:hover,.hn:hover{border-color:var(--kant)}}
 .feed{display:grid;gap:16px;align-items:start}.fliste{list-style:none;margin:12px 0 0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--skygge)}
@@ -495,3 +495,4 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 .kravboks label.fvq{grid-column:span 2}#filSvar:empty{display:none}#filSvar{margin:0 0 12px}
 @media(max-width:759px){#basis .wide:nth-child(2) .forslag ul{right:auto;width:calc(200% + 10px)}#basis .wide:nth-child(3) .forslag ul{left:auto;width:calc(200% + 10px)}}
 svg.smaa text{font-size:10.5px}
+.logo{white-space:nowrap}@media(max-width:345px){body.inde .logo{font-size:15px}body.inde #navM{padding-inline:8px;font-size:13px}}

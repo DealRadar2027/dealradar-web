@@ -200,7 +200,7 @@ function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen v
   const fane = side === "raadgiver" ? login() ? h.match(FANE)[1] || "nyt" : "konto" : null;
   if (!fane) wKlar = null; else $(login() ? "navW" : "navK").setAttribute("aria-current", "page");
   if (side === "forside"){ kunTop = /^#lister\b/.test(h); $("forside").classList.toggle("kuntop", kunTop); }
-  const bl = cvr && (nyListe?.l.includes(Number(cvr)) ? nyListe : bladring(cvr)), punkt = cvr ? {top:"lister", nye:"forside", soeg:"soeg"}[bl?.k] : side === "forside" && kunTop ? "lister" : side === "soeg" || side === "forside" ? side : fane && fane !== "konto" ? fane === "opfoelgning" ? fane : "watchlist" : "menu";
+  const bl = cvr && (nyListe?.l.includes(Number(cvr)) ? nyListe : bladring(cvr)), punkt = cvr ? {top:"lister", nye:"forside", soeg:"soeg"}[bl?.k] : side === "forside" && kunTop ? "lister" : side === "soeg" || side === "forside" ? side : fane && fane !== "konto" ? "watchlist" : "menu";
   for (const a of $("bund").children) if (a.dataset.b === punkt) a.setAttribute("aria-current", cvr || punkt === "menu" && side !== "menu" ? "true" : "page"); else a.removeAttribute("aria-current");
   if (cvr){
     if (nySti?.sti.at(-1).c === Number(cvr)) history.replaceState(nySti, "");
