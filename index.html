@@ -175,7 +175,7 @@ th,td{padding:9px 8px;text-align:right;white-space:nowrap;border-bottom:1px soli
 th:first-child,td:first-child{text-align:left;white-space:normal;min-width:200px}
 th{font-size:12px;color:var(--muted);font-weight:600;background:var(--panel);position:sticky;top:0}
 th button{all:unset;cursor:pointer;padding:4px 0}
-th button[aria-sort]{color:var(--ink)}
+th button[aria-sort]{color:var(--ink)}th button small{display:block;font-weight:500}
 td.n{font-variant-numeric:tabular-nums}
 td .meta{display:block;color:var(--muted);font-size:12px}
 #gemsoeg{margin:0 0 12px}#gemsoeg p{margin:4px 0 0;font-size:15px}#gemsoeg .link{min-height:36px}
@@ -357,7 +357,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-s
 .dagens{display:grid;gap:16px}.dagens>div{min-width:0}.historie{background:var(--champlys);border-radius:var(--r);padding:18px}#forside .historie h3{margin:4px 0;font-size:clamp(22px,2.4vw,26px);line-height:1.2}.historie .note{margin:0;font-size:15px}
 .hkik{display:flex;justify-content:space-between;gap:12px;margin:0;color:var(--bronze);font-size:14px;font-weight:700}.hkik span:first-child{text-transform:uppercase;letter-spacing:.02em}
 .hist{list-style:none;margin:12px 0 0;padding:0}.hist li{position:relative;padding:6px 0 8px}.hist a{font-weight:600;text-decoration:none;overflow-wrap:anywhere}.hist a::after{content:"";position:absolute;inset:0}.hist a:focus-visible{outline:3px solid var(--bronze);outline-offset:3px}@media(hover:hover){.hist li:hover a{color:var(--bronze);text-decoration:underline}}.hist small{display:block;color:var(--muted);font-size:14px}.hist .tomvej{padding:0}
-.hb{position:relative;height:26px;margin:2px 58px 0}.hb.kunnu{margin-left:0;margin-right:74px}.hb i{position:absolute;top:6px;height:14px;min-width:3px}.hb .f,.hforkl .f{background:var(--foer)}.hb .f{border-radius:3px 0 0 3px}.hb .n,.hforkl .n{background:var(--nyt)}.hb .n{border-radius:0 3px 3px 0}.hb .nul{top:0;height:26px;min-width:0;width:1.5px;margin-left:-1px;background:var(--ink);z-index:1}.hb b{position:absolute;top:1px;font-size:14px;white-space:nowrap}
+.hb{position:relative;height:26px;margin:2px 84px 0}.hb.kunnu{margin-left:0;margin-right:88px}.hb i{position:absolute;top:6px;height:14px;min-width:3px}.hb .f,.hforkl .f{background:var(--foer)}.hb .f{border-radius:3px 0 0 3px}.hb .n,.hforkl .n{background:var(--nyt)}.hb .n{border-radius:0 3px 3px 0}.hb .nul{top:0;height:26px;min-width:0;width:1.5px;margin-left:-1px;background:var(--ink);z-index:1}.hb b{position:absolute;top:1px;font-size:14px;white-space:nowrap}
 .hforkl{display:flex;gap:22px;margin:8px 0 0;font-size:14px}.hforkl[hidden]{display:none}.hforkl span{display:inline-flex;align-items:center;gap:8px}.hforkl i{width:12px;height:12px;border-radius:3px}
 .historie .btn{width:100%;margin-top:14px}.historie details{margin-top:4px}.historie summary{min-height:44px;display:flex;align-items:center}
 @media(min-width:1000px){.dagens{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}.okort{grid-template-columns:repeat(2,minmax(0,1fr))!important;height:100%}}
@@ -520,11 +520,15 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 .kdn.pers{background:#101F35;color:#fff;border-color:var(--muted)}.kdn.pers small,.kdn.pers>svg{color:#D8C3A0}.kdn.enk{background:var(--champlys);border-color:var(--champ)}.kdn[data-valgt]{border:3px solid var(--bronze)}.kdn:hover{border-color:var(--bronze)}.kdn[aria-pressed=true]{box-shadow:0 0 0 3px var(--champ)}
 .kdt{position:absolute;text-align:center;font-size:13.5px;line-height:1.35;color:var(--muted)}.kdt span{display:table;margin:0 auto;background:var(--panel);padding:0 6px}.kdt b{color:var(--ink)}.kdt em{display:block;font-style:normal;font-weight:600;color:var(--ink);background:var(--panel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}.kdt div{min-height:42px}.kdt div:has(em){min-height:58px}
 .kdind{border-left:4px solid var(--champ);padding:2px 0 2px 16px;margin:18px 0}.kdind h3{margin:0 0 6px}.kdind p{margin:4px 0}.kdv{margin-top:14px}.kdv h3{margin:0}.kdp,.kdl,.kdl ul{list-style:none;margin:8px 0;padding:0}.kdp li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.kdp small,.kdl small{display:block;color:var(--muted);font-size:14px}.kdl>li{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 10px;overflow-wrap:anywhere}.kdl ul{padding-left:14px;border-left:3px solid var(--champ);margin-top:8px}.kdl ul li{padding:5px 0}.kdl .link{min-height:32px;text-align:left}
-.kravboks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:0 18px;margin:4px 0 12px}.kravboks summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}.kravboks label{justify-content:flex-end}.kravboks .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));padding:2px 0 14px;align-items:start;gap:10px 14px}.kravboks label small{color:var(--up);font-size:13px;min-height:16px}.kravboks input{background-color:var(--felt)!important}@media(max-width:759px){.kravboks .grid{grid-template-columns:1fr 1fr}}
+.kravboks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:0 18px;margin:4px 0 12px}.kravboks summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}.kravboks label{align-content:start}.kravboks label input,.kravboks label select{width:100%}.kravboks .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));padding:2px 0 14px;align-items:start;gap:10px 14px}.kravboks label>small{color:var(--up);font-size:13px;min-height:16px}.kravboks input{background-color:var(--felt)!important}@media(max-width:759px){.kravboks .grid{grid-template-columns:1fr 1fr}}
 .stknap{display:flex;gap:8px;flex-wrap:wrap}#tilWb{margin:0 0 14px}#tilWb h3{margin:0 0 8px}#tilWb input:not([type=checkbox]){max-width:360px}
 .linje .ltit{flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.25;max-width:42%}.ltit small{font-size:12px;font-weight:400;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.linje[hidden]{display:none}
 .nyudg{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center;width:max-content;max-width:calc(100vw - 24px);padding:12px 14px;background:var(--panel);color:var(--ink);border:1px solid var(--champ);border-radius:var(--r);box-shadow:0 8px 28px #0004}.nyudg[hidden]{display:none}@media(min-width:900px){.nyudg{bottom:24px}}
 @media(max-width:699px){.kdn{gap:8px;padding:8px 12px}.kdn>svg{width:24px;height:24px}.kdn small{font-size:10.8px;letter-spacing:0}}
+.fvh{margin:2px 0 8px;font-weight:600;font-size:15px}.fravalg{display:flex;flex-wrap:wrap;gap:8px}.fravalg button{min-height:44px;padding:0 14px;border:1px solid var(--kant);border-radius:99px;background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}.fravalg button[aria-pressed=true]{background:var(--knap);border-color:var(--knap);color:var(--paaknap);text-decoration:line-through}
+.kravboks label.fvq{margin:12px 0 16px;max-width:360px}#filSvar:empty{display:none}#filSvar{margin:0 0 12px}
+@media(max-width:759px){#basis .wide:nth-child(2) .forslag ul{right:auto;width:calc(200% + 10px)}#basis .wide:nth-child(3) .forslag ul{left:auto;width:calc(200% + 10px)}}
+svg.smaa text{font-size:10.5px}
 </style>
 </head>
 <body>
@@ -661,7 +665,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     <div class="rtop"><div><h3>Årets raketter</h3><p id="rHjaelp">Tallet viser, hvor mange gange så stort resultatet er blevet på ét år. Tryk på en region, og se top 10.</p></div><button type="button" id="rIgen">Send dem afsted igen</button></div>
     <div class="rhimmel" id="rListe" role="group" aria-label="Én raket fra hver region" aria-describedby="rHjaelp"></div>
     <div id="rKort"></div><p class="kunlyd" id="rSig" role="status"></p>
-    <details><summary>Sådan er de fundet</summary><p>Raketten er den virksomhed i regionen, hvis resultat er vokset mest i procent i det nyeste regnskab, blandt dem med mindst 2 mio. kr. i overskud. På top 10 skal de have tjent mindst 250.000 kr. året før. Listerne følger ikke dit valg af område og branche.</p></details>
+    <details><summary>Sådan er de fundet</summary><p>Raketten er den virksomhed i regionen, hvis resultat er vokset mest i procent i det nyeste regnskab, blandt dem med mindst 2.000 t.DKK i overskud. På top 10 skal de have tjent mindst 250 t.DKK året før. Listerne følger ikke dit valg af område og branche.</p></details>
   </section>
   <section id="forstaa" aria-labelledby="forT">
     <h3 id="forT">Forstå et regnskab på 1 minut</h3>
@@ -674,8 +678,8 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
         <p class="husnogle"><span><i class="heget"></i>Dit eget</span><span><i class="hlaan"></i>Lånt</span></p>
       </div>
       <div>
-        <p class="huspris">Huset er <b>3 mio. kr.</b> værd</p>
-        <label for="husLaan">Du skylder <b id="husLaanT">2 mio. kr.</b></label>
+        <p class="huspris">Huset er <b>3.000 t.DKK</b> værd</p>
+        <label for="husLaan">Du skylder <b id="husLaanT">2.000 t.DKK</b></label>
         <input type="range" id="husLaan" min="0" max="3.5" step="0.1" value="2">
         <p class="ophjaelp">Træk i knappen, og se hvad der sker.</p>
         <div class="hustal"><div><small>Egenkapital</small><b id="husEk"></b><p>Det, du selv ejer, når gælden er trukket fra.</p></div><div><small>Soliditetsgrad</small><b id="husSol"></b><p>Hvor stor en del af huset du selv ejer.</p></div></div>
@@ -684,7 +688,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     </div>
     <div class="husto">
       <div><b>Årets resultat</b><span class="maal"><i class="hlaan" style="width:88%"></i><i class="heget" style="width:12%"></i></span><span class="maalt"><small>Regninger og skat</small><small>Tilbage</small></span><p>Det, der er tilbage, når alle regninger og skatten er betalt. Som det, du har til overs, når året er gået.</p></div>
-      <div><b>Vækst</b><span class="maal"><i class="hlaan" style="width:66.7%"></i></span><span class="maalt"><small>Sidste år</small></span><span class="maal"><i class="heget" style="width:100%"></i></span><span class="maalt"><small>I år</small></span><p>Hvor meget tallet er vokset siden året før. Går overskuddet fra 1 til 1,5 mio. kr., er væksten 50 %.</p></div>
+      <div><b>Vækst</b><span class="maal"><i class="hlaan" style="width:66.7%"></i></span><span class="maalt"><small>Sidste år</small></span><span class="maal"><i class="heget" style="width:100%"></i></span><span class="maalt"><small>I år</small></span><p>Hvor meget tallet er vokset siden året før. Går overskuddet fra 1.000 til 1.500 t.DKK, er væksten 50 %.</p></div>
     </div>
   </section>
   <details class="kt"><summary>Sådan laver vi listerne</summary>
@@ -694,8 +698,8 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     <p class="note">Vi følger ejerskabet i CVR. Det gælder kun koncerner, hvor vi ved, at regnskabet dækker det hele. Derfor kan der stadig være enkelte gengangere.</p>
     <p class="note"><b>Fra minus til plus</b> viser selskaber, der gik fra underskud til overskud mellem to normale regnskabsår. Vi viser kun beløb og ikke procent, for procenter giver ikke mening fra et underskud. Tallene fortæller ikke hvorfor.</p>
     <p class="note"><b>Fremgang i kroner</b> er årets resultat minus resultatet året før i det samme regnskab. Har et regnskabsår været kortere eller længere end 12 måneder, kan det påvirke tallet.</p>
-    <p class="note"><b>Vækst i procent</b> kræver mindst 250.000 kr. i overskud året før. En stor vækst kan skyldes en enkelt begivenhed, fx et salg.</p>
-    <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle værdier. Den kræver mindst 3 ansatte og en balance på mindst 5 mio. kr.</p>
+    <p class="note"><b>Vækst i procent</b> kræver mindst 250 t.DKK i overskud året før. En stor vækst kan skyldes en enkelt begivenhed, fx et salg.</p>
+    <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle værdier. Den kræver mindst 3 ansatte og en balance på mindst 5.000 t.DKK</p>
     <p class="note">Virksomheden er placeret dér, hvor den har adresse i CVR. Regnskaber med tal, der ser forkerte ud, er ikke med. Er regnskabet i fx euro eller dollar, er det regnet om til kroner med Den Europæiske Centralbanks kurser. Listerne er ikke en kreditvurdering.</p>
     <p class="note">Kort: Danmarks Administrative Geografiske Inddeling, forenklet.</p>
   </details>
@@ -796,7 +800,11 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     <p class="note" id="stedNote" hidden>Vi starter i din egen kommune. Søger du på et navn, leder vi i hele landet.</p>
     <input id="omr" type="hidden">
     <details class="kravboks" id="kravBoks"><summary>Lav en liste ud fra dine krav</summary>
-      <div class="grid"><label>Årets resultat fra · kr.<input id="minRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minResH" aria-live="polite"></small></label><label id="ebitVis" hidden>Primært resultat (EBIT) fra · kr.<input id="minEbit" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEbitH" aria-live="polite"></small></label><label>Egenkapital fra · kr.<input id="minEk" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEkH" aria-live="polite"></small></label><label>Soliditetsgrad fra · %<input id="minSol" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Balance fra · kr.<input id="minBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBalH" aria-live="polite"></small></label><label>Balance til · kr.<input id="maxBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBalH" aria-live="polite"></small></label><label>Ansatte fra<input id="minAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Ansatte til<input id="maxAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label></div>
+      <div class="grid"><label>Årets resultat fra · t.DKK<input id="minRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minResH" aria-live="polite"></small></label><label id="ebitVis" hidden>EBIT fra · t.DKK<input id="minEbit" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEbitH" aria-live="polite"></small></label><label>Egenkapital fra · t.DKK<input id="minEk" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEkH" aria-live="polite"></small></label><label>Soliditetsgrad fra · %<input id="minSol" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Balance fra · t.DKK<input id="minBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBalH" aria-live="polite"></small></label><label>Balance til · t.DKK<input id="maxBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBalH" aria-live="polite"></small></label><label>Ansatte fra<input id="minAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Ansatte til<input id="maxAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Stiftet fra · år<input id="fraAar" type="number" inputmode="numeric" min="1600" max="2100" placeholder="Fx 2000"></label><label>Stiftet til · år<input id="tilAar" type="number" inputmode="numeric" min="1600" max="2100" placeholder="Fx 2015"></label><label>Virksomhedsform<select id="form"><option value="">Alle</option><option value="ApS">Anpartsselskab (ApS)</option><option value="AS">Aktieselskab (A/S)</option><option value="ENK">Enkeltmandsvirksomhed</option><option value="IS">Interessentskab (I/S)</option><option value="KS">Kommanditselskab (K/S)</option><option value="PS">Partnerselskab (P/S)</option><option value="FON">Fond eller selvejende</option><option value="FOR">Forening</option><option value="AND">Andelsselskab og a.m.b.a.</option><option value="OFF">Stat, region og kommune</option></select></label></div>
+      <p class="fvh" id="fvh">Vælg fra. Tryk på det, du ikke vil se</p>
+      <div class="fravalg" id="fravalg" role="group" aria-labelledby="fvh"></div>
+      <label class="fvq">Vælg en anden branche fra<input id="udenQ" type="text" placeholder="Skriv fx restaurant"></label>
+      <input id="uden" type="hidden"><input id="udenForm" type="hidden">
     </details>
     <label class="chk" id="arbVis" hidden><input id="arb" type="checkbox"> Har arbejdssted i byen eller kommunen, også når hovedsædet ligger et andet sted</label>
     <div class="krav" id="krav" role="group" aria-label="Krav, der er slået til"></div>
@@ -812,15 +820,14 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     </div>
     <div class="filtre" id="ekstra" hidden>
       <details open><summary>Økonomi</summary>
-        <div class="grid"><label>Årets resultat til · kr.<input id="maxRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxResH" aria-live="polite"></small></label></div>
+        <div class="grid"><label>Årets resultat til · t.DKK<input id="maxRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxResH" aria-live="polite"></small></label></div>
         <label class="chk"><input id="positiv" type="checkbox"> Kun overskud</label>
         <details><summary>Flere regnskabstal</summary>
-          <div class="grid"><label>Bruttofortjeneste fra · kr.<input id="minBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBruttoH" aria-live="polite"></small></label><label>Bruttofortjeneste til · kr.<input id="maxBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBruttoH" aria-live="polite"></small></label><label>Vækst i bruttofortjeneste fra · %<input id="minVaekst" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
+          <div class="grid"><label>Bruttofortjeneste fra · t.DKK<input id="minBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBruttoH" aria-live="polite"></small></label><label>Bruttofortjeneste til · t.DKK<input id="maxBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBruttoH" aria-live="polite"></small></label><label>Vækst i bruttofortjeneste fra · %<input id="minVaekst" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
         </details>
       </details>
       <details id="brStr"><summary>Branche og størrelse</summary>
         <div class="grid"><label>Hovedgruppe<select id="brGr"><option value="">Alle</option></select></label><label>Præcis branche<select id="brKode" disabled><option value="">Vælg hovedgruppe først</option></select></label><label>Størrelse<select id="stoer"><option value="">Alle</option></select></label></div>
-        <div class="grid"><label>Virksomhedsform<select id="form"><option value="">Alle</option><option value="ApS">Anpartsselskab (ApS)</option><option value="AS">Aktieselskab (A/S)</option><option value="ENK">Enkeltmandsvirksomhed</option><option value="IS">Interessentskab (I/S)</option><option value="KS">Kommanditselskab (K/S)</option><option value="PS">Partnerselskab (P/S)</option><option value="FON">Fond eller selvejende</option><option value="FOR">Forening</option><option value="AND">Andelsselskab og a.m.b.a.</option><option value="OFF">Stat, region og kommune</option></select></label></div>
         <p class="note">Størrelsen følger antallet af ansatte. Virksomheder, hvor antallet ikke er oplyst, kommer ikke med, når du vælger en størrelse.</p>
         <div class="grid">
           <label>Regnskabsklasse<select id="klasse"><option value="">Alle</option><option>B</option><option>C</option><option>D</option></select></label></div>
@@ -850,7 +857,8 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     <form class="gs" id="gsForm" hidden><input id="gsNavn" maxlength="80" required aria-label="Navn på søgningen"><button class="btn" type="submit">Gem</button></form>
     <p id="gsSvar" role="status"></p>
   </div>
-  <div class="status"><span><span id="info">Henter…</span> <span id="kMedian"></span></span><span class="kunpc" id="sortinfo"></span><span class="stknap"><button class="btn" type="button" id="tilW">Føj alle til min watchlist</button><button class="ghost" type="button" id="csv">Hent CSV</button></span></div>
+  <div class="status"><span><span id="info">Henter…</span> <span id="kMedian"></span></span><span class="kunpc" id="sortinfo"></span><span class="stknap"><button class="btn" type="button" id="tilW">Føj alle til min watchlist</button><button class="ghost" type="button" id="excel">Hent til Excel</button><button class="link" type="button" id="csv">CSV</button></span></div>
+  <p class="note" id="filSvar" role="status"></p>
   <div id="tilWb" class="boks" hidden></div>
   <label class="sorter">Sortér
     <select id="sorter">
@@ -895,7 +903,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
   <h3>Udseende</h3>
   <div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div>
   <h3>Om tallene</h3>
-  <p>Årets resultat viser selskabets overskud eller underskud efter skat. Beløbene står i kroner, medmindre andet er angivet. Tallene kommer fra selskabernes egne regnskaber hos Erhvervsstyrelsen og bliver opdateret dagligt.</p>
+  <p>Årets resultat viser selskabets overskud eller underskud efter skat. Alle beløb står i t.DKK. Det betyder tusinde kroner, så 1.000 t.DKK er 1 mio. kr. Tallene kommer fra selskabernes egne regnskaber hos Erhvervsstyrelsen og bliver opdateret dagligt.</p>
   <p><a href="#daekning">Så mange virksomheder er med</a></p>
   <p><a href="persondata.html">Læs om persondata</a></p>
 </main>
@@ -928,10 +936,11 @@ const COLS = [
   ["brutto","Bruttofortj."],["ansatte","Ansatte"],["omsaetning","Omsætning"],
   ["periode_slut","Periode slut"]
 ];
+const BELOEB = ["resultat","egenkapital","brutto","omsaetning"];
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","klasse","fra","off","syv","positiv","gemte"];
+const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","uden","udenForm","fraAar","tilAar","klasse","fra","off","syv","positiv","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -947,23 +956,23 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const fmt = n => n == null ? "" : Number(n).toLocaleString("da-DK");
 const dato = d => d ? d.split("-").reverse().join(".") : "";
 
-// Felterne viser hele kroner. Alt andet, også gemte søgninger, regner i 1.000 kr.
-const EBIT_KLAR = true;
+// Felterne er i t.DKK ligesom databasen og gemte søgninger
+const EBIT_KLAR = false;
 const KRONER = ["minBrutto","maxBrutto","minRes","maxRes","minEk","minBal","maxBal","minEbit"];
-function tusinde(id){   // "5.000.000" -> "5000". Tom, når der ikke er et tal
+function tusinde(id){   // "5.000" -> "5000". Tom, når der ikke er et tal
   const t = $(id).value.trim(), m = t.match(/\d[\d.\s]*/); if (!m) return "";
-  const v = Number(m[0].replace(/\D/g, "")) / 1000 * (/^[-−]/.test(t) ? -1 : 1);
-  return String(id.startsWith("min") ? Math.ceil(v) : Math.floor(v));
+  const v = Number(m[0].replace(/\D/g, "")) * (/^[-−]/.test(t) ? -1 : 1);
+  return String(v);
 }
-const visHjaelp = id => { const v = tusinde(id); $(id + "H").textContent = v === "" ? "" : `${id.startsWith("min") ? "Mindst" : "Højst"} ${kr(Number(v))}`; };
+const visHjaelp = id => { const v = tusinde(id); $(id + "H").textContent = v === "" ? "" : (a => a >= 1000 ? `Svarer til ${(Number(v) / (a >= 1e6 ? 1e6 : 1e3)).toLocaleString("da-DK", {maximumFractionDigits:1})} ${a >= 1e6 ? "mia." : "mio."} kr.` : `Svarer til ${fmt(v * 1000)} kr.`)(Math.abs(v)); };
 function readForm(){
   const o = {};
-  for (const id of FIELDS){ const e = $(id); o[id] = e.type === "checkbox" ? e.checked : KRONER.includes(id) ? tusinde(id) : e.value.trim(); }
+  for (const id of FIELDS){ const e = $(id); o[id] = e.type === "checkbox" ? e.checked : KRONER.includes(id) ? tusinde(id) : id === "branche" ? brLaes() : e.value.trim(); }
   return o;
 }
 function writeForm(o){
   for (const id of FIELDS){ const e = $(id); if (e.type === "checkbox") e.checked = !!o[id];
-    else if (KRONER.includes(id)){ e.value = (o[id] ?? "") === "" || isNaN(o[id]) ? "" : fmt(o[id] * 1000); visHjaelp(id); } else e.value = o[id] ?? ""; }
+    else if (KRONER.includes(id)){ e.value = (o[id] ?? "") === "" || isNaN(o[id]) ? "" : fmt(o[id]); visHjaelp(id); } else e.value = o[id] ?? ""; }
   for (const d of document.querySelectorAll("#ekstra details")) if (kravDele(o).some(([id]) => d.contains($(id)))) d.open = true;
 }
 
@@ -972,7 +981,8 @@ const rens = s => s.replace(/[*,()"\\%]/g," ").trim();   // tegn med særlig bet
 // Lister over brancher og steder. Så slår Supabase op i stedet for at læse alle selskaber igennem.
 let brancher = null, steder = null;
 const tal = s => /^\d+$/.test(s);
-const har = (s, t) => (s || "").toLowerCase().includes(t.toLowerCase());
+const ens = s => String(s || "").toLowerCase().replace(/å/g, "aa");   // Århus og Aarhus er det samme
+const har = (s, t) => ens(s).includes(ens(t));
 const liste = a => `in.(${[...new Set(a)].map(x => `"${x.replace(/["\\]/g,"")}"`).join(",") || '"-"'})`;
 async function hentListe(kilde, felter){
   const alt = [];
@@ -997,7 +1007,28 @@ const HOVED = [["01-03","Landbrug, skovbrug og fiskeri"],["05-09","Råstofindvin
 const FORMER = {ApS:["Anpartsselskab"], AS:["Aktieselskab"], ENK:["Enkeltmandsvirksomhed","Personligt ejet Mindre Virksomhed"], IS:["Interessentskab"], KS:["Kommanditselskab"], PS:["Kommanditaktieselskab/Partnerselskab"], FON:["Fonde og andre selvejende institutioner","Erhvervsdrivende fond"], FOR:["Forening","Frivillig forening","Forening med begrænset ansvar"], AND:["Andelsselskab (-forening)","Andelsselskab (-forening) med begrænset ansvar","Selskab med begrænset ansvar"], OFF:["Primærkommune","Region","Statslig administrativ enhed","Selvstændig offentlig virksomhed eller dattervirksomhed heraf"]};
 const SPAEND = /^\d\d-\d\d$/, hovedAf = kode => HOVED.find(([k]) => { const c = String(kode || "").slice(0, 2); return c.length === 2 && c >= k.slice(0, 2) && c <= k.slice(3); });
 const iBranche = (x, b) => SPAEND.test(b) ? x.branchekode.slice(0, 2) >= b.slice(0, 2) && x.branchekode.slice(0, 2) <= b.slice(3) : tal(b) ? x.branchekode.startsWith(b) : har(x.branche, b);
-const brTekst = b => { const h = HOVED.find(x => x[0] === b), k = /^\d{6}$/.test(b) && brancher?.find(x => x.branchekode === b); return h ? h[1] : k ? k.branche : `Branche "${b}"`; };
+const SAMLET = {"6421":"Alle holdingselskaber"};   // flere brancher under ét navn
+const brNavn = b => HOVED.find(x => x[0] === b)?.[1] || SAMLET[b] || /^\d{6}$/.test(b) && brancher?.find(x => x.branchekode === b)?.branche || "";
+const brTekst = b => brNavn(b) || `Branche "${b}"`;
+// Feltet viser navnet, men søgningen bruger koden
+function brLaes(){
+  const t = $("branche").value.trim(), l = t.toLowerCase(), h = HOVED.find(x => x[1].toLowerCase() === l) || Object.entries(SAMLET).find(x => x[1].toLowerCase() === l);
+  if (h || !t) return h ? h[0] : "";
+  const k = (brancher || []).filter(x => x.branche.toLowerCase() === l); return k.length === 1 ? k[0].branchekode : t;
+}
+// "8600 Silkeborg" er postnummeret, "Silkeborg Kommune" er kun kommunen, og "Silkeborg" er begge dele
+function stedOpslag(st){
+  const nr = st.match(/^(\d{1,4})(\s+\D.*)?$/), a = steder || []; if (nr) return {kom:[], nr:a.filter(x => x.postnr.startsWith(nr[1])).map(x => x.postnr), tal:nr[1]};
+  const k = st.match(/^(.+?)s?\s+kommune$/i), kun = k && a.filter(x => [st, k[1], k[1] + "s"].some(y => ens(y) === ens(x.kommune)) || ens(penKommune(x.kommune || "")) === ens(st));
+  if (kun?.length) return {kom:kun.map(x => x.kommune), nr:[]};
+  const s = k ? k[1] : st; return {kom:a.filter(x => har(x.kommune, s)).map(x => x.kommune), nr:a.filter(x => har(x.bynavn, s)).map(x => x.postnr), s};
+}
+// Fravalg står som "6421,68-68" og "ENK,FOR"
+const UDENFORM = {ENK:"enkeltmandsvirksomheder", FOR:"foreninger", FON:"fonde", OFF:"stat og kommune"};
+const dele = s => String(s || "").split(",").filter(Boolean);
+const udenDele = f => dele(f.uden).filter(x => /^\d{2,6}$|^\d\d-\d\d$/.test(x)), udenFormer = f => dele(f.udenForm).filter(x => UDENFORM[x]);
+const udenTekst = b => b === "6421" ? "holdingselskaber" : (t => /^(IT|EDB)\b/.test(t) ? t : t[0].toLowerCase() + t.slice(1))(brNavn(b) || `branche ${b}`);
+const forled = b => SPAEND.test(b) ? Array.from({length:b.slice(3) - b.slice(0, 2) + 1}, (_, i) => String(Number(b.slice(0, 2)) + i).padStart(2, "0")) : [b];
 // Mikro, små, mellemstore og store efter antal ansatte, som i de officielle opgørelser
 const STOER = [["","9","Mikro","under 10 ansatte"],["10","49","Lille","10 til 49 ansatte"],["50","249","Mellemstor","50 til 249 ansatte"],["250","","Stor","250 ansatte eller flere"]];
 const stoerAf = n => n == null ? null : STOER.find(s => (s[0] === "" || n >= s[0]) && (s[1] === "" || n <= s[1]));
@@ -1005,11 +1036,13 @@ $("brGr").insertAdjacentHTML("beforeend", HOVED.map(([k, n]) => `<option value="
 $("stoer").insertAdjacentHTML("beforeend", STOER.map((s, i) => `<option value="${i}">${s[2]}, ${s[3]}</option>`).join("") + '<option value="egen" hidden>Dine egne tal</option>');
 // Valglisterne følger felterne, så de altid viser det, der bliver søgt på
 function brValg(){
-  const b = $("branche").value.trim(), h = HOVED.find(x => x[0] === b) || (tal(b) && b.length > 1 ? hovedAf(b) : null), K = $("brKode");
+  const b = brLaes(), h = HOVED.find(x => x[0] === b) || (tal(b) && b.length > 1 ? hovedAf(b) : null), K = $("brKode");
   $("brGr").value = h ? h[0] : ""; K.disabled = !h || !brancher;
   K.innerHTML = `<option value="">${h ? "Alle i gruppen" : "Vælg hovedgruppe først"}</option>` + (h && brancher ? brancher.filter(x => iBranche(x, h[0])).sort((x, y) => x.branche.localeCompare(y.branche, "da")).map(x => `<option value="${esc(x.branchekode)}">${esc(x.branche)}</option>`).join("") : "");
   if (/^\d{6}$/.test(b)) K.value = b; if (K.selectedIndex < 0) K.value = "";
   const lo = $("minAns").value, hi = $("maxAns").value, i = STOER.findIndex(s => s[0] === lo && s[1] === hi); $("stoer").value = i >= 0 ? i : lo || hi ? "egen" : "";
+  const bn = brNavn(b); if (bn && document.activeElement !== $("branche")) $("branche").value = bn;
+  if (typeof visFravalg === "function") visFravalg();
 }
 $("brGr").onchange = async e => { $("branche").value = e.target.value; brValg(); if (!brancher){ await listerKlar(); brValg(); } };
 $("brKode").onchange = e => { $("branche").value = e.target.value || $("brGr").value; };
@@ -1033,6 +1066,9 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   n("minSol","Soliditetsgrad fra"," %"); n("minBrutto","Bruttofortjeneste fra"); n("maxBrutto","Bruttofortjeneste til");
   n("minVaekst","Vækst i bruttofortjeneste fra"," %"); n("minAns","Ansatte fra"); n("maxAns","Ansatte til");
   if (f.form) k.push(["form", $("form").querySelector(`option[value="${f.form}"]`)?.textContent || f.form]);
+  for (const b of udenDele(f)) k.push(["uden:" + b, "Uden " + udenTekst(b)]);
+  for (const b of udenFormer(f)) k.push(["udenForm:" + b, "Uden " + UDENFORM[b]]);
+  if (f.fraAar) k.push(["fraAar", `Stiftet fra ${f.fraAar}`]); if (f.tilAar) k.push(["tilAar", `Stiftet til og med ${f.tilAar}`]);
   if (f.klasse) k.push(["klasse", `Klasse ${f.klasse}`]);
   if (f.fra) k.push(["fra", `Regnskab slutter fra ${dato(f.fra)}`]);
   if (f.off) k.push(["off", `Offentliggjort fra ${dato(f.off)}`]);
@@ -1065,9 +1101,8 @@ const syvDage = () => { const d = new Date(new Date().toLocaleDateString("sv-SE"
 // Arbejdssteder kendes pr. kommune. Skriver man en by, bruges den kommune, byen ligger i
 function arbKommuner(f){
   if (f.omr) return omrKommuner(f.omr);
-  const st = rens(f.sted), a = steder || [];
-  const kom = tal(st) ? [] : a.filter(x => har(x.kommune, st));
-  return [...new Set((kom.length ? kom : a.filter(x => tal(st) ? x.postnr.startsWith(st) : har(x.bynavn, st))).map(x => x.kommune).filter(Boolean))];
+  const o = stedOpslag(rens(f.sted)), nr = new Set(o.nr);
+  return [...new Set((o.kom.length ? o.kom : (steder || []).filter(x => nr.has(x.postnr)).map(x => x.kommune)).filter(Boolean))];
 }
 // arb er tom, når selskabet kun har ét arbejdssted, og det er i hovedsædets kommune
 const arbKrav = k => `(arb.ov.{${k.map(x => `"${x.replace(/["\\{}]/g, "")}"`).join(",") || '"-"'}},and(arb.is.null,kommune.${liste(k)}))`;
@@ -1094,12 +1129,10 @@ function buildQuery(f){
   }
   if (f.arb && (st || f.omr)) p.append("or", arbKrav(arbKommuner(f)));
   else if (st){
-    if (!steder) p.append("or", tal(st) ? `(postnr.like.${st}*)` : `(kommune.ilike."*${st}*",bynavn.ilike."*${st}*")`);
-    else if (tal(st)) p.append("postnr", liste(steder.filter(x => x.postnr.startsWith(st)).map(x => x.postnr)));
-    else {
-      const kom = steder.filter(x => har(x.kommune, st)).map(x => x.kommune), nr = steder.filter(x => har(x.bynavn, st)).map(x => x.postnr);
-      p.append("or", `(kommune.${liste(kom)},postnr.${liste(nr)})`);
-    }
+    const o = stedOpslag(st);
+    if (!steder) p.append("or", o.tal ? `(postnr.like.${o.tal}*)` : `(kommune.ilike."*${o.s}*",bynavn.ilike."*${o.s}*")`);
+    else if (o.tal) p.append("postnr", liste(o.nr));
+    else p.append("or", `(kommune.${liste(o.kom)},postnr.${liste(o.nr)})`);
   }
   if (f.omr && !f.arb) p.append("kommune", liste(omrKommuner(f.omr)));
   const num = (k, col, op) => { if (f[k] !== "" && !isNaN(f[k])) p.append(col, op+"."+Number(f[k])); };
@@ -1109,6 +1142,11 @@ function buildQuery(f){
   num("minRes","resultat","gte"); num("maxRes","resultat","lte"); num("minEk","egenkapital","gte");
   num("minBal","balance","gte"); num("maxBal","balance","lte"); num("minSol","soliditet","gte"); if (EBIT_KLAR) num("minEbit","ebit","gte");
   if (f.form) p.append("form", liste(FORMER[f.form] || [f.form]));
+  // Virksomheder uden branche eller form bliver på listen, når man fravælger
+  const u = udenDele(f).flatMap(forled), uf = udenFormer(f).flatMap(x => FORMER[x]);
+  if (u.length) p.append("or", `(branchekode.is.null,and(${u.map(x => `branchekode.not.like.${x}*`).join(",")}))`);
+  if (uf.length) p.append("or", `(form.is.null,form.not.${liste(uf)})`);
+  if (/^\d{4}$/.test(f.fraAar)) p.append("startdato", `gte.${f.fraAar}-01-01`); if (/^\d{4}$/.test(f.tilAar)) p.append("startdato", `lte.${f.tilAar}-12-31`);
   if (f.klasse) p.append("klasse","eq."+f.klasse);
   if (f.fra) p.append("periode_slut","gte."+f.fra);
   if (f.off) p.append("offentliggjort","gte."+f.off);
@@ -1150,7 +1188,7 @@ async function load(reset){
   $("sortinfo").textContent = fri ? "Klik på en kolonne for at sortere" : "Søg først, så kan du sortere på alle kolonner";
   $("sorthjaelp").hidden = fri;
   try{
-    if (f.branche || f.sted || f.omr){ await listerKlar(); if (min === ctrl && f.branche) visKrav(f); }
+    if (f.branche || f.sted || f.omr || f.uden){ await listerKlar(); if (min === ctrl && (f.branche || f.uden)) visKrav(f); }
     if (f.omr){ await topKlar.catch(() => {}); if (min === ctrl) visKrav(f); }
     if (min !== ctrl) return;   // en nyere søgning er startet
     const p = buildQuery(f);
@@ -1212,11 +1250,11 @@ function head(){
   $("sorter").value = `${sort.col}.${sort.dir}`;   // tomt, hvis der er sorteret på en anden kolonne
   $("hoved").innerHTML = COLS.map(([c,t]) => {
     const on = sort.col === c;
-    return `<th scope="col"><button type="button" data-c="${c}" ${on ? `aria-sort="${sort.dir === "asc" ? "ascending" : "descending"}"` : ""}>${t}${on ? (sort.dir === "asc" ? " ▲" : " ▼") : ""}</button></th>`;
+    return `<th scope="col"><button type="button" data-c="${c}" ${on ? `aria-sort="${sort.dir === "asc" ? "ascending" : "descending"}"` : ""}>${t}${on ? (sort.dir === "asc" ? " ▲" : " ▼") : ""}${BELOEB.includes(c) ? " <small>t.DKK</small>" : ""}</button></th>`;
   }).join("");
 }
 
-const bel = t => t == null ? "" : kr(t);   // tomt felt i listen, når beløbet ikke er oplyst
+const bel = t => t == null ? "" : fmt(Math.round(t) || 0);   // enheden står i overskriften, t.DKK   // tomt felt i listen, når beløbet ikke er oplyst
 
 const val = r => /^[A-Z]{3}$/.test(r.valuta || "") ? r.valuta : "";   // tom, når regnskabet er i kroner
 const VALUTA = {EUR:"euro", USD:"dollar", GBP:"pund", SEK:"svenske kroner", NOK:"norske kroner", CHF:"schweizerfranc", CAD:"canadiske dollar"};
@@ -1243,7 +1281,7 @@ function render(){
     const sted = [r.postnr, r.bynavn].filter(Boolean).join(" ");
     const navn = `<a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "Ukendt")}</a>`;
     const tt = r.tjek_tal ? '<span class="rb tt" title="Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.">Tjek tal</span>' : valMaerke(r);
-    const kort = [["Årets resultat", res], ["Egenkapital", bel(r.egenkapital)], ["Bruttovækst", vt]];
+    const kort = [["Resultat, t.DKK", res], ["Egenkap., t.DKK", bel(r.egenkapital)], ["Bruttovækst", vt]];
     const kortHtml = kort.some(x => x[1]) ? `<span class="kort">${kort.map(x => `<span><small>${x[0]}</small><b>${x[1] || '<span class="io">Ikke oplyst</span>'}</b></span>`).join("")}</span>` : "";
     return `<tr>
       <td>${navn} ${rb}${tt}${nyt?.[r.cvr_nummer] ? `<span class="maerke kunde">${nyt[r.cvr_nummer]}</span>` : ""}${paaListe ? listeKnap(r) : ""}${kortHtml}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.form && !/^(Anpartsselskab|Aktieselskab)$/.test(r.form) ? " · " + esc(r.form.replace("Kommanditaktieselskab/Partnerselskab", "Partnerselskab")) : ""}${r.klasse ? " · klasse " + esc(r.klasse) : ""}${kortHtml ? "" : '<span class="kunmobil"> · Regnskabstal ikke oplyst</span>'}</span></td>
@@ -1262,26 +1300,30 @@ async function visNummer(mq){   // et nummer, vi ikke har på listen, kan være 
 }
 function showErr(t){ $("fejl").innerHTML = t ? `<div class="err" role="alert">${esc(t)}</div>` : ""; }
 
-async function csv(){
-  const b = $("csv"); b.disabled = true; b.textContent = "Henter…";
+const HENT_MAX = 10000;
+async function hentAlle(){   // hele listen til en fil. Reklamebeskyttede må aldrig komme med
+  await listerKlar(); const all = [], f = {...readForm(), skjul:true};
+  for (let off = 0; off < HENT_MAX; off += 1000){
+    const p = buildQuery(f); p.set("limit",1000); p.set("offset",off);
+    const side = await (await igen(() => api(p))).json(); all.push(...side); if (side.length < 1000) break;
+  }
+  return all;
+}
+function gemFil(blob, endelse){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `regnskabskompasset-${new Date().toLocaleDateString("sv-SE")}.${endelse}`;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+async function hentFil(b, lav){
+  const t = b.textContent; b.disabled = true; b.textContent = "Henter…"; $("filSvar").textContent = "";
   try{
-    await listerKlar();
-    const all = [], f = {...readForm(), skjul:true};   // reklamebeskyttede må aldrig med i filen
-    for (let off = 0; off < 10000; off += 1000){
-      const p = buildQuery(f); p.set("limit",1000); p.set("offset",off);
-      const side = await (await igen(() => api(p))).json();
-      all.push(...side);
-      if (side.length < 1000) break;
-    }
-    const cols = [...SELECT.split(","), "tjek_tal", "valuta"];
-    const cell = v => v == null ? "" : /[";\n]/.test(String(v)) ? `"${String(v).replace(/"/g,'""')}"` : String(v);
-    const txt = "\ufeff" + [cols.join(";"), ...all.map(r => cols.map(c => cell(r[c])).join(";"))].join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([txt], {type:"text/csv;charset=utf-8"}));
-    a.download = `regnskabskompasset-${new Date().toLocaleDateString("sv-SE")}.csv`;
-    document.body.append(a); a.click(); a.remove();
-  }catch(e){ showErr("CSV fejlede: " + e.message); }
-  b.disabled = false; b.textContent = "Hent CSV";
+    const all = await hentAlle(); if (!all.length) $("filSvar").textContent = "Der er ingen virksomheder at hente. Reklamebeskyttede kommer ikke med i filen.";
+    else { lav(all); $("filSvar").textContent = `Filen har ${fmt(all.length)} ${all.length === 1 ? "virksomhed" : "virksomheder"}. Reklamebeskyttede er ikke med.${all.length >= HENT_MAX ? ` Vi tager højst ${fmt(HENT_MAX)} ad gangen.` : ""}`; }
+  }catch(e){ showErr("Filen kunne ikke hentes. Prøv igen om lidt."); }
+  b.disabled = false; b.textContent = t;
+}
+function csv(all){
+  const cols = [...SELECT.split(","), "tjek_tal", "valuta"], cell = v => v == null ? "" : /[";\n]/.test(String(v)) ? `"${String(v).replace(/"/g,'""')}"` : String(v);
+  gemFil(new Blob(["\ufeff" + [cols.join(";"), ...all.map(r => cols.map(c => cell(r[c])).join(";"))].join("\n")], {type:"text/csv;charset=utf-8"}), "csv");
 }
 
 /* ---------- Selskabets egen side: #CVR-nummer ---------- */
@@ -1293,8 +1335,7 @@ function skiftGemt(cvr){
 }
 const kr = t => {   // t er i 1.000 kr.
   if (t == null) return "Ikke oplyst";
-  const a = Math.abs(t), d = (x, e) => x.toLocaleString("da-DK", {maximumFractionDigits:1}) + e;
-  return a >= 1e6 ? d(t/1e6, " mia. kr.") : a >= 1e3 ? d(t/1e3, " mio. kr.") : fmt(t * 1000) + " kr.";
+  return fmt(Math.round(t) || 0) + " t.DKK";   // overalt på siden, også i Excel
 };
 const pct = v => v == null ? "Ikke oplyst" : `${v > 0 ? "+" : ""}${fmt(v)} %`;
 const Q = o => new URLSearchParams(o);
@@ -1315,8 +1356,8 @@ function kortFortalt(r, g, soli, likv){
   u.push(t);
   const v = r.brutto > 0 && !erBank(r) ? r.vaekst : null;
   if (v != null) u.push(`Bruttofortjenesten ${v ? `${v > 0 ? "steg" : "faldt"} med ${fmt(Math.abs(v))} % til` : "var næsten den samme som året før,"} <b>${esc(kr(r.brutto))}</b>`);
-  if (soli != null) u.push(soli < 0 ? "Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ." : soli >= 99.5 && soli <= 100 ? "Næsten alt er virksomhedens eget. Den har stort set ingen gæld." : soli <= 100 ? `Af hver 100 kr. i værdier er <b>${fmt(Math.round(soli))} kr.</b> virksomhedens egne. ${erBank(r) ? "Resten er mest kundernes penge og lån. Sådan er det hos banker, så tallet kan ikke sammenlignes med andre brancher." : "Resten er lån og anden gæld."}` : "");
-  if (likv > 0 && likv <= 1000) u.push(`For hver 100 kr., der snart skal betales, har den <b>${fmt(Math.round(likv))} kr.</b> i penge, varer og beløb, den har til gode.`);
+  if (soli != null) u.push(soli < 0 ? "Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ." : soli >= 99.5 && soli <= 100 ? "Næsten alt er virksomhedens eget. Den har stort set ingen gæld." : soli <= 100 ? `<b>${fmt(Math.round(soli))} %</b> af værdierne er virksomhedens egne. ${erBank(r) ? "Resten er mest kundernes penge og lån. Sådan er det hos banker, så tallet kan ikke sammenlignes med andre brancher." : "Resten er lån og anden gæld."}` : "");
+  if (likv > 0 && likv <= 1000) u.push(`Penge, varer og beløb, den har til gode, svarer til <b>${fmt(Math.round(likv))} %</b> af det, der snart skal betales.`);
   if (r.ansatte > 0) u.push(r.klasse === "IFRS" ? `Selve selskabet har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}. Datterselskaberne er ikke talt med.` : `Den har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}.`);
   return `<h3>Kort fortalt</h3><div class="boks kf"><ul>${u.filter(Boolean).map(x => `<li>${x}</li>`).join("")}</ul>${v != null ? '<details><summary>Hvad er forskellen på resultat og bruttofortjeneste?</summary><p class="note"><b>Bruttofortjenesten</b> er det, der er tilbage af salget, når varer og andre udgifter ude af huset er betalt. Løn er ikke trukket fra endnu. <b>Årets resultat</b> er det, der er tilbage, når alt er betalt, også løn, renter og skat. Derfor kan de to vokse forskelligt.</p></details>' : ""}</div>`;
 }
@@ -1355,7 +1396,7 @@ const stregIgen = () => { const b = $("pf-" + pFane); if (b) streg($("pFaner"), 
 function ringHtml(r, soli){
   if (soli == null || soli < 0 || soli > 100 || r.tjek_tal || erBank(r)) return "";
   const O = 2 * Math.PI * 42, d = O * soli / 100;
-  return `<figure class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="n" cx="50" cy="50" r="42" style="--o:${O.toFixed(1)}" stroke-dasharray="${d.toFixed(1)} ${(O - d).toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle">${Math.round(soli)}</text></svg><figcaption><b>${Math.round(soli)} af 100 kr.</b> ejer virksomheden selv. Resten er lån og anden gæld.</figcaption></figure>`;
+  return `<figure class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="n" cx="50" cy="50" r="42" style="--o:${O.toFixed(1)}" stroke-dasharray="${d.toFixed(1)} ${(O - d).toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle">${Math.round(soli)}</text></svg><figcaption><b>${Math.round(soli)} %</b> af værdierne ejer virksomheden selv. Resten er lån og anden gæld.</figcaption></figure>`;
 }
 $("firma").addEventListener("click", e => { const k = e.target.dataset?.pf; if (k) visPf(k); });
 $("firma").addEventListener("keydown", e => {
@@ -1536,7 +1577,7 @@ function visKurve(r, g, h, K = $("kurve")){
     K.innerHTML = `<dl class="toaar"><div><dt>${y - 1}</dt><dd>${esc(kr(foer))}</dd></div><div><dt>${y}</dt><dd>${esc(kr(r.resultat))}</dd></div></dl>`; return;
   }
   const W = 340, H = 118, t = l.map(x => x.v), hoej = Math.max(0, ...t), lav = Math.min(0, ...t), e = enhed(Math.max(hoej, -lav)), y = v => 24 + H * (hoej - v) / (hoej - lav || 1), x = i => 34 + i * (W - 68) / (l.length - 1), n = l.length - 1;
-  K.innerHTML = `<p class="note kaflaes" aria-live="polite">Årets resultat i ${e.t}</p><svg viewBox="0 0 ${W} ${H + 66}" role="img" aria-label="${esc("Årets resultat: " + l.map(p => `${p.y} ${kr(p.v)}`).join(", "))}"><line class="nul" x1="6" x2="${W - 6}" y1="${y(0)}" y2="${y(0)}"/>
+  K.innerHTML = `<p class="note kaflaes" aria-live="polite">Årets resultat i ${e.t}</p><svg${Math.max(hoej, -lav) >= 1e6 ? ' class="smaa"' : ""} viewBox="0 0 ${W} ${H + 66}" role="img" aria-label="${esc("Årets resultat: " + l.map(p => `${p.y} ${kr(p.v)}`).join(", "))}"><line class="nul" x1="6" x2="${W - 6}" y1="${y(0)}" y2="${y(0)}"/>
     <polyline pathLength="1" points="${l.map((p, i) => `${x(i)},${y(p.v)}`).join(" ")}"/>${l.map((p, i) => { const under = i > 0 && i < n ? p.v < l[i - 1].v && p.v < l[i + 1].v : p.v < l[i ? n - 1 : 1].v && p.v < 0; const op = i > 0 && i < n && !under && l[i - 1].v < p.v && l[i + 1].v > p.v; return `<circle style="--i:${i}" class="${i === n ? "n" : ""}" cx="${x(i)}" cy="${y(p.v)}" r="5"/><text class="${i === n ? "n" : ""}" x="${x(i) + (op ? 8 : 0)}" y="${y(p.v) + (under ? 20 : op ? 17 : -11)}" text-anchor="${op ? "start" : "middle"}">${e.f(p.v)}</text><text class="aar" x="${x(i)}" y="${H + 60}" text-anchor="middle">${p.y}</text><rect data-i="${i}" x="${x(i) - (W - 68) / n / 2}" y="0" width="${(W - 68) / n}" height="${H + 66}"/>`; }).join("")}</svg>`;
   // Peg eller tryk på et år, og læs beløbet og forskellen til året før
   const af = K.querySelector(".kaflaes"), fast = af.textContent, c = K.querySelectorAll("circle"), S = K.querySelector("svg");
@@ -1758,10 +1799,10 @@ $("firma").addEventListener("click", async e => {
 /* ---------- Hele regnskabet: alle offentliggjorte poster, år for år ---------- */
 // Hentes først, når fanen Regnskab bliver åbnet. Svarer funktionen "regnskab" ikke, ser fanen ud som før
 const HR_URL = `${SUPABASE_URL}/functions/v1/regnskab`, HR_DEL = [["resultat", "Resultat"], ["aktiver", "Aktiver"], ["passiver", "Passiver"], ["pengestroem", "Pengestrømme"], ["noegle", "Nøgletal"], ["noter", "Tal fra noter"], ["andre", "Andre poster"], ["dok", "Årsrapporter"]];
-let hr = null, hrStor = false, hrValgt = false, hrEnh = 1000, hrAar = innerWidth < 640 ? 3 : 5;
-const hrTal = (v, e = hrEnh) => (v / e).toLocaleString("da-DK", {minimumFractionDigits:e === 1e6 && !hrStor ? 1 : 0, maximumFractionDigits:e === 1e6 && !hrStor ? 1 : 0}).replace(/^-0$/, "0").replace("-", "−");
-const hrValuta = s => s.aar[0].valuta === "DKK" ? "kr." : s.aar[0].valuta;
-const hrBland = s => new Set(s.aar.slice(0, hrAar || s.aar.length).map(a => a.valuta)).size > 1, hrVa = a => a.valuta === "DKK" ? "kr." : a.valuta, hrEens = s => s.aar[1]?.valuta === s.aar[0].valuta;
+let hr = null, hrEnh = 1000, hrAar = innerWidth < 640 ? 3 : 5;
+const hrTal = (v, e = hrEnh) => (v / e).toLocaleString("da-DK", {maximumFractionDigits:0}).replace(/^-0$/, "0").replace("-", "−");
+const hrValuta = s => "t." + s.aar[0].valuta;   // tusinde, fx t.DKK
+const hrBland = s => new Set(s.aar.slice(0, hrAar || s.aar.length).map(a => a.valuta)).size > 1, hrVa = a => "t." + a.valuta, hrEens = s => s.aar[1]?.valuta === s.aar[0].valuta;
 const hrAnt = x => /^Ansatte/.test(x.navn);
 // tags: flere navne for samme post. De store selskaber efter IFRS bruger andre navne end resten
 const hrFind = (s, tags) => { const l = Object.values(s.afsnit).flat(); for (const t of tags.split(" ")) for (const r of l) if (r.celler.some(c => c?.tag === t)) return r; return tags === "CurrentAssets" ? s.afsnit.aktiver.find(r => r.navn === "Omsætningsaktiver i alt") : undefined; };
@@ -1789,7 +1830,7 @@ const hrLige = (s, i) => s.aar[i + 1]?.valuta === s.aar[i].valuta && [i, i + 1].
 const hrN = (s, n, i) => { const foer = n[4] === "foer", a = hrG(s, n[3], i), b = foer ? hrLige(s, i) ? hrG(s, n[3], i + 1) : null : hrG(s, n[4], i); if (a == null || b == null) return null;
   return n[0] === "EBITDA" && /^Adjust/.test(hrFind(s, n[4]).celler[i].tag) ? a + b : HR_BEREGN[n[5]](a, b, s.aar[i].dage || 365, n); };
 const hrP1 = v => v.toLocaleString("da-DK", {minimumFractionDigits:1, maximumFractionDigits:1}).replace(/^-0,0$/, "0,0").replace("-", "−");
-const hrNt = (n, v) => v == null ? "–" : n[1] === "p" ? hrP1(v * 100) + " %" : n[1] === "x" ? hrP1(v) : n[1] === "d" ? hrTal(v, 1) + (Math.abs(Math.round(v)) === 1 ? " dag" : " dage") : hrTal(v, n[1] === "h" ? 1 : hrEnh);
+const hrNt = (n, v) => v == null ? "–" : n[1] === "p" ? hrP1(v * 100) + " %" : n[1] === "x" ? hrP1(v) : n[1] === "d" ? hrTal(v, 1) + (Math.abs(Math.round(v)) === 1 ? " dag" : " dage") : hrTal(v);
 // Danske navne til de poster hos de store selskaber, der ikke har en fast plads. Resten står med navnet fra filen
 const HR_DANSK = {"OtherAdjustmentsForNoncashItems":"Andre poster uden betaling","GainsLossesOnCashFlowHedgesBeforeTax":"Gevinst og tab på sikring af pengestrømme, før skat","GainsLossesOnExchangeDifferencesOnTranslationBeforeTax":"Kursforskelle ved omregning, før skat","PurchaseOfTreasuryShares":"Køb af egne aktier","CancellationOfTreasuryShares":"Annullering af egne aktier","OtherComprehensiveIncomeThatWillBeReclassifiedToProfitOrLossNetOfTax":"Anden totalindkomst, der senere kommer med i resultatet","OtherComprehensiveIncomeThatWillNotBeReclassifiedToProfitOrLossNetOfTax":"Anden totalindkomst, der ikke kommer med i resultatet","OtherComprehensiveIncomeBeforeTaxGainsLossesOnRemeasurementsOfDefinedBenefitPlans":"Ny måling af pensionsordninger, før skat","IncreaseDecreaseThroughSharebasedPaymentTransactions":"Aktiebaseret aflønning","ComprehensiveIncomeAttributableToNoncontrollingInterests":"Totalindkomst til minoritetsinteresser","ComprehensiveIncomeAttributableToOwnersOfParent":"Totalindkomst til moderselskabets ejere","DividendsReceivedClassifiedAsInvestingActivities":"Modtaget udbytte (investeringer)","DividendsReceivedClassifiedAsOperatingActivities":"Modtaget udbytte (drift)","NoncurrentDerivativeFinancialLiabilities":"Langfristet gæld fra afledte finansielle instrumenter","NoncurrentDerivativeFinancialAssets":"Langfristede afledte finansielle instrumenter","IncomeTaxRelatingToComponentsOfOtherComprehensiveIncome":"Skat af anden totalindkomst","OtherComprehensiveIncomeBeforeTaxExchangeDifferencesOnTranslation":"Kursforskelle i anden totalindkomst, før skat","OtherComprehensiveIncomeBeforeTaxCashFlowHedges":"Sikring af pengestrømme i anden totalindkomst, før skat","IncomeTaxRelatingToCashFlowHedgesOfOtherComprehensiveIncome":"Skat af sikring af pengestrømme","CashFlowsFromUsedInOperatingAndInvestingActivities":"Pengestrømme fra drift og investeringer","IncomeTaxRelatingToComponentsOfOtherComprehensiveIncomeThatWillBeReclassifiedToProfitOrLoss":"Skat af det, der senere kommer med i resultatet","IncomeTaxRelatingToComponentsOfOtherComprehensiveIncomeThatWillNotBeReclassifiedToProfitOrLoss":"Skat af det, der ikke kommer med i resultatet","CashAndCashEquivalentsIfDifferentFromStatementOfFinancialPosition":"Likvider i pengestrømsopgørelsen","PurchaseOfPropertyPlantAndEquipmentAndPurchaseOfIntangibleAssetsClassifiedAsInvestingActivities":"Køb af materielle og immaterielle anlægsaktiver","ProceedsFromSalesOfPropertyPlantAndEquipmentAndProceedsFromSalesOfIntangibleAssetsClassifiedAsInvestingActivities":"Salg af materielle og immaterielle anlægsaktiver","IncreaseDecreaseThroughTransactionsWithOwners":"Transaktioner med ejerne","CurrentReceivablesFromSubsidaries":"Kortfristede tilgodehavender hos datterselskaber","IncreaseDecreaseThroughChangesInOwnershipInterestsInSubsidiariesThatDoNotResultInLossOfControl":"Ændrede ejerandele i datterselskaber","NoncurrentProvisionsForEmployeeBenefits":"Langfristede hensættelser til medarbejdere","ReclassificationAdjustmentsOnCashFlowHedgesBeforeTax":"Sikring af pengestrømme, flyttet til resultatet, før skat","ReclassificationAdjustmentsOnCashFlowHedgesBeforeTaxFinanceIncomeCost":"Sikring af pengestrømme, flyttet til finansielle poster, før skat","ProceedsFromSalesOfInvestmentsOtherThanInvestmentsAccountedForUsingEquityMethod":"Salg af andre investeringer","PurchaseOfInvestmentsOtherThanInvestmentsAccountedForUsingEquityMethod":"Køb af andre investeringer","AdjustmentsForLossesGainsOnDisposalOfNoncurrentAssets":"Regulering for tab og gevinst ved salg af anlægsaktiver","AdjustmentsForDecreaseIncreaseInWorkingCapital":"Ændring i arbejdskapital","CurrentTaxAssetsNoncurrent":"Langfristet tilgodehavende selskabsskat","CurrentAssetsOtherThanAssetsOrDisposalGroupsClassifiedAsHeldForSaleOrAsHeldForDistributionToOwners":"Omsætningsaktiver uden aktiver til salg","PurchaseOfFinancialInstrumentsClassifiedAsInvestingActivities":"Køb af finansielle instrumenter","ProceedsFromSalesOrMaturityOfFinancialInstrumentsClassifiedAsInvestingActivities":"Salg og udløb af finansielle instrumenter","OtherNoncurrentFinancialAssets":"Andre langfristede finansielle aktiver","DecreaseIncreaseThroughTaxOnSharebasedPaymentTransactions":"Skat af aktiebaseret aflønning","CurrentInvestments":"Kortfristede værdipapirer"};
 const hrDok = u => `${HR_URL}?dok=${encodeURIComponent(u)}`;
@@ -1814,7 +1855,6 @@ async function hentRegnskab(){
     if (!d.dok.length){ A.innerHTML = ""; return; }
     for (const s of Object.values(d.saet)) for (const x of s.afsnit.andre || []) x.navn = HR_DANSK[x.celler.find(Boolean)?.tag] || x.navn;
     hr = {d, art:d.saet.selskab && !(d.ifrs && d.saet.koncern) ? "selskab" : "koncern", del:Object.keys(d.saet).length ? "resultat" : "dok", q:"", nul:false, i:null};
-    hrStor = Math.max(0, ...Object.values(d.saet).map(s => hrG(s, "Assets", 0) ?? 0)) >= 1e10; if (!hrValgt) hrEnh = hrStor ? 1e6 : 1000;   // de største i hele millioner
     tegnRegnskab();
   }catch{
     if (!her()) return;
@@ -1823,7 +1863,7 @@ async function hentRegnskab(){
   }
 }
 const hrHoved = s => { const n = hrAar || s.aar.length, md = a => Math.round((a.dage || 365) / 30.4);
-  return `<thead><tr><th scope="col">${hrBland(s) ? hrEnh === 1 ? "Hele beløb" : hrEnh === 1000 ? "1.000" : "Mio." : hrEnh === 1 ? hrValuta(s) === "kr." ? "Kroner" : esc(hrValuta(s)) : (hrEnh === 1000 ? "1.000 " : "Mio. ") + esc(hrValuta(s))}</th>${s.aar.slice(0, n).map(a => `<th scope="col">${esc(a.slut.endsWith("-12-31") ? a.slut.slice(0, 4) : dato(a.slut))}<small>${Math.abs(md(a) - 12) > 0 ? md(a) + " måneder" : "12 måneder"}${hrBland(s) ? "<br>" + esc(hrVa(a)) : ""}</small></th>`).join("")}<th scope="col">Ændring<small>seneste år</small></th><th scope="col" class="sp">Udvikling</th></tr></thead>`; };
+  return `<thead><tr><th scope="col">${hrBland(s) ? "Tusinde" : esc(hrValuta(s))}</th>${s.aar.slice(0, n).map(a => `<th scope="col">${esc(a.slut.endsWith("-12-31") ? a.slut.slice(0, 4) : dato(a.slut))}<small>${Math.abs(md(a) - 12) > 0 ? md(a) + " måneder" : "12 måneder"}${hrBland(s) ? "<br>" + esc(hrVa(a)) : ""}</small></th>`).join("")}<th scope="col">Ændring<small>seneste år</small></th><th scope="col" class="sp">Udvikling</th></tr></thead>`; };
 const hrSpark = (v, s) => { const j = s ? s.aar.findIndex(a => a.valuta !== s.aar[0].valuta) : -1; if (j > 0) v = v.slice(0, j); return `<td class="sp"><svg viewBox="0 0 80 26" width="80" height="26" aria-hidden="true">${hrSoejler(v.slice(0, 5), 80, 24)}</svg></td>`; };
 function hrTabel(){
   const s = hr.d.saet[hr.art], n = hrAar || s.aar.length;
@@ -1869,22 +1909,21 @@ function tegnRegnskab(fokus){
     ${hr.del !== "dok" && Object.keys(d.saet).length > 1 ? `<p class="hrk">${hr.art === "koncern" ? "Du ser <b>hele koncernen</b>, altså selskabet og dets datterselskaber." : "Du ser <b>kun selskabet selv</b>. Der er også tal for hele koncernen."} <button type="button" class="link" id="hrByt">${hr.art === "koncern" ? "Vis kun selskabet" : "Vis hele koncernen"}</button></p>` : ""}
     ${hr.del === "dok" ? hrRapporter() : `<div class="hrv">${hr.del === "noegle" ? "" : `<input type="search" id="hrQ" value="${esc(hr.q)}" placeholder="Find en post" aria-label="Find en post">`}
       <select id="hrA" aria-label="Antal år">${[[3, "3 år"], [5, "5 år"], [0, `Alle ${s.aar.length} år`]].filter(([n]) => n ? s.aar.length >= n || n === 3 : s.aar.length > 5).map(([n, t]) => `<option value="${n}" ${n === hrAar ? "selected" : ""}>${t}</option>`).join("")}</select>
-      <select id="hrE" aria-label="Enhed">${[[1, hrValuta(s) === "kr." ? "Kroner" : hrValuta(s)], [1000, "1.000 " + hrValuta(s)], [1e6, "Mio. " + hrValuta(s)]].map(([n, t]) => `<option value="${n}" ${n === hrEnh ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
       ${hr.del === "noegle" ? "" : `<label><input type="checkbox" id="hrN" ${hr.nul ? "checked" : ""}>Skjul nuller</label>`}</div><div id="hrT">${hrTabel()}</div>${A.dataset.rb ? '<p class="note">Virksomheden er reklamebeskyttet. Derfor kan regnskabet ikke hentes som fil.</p>' : '<p><button type="button" class="ghost" id="hrX">Hent til Excel</button></p>'}${hrNoter()}`}`;
   if (fokus) A.querySelector(fokus)?.focus({preventScroll:true});
   const v = A.querySelector('.hrf [aria-pressed="true"]'); if (v){ const f = v.parentNode; if (f.scrollWidth > f.clientWidth) f.scrollLeft = v.offsetLeft - f.offsetLeft - 40; }
 }
 // Én post i dybden: kurve, tal for hvert år og hvor de kommer fra
 function hrPost(x){
-  const s = hr.d.saet[hr.art], W = Math.min(520, innerWidth - 72), n = Math.min(10, s.aar.length), ens = s.aar.findIndex(a => a.valuta !== s.aar[0].valuta), g = ens < 0 || hrAnt(x) ? n : Math.min(n, ens), v = x.celler.slice(0, n), e = hrAnt(x) ? 1 : Math.max(...v.map(c => Math.abs(c?.v ?? 0))) >= 1e7 ? 1e6 : 1000, val = hrAnt(x) ? "" : " " + hrValuta(s);
-  hrVindue(`<h2>${esc(x.navn)}</h2><p class="note">${hrAnt(x) ? "Antal" : (e === 1e6 ? "Mio." : "1.000") + val}</p><svg class="hrg" viewBox="0 0 ${W} 200" role="img" aria-label="${esc(x.navn + ": " + v.slice(0, g).map((c, i) => s.aar[i].slut.slice(0, 4) + " " + (c ? hrTal(c.v, 1) : "ikke oplyst")).join(", "))}">${hrSoejler(v.slice(0, g).map(c => c ? c.v : null), W, 134, y => hrTal(y, e), s.aar.slice(0, g).map(a => a.slut.slice(0, 4)))}</svg>
-    <div class="hrd">${v.map((c, i) => { const a = s.aar[i], val = hrAnt(x) ? "" : " " + hrVa(a), k = hr.d.dok.findIndex(y => y.slut === a.slut); return `<div><b>${esc(a.slut.slice(0, 4))}: ${c ? hrTal(c.v, 1) + esc(val) : "Ikke oplyst"}<small>${c?.beregnet ? "Regnet ud af os. " : ""}${a.kunSammenligning ? "Fra regnskabet året efter. " : ""}${c?.rettet !== undefined ? `Ændret til ${hrTal(c.rettet, 1)}${esc(val)} i regnskabet året efter. ` : ""}${c?.uens ? "Posten står med to forskellige tal i datafilen. " : ""}</small></b>${k >= 0 ? `<button type="button" class="ghost" data-l="${k}">Se rapporten</button>` : ""}</div>`; }).join("")}</div>
+  const s = hr.d.saet[hr.art], W = Math.min(520, innerWidth - 72), n = Math.min(10, s.aar.length), ens = s.aar.findIndex(a => a.valuta !== s.aar[0].valuta), g = ens < 0 || hrAnt(x) ? n : Math.min(n, ens), v = x.celler.slice(0, n), e = hrAnt(x) ? 1 : hrEnh, val = hrAnt(x) ? "" : " " + hrValuta(s);
+  hrVindue(`<h2>${esc(x.navn)}</h2><p class="note">${hrAnt(x) ? "Antal" : val.trim()}</p><svg class="hrg" viewBox="0 0 ${W} 200" role="img" aria-label="${esc(x.navn + ": " + v.slice(0, g).map((c, i) => s.aar[i].slut.slice(0, 4) + " " + (c ? hrTal(c.v, e) + val : "ikke oplyst")).join(", "))}">${hrSoejler(v.slice(0, g).map(c => c ? c.v : null), W, 134, y => hrTal(y, e), s.aar.slice(0, g).map(a => a.slut.slice(0, 4)))}</svg>
+    <div class="hrd">${v.map((c, i) => { const a = s.aar[i], val = hrAnt(x) ? "" : " " + hrVa(a), k = hr.d.dok.findIndex(y => y.slut === a.slut); return `<div><b>${esc(a.slut.slice(0, 4))}: ${c ? hrTal(c.v, e) + esc(val) : "Ikke oplyst"}<small>${c?.beregnet ? "Regnet ud af os. " : ""}${a.kunSammenligning ? "Fra regnskabet året efter. " : ""}${c?.rettet !== undefined ? `Ændret til ${hrTal(c.rettet, e)}${esc(val)} i regnskabet året efter. ` : ""}${c?.uens ? "Posten står med to forskellige tal i datafilen. " : ""}</small></b>${k >= 0 ? `<button type="button" class="ghost" data-l="${k}">Se rapporten</button>` : ""}</div>`; }).join("")}</div>
     ${x.beregnet ? "" : `<p class="note">Navn i datafilen: ${esc([...new Set(x.celler.map(c => c?.tag).filter(Boolean))].join(", "))}</p>`}`);
 }
 function hrRegnestykke(n){
-  const s = hr.d.saet[hr.art], v = s.aar.map((_, i) => hrN(s, n, i)), W = Math.min(520, innerWidth - 72), ens = s.aar.findIndex(a => a.valuta !== s.aar[0].valuta), bel = n[1] === "k" || n[1] === "h", m = Math.min(5, bel && ens > 0 ? ens : v.length), val = hrValuta(s), led = (t, j = 0) => { const r = hrFind(s, t), y = hrG(s, t, j); return `<div><b>${r ? esc(r.navn) : t === HR_OMS ? "Nettoomsætning" : "Post i regnskabet"}${n[4] === "foer" ? ", " + esc(s.aar[j]?.slut.slice(0, 4) || "året før") : ""}</b><span>${y == null ? "Ikke oplyst" : hrTal(y, 1) + (r && hrAnt(r) ? "" : " " + esc(val))}</span></div>`; };
+  const s = hr.d.saet[hr.art], v = s.aar.map((_, i) => hrN(s, n, i)), W = Math.min(520, innerWidth - 72), ens = s.aar.findIndex(a => a.valuta !== s.aar[0].valuta), bel = n[1] === "k" || n[1] === "h", m = Math.min(5, bel && ens > 0 ? ens : v.length), val = hrValuta(s), led = (t, j = 0) => { const r = hrFind(s, t), y = hrG(s, t, j); return `<div><b>${r ? esc(r.navn) : t === HR_OMS ? "Nettoomsætning" : "Post i regnskabet"}${n[4] === "foer" ? ", " + esc(s.aar[j]?.slut.slice(0, 4) || "året før") : ""}</b><span>${y == null ? "Ikke oplyst" : hrTal(y, r && hrAnt(r) ? 1 : hrEnh) + (r && hrAnt(r) ? "" : " " + esc(val))}</span></div>`; };
   hrVindue(`<h2>${n[0]}</h2><p>${n[2]}.</p>${v.some(y => y != null) ? `<svg class="hrg" viewBox="0 0 ${W} 200" role="img" aria-label="${esc(n[0] + ": " + v.slice(0, m).map((y, i) => s.aar[i].slut.slice(0, 4) + " " + hrNt(n, y)).join(", "))}">${hrSoejler(v.slice(0, m), W, 134, y => hrNt(n, y), s.aar.slice(0, m).map(a => a.slut.slice(0, 4)))}</svg>` : ""}
-    <h3>Regnestykket for ${esc(s.aar[0].slut.slice(0, 4))}</h3><div class="hrd">${led(n[3])}${n[4] === "foer" ? led(n[3], 1) : led(n[4])}<div><b>${n[0]}</b><b class="r">${bel && v[0] != null ? hrTal(v[0], 1) + " " + esc(val) : hrNt(n, v[0]).replace("–", "Kan ikke regnes ud")}</b></div></div>`);
+    <h3>Regnestykket for ${esc(s.aar[0].slut.slice(0, 4))}</h3><div class="hrd">${led(n[3])}${n[4] === "foer" ? led(n[3], 1) : led(n[4])}<div><b>${n[0]}</b><b class="r">${bel && v[0] != null ? hrTal(v[0]) + " " + esc(val) : hrNt(n, v[0]).replace("–", "Kan ikke regnes ud")}</b></div></div>`);
 }
 function hrVindue(html, stor){
   const D = $("hrV"); D.className = stor ? "stor" : ""; D.innerHTML = `<button type="button" class="ghost luk" data-luk>Luk</button>${html}`; if (!D.open) D.showModal(); D.scrollTop = 0;
@@ -1929,7 +1968,7 @@ $("firma").addEventListener("keydown", e => { if (e.target.closest("#helregn") &
 $("firma").addEventListener("input", e => { if (e.target.id === "hrQ"){ hr.q = e.target.value; $("hrT").innerHTML = hrTabel(); } });
 $("firma").addEventListener("change", e => {
   const i = e.target.id, v = e.target.value;
-  if (i === "hrA") hrAar = +v; else if (i === "hrE") { hrEnh = +v; hrValgt = true; } else if (i === "hrN") hr.nul = e.target.checked; else return;
+  if (i === "hrA") hrAar = +v; else if (i === "hrN") hr.nul = e.target.checked; else return;
   tegnRegnskab("#" + i);
 });
 $("hrV").addEventListener("click", e => { if (e.target === $("hrV") || e.target.closest("[data-luk]")) $("hrV").close(); else { const l = e.target.closest("[data-l]"); if (l) hrLaes(hr.d.dok[l.dataset.l]); } });
@@ -3014,14 +3053,14 @@ async function visAendret(cvr, navn){
     const d = await x.json(); if (!her()) return;
     const art = d.saet.selskab && !(d.ifrs && d.saet.koncern) ? "selskab" : "koncern", s = d.saet[art], a = s?.aar[0], b = s?.aar[1];
     if (!s || !b || a.valuta !== b.valuta) return hrVindue(`${top}<p>${!s ? "Regnskabet findes ikke som datafil, så vi kan ikke sammenligne det." : !b ? "Det er det første regnskab. Der er ikke et år før at sammenligne med." : "Regnskabet har skiftet valuta, så de to år kan ikke sammenlignes direkte."}</p>`);
-    const stor = Math.max(...AENDR.map(t => Math.abs(hrG(s, t, 0) ?? 0))) >= 1e7, e = stor ? 1e6 : 1000, vis = (v, r) => hrAnt(r) ? hrTal(v, 1) : (v / e).toLocaleString("da-DK", {maximumFractionDigits:stor ? 1 : 0}).replace(/^-0$/, "0").replace("-", "−");
+    const vis = (v, r) => hrTal(v, hrAnt(r) ? 1 : hrEnh);
     const rk = [...new Set(AENDR.map(t => hrFind(s, t)).filter(Boolean))].map(r => ({r, nu:r.celler[0]?.v, foer:r.celler[1]?.v})).filter(x => x.nu != null || x.foer != null);
     const rt = [...new Set(Object.values(s.afsnit).flat())].filter(r => r.celler[1]?.rettet !== undefined).slice(0, 6), y = a => a.slut.slice(0, 4), nyest = d.dok[0], rettet = nyest?.rettet && nyest.slut === a.slut;
     const kort = [a, b].some(z => z.dage && Math.abs(z.dage - 365) > 20);
     const ng = AENDR_NOEGLE.map(n => HR_NOEGLE.find(x => x[0] === n)).map(n => [n, hrN(s, n, 0), hrN(s, n, 1)]).filter(x => x[1] != null && x[2] != null);
     hrVindue(`${top}<p class="note">Regnskab til ${esc(dato(a.slut))}, offentliggjort ${esc(dato(a.offentliggjort))}. ${art === "koncern" ? "Hele koncernen." : "Kun selskabet selv."}</p>
       ${rettet ? '<p><span class="rb ro">Rettet regnskab</span> Selskabet har sendt en ny udgave af regnskabet.</p>' : ""}${kort ? '<p class="note"><b class="hra">Et af regnskaberne dækker ikke et helt år.</b> Pas på, når du sammenligner.</p>' : ""}
-      <h3>Fra regnskabet</h3><table class="aet"><thead><tr><th scope="col">${stor ? "Mio. " : "1.000 "}${esc(hrVa(a))}</th><th scope="col">${esc(y(b))}</th><th scope="col">${esc(y(a))}</th><th scope="col">Ændring</th></tr></thead><tbody>${rk.map(({r, nu, foer}) => `<tr><th scope="row">${esc(r.navn)}</th><td>${foer == null ? "–" : vis(foer, r)}</td><td>${nu == null ? "–" : vis(nu, r)}</td><td><b>${nu == null || foer == null ? "–" : (nu > foer ? "+" : "") + vis(nu - foer, r)}</b></td></tr>`).join("")}</tbody></table>
+      <h3>Fra regnskabet</h3><table class="aet"><thead><tr><th scope="col">${esc(hrVa(a))}</th><th scope="col">${esc(y(b))}</th><th scope="col">${esc(y(a))}</th><th scope="col">Ændring</th></tr></thead><tbody>${rk.map(({r, nu, foer}) => `<tr><th scope="row">${esc(r.navn)}</th><td>${foer == null ? "–" : vis(foer, r)}</td><td>${nu == null ? "–" : vis(nu, r)}</td><td><b>${nu == null || foer == null ? "–" : (nu > foer ? "+" : "") + vis(nu - foer, r)}</b></td></tr>`).join("")}</tbody></table>
       ${ng.length ? `<h3>Beregnet af os</h3><table class="aet"><tbody>${ng.map(([n, p, q]) => `<tr><th scope="row">${n[0]}</th><td>${hrNt(n, q)}</td><td>${hrNt(n, p)}</td><td><b>${(p > q ? "+" : "") + hrP1((p - q) * 100)} point</b></td></tr>`).join("")}</tbody></table>` : ""}
       ${rt.length ? `<h3>Tal for ${esc(y(b))}, der er ændret bagefter</h3><ul>${rt.map(r => `<li>${esc(r.navn)}: før ${vis(r.celler[1].v, r)}, nu ${vis(r.celler[1].rettet, r)}</li>`).join("")}</ul>` : ""}
       <p class="note">– betyder "Ikke oplyst". Omkostninger står med minus. En ændring i regnskabet viser ikke i sig selv, om virksomheden har brug for finansiering. Det er ikke en kreditvurdering.</p>
@@ -3160,7 +3199,7 @@ function nytSiden(nu, foer){
 }
 $("gsAaben").onclick = () => {
   const f = readForm();
-  $("gsNavn").value = ([f.q, f.branche, f.sted].filter(Boolean).join(", ") || kravTekst(f)).slice(0, 80);
+  $("gsNavn").value = ([f.q, brNavn(f.branche) || f.branche, f.sted].filter(Boolean).join(", ") || kravTekst(f)).slice(0, 80);
   $("gsAaben").hidden = true; $("gsForm").hidden = false; $("gsNavn").focus(); $("gsNavn").select();
 };
 $("gsForm").onsubmit = async e => {
@@ -3313,8 +3352,7 @@ async function visIndsigt(m, x){   // de tre største på et mål. Hele listen e
 const indsigtL = {};
 // Hele landet ligger i en lille fil for sig, så forsiden åbner hurtigt. Resten hentes bagefter
 const hentValg = v => v.b === "alle" && v.o === "dk" ? hentTop("start").catch(() => hentTop("alle")) : hentTop(v.b);
-// Beløb i en graf får samme enhed. m er det største tal i 1.000 kr.
-const enhed = m => { const [t, d] = m >= 1e7 ? ["mia. kr.", 1e6] : m >= 1e4 ? ["mio. kr.", 1e3] : ["1.000 kr.", 1]; return {t, f:v => (v / d).toLocaleString("da-DK", {maximumFractionDigits:d > 1 && Math.abs(v / d) < 100 ? 1 : 0})}; };
+const enhed = () => ({t:"t.DKK", f:v => fmt(Math.round(v) || 0)});
 let historieM = "mp";   // den liste, historien er bygget på
 async function visHistorie(){   // de tre største skift fra minus til plus. Er der ingen, viser vi de tre største overskud
   const nu = {...valg}; let d;
@@ -3375,7 +3413,7 @@ $("oBladr").onclick = e => { const v = kortVenstre()[e.target.dataset?.n]; if (v
 $("oKort").addEventListener("scroll", visKortNr, {passive:true}); visKortNr();
 const SAMMENLIGN = "selskabets to seneste regnskabsår er på cirka 12 måneder og følger lige efter hinanden. Begge resultater står i det nyeste regnskab og er opgjort efter skat. Holdingselskaber, banker, forsikring og koncernregnskaber er ikke med. Det er selskaber, hvor et tal mangler eller ser forkert ud, heller ikke";
 $("pHvem").textContent = "Vi tæller et selskab med, når det har mindst 1 ansat, og når " + SAMMENLIGN + ".";
-const HVEM = {mp:"et underskud året før og et overskud nu. Præcis nul tæller ikke som nogen af delene", fem:"overskud i alle fem seneste regnskabsår. Beløbet på listen er det laveste af de fem resultater", fk:"et bedre resultat end året før. Begge år må godt være et underskud. Er overskuddet over 50 gange så stort som før, tæller det som en fejl", res:"overskud i det nyeste regnskab", ek:"en egenkapital over 0", vr:"mindst 250.000 kr. i overskud året før, og et større overskud nu. Er det over 50 gange så stort, tæller det som en fejl", sol:"mindst 3 ansatte og værdier for mindst 5 mio. kr."};
+const HVEM = {mp:"et underskud året før og et overskud nu. Præcis nul tæller ikke som nogen af delene", fem:"overskud i alle fem seneste regnskabsår. Beløbet på listen er det laveste af de fem resultater", fk:"et bedre resultat end året før. Begge år må godt være et underskud. Er overskuddet over 50 gange så stort som før, tæller det som en fejl", res:"overskud i det nyeste regnskab", ek:"en egenkapital over 0", vr:"mindst 250 t.DKK i overskud året før, og et større overskud nu. Er det over 50 gange så stort, tæller det som en fejl", sol:"mindst 3 ansatte og værdier for mindst 5.000 t.DKK"};
 function visHvem(){   // de samme regler, som toplisterne bliver lavet efter
   const b = valg.b, bank = b === "banker";
   $("hvemTekst").innerHTML = `<p class="note">For at komme på denne liste skal en virksomhed have:</p><ul class="note">${[
@@ -3416,7 +3454,7 @@ async function hentForslag(q, signal){
   else p.append("navn", "ilike." + rens(q) + "*");
   return (await api(p, {}, "radar_alle", signal)).json();
 }
-function forslagTil(input, vaelgFirma){
+function forslagTil(input, vaelgFirma, find){   // find: forslag fra en liste, vi har i forvejen, fx brancher
   const boks = document.createElement("div"), ul = document.createElement("ul"), gemt = new Map();
   boks.className = "forslag"; input.replaceWith(boks); boks.append(input, ul);
   ul.id = input.id + "Forslag"; ul.hidden = true; ul.setAttribute("role", "listbox"); ul.setAttribute("aria-label", "Forslag");
@@ -3440,17 +3478,19 @@ function forslagTil(input, vaelgFirma){
     if (!l.length || document.activeElement !== input) return luk();
     const g = l.findIndex(r => r.gaet), nyAabnet = ul.hidden;
     ul.innerHTML = l.map((r, i) =>
-      `${i === g ? '<li class="mente" role="presentation">Mente du en af de her?</li>' : ""}<li role="option"${r.person ? ' class="pers"' : ""} id="${ul.id}${i}" data-i="${i}" aria-selected="false">${r.alle ? `Se alle, der begynder med ${esc(r.alle)}</li>` : r.person ? `Søg efter personen “${esc(r.person)}”</li>` : `${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`}`).join("");
+      `${i === g ? '<li class="mente" role="presentation">Mente du en af de her?</li>' : ""}<li role="option"${r.person ? ' class="pers"' : ""} id="${ul.id}${i}" data-i="${i}" aria-selected="false">${r.v ? `${esc(r.navn)}<small>${esc(r.under)}</small></li>` : r.alle ? `Se alle, der begynder med ${esc(r.alle)}</li>` : r.person ? `Søg efter personen “${esc(r.person)}”</li>` : `${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`}`).join("");
     ul.hidden = false; ul.scrollTop = 0; valgt = -1; input.setAttribute("aria-expanded", "true"); input.removeAttribute("aria-activedescendant"); if (nyAabnet) op(); tilpas();
   };
   const hent = async () => {
     const q = input.value.trim(); stop?.abort();
+    if (find){ await listerKlar(); return input.value.trim() === q ? vis(find(q)) : 0; }
     if (q.length < 2) return luk();
     if (gemt.has(q)) return vis(gemt.get(q));
     const c = stop = new AbortController();
     try { const x = await hentForslag(q, c.signal); gemt.set(q, x); if (input.value.trim() === q && !c.signal.aborted) vis(x); } catch(e){ if (e.name !== "AbortError") luk(); }
   };
-  input.addEventListener("input", () => { clearTimeout(ur); ur = setTimeout(hent, 180); });
+  input.addEventListener("input", () => { clearTimeout(ur); ur = setTimeout(hent, find ? 40 : 180); });
+  if (find) for (const x of ["focus", "click"]) input.addEventListener(x, () => { if (!input.value.trim() && ul.hidden) hent(); });
   input.addEventListener("keydown", e => {
     if (e.key === "Escape" && !ul.hidden){ e.preventDefault(); luk(); }
     else if (e.key === "Enter"){ if (!ul.hidden && l[valgt]){ e.preventDefault(); aabn(l[valgt]); } else luk(); }
@@ -3478,12 +3518,13 @@ function tilListen(){ if (matchMedia("(max-width:700px)").matches){ document.act
 $("f").addEventListener("submit", e => { e.preventDefault(); nyt = null; kunNye = false; if (stedAuto && $("q").value.trim() && $("sted").value === stedAuto) $("sted").value = stedAuto = ""; if ($("ekstra").contains(e.submitter)) visMere(false); load(true); tilListen(); });
 document.addEventListener("click", e => {
   const id = e.target.closest("[data-fjern]")?.dataset.fjern; if (!id) return;
-  if (id === "kunNye") kunNye = false; else { const f = readForm(); f[id] = $(id).type === "checkbox" ? false : ""; if ((id === "sted" || id === "omr") && !f.sted && !f.omr) f.arb = false; writeForm(f); }
+  if (id === "kunNye") kunNye = false; else if (/^uden/.test(id)){ const [felt, v] = id.split(":"); $(felt).value = dele($(felt).value).filter(x => x !== v).join(","); }
+  else { const f = readForm(); f[id] = $(id).type === "checkbox" ? false : ""; if ((id === "sted" || id === "omr") && !f.sted && !f.omr) f.arb = false; writeForm(f); }
   load(true); $("krav").querySelector("button")?.focus({preventScroll:true});
 });
 for (const id of KRONER){
   $(id).addEventListener("input", () => visHjaelp(id));
-  $(id).addEventListener("blur", () => { const v = tusinde(id); $(id).value = v === "" ? "" : fmt(v * 1000); visHjaelp(id); });
+  $(id).addEventListener("blur", () => { const v = tusinde(id); $(id).value = v === "" ? "" : fmt(v); visHjaelp(id); });
 }
 $("sted").addEventListener("input", () => { stedAuto = ""; $("stedNote").hidden = true; if ($("omr").value) $("omr").value = ""; });   // en ny by afløser området
 $("krav").addEventListener("click", e => { if (e.target.id !== "nulstil") return; nyt = null; kunNye = false; writeForm({}); sort = {col:"resultat",dir:"desc"}; load(true); });
@@ -3504,10 +3545,10 @@ $("kravBoks").addEventListener("change", () => { nyt = null; kunNye = false; set
 $("sorter").addEventListener("change", e => { const [col, dir] = e.target.value.split("."); sort = {col, dir}; load(true); });
 $("mere").addEventListener("click", () => visMere($("ekstra").hidden));
 $("flere").addEventListener("click", () => load(false));
-$("csv").addEventListener("click", csv);
+$("csv").addEventListener("click", e => hentFil(e.currentTarget, csv)); $("excel").addEventListener("click", e => hentFil(e.currentTarget, excel));
 document.querySelector(".presets").addEventListener("click", e => {
   const k = e.target.dataset?.p; if (!k) return;
-  nyt = null; kunNye = false; { const f = readForm(); writeForm(k === "gemte" ? PRESETS[k] : k === "nye" ? {...f, gemte:false, off:"", syv:true} : {branche:f.branche, sted:f.sted, omr:f.omr, ...PRESETS[k]}); } sort = {col: k === "vaekst" ? "vaekst" : "resultat", dir:"desc"}; load(true); tilListen();
+  nyt = null; kunNye = false; { const f = readForm(); writeForm(k === "gemte" ? PRESETS[k] : k === "nye" ? {...f, gemte:false, off:"", syv:true} : {branche:f.branche, sted:f.sted, omr:f.omr, uden:f.uden, udenForm:f.udenForm, ...PRESETS[k]}); } sort = {col: k === "vaekst" ? "vaekst" : "resultat", dir:"desc"}; load(true); tilListen();
 });
 $("hoved").addEventListener("click", e => {
   const c = e.target.closest("button")?.dataset.c; if (!c) return;
@@ -3529,8 +3570,8 @@ function visOmWatch(){
       <div class="demo" id="demo" role="group" aria-label="Eksempel på Watchlist"><p class="dtop"><b>Sådan virker det</b><span>Opdigtet eksempel</span></p>
         <div class="dkort">
           <div data-trin="0"><span class="maerke">Ny</span><b>Eksempel Byg ApS</b><p>Nyt regnskab er kommet</p></div>
-          <div data-trin="1"><small>Årets resultat</small><b class="dtal" data-til="7.4">7,4 mio. kr.</b><svg viewBox="0 0 200 80" aria-hidden="true">${sj.map((h, i) => `<rect x="${i * 41 + 2}" y="${80 - h}" width="32" height="${h}" rx="3" style="--i:${i}"/>`).join("")}</svg></div>
-          <div data-trin="2"><small>Hvad er ændret?</small><ul><li>Årets resultat <b class="pos">+1,9 mio. kr.</b></li><li>Egenkapital <b class="pos">+1,2 mio. kr.</b></li><li>Ansatte <b>+4</b></li></ul></div>
+          <div data-trin="1"><small>Årets resultat</small><b class="dtal" data-til="7400">7.400 t.DKK</b><svg viewBox="0 0 200 80" aria-hidden="true">${sj.map((h, i) => `<rect x="${i * 41 + 2}" y="${80 - h}" width="32" height="${h}" rx="3" style="--i:${i}"/>`).join("")}</svg></div>
+          <div data-trin="2"><small>Hvad er ændret?</small><ul><li>Årets resultat <b class="pos">+1.900 t.DKK</b></li><li>Egenkapital <b class="pos">+1.200 t.DKK</b></li><li>Ansatte <b>+4</b></li></ul></div>
           <div data-trin="3"><small>Din opfølgning</small><b>Skriv en note, og vælg en dato</b><p><span class="maerke">Følg op 12.01.</span></p></div>
         </div>
         <div class="dtrin" role="group" aria-label="Trin i eksemplet">${DEMO.map((t, i) => `<button type="button" data-t="${i}">${t}</button>`).join("")}</div></div></section>
@@ -3556,7 +3597,7 @@ function demoVis(n){
   demoNr = n; const D = $("demo");
   for (const x of D.querySelectorAll("[data-trin]")) x.classList.toggle("paa", +x.dataset.trin === n);
   for (const b of D.querySelectorAll("[data-t]")) b.setAttribute("aria-pressed", +b.dataset.t === n);
-  const t = D.querySelector(".dtal"), til = +t.dataset.til, vis = v => { t.textContent = v.toLocaleString("da-DK", {minimumFractionDigits:1, maximumFractionDigits:1}) + " mio. kr."; };
+  const t = D.querySelector(".dtal"), til = +t.dataset.til, vis = v => { t.textContent = kr(v); };
   if (n !== 1 || roligt()) return vis(til);
   const fra = performance.now(), trin = nu => { const k = Math.min(1, (nu - fra) / 900); vis(til * (1 - (1 - k) ** 3)); if (k < 1 && demoNr === 1) requestAnimationFrame(trin); else vis(til); }; requestAnimationFrame(trin);
 }
@@ -3751,12 +3792,12 @@ async function vaelgRaket(i, valgt){
 }
 $("rListe").onclick = e => { const b = e.target.closest(".rak"); if (b) vaelgRaket(+b.dataset.i, true); };
 $("rIgen").onclick = () => { const L = $("rListe"); L.classList.add("ned"); L.classList.remove("oppe"); setTimeout(() => { L.classList.remove("ned"); L.classList.add("oppe"); }, 60); };
-// Forstå et regnskab: et hus til 3 mio. kr., hvor man selv vælger gælden
+// Forstå et regnskab: et hus til 3.000 t.DKK, hvor man selv vælger gælden
 // Farverne følger husets flade og ikke højden, så 33 % også ser ud som 33 %. Taget er en trekant på 9.632, og væggene er 20.608
 const husHoejde = del => del * 30240 <= 20608 ? del * 30240 / 184 : 198 - 86 * Math.sqrt((1 - del) * 30240 / 9632);
 const husDel = h => h <= 112 ? h * 184 / 30240 : 1 - 9632 * ((198 - h) / 86) ** 2 / 30240;
 function visHus(){
-  const g = +$("husLaan").value, ek = Math.round((3 - g) * 10) / 10, sol = Math.round(100 * ek / 3), mio = v => v.toLocaleString("da-DK") + " mio. kr.";
+  const g = +$("husLaan").value, ek = Math.round((3 - g) * 10) / 10, sol = Math.round(100 * ek / 3), mio = v => kr(v * 1000);
   $("husLaanT").textContent = $("husLaan").ariaValueText = mio(g); $("husEk").textContent = mio(ek); $("husSol").textContent = fmt(sol) + " %";
   $("husEk").className = $("husSol").className = ek < 0 ? "ned" : ""; $("husEget").style.transform = `translateY(${(198 - husHoejde(Math.max(0, ek) / 3)).toFixed(1)}px)`;
   const t = ek < 0 ? "Du skylder mere, end huset er værd. Egenkapitalen er negativ. Det kan også ske for en virksomhed." : !ek ? "Banken har lånt dig hele huset. Du ejer ikke noget af det endnu." : g ? `Falder huset ${mio(ek)} i værdi, er din egenkapital væk.` : "Du skylder ikke noget. Hele huset er dit.";
@@ -3930,7 +3971,7 @@ function aabnHist(r, g, soli, h){
   s(r.resultat < 0 ? `I regnskabet for ${y} tabte de` : r.resultat > 0 ? `I regnskabet for ${y} tjente de` : `Regnskabet for ${y}`, kr(Math.abs(r.resultat)), r.resultat < 0 ? "Udgifterne var større end indtægterne." : r.resultat > 0 ? "Det er det, der er tilbage, når alle regninger og skatten er betalt." : "Det gik lige op. Hverken overskud eller underskud.", "", r.resultat < 0 ? "neg" : "");
   if (foer != null) s("Siden året før", op === 0 ? "Uændret" : (op > 0 ? "+" : "−") + kr(Math.abs(op)), op === 0 ? "Resultatet er det samme som året før." : foer < 0 && r.resultat > 0 ? "De er gået fra underskud til overskud." : foer > 0 && r.resultat < 0 ? "De er gået fra overskud til underskud." : r.resultat < 0 ? (op > 0 ? "Underskuddet er blevet mindre." : "Underskuddet er blevet større.") : op > 0 ? "Resultatet er blevet bedre." : "Resultatet er blevet mindre.", "", op < 0 ? "neg" : op > 0 ? "pos" : "");
   const prv = document.createElement("div"); visKurve(r, g, h, prv); if (prv.querySelector("svg")) S.push(`<p class="hl">År for år</p><div class="kv5" id="hvKurve"></div><div class="ht">Tryk på et år for at se beløbet.</div>`);
-  if (soli != null && soli >= 0 && soli <= 100 && !erBank(r)) s("Af hver 100 kr. ejer de selv", `${Math.round(soli)} kr.`, "Resten er lån og anden gæld.", `<div class="moent" aria-hidden="true">${Array.from({length:100}, (_, i) => `<i class="${i < Math.round(soli) ? "n" : ""}" style="--i:${i}"></i>`).join("")}</div>`);
+  if (soli != null && soli >= 0 && soli <= 100 && !erBank(r)) s("Så meget ejer de selv", `${Math.round(soli)} %`, "Resten er lån og anden gæld.", `<div class="moent" aria-hidden="true">${Array.from({length:100}, (_, i) => `<i class="${i < Math.round(soli) ? "n" : ""}" style="--i:${i}"></i>`).join("")}</div>`);
   else if (r.egenkapital < 0) s("Egenkapitalen er", kr(r.egenkapital), "Gælden er større end det, virksomheden ejer.", "", "neg");
   const p = r.mPl; s(p ? iOmr(p.foerst.o).replace(/^./, x => x.toUpperCase()) + " er de" : "Det var det korte af det lange", p ? `Nr. ${fmt(p.foerst.nr)}` : r.ansatte ? `${fmt(r.ansatte)} ansatte` : "Slut", p ? `af ${fmt(p.foerst.n)} målt på ${esc(HVAD[p.foerst.m])}.${p.foerst.b === "alle" ? "" : ` Branche: ${esc(p.foerst.bn)}.`}` : "Du kan se alle tallene i regnskabet.", '<div class="hknap"><button type="button" class="btn" data-h="regn">Se hele regnskabet</button><button type="button" class="ghost" data-h="igen">Se igen</button></div>');
   let n = 0; const vis = () => {
@@ -4062,6 +4103,75 @@ $("kDel").onclick = async () => {
   const url = `${location.origin}${location.pathname}#kamp/${kamp.l[kamp.a][0]}/${kamp.l[kamp.b][0]}`;
   try { if (navigator.share) await navigator.share({text:kamp.tekst, url}); else { await navigator.clipboard.writeText(kamp.tekst + " " + url); $("kDel").textContent = "Tekst og link er kopieret"; } } catch {}
 };
+
+/* Forslag i felterne til branche og sted, og fravalg af brancher og virksomhedsformer. */
+const foerst = (l, q) => { const s = ens(q); return l.filter(x => har(x.navn, q) || x.v.startsWith(q)).sort((a, b) => ens(b.navn).startsWith(s) - ens(a.navn).startsWith(s)); };
+const hovedForslag = () => HOVED.map(([v, navn]) => ({v, navn, under:"Hele hovedgruppen"}));
+function brancheForslag(q){
+  if (!q) return hovedForslag();
+  const h = [{v:"6421", navn:SAMLET["6421"], under:"Finansielle og ikke-finansielle"}, ...hovedForslag()].filter(x => har(x.navn, q) || x.v.startsWith(q));
+  return [...h, ...foerst((brancher || []).map(x => ({v:x.branchekode, navn:x.branche, under:[x.branchekode, hovedAf(x.branchekode)?.[1]].filter(Boolean).join(" · ")})), q)].slice(0, 20);
+}
+function stedForslag(q){
+  const a = steder || [], kom = [...new Set(a.map(x => x.kommune).filter(Boolean))].map(k => ({v:penKommune(k), navn:penKommune(k), under:"Hele kommunen"})).sort((x, y) => x.navn.localeCompare(y.navn, "da"));
+  if (!q) return kom;
+  const byer = new Map(a.filter(x => x.postnr && x.bynavn).map(x => [x.postnr + " " + x.bynavn, {v:x.postnr + " " + x.bynavn, navn:x.bynavn, under:[x.postnr, x.kommune && penKommune(x.kommune)].filter(Boolean).join(" · ")}]));
+  return [...foerst(kom, q), ...foerst([...byer.values()], q)].slice(0, 20);
+}
+const nySoeg = () => { nyt = null; kunNye = false; load(true); };
+forslagTil($("branche"), r => { $("branche").value = r.v; brValg(); nySoeg(); }, brancheForslag);
+forslagTil($("sted"), r => { $("sted").value = r.v; stedAuto = ""; $("stedNote").hidden = true; $("omr").value = ""; nySoeg(); }, stedForslag);
+
+const FRAVALG = [["uden","6421","Holdingselskaber"],["uden","68-68","Fast ejendom"],["udenForm","ENK","Enkeltmandsvirksomheder"],["udenForm","FOR","Foreninger"],["udenForm","FON","Fonde"],["udenForm","OFF","Stat og kommune"]];
+function visFravalg(){
+  $("fravalg").innerHTML = FRAVALG.map(([felt, v, t]) => `<button type="button" data-felt="${felt}" data-v="${v}" aria-pressed="${dele($(felt).value).includes(v)}">${t}</button>`).join("");
+}
+$("fravalg").addEventListener("click", e => {
+  const k = e.target.closest("button"); if (!k) return; const {felt, v} = k.dataset, l = dele($(felt).value);
+  $(felt).value = (l.includes(v) ? l.filter(x => x !== v) : [...l, v]).join(","); nySoeg(); $("fravalg").querySelector(`[data-v="${v}"]`).focus({preventScroll:true});
+});
+forslagTil($("udenQ"), r => { const l = dele($("uden").value); $("udenQ").value = ""; if (!l.includes(r.v)) $("uden").value = [...l, r.v].slice(-15).join(","); nySoeg(); }, brancheForslag);
+$("udenQ").addEventListener("change", e => { e.stopPropagation(); });   // teksten er kun til at finde branchen med
+$("udenQ").addEventListener("keydown", e => { if (e.key === "Enter" && !e.defaultPrevented) e.preventDefault(); });
+$("udenQ").addEventListener("blur", () => { $("udenQ").value = ""; });
+visFravalg();
+
+/* Excel. En .xlsx er en zip med nogle få tekstfiler. Pakkes uden komprimering, så vi ikke skal bruge et bibliotek. */
+const crcTabel = Array.from({length:256}, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
+const crc = u => { let c = ~0; for (const b of u) c = crcTabel[(c ^ b) & 255] ^ c >>> 8; return ~c >>> 0; };
+function zip(filer){
+  const enc = new TextEncoder(), ud = [], slut = []; let pos = 0;
+  for (const [navn, tekst] of filer){
+    const n = enc.encode(navn), d = enc.encode(tekst), h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46)), sum = crc(d);
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true); h.setUint16(12, 0x21, true); h.setUint32(14, sum, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, n.length, true);
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x800, true); c.setUint16(14, 0x21, true); c.setUint32(16, sum, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, n.length, true); c.setUint32(42, pos, true);
+    ud.push(h, n, d); slut.push(c, n); pos += 30 + n.length + d.length;
+  }
+  const e = new DataView(new ArrayBuffer(22)), str = slut.reduce((s, x) => s + x.byteLength, 0);
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, filer.length, true); e.setUint16(10, filer.length, true); e.setUint32(12, str, true); e.setUint32(16, pos, true);
+  return new Blob([...ud, ...slut, e], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+// [overskrift, bredde, stil, værdi]. Stil: 0 tekst, 2 hele tal, 3 dato, 4 én decimal, 5 tal uden punktum. Beløb er i t.DKK, altså tusinde kroner
+const exDato = d => d ? Math.round(Date.parse(d + "T00:00:00Z") / 864e5) + 25569 : null;
+const EXCEL = [["Virksomhed",38,0,r => r.navn],["CVR-nummer",13,5,r => Number(r.cvr_nummer)],["Virksomhedsform",22,0,r => r.form],["Branche",38,0,r => r.branche],["Branchekode",13,0,r => r.branchekode],["Postnr.",9,0,r => r.postnr],["By",18,0,r => r.bynavn],["Kommune",20,0,r => r.kommune && penKommune(r.kommune)],["Stiftet",12,3,r => exDato(r.startdato)],["Ansatte",10,2,r => r.ansatte],["Regnskab slutter",16,3,r => exDato(r.periode_slut)],["Omsætning, t.DKK",18,2,r => r.omsaetning],["Bruttofortjeneste, t.DKK",21,2,r => r.brutto],["Vækst i bruttofortjeneste, %",27,2,r => r.vaekst],["Primært resultat (EBIT), t.DKK",26,2,r => r.ebit],["Årets resultat, t.DKK",19,2,r => r.resultat],["Egenkapital, t.DKK",18,2,r => r.egenkapital],["Balance, t.DKK",18,2,r => r.balance],["Soliditetsgrad, %",17,4,r => r.soliditet],["Regnskabsklasse",16,0,r => r.klasse],["Bemærkning",34,0,r => r.tjek_tal ? "Beløbene ser forkerte ud og er udeladt" : val(r) ? (omregnet(r) ? "Omregnet fra " : "Regnskab i ") + valTekst(val(r)) : null]];
+const kolB = i => (i >= 26 ? String.fromCharCode(64 + Math.floor(i / 26)) : "") + String.fromCharCode(65 + i % 26);
+function excel(all){
+  const x = s => esc(String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "")).replace(/&#39;/g, "&apos;"), ord = (a, s, v) => `<c r="${a}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  const celle = (a, s, v) => v == null || v === "" ? "" : typeof v === "number" ? isFinite(v) ? `<c r="${a}" s="${s}"><v>${v}</v></c>` : "" : ord(a, 0, v);
+  const HD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', M = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", P = "http://schemas.openxmlformats.org/package/2006", omr = `A1:${kolB(EXCEL.length - 1)}${all.length + 1}`;
+  const ark = `${HD}<worksheet ${M}><sheetViews><sheetView workbookViewId="0" tabSelected="1"><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>${EXCEL.map((k, i) => `<col min="${i + 1}" max="${i + 1}" width="${k[1]}" customWidth="1"/>`).join("")}</cols><sheetData><row r="1">${EXCEL.map((k, i) => ord(kolB(i) + 1, 1, k[0])).join("")}</row>${all.map((r, n) => `<row r="${n + 2}">${EXCEL.map((k, i) => celle(kolB(i) + (n + 2), k[2], k[3](r))).join("")}</row>`).join("")}</sheetData><autoFilter ref="${omr}"/></worksheet>`;
+  const om = [["Hentet", new Date().toLocaleDateString("da-DK")], ["Virksomheder i filen", fmt(all.length)], ["Dine krav", kravTekst(readForm()) || "Ingen"], ["Kilde", "CVR og offentliggjorte regnskaber hos Erhvervsstyrelsen, samlet af regnskabskompasset.dk"], ["Beløb", "Alle beløb er i t.DKK, altså tusinde kroner. 1.000 betyder 1 mio. kr."], ["Tomme felter", "Oplysningen findes ikke hos os. Det betyder ikke nul."], ["Reklamebeskyttede", "Er ikke med i filen. Tjek altid i CVR, før du kontakter nogen med reklame."]];
+  const ark2 = `${HD}<worksheet ${M}><cols><col min="1" max="1" width="24" customWidth="1"/><col min="2" max="2" width="100" customWidth="1"/></cols><sheetData>${om.map((l, n) => `<row r="${n + 1}">${ord("A" + (n + 1), 6, l[0])}${ord("B" + (n + 1), 0, l[1])}</row>`).join("")}</sheetData></worksheet>`;
+  const T = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
+  gemFil(zip([
+    ["[Content_Types].xml", `${HD}<Types xmlns="${P}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${T}worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="${T}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${T}styles+xml"/></Types>`],
+    ["_rels/.rels", `${HD}<Relationships xmlns="${P}/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml", `${HD}<workbook ${M} xmlns:r="${R}"><sheets><sheet name="Virksomheder" sheetId="1" r:id="rId1"/><sheet name="Om filen" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Virksomheder!${omr.replace(/([A-Z]+)(\d+)/g, "$$$1$$$2")}</definedName></definedNames></workbook>`],
+    ["xl/_rels/workbook.xml.rels", `${HD}<Relationships xmlns="${P}/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml", `${HD}<styleSheet ${M}><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF101F35"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ["xl/worksheets/sheet1.xml", ark], ["xl/worksheets/sheet2.xml", ark2]
+  ]), "xlsx");
+}
 /* ---------- Menuen med de tre streger, og genveje til de enkelte dele af forsiden ---------- */
 const HOP = [["toplister", "Top 10", "De største virksomheder"], ["kamp", "Lokalt opgør", "To virksomheder dyster"], ["loeb", "Kapløbet", "Fem år på få sekunder"], ["duel", "Kommune-duel", "Din kommune mod en anden"], ["spil", "Hvem tjener mest?", "Gæt med"], ["plus", "Fra minus til plus", "De vendte underskud til overskud"], ["nye", "Nye regnskaber", "De seneste, der er kommet"], ["frem", "Største fremgang", "Målt i kroner"], ["raketter", "Årets raketter", "Én fra hver region"], ["forstaa", "Forstå et regnskab", "På 1 minut"]];
 for (const id of ["menuHop", "skufHop"]) $(id).innerHTML = HOP.map(([k, t, u]) => `<li><button type="button" data-hop="${k}"><span>${t}<small>${u}</small></span></button></li>`).join("");

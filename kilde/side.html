@@ -172,7 +172,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     <div class="rtop"><div><h3>Årets raketter</h3><p id="rHjaelp">Tallet viser, hvor mange gange så stort resultatet er blevet på ét år. Tryk på en region, og se top 10.</p></div><button type="button" id="rIgen">Send dem afsted igen</button></div>
     <div class="rhimmel" id="rListe" role="group" aria-label="Én raket fra hver region" aria-describedby="rHjaelp"></div>
     <div id="rKort"></div><p class="kunlyd" id="rSig" role="status"></p>
-    <details><summary>Sådan er de fundet</summary><p>Raketten er den virksomhed i regionen, hvis resultat er vokset mest i procent i det nyeste regnskab, blandt dem med mindst 2 mio. kr. i overskud. På top 10 skal de have tjent mindst 250.000 kr. året før. Listerne følger ikke dit valg af område og branche.</p></details>
+    <details><summary>Sådan er de fundet</summary><p>Raketten er den virksomhed i regionen, hvis resultat er vokset mest i procent i det nyeste regnskab, blandt dem med mindst 2.000 t.DKK i overskud. På top 10 skal de have tjent mindst 250 t.DKK året før. Listerne følger ikke dit valg af område og branche.</p></details>
   </section>
   <section id="forstaa" aria-labelledby="forT">
     <h3 id="forT">Forstå et regnskab på 1 minut</h3>
@@ -185,8 +185,8 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
         <p class="husnogle"><span><i class="heget"></i>Dit eget</span><span><i class="hlaan"></i>Lånt</span></p>
       </div>
       <div>
-        <p class="huspris">Huset er <b>3 mio. kr.</b> værd</p>
-        <label for="husLaan">Du skylder <b id="husLaanT">2 mio. kr.</b></label>
+        <p class="huspris">Huset er <b>3.000 t.DKK</b> værd</p>
+        <label for="husLaan">Du skylder <b id="husLaanT">2.000 t.DKK</b></label>
         <input type="range" id="husLaan" min="0" max="3.5" step="0.1" value="2">
         <p class="ophjaelp">Træk i knappen, og se hvad der sker.</p>
         <div class="hustal"><div><small>Egenkapital</small><b id="husEk"></b><p>Det, du selv ejer, når gælden er trukket fra.</p></div><div><small>Soliditetsgrad</small><b id="husSol"></b><p>Hvor stor en del af huset du selv ejer.</p></div></div>
@@ -195,7 +195,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     </div>
     <div class="husto">
       <div><b>Årets resultat</b><span class="maal"><i class="hlaan" style="width:88%"></i><i class="heget" style="width:12%"></i></span><span class="maalt"><small>Regninger og skat</small><small>Tilbage</small></span><p>Det, der er tilbage, når alle regninger og skatten er betalt. Som det, du har til overs, når året er gået.</p></div>
-      <div><b>Vækst</b><span class="maal"><i class="hlaan" style="width:66.7%"></i></span><span class="maalt"><small>Sidste år</small></span><span class="maal"><i class="heget" style="width:100%"></i></span><span class="maalt"><small>I år</small></span><p>Hvor meget tallet er vokset siden året før. Går overskuddet fra 1 til 1,5 mio. kr., er væksten 50 %.</p></div>
+      <div><b>Vækst</b><span class="maal"><i class="hlaan" style="width:66.7%"></i></span><span class="maalt"><small>Sidste år</small></span><span class="maal"><i class="heget" style="width:100%"></i></span><span class="maalt"><small>I år</small></span><p>Hvor meget tallet er vokset siden året før. Går overskuddet fra 1.000 til 1.500 t.DKK, er væksten 50 %.</p></div>
     </div>
   </section>
   <details class="kt"><summary>Sådan laver vi listerne</summary>
@@ -205,8 +205,8 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     <p class="note">Vi følger ejerskabet i CVR. Det gælder kun koncerner, hvor vi ved, at regnskabet dækker det hele. Derfor kan der stadig være enkelte gengangere.</p>
     <p class="note"><b>Fra minus til plus</b> viser selskaber, der gik fra underskud til overskud mellem to normale regnskabsår. Vi viser kun beløb og ikke procent, for procenter giver ikke mening fra et underskud. Tallene fortæller ikke hvorfor.</p>
     <p class="note"><b>Fremgang i kroner</b> er årets resultat minus resultatet året før i det samme regnskab. Har et regnskabsår været kortere eller længere end 12 måneder, kan det påvirke tallet.</p>
-    <p class="note"><b>Vækst i procent</b> kræver mindst 250.000 kr. i overskud året før. En stor vækst kan skyldes en enkelt begivenhed, fx et salg.</p>
-    <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle værdier. Den kræver mindst 3 ansatte og en balance på mindst 5 mio. kr.</p>
+    <p class="note"><b>Vækst i procent</b> kræver mindst 250 t.DKK i overskud året før. En stor vækst kan skyldes en enkelt begivenhed, fx et salg.</p>
+    <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle værdier. Den kræver mindst 3 ansatte og en balance på mindst 5.000 t.DKK</p>
     <p class="note">Virksomheden er placeret dér, hvor den har adresse i CVR. Regnskaber med tal, der ser forkerte ud, er ikke med. Er regnskabet i fx euro eller dollar, er det regnet om til kroner med Den Europæiske Centralbanks kurser. Listerne er ikke en kreditvurdering.</p>
     <p class="note">Kort: Danmarks Administrative Geografiske Inddeling, forenklet.</p>
   </details>
@@ -307,7 +307,11 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     <p class="note" id="stedNote" hidden>Vi starter i din egen kommune. Søger du på et navn, leder vi i hele landet.</p>
     <input id="omr" type="hidden">
     <details class="kravboks" id="kravBoks"><summary>Lav en liste ud fra dine krav</summary>
-      <div class="grid"><label>Årets resultat fra · kr.<input id="minRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minResH" aria-live="polite"></small></label><label id="ebitVis" hidden>Primært resultat (EBIT) fra · kr.<input id="minEbit" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEbitH" aria-live="polite"></small></label><label>Egenkapital fra · kr.<input id="minEk" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEkH" aria-live="polite"></small></label><label>Soliditetsgrad fra · %<input id="minSol" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Balance fra · kr.<input id="minBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBalH" aria-live="polite"></small></label><label>Balance til · kr.<input id="maxBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBalH" aria-live="polite"></small></label><label>Ansatte fra<input id="minAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Ansatte til<input id="maxAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label></div>
+      <div class="grid"><label>Årets resultat fra · t.DKK<input id="minRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minResH" aria-live="polite"></small></label><label id="ebitVis" hidden>EBIT fra · t.DKK<input id="minEbit" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEbitH" aria-live="polite"></small></label><label>Egenkapital fra · t.DKK<input id="minEk" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEkH" aria-live="polite"></small></label><label>Soliditetsgrad fra · %<input id="minSol" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Balance fra · t.DKK<input id="minBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBalH" aria-live="polite"></small></label><label>Balance til · t.DKK<input id="maxBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBalH" aria-live="polite"></small></label><label>Ansatte fra<input id="minAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Ansatte til<input id="maxAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Stiftet fra · år<input id="fraAar" type="number" inputmode="numeric" min="1600" max="2100" placeholder="Fx 2000"></label><label>Stiftet til · år<input id="tilAar" type="number" inputmode="numeric" min="1600" max="2100" placeholder="Fx 2015"></label><label>Virksomhedsform<select id="form"><option value="">Alle</option><option value="ApS">Anpartsselskab (ApS)</option><option value="AS">Aktieselskab (A/S)</option><option value="ENK">Enkeltmandsvirksomhed</option><option value="IS">Interessentskab (I/S)</option><option value="KS">Kommanditselskab (K/S)</option><option value="PS">Partnerselskab (P/S)</option><option value="FON">Fond eller selvejende</option><option value="FOR">Forening</option><option value="AND">Andelsselskab og a.m.b.a.</option><option value="OFF">Stat, region og kommune</option></select></label></div>
+      <p class="fvh" id="fvh">Vælg fra. Tryk på det, du ikke vil se</p>
+      <div class="fravalg" id="fravalg" role="group" aria-labelledby="fvh"></div>
+      <label class="fvq">Vælg en anden branche fra<input id="udenQ" type="text" placeholder="Skriv fx restaurant"></label>
+      <input id="uden" type="hidden"><input id="udenForm" type="hidden">
     </details>
     <label class="chk" id="arbVis" hidden><input id="arb" type="checkbox"> Har arbejdssted i byen eller kommunen, også når hovedsædet ligger et andet sted</label>
     <div class="krav" id="krav" role="group" aria-label="Krav, der er slået til"></div>
@@ -323,15 +327,14 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     </div>
     <div class="filtre" id="ekstra" hidden>
       <details open><summary>Økonomi</summary>
-        <div class="grid"><label>Årets resultat til · kr.<input id="maxRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxResH" aria-live="polite"></small></label></div>
+        <div class="grid"><label>Årets resultat til · t.DKK<input id="maxRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxResH" aria-live="polite"></small></label></div>
         <label class="chk"><input id="positiv" type="checkbox"> Kun overskud</label>
         <details><summary>Flere regnskabstal</summary>
-          <div class="grid"><label>Bruttofortjeneste fra · kr.<input id="minBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBruttoH" aria-live="polite"></small></label><label>Bruttofortjeneste til · kr.<input id="maxBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBruttoH" aria-live="polite"></small></label><label>Vækst i bruttofortjeneste fra · %<input id="minVaekst" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
+          <div class="grid"><label>Bruttofortjeneste fra · t.DKK<input id="minBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBruttoH" aria-live="polite"></small></label><label>Bruttofortjeneste til · t.DKK<input id="maxBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBruttoH" aria-live="polite"></small></label><label>Vækst i bruttofortjeneste fra · %<input id="minVaekst" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
         </details>
       </details>
       <details id="brStr"><summary>Branche og størrelse</summary>
         <div class="grid"><label>Hovedgruppe<select id="brGr"><option value="">Alle</option></select></label><label>Præcis branche<select id="brKode" disabled><option value="">Vælg hovedgruppe først</option></select></label><label>Størrelse<select id="stoer"><option value="">Alle</option></select></label></div>
-        <div class="grid"><label>Virksomhedsform<select id="form"><option value="">Alle</option><option value="ApS">Anpartsselskab (ApS)</option><option value="AS">Aktieselskab (A/S)</option><option value="ENK">Enkeltmandsvirksomhed</option><option value="IS">Interessentskab (I/S)</option><option value="KS">Kommanditselskab (K/S)</option><option value="PS">Partnerselskab (P/S)</option><option value="FON">Fond eller selvejende</option><option value="FOR">Forening</option><option value="AND">Andelsselskab og a.m.b.a.</option><option value="OFF">Stat, region og kommune</option></select></label></div>
         <p class="note">Størrelsen følger antallet af ansatte. Virksomheder, hvor antallet ikke er oplyst, kommer ikke med, når du vælger en størrelse.</p>
         <div class="grid">
           <label>Regnskabsklasse<select id="klasse"><option value="">Alle</option><option>B</option><option>C</option><option>D</option></select></label></div>
@@ -361,7 +364,8 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     <form class="gs" id="gsForm" hidden><input id="gsNavn" maxlength="80" required aria-label="Navn på søgningen"><button class="btn" type="submit">Gem</button></form>
     <p id="gsSvar" role="status"></p>
   </div>
-  <div class="status"><span><span id="info">Henter…</span> <span id="kMedian"></span></span><span class="kunpc" id="sortinfo"></span><span class="stknap"><button class="btn" type="button" id="tilW">Føj alle til min watchlist</button><button class="ghost" type="button" id="csv">Hent CSV</button></span></div>
+  <div class="status"><span><span id="info">Henter…</span> <span id="kMedian"></span></span><span class="kunpc" id="sortinfo"></span><span class="stknap"><button class="btn" type="button" id="tilW">Føj alle til min watchlist</button><button class="ghost" type="button" id="excel">Hent til Excel</button><button class="link" type="button" id="csv">CSV</button></span></div>
+  <p class="note" id="filSvar" role="status"></p>
   <div id="tilWb" class="boks" hidden></div>
   <label class="sorter">Sortér
     <select id="sorter">
@@ -406,7 +410,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
   <h3>Udseende</h3>
   <div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div>
   <h3>Om tallene</h3>
-  <p>Årets resultat viser selskabets overskud eller underskud efter skat. Beløbene står i kroner, medmindre andet er angivet. Tallene kommer fra selskabernes egne regnskaber hos Erhvervsstyrelsen og bliver opdateret dagligt.</p>
+  <p>Årets resultat viser selskabets overskud eller underskud efter skat. Alle beløb står i t.DKK. Det betyder tusinde kroner, så 1.000 t.DKK er 1 mio. kr. Tallene kommer fra selskabernes egne regnskaber hos Erhvervsstyrelsen og bliver opdateret dagligt.</p>
   <p><a href="#daekning">Så mange virksomheder er med</a></p>
   <p><a href="persondata.html">Læs om persondata</a></p>
 </main>

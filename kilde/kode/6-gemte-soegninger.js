@@ -21,7 +21,7 @@ function nytSiden(nu, foer){
 }
 $("gsAaben").onclick = () => {
   const f = readForm();
-  $("gsNavn").value = ([f.q, f.branche, f.sted].filter(Boolean).join(", ") || kravTekst(f)).slice(0, 80);
+  $("gsNavn").value = ([f.q, brNavn(f.branche) || f.branche, f.sted].filter(Boolean).join(", ") || kravTekst(f)).slice(0, 80);
   $("gsAaben").hidden = true; $("gsForm").hidden = false; $("gsNavn").focus(); $("gsNavn").select();
 };
 $("gsForm").onsubmit = async e => {

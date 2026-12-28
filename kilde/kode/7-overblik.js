@@ -98,8 +98,7 @@ async function visIndsigt(m, x){   // de tre største på et mål. Hele listen e
 const indsigtL = {};
 // Hele landet ligger i en lille fil for sig, så forsiden åbner hurtigt. Resten hentes bagefter
 const hentValg = v => v.b === "alle" && v.o === "dk" ? hentTop("start").catch(() => hentTop("alle")) : hentTop(v.b);
-// Beløb i en graf får samme enhed. m er det største tal i 1.000 kr.
-const enhed = m => { const [t, d] = m >= 1e7 ? ["mia. kr.", 1e6] : m >= 1e4 ? ["mio. kr.", 1e3] : ["1.000 kr.", 1]; return {t, f:v => (v / d).toLocaleString("da-DK", {maximumFractionDigits:d > 1 && Math.abs(v / d) < 100 ? 1 : 0})}; };
+const enhed = () => ({t:"t.DKK", f:v => fmt(Math.round(v) || 0)});
 let historieM = "mp";   // den liste, historien er bygget på
 async function visHistorie(){   // de tre største skift fra minus til plus. Er der ingen, viser vi de tre største overskud
   const nu = {...valg}; let d;
@@ -160,7 +159,7 @@ $("oBladr").onclick = e => { const v = kortVenstre()[e.target.dataset?.n]; if (v
 $("oKort").addEventListener("scroll", visKortNr, {passive:true}); visKortNr();
 const SAMMENLIGN = "selskabets to seneste regnskabsår er på cirka 12 måneder og følger lige efter hinanden. Begge resultater står i det nyeste regnskab og er opgjort efter skat. Holdingselskaber, banker, forsikring og koncernregnskaber er ikke med. Det er selskaber, hvor et tal mangler eller ser forkert ud, heller ikke";
 $("pHvem").textContent = "Vi tæller et selskab med, når det har mindst 1 ansat, og når " + SAMMENLIGN + ".";
-const HVEM = {mp:"et underskud året før og et overskud nu. Præcis nul tæller ikke som nogen af delene", fem:"overskud i alle fem seneste regnskabsår. Beløbet på listen er det laveste af de fem resultater", fk:"et bedre resultat end året før. Begge år må godt være et underskud. Er overskuddet over 50 gange så stort som før, tæller det som en fejl", res:"overskud i det nyeste regnskab", ek:"en egenkapital over 0", vr:"mindst 250.000 kr. i overskud året før, og et større overskud nu. Er det over 50 gange så stort, tæller det som en fejl", sol:"mindst 3 ansatte og værdier for mindst 5 mio. kr."};
+const HVEM = {mp:"et underskud året før og et overskud nu. Præcis nul tæller ikke som nogen af delene", fem:"overskud i alle fem seneste regnskabsår. Beløbet på listen er det laveste af de fem resultater", fk:"et bedre resultat end året før. Begge år må godt være et underskud. Er overskuddet over 50 gange så stort som før, tæller det som en fejl", res:"overskud i det nyeste regnskab", ek:"en egenkapital over 0", vr:"mindst 250 t.DKK i overskud året før, og et større overskud nu. Er det over 50 gange så stort, tæller det som en fejl", sol:"mindst 3 ansatte og værdier for mindst 5.000 t.DKK"};
 function visHvem(){   // de samme regler, som toplisterne bliver lavet efter
   const b = valg.b, bank = b === "banker";
   $("hvemTekst").innerHTML = `<p class="note">For at komme på denne liste skal en virksomhed have:</p><ul class="note">${[
@@ -201,7 +200,7 @@ async function hentForslag(q, signal){
   else p.append("navn", "ilike." + rens(q) + "*");
   return (await api(p, {}, "radar_alle", signal)).json();
 }
-function forslagTil(input, vaelgFirma){
+function forslagTil(input, vaelgFirma, find){   // find: forslag fra en liste, vi har i forvejen, fx brancher
   const boks = document.createElement("div"), ul = document.createElement("ul"), gemt = new Map();
   boks.className = "forslag"; input.replaceWith(boks); boks.append(input, ul);
   ul.id = input.id + "Forslag"; ul.hidden = true; ul.setAttribute("role", "listbox"); ul.setAttribute("aria-label", "Forslag");
@@ -225,17 +224,19 @@ function forslagTil(input, vaelgFirma){
     if (!l.length || document.activeElement !== input) return luk();
     const g = l.findIndex(r => r.gaet), nyAabnet = ul.hidden;
     ul.innerHTML = l.map((r, i) =>
-      `${i === g ? '<li class="mente" role="presentation">Mente du en af de her?</li>' : ""}<li role="option"${r.person ? ' class="pers"' : ""} id="${ul.id}${i}" data-i="${i}" aria-selected="false">${r.alle ? `Se alle, der begynder med ${esc(r.alle)}</li>` : r.person ? `Søg efter personen “${esc(r.person)}”</li>` : `${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`}`).join("");
+      `${i === g ? '<li class="mente" role="presentation">Mente du en af de her?</li>' : ""}<li role="option"${r.person ? ' class="pers"' : ""} id="${ul.id}${i}" data-i="${i}" aria-selected="false">${r.v ? `${esc(r.navn)}<small>${esc(r.under)}</small></li>` : r.alle ? `Se alle, der begynder med ${esc(r.alle)}</li>` : r.person ? `Søg efter personen “${esc(r.person)}”</li>` : `${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`}`).join("");
     ul.hidden = false; ul.scrollTop = 0; valgt = -1; input.setAttribute("aria-expanded", "true"); input.removeAttribute("aria-activedescendant"); if (nyAabnet) op(); tilpas();
   };
   const hent = async () => {
     const q = input.value.trim(); stop?.abort();
+    if (find){ await listerKlar(); return input.value.trim() === q ? vis(find(q)) : 0; }
     if (q.length < 2) return luk();
     if (gemt.has(q)) return vis(gemt.get(q));
     const c = stop = new AbortController();
     try { const x = await hentForslag(q, c.signal); gemt.set(q, x); if (input.value.trim() === q && !c.signal.aborted) vis(x); } catch(e){ if (e.name !== "AbortError") luk(); }
   };
-  input.addEventListener("input", () => { clearTimeout(ur); ur = setTimeout(hent, 180); });
+  input.addEventListener("input", () => { clearTimeout(ur); ur = setTimeout(hent, find ? 40 : 180); });
+  if (find) for (const x of ["focus", "click"]) input.addEventListener(x, () => { if (!input.value.trim() && ul.hidden) hent(); });
   input.addEventListener("keydown", e => {
     if (e.key === "Escape" && !ul.hidden){ e.preventDefault(); luk(); }
     else if (e.key === "Enter"){ if (!ul.hidden && l[valgt]){ e.preventDefault(); aabn(l[valgt]); } else luk(); }
@@ -263,12 +264,13 @@ function tilListen(){ if (matchMedia("(max-width:700px)").matches){ document.act
 $("f").addEventListener("submit", e => { e.preventDefault(); nyt = null; kunNye = false; if (stedAuto && $("q").value.trim() && $("sted").value === stedAuto) $("sted").value = stedAuto = ""; if ($("ekstra").contains(e.submitter)) visMere(false); load(true); tilListen(); });
 document.addEventListener("click", e => {
   const id = e.target.closest("[data-fjern]")?.dataset.fjern; if (!id) return;
-  if (id === "kunNye") kunNye = false; else { const f = readForm(); f[id] = $(id).type === "checkbox" ? false : ""; if ((id === "sted" || id === "omr") && !f.sted && !f.omr) f.arb = false; writeForm(f); }
+  if (id === "kunNye") kunNye = false; else if (/^uden/.test(id)){ const [felt, v] = id.split(":"); $(felt).value = dele($(felt).value).filter(x => x !== v).join(","); }
+  else { const f = readForm(); f[id] = $(id).type === "checkbox" ? false : ""; if ((id === "sted" || id === "omr") && !f.sted && !f.omr) f.arb = false; writeForm(f); }
   load(true); $("krav").querySelector("button")?.focus({preventScroll:true});
 });
 for (const id of KRONER){
   $(id).addEventListener("input", () => visHjaelp(id));
-  $(id).addEventListener("blur", () => { const v = tusinde(id); $(id).value = v === "" ? "" : fmt(v * 1000); visHjaelp(id); });
+  $(id).addEventListener("blur", () => { const v = tusinde(id); $(id).value = v === "" ? "" : fmt(v); visHjaelp(id); });
 }
 $("sted").addEventListener("input", () => { stedAuto = ""; $("stedNote").hidden = true; if ($("omr").value) $("omr").value = ""; });   // en ny by afløser området
 $("krav").addEventListener("click", e => { if (e.target.id !== "nulstil") return; nyt = null; kunNye = false; writeForm({}); sort = {col:"resultat",dir:"desc"}; load(true); });
@@ -289,10 +291,10 @@ $("kravBoks").addEventListener("change", () => { nyt = null; kunNye = false; set
 $("sorter").addEventListener("change", e => { const [col, dir] = e.target.value.split("."); sort = {col, dir}; load(true); });
 $("mere").addEventListener("click", () => visMere($("ekstra").hidden));
 $("flere").addEventListener("click", () => load(false));
-$("csv").addEventListener("click", csv);
+$("csv").addEventListener("click", e => hentFil(e.currentTarget, csv)); $("excel").addEventListener("click", e => hentFil(e.currentTarget, excel));
 document.querySelector(".presets").addEventListener("click", e => {
   const k = e.target.dataset?.p; if (!k) return;
-  nyt = null; kunNye = false; { const f = readForm(); writeForm(k === "gemte" ? PRESETS[k] : k === "nye" ? {...f, gemte:false, off:"", syv:true} : {branche:f.branche, sted:f.sted, omr:f.omr, ...PRESETS[k]}); } sort = {col: k === "vaekst" ? "vaekst" : "resultat", dir:"desc"}; load(true); tilListen();
+  nyt = null; kunNye = false; { const f = readForm(); writeForm(k === "gemte" ? PRESETS[k] : k === "nye" ? {...f, gemte:false, off:"", syv:true} : {branche:f.branche, sted:f.sted, omr:f.omr, uden:f.uden, udenForm:f.udenForm, ...PRESETS[k]}); } sort = {col: k === "vaekst" ? "vaekst" : "resultat", dir:"desc"}; load(true); tilListen();
 });
 $("hoved").addEventListener("click", e => {
   const c = e.target.closest("button")?.dataset.c; if (!c) return;

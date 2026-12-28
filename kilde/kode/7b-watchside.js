@@ -12,8 +12,8 @@ function visOmWatch(){
       <div class="demo" id="demo" role="group" aria-label="Eksempel på Watchlist"><p class="dtop"><b>Sådan virker det</b><span>Opdigtet eksempel</span></p>
         <div class="dkort">
           <div data-trin="0"><span class="maerke">Ny</span><b>Eksempel Byg ApS</b><p>Nyt regnskab er kommet</p></div>
-          <div data-trin="1"><small>Årets resultat</small><b class="dtal" data-til="7.4">7,4 mio. kr.</b><svg viewBox="0 0 200 80" aria-hidden="true">${sj.map((h, i) => `<rect x="${i * 41 + 2}" y="${80 - h}" width="32" height="${h}" rx="3" style="--i:${i}"/>`).join("")}</svg></div>
-          <div data-trin="2"><small>Hvad er ændret?</small><ul><li>Årets resultat <b class="pos">+1,9 mio. kr.</b></li><li>Egenkapital <b class="pos">+1,2 mio. kr.</b></li><li>Ansatte <b>+4</b></li></ul></div>
+          <div data-trin="1"><small>Årets resultat</small><b class="dtal" data-til="7400">7.400 t.DKK</b><svg viewBox="0 0 200 80" aria-hidden="true">${sj.map((h, i) => `<rect x="${i * 41 + 2}" y="${80 - h}" width="32" height="${h}" rx="3" style="--i:${i}"/>`).join("")}</svg></div>
+          <div data-trin="2"><small>Hvad er ændret?</small><ul><li>Årets resultat <b class="pos">+1.900 t.DKK</b></li><li>Egenkapital <b class="pos">+1.200 t.DKK</b></li><li>Ansatte <b>+4</b></li></ul></div>
           <div data-trin="3"><small>Din opfølgning</small><b>Skriv en note, og vælg en dato</b><p><span class="maerke">Følg op 12.01.</span></p></div>
         </div>
         <div class="dtrin" role="group" aria-label="Trin i eksemplet">${DEMO.map((t, i) => `<button type="button" data-t="${i}">${t}</button>`).join("")}</div></div></section>
@@ -39,7 +39,7 @@ function demoVis(n){
   demoNr = n; const D = $("demo");
   for (const x of D.querySelectorAll("[data-trin]")) x.classList.toggle("paa", +x.dataset.trin === n);
   for (const b of D.querySelectorAll("[data-t]")) b.setAttribute("aria-pressed", +b.dataset.t === n);
-  const t = D.querySelector(".dtal"), til = +t.dataset.til, vis = v => { t.textContent = v.toLocaleString("da-DK", {minimumFractionDigits:1, maximumFractionDigits:1}) + " mio. kr."; };
+  const t = D.querySelector(".dtal"), til = +t.dataset.til, vis = v => { t.textContent = kr(v); };
   if (n !== 1 || roligt()) return vis(til);
   const fra = performance.now(), trin = nu => { const k = Math.min(1, (nu - fra) / 900); vis(til * (1 - (1 - k) ** 3)); if (k < 1 && demoNr === 1) requestAnimationFrame(trin); else vis(til); }; requestAnimationFrame(trin);
 }

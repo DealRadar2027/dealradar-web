@@ -42,8 +42,7 @@ def tal(n, dec=0):
 def kr(t):   # t er i 1.000 kr.
     if t is None:
         return "Ikke oplyst"
-    a = abs(t)
-    return tal(t / 1e6, 1) + " mia. kr." if a >= 1e6 else tal(t / 1e3, 1) + " mio. kr." if a >= 1e3 else tal(t * 1000) + " kr."
+    return tal(round(t)) + " t.DKK"
 
 
 def dato(d):
@@ -103,7 +102,7 @@ def kort_fortalt(r):
         u.append("Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ.")
     elif s is not None and s <= 100:
         u.append("Næsten alt er virksomhedens eget. Den har stort set ingen gæld." if s >= 99.5
-                 else f"Af hver 100 kr. i værdier er {tal(s)} kr. virksomhedens egne. " + ("Resten er mest kundernes penge og lån. Sådan er det hos banker." if r["b"] == "banker" else "Resten er lån og anden gæld."))
+                 else f"{tal(s)} % af værdierne er virksomhedens egne. " + ("Resten er mest kundernes penge og lån. Sådan er det hos banker." if r["b"] == "banker" else "Resten er lån og anden gæld."))
     n = r["ansatte"]
     u.append(f"Selve selskabet har {tal(n)} ansat{'' if n == 1 else 'te'}. Datterselskaberne er ikke talt med." if r["klasse"] == "IFRS"
              else f"Den har {tal(n)} ansat{'' if n == 1 else 'te'}.")

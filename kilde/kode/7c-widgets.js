@@ -172,12 +172,12 @@ async function vaelgRaket(i, valgt){
 }
 $("rListe").onclick = e => { const b = e.target.closest(".rak"); if (b) vaelgRaket(+b.dataset.i, true); };
 $("rIgen").onclick = () => { const L = $("rListe"); L.classList.add("ned"); L.classList.remove("oppe"); setTimeout(() => { L.classList.remove("ned"); L.classList.add("oppe"); }, 60); };
-// Forstå et regnskab: et hus til 3 mio. kr., hvor man selv vælger gælden
+// Forstå et regnskab: et hus til 3.000 t.DKK, hvor man selv vælger gælden
 // Farverne følger husets flade og ikke højden, så 33 % også ser ud som 33 %. Taget er en trekant på 9.632, og væggene er 20.608
 const husHoejde = del => del * 30240 <= 20608 ? del * 30240 / 184 : 198 - 86 * Math.sqrt((1 - del) * 30240 / 9632);
 const husDel = h => h <= 112 ? h * 184 / 30240 : 1 - 9632 * ((198 - h) / 86) ** 2 / 30240;
 function visHus(){
-  const g = +$("husLaan").value, ek = Math.round((3 - g) * 10) / 10, sol = Math.round(100 * ek / 3), mio = v => v.toLocaleString("da-DK") + " mio. kr.";
+  const g = +$("husLaan").value, ek = Math.round((3 - g) * 10) / 10, sol = Math.round(100 * ek / 3), mio = v => kr(v * 1000);
   $("husLaanT").textContent = $("husLaan").ariaValueText = mio(g); $("husEk").textContent = mio(ek); $("husSol").textContent = fmt(sol) + " %";
   $("husEk").className = $("husSol").className = ek < 0 ? "ned" : ""; $("husEget").style.transform = `translateY(${(198 - husHoejde(Math.max(0, ek) / 3)).toFixed(1)}px)`;
   const t = ek < 0 ? "Du skylder mere, end huset er værd. Egenkapitalen er negativ. Det kan også ske for en virksomhed." : !ek ? "Banken har lånt dig hele huset. Du ejer ikke noget af det endnu." : g ? `Falder huset ${mio(ek)} i værdi, er din egenkapital væk.` : "Du skylder ikke noget. Hele huset er dit.";

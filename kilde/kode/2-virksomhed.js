@@ -7,8 +7,7 @@ function skiftGemt(cvr){
 }
 const kr = t => {   // t er i 1.000 kr.
   if (t == null) return "Ikke oplyst";
-  const a = Math.abs(t), d = (x, e) => x.toLocaleString("da-DK", {maximumFractionDigits:1}) + e;
-  return a >= 1e6 ? d(t/1e6, " mia. kr.") : a >= 1e3 ? d(t/1e3, " mio. kr.") : fmt(t * 1000) + " kr.";
+  return fmt(Math.round(t) || 0) + " t.DKK";   // overalt på siden, også i Excel
 };
 const pct = v => v == null ? "Ikke oplyst" : `${v > 0 ? "+" : ""}${fmt(v)} %`;
 const Q = o => new URLSearchParams(o);
@@ -29,8 +28,8 @@ function kortFortalt(r, g, soli, likv){
   u.push(t);
   const v = r.brutto > 0 && !erBank(r) ? r.vaekst : null;
   if (v != null) u.push(`Bruttofortjenesten ${v ? `${v > 0 ? "steg" : "faldt"} med ${fmt(Math.abs(v))} % til` : "var næsten den samme som året før,"} <b>${esc(kr(r.brutto))}</b>`);
-  if (soli != null) u.push(soli < 0 ? "Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ." : soli >= 99.5 && soli <= 100 ? "Næsten alt er virksomhedens eget. Den har stort set ingen gæld." : soli <= 100 ? `Af hver 100 kr. i værdier er <b>${fmt(Math.round(soli))} kr.</b> virksomhedens egne. ${erBank(r) ? "Resten er mest kundernes penge og lån. Sådan er det hos banker, så tallet kan ikke sammenlignes med andre brancher." : "Resten er lån og anden gæld."}` : "");
-  if (likv > 0 && likv <= 1000) u.push(`For hver 100 kr., der snart skal betales, har den <b>${fmt(Math.round(likv))} kr.</b> i penge, varer og beløb, den har til gode.`);
+  if (soli != null) u.push(soli < 0 ? "Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ." : soli >= 99.5 && soli <= 100 ? "Næsten alt er virksomhedens eget. Den har stort set ingen gæld." : soli <= 100 ? `<b>${fmt(Math.round(soli))} %</b> af værdierne er virksomhedens egne. ${erBank(r) ? "Resten er mest kundernes penge og lån. Sådan er det hos banker, så tallet kan ikke sammenlignes med andre brancher." : "Resten er lån og anden gæld."}` : "");
+  if (likv > 0 && likv <= 1000) u.push(`Penge, varer og beløb, den har til gode, svarer til <b>${fmt(Math.round(likv))} %</b> af det, der snart skal betales.`);
   if (r.ansatte > 0) u.push(r.klasse === "IFRS" ? `Selve selskabet har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}. Datterselskaberne er ikke talt med.` : `Den har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}.`);
   return `<h3>Kort fortalt</h3><div class="boks kf"><ul>${u.filter(Boolean).map(x => `<li>${x}</li>`).join("")}</ul>${v != null ? '<details><summary>Hvad er forskellen på resultat og bruttofortjeneste?</summary><p class="note"><b>Bruttofortjenesten</b> er det, der er tilbage af salget, når varer og andre udgifter ude af huset er betalt. Løn er ikke trukket fra endnu. <b>Årets resultat</b> er det, der er tilbage, når alt er betalt, også løn, renter og skat. Derfor kan de to vokse forskelligt.</p></details>' : ""}</div>`;
 }
@@ -69,7 +68,7 @@ const stregIgen = () => { const b = $("pf-" + pFane); if (b) streg($("pFaner"), 
 function ringHtml(r, soli){
   if (soli == null || soli < 0 || soli > 100 || r.tjek_tal || erBank(r)) return "";
   const O = 2 * Math.PI * 42, d = O * soli / 100;
-  return `<figure class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="n" cx="50" cy="50" r="42" style="--o:${O.toFixed(1)}" stroke-dasharray="${d.toFixed(1)} ${(O - d).toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle">${Math.round(soli)}</text></svg><figcaption><b>${Math.round(soli)} af 100 kr.</b> ejer virksomheden selv. Resten er lån og anden gæld.</figcaption></figure>`;
+  return `<figure class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="n" cx="50" cy="50" r="42" style="--o:${O.toFixed(1)}" stroke-dasharray="${d.toFixed(1)} ${(O - d).toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle">${Math.round(soli)}</text></svg><figcaption><b>${Math.round(soli)} %</b> af værdierne ejer virksomheden selv. Resten er lån og anden gæld.</figcaption></figure>`;
 }
 $("firma").addEventListener("click", e => { const k = e.target.dataset?.pf; if (k) visPf(k); });
 $("firma").addEventListener("keydown", e => {
@@ -250,7 +249,7 @@ function visKurve(r, g, h, K = $("kurve")){
     K.innerHTML = `<dl class="toaar"><div><dt>${y - 1}</dt><dd>${esc(kr(foer))}</dd></div><div><dt>${y}</dt><dd>${esc(kr(r.resultat))}</dd></div></dl>`; return;
   }
   const W = 340, H = 118, t = l.map(x => x.v), hoej = Math.max(0, ...t), lav = Math.min(0, ...t), e = enhed(Math.max(hoej, -lav)), y = v => 24 + H * (hoej - v) / (hoej - lav || 1), x = i => 34 + i * (W - 68) / (l.length - 1), n = l.length - 1;
-  K.innerHTML = `<p class="note kaflaes" aria-live="polite">Årets resultat i ${e.t}</p><svg viewBox="0 0 ${W} ${H + 66}" role="img" aria-label="${esc("Årets resultat: " + l.map(p => `${p.y} ${kr(p.v)}`).join(", "))}"><line class="nul" x1="6" x2="${W - 6}" y1="${y(0)}" y2="${y(0)}"/>
+  K.innerHTML = `<p class="note kaflaes" aria-live="polite">Årets resultat i ${e.t}</p><svg${Math.max(hoej, -lav) >= 1e6 ? ' class="smaa"' : ""} viewBox="0 0 ${W} ${H + 66}" role="img" aria-label="${esc("Årets resultat: " + l.map(p => `${p.y} ${kr(p.v)}`).join(", "))}"><line class="nul" x1="6" x2="${W - 6}" y1="${y(0)}" y2="${y(0)}"/>
     <polyline pathLength="1" points="${l.map((p, i) => `${x(i)},${y(p.v)}`).join(" ")}"/>${l.map((p, i) => { const under = i > 0 && i < n ? p.v < l[i - 1].v && p.v < l[i + 1].v : p.v < l[i ? n - 1 : 1].v && p.v < 0; const op = i > 0 && i < n && !under && l[i - 1].v < p.v && l[i + 1].v > p.v; return `<circle style="--i:${i}" class="${i === n ? "n" : ""}" cx="${x(i)}" cy="${y(p.v)}" r="5"/><text class="${i === n ? "n" : ""}" x="${x(i) + (op ? 8 : 0)}" y="${y(p.v) + (under ? 20 : op ? 17 : -11)}" text-anchor="${op ? "start" : "middle"}">${e.f(p.v)}</text><text class="aar" x="${x(i)}" y="${H + 60}" text-anchor="middle">${p.y}</text><rect data-i="${i}" x="${x(i) - (W - 68) / n / 2}" y="0" width="${(W - 68) / n}" height="${H + 66}"/>`; }).join("")}</svg>`;
   // Peg eller tryk på et år, og læs beløbet og forskellen til året før
   const af = K.querySelector(".kaflaes"), fast = af.textContent, c = K.querySelectorAll("circle"), S = K.querySelector("svg");
