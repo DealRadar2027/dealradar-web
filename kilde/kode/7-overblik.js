@@ -61,7 +61,7 @@ async function visTop(){
     await kort;
     const r = (await (valg.o === "dk" ? hentTop("start").catch(() => hentTop("alle")) : hentTop("alle"))).raketter || [];
     $("raketter").hidden = !r.length;
-    $("rListe").innerHTML = r.map(x => `<div class="raket"><small>${esc(OMR[x[0]])}</small><b>${esc(maalTekst("vr", x[4]))}</b><a href="#${x[1]}">${esc(x[2])}</a><small>${esc(x[3])}${x[6] ? " · Reklamebeskyttet" : ""}<br>Resultat nu: ${esc(kr(x[5]))}</small></div>`).join("");
+    visRaketter(r);
     bevaeg();
   }catch{
     $("tTitel").textContent = "Listen kunne ikke hentes"; $("tAntal").textContent = ""; $("tFlere").hidden = true;
@@ -178,7 +178,7 @@ $("tSted").onchange = e => vaelg({o:e.target.value});
 $("tMaal").onchange = e => vaelg({m:e.target.value});
 $("visKort").onclick = () => { const h = $("kortboks").hidden = !$("kortboks").hidden; $("visKort").lastChild.textContent = h ? "Vælg på kort" : "Skjul kort"; $("visKort").setAttribute("aria-expanded", !h); };
 $("tDele").onclick = $("kort").onclick = e => { const o = e.target.dataset.o; if (o) vaelg({o}); };
-$("forside").addEventListener("click", e => { if (e.target.closest(".top10 a,.raket a")) topTop = scrollY; });
+$("forside").addEventListener("click", e => { if (e.target.closest(".top10 a,#rKort a")) topTop = scrollY; });
 $("tFlere").onclick = () => { const op = valg.n === 100; vaelg({n: op ? 10 : 100}); if (op) $("tTitel").scrollIntoView({block:"center"}); };
 $("tDel").onclick = async () => {
   const url = location.href.split("#")[0] + hashTil(true, valg, true);
@@ -260,7 +260,7 @@ $("rows").addEventListener("click", async e => {
 $("findflere").addEventListener("click", () => visMere(true));
 
 function tilListen(){ if (matchMedia("(max-width:700px)").matches){ document.activeElement?.blur(); $("oversigt").scrollIntoView(); } }
-$("f").addEventListener("submit", e => { e.preventDefault(); nyt = null; kunNye = false; if ($("ekstra").contains(e.submitter)) visMere(false); load(true); tilListen(); });
+$("f").addEventListener("submit", e => { e.preventDefault(); nyt = null; kunNye = false; if (stedAuto && $("q").value.trim() && $("sted").value === stedAuto) $("sted").value = stedAuto = ""; if ($("ekstra").contains(e.submitter)) visMere(false); load(true); tilListen(); });
 document.addEventListener("click", e => {
   const id = e.target.closest("[data-fjern]")?.dataset.fjern; if (!id) return;
   if (id === "kunNye") kunNye = false; else { const f = readForm(); f[id] = $(id).type === "checkbox" ? false : ""; if ((id === "sted" || id === "omr") && !f.sted && !f.omr) f.arb = false; writeForm(f); }
@@ -270,7 +270,7 @@ for (const id of KRONER){
   $(id).addEventListener("input", () => visHjaelp(id));
   $(id).addEventListener("blur", () => { const v = tusinde(id); $(id).value = v === "" ? "" : fmt(v * 1000); visHjaelp(id); });
 }
-$("sted").addEventListener("input", () => { if ($("omr").value) $("omr").value = ""; });   // en ny by afløser området
+$("sted").addEventListener("input", () => { stedAuto = ""; $("stedNote").hidden = true; if ($("omr").value) $("omr").value = ""; });   // en ny by afløser området
 $("krav").addEventListener("click", e => { if (e.target.id !== "nulstil") return; nyt = null; kunNye = false; writeForm({}); sort = {col:"resultat",dir:"desc"}; load(true); });
 $("logo").addEventListener("click", e => {   // forsiden: ingen krav, øverst på siden
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;

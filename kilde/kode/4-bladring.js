@@ -181,6 +181,14 @@ function fokusIgen(id){ const c = frisk; frisk = null; const nu = document.activ
 let sidstVist = null;   // den side, man kom fra
 let listeHentet = false, listeTop = 0, topTop = 0, fra = "#", nedTil = false;   // nedTil: gå direkte til resultaterne på telefon
 const FANE = /^#(?:raadgiver|watchlist)(?:\/(nyt|virksomheder|opfoelgning|soegninger|konto))?$/;
+// Søgesiden starter i ens egen kommune, når vi kender den, og der ikke er valgt noget. Retter man selv feltet, blander vi os ikke
+let stedAuto = "", stedHjem = "";
+async function fyldSted(){
+  const h = hjemO(), f = readForm(); if ($("sted").value === stedAuto) f.sted = "";
+  if (h === "dk" || kunNye || kravDele(f).length) return;
+  await topKlar.catch(() => {}); if (!OMR[h] || $("q").value) return;
+  stedHjem = h; $("sted").value = stedAuto = OMR[h].replace(/ Kommune$/, "");
+}
 let hopTil = "";   // den del af forsiden, man har valgt i menuen
 function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen virker
   const h = decodeURIComponent(location.hash), cvr = /^#\d{8}$/.test(h) ? h.slice(1) : null;
@@ -208,7 +216,7 @@ function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen v
     listerKlar();
     const klar = hentPaaListe();
     if ($("gemte").checked){ listeHentet = true; klar.then(() => load(true)); }
-    else if (!listeHentet){ listeHentet = true; load(true); }
+    else if (!listeHentet || stedAuto && $("sted").value === stedAuto && stedHjem !== hjemO()){ listeHentet = true; fyldSted().then(() => load(true)); }
     scrollTo(0, listeTop); if (nedTil) tilListen(); nedTil = false; fokusIgen("rows");
   } else if (side === "menu") scrollTo(0, 0);
   else if (side === "omwatch"){ $("navW").setAttribute("aria-current", "page"); visOmWatch(); scrollTo(0, 0); }

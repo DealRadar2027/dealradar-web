@@ -16,9 +16,9 @@ async function visScene(){
   min.l = (d.o[nu.o]?.res?.t || []).filter(x => !d.s[x[0]][3]).map(x => d.s[x[0]]); $("scene").hidden = !min.l.length; if (!min.l.length) return;
   // En ny, hver gang siden bliver åbnet. Browseren husker kun, hvilket nummer der blev vist sidst
   let s = NaN; try { s = parseInt(localStorage.getItem("skort"), 10); } catch {} min.i = ((Number.isInteger(s) ? s : Math.floor(Math.random() * min.l.length)) + 1) % min.l.length; skHusk(min);
-  $("skHvor").textContent = `Fra toplisten ${iOmr(nu.o)}`; $("skNaeste").hidden = min.l.length < 2;
+  $("skHvor").textContent = `Fra toplisten ${iOmr(nu.o)}`; $("skNaeste").hidden = $("skForrige").hidden = min.l.length < 2;
   const mp = d.o[nu.o]?.mp; $("sk3").hidden = !mp?.n;
-  if (mp?.n){ $("sk3").href = `#top/alle/${nu.o}/mp`; $("sk3").innerHTML = `<b>${fmt(mp.n)}</b><span>gik fra minus til plus</span>`; taelTal($("sk3").firstChild); }
+  if (mp?.n){ $("sk3").href = `#top/alle/${nu.o}/mp`; $("sk3").innerHTML = `<b>${fmt(mp.n)}</b><span>gik fra minus til plus <i class="skmere" aria-hidden="true">›</i></span>`; taelTal($("sk3").firstChild); }
   skTur = min.l.length; $("skPause").hidden = roligt() || min.l.length < 2; if (skStop) skSaetStop(false);
   visSceneFirma(min); visSceneNyt(min);
 }
@@ -38,19 +38,19 @@ $("skPause").onclick = () => { skSaetStop(!skStop); if (!skStop && sc?.l.length)
 $("skInd").addEventListener("pointerdown", () => { if (sc?.l.length > 1 && !roligt()) skSaetStop(true); });   // man er ved at læse et år eller åbne virksomheden
 new IntersectionObserver(l => { skSynlig = l[0].isIntersecting; }, {threshold:.3}).observe($("sk1"));
 addEventListener("resize", () => { $("skInd").style.minHeight = ""; });
-async function visSceneFirma(min, selv){
-  clearTimeout(skTid);
+async function visSceneFirma(min, selv, vej = 1){
+  clearTimeout(skTid); if (min.l.length > 1) $("skPrik").innerHTML = min.l.map((x, i) => `<i${i === min.i ? ' class="nu"' : ""}></i>`).join("") + `<small>${min.i + 1} af ${min.l.length}</small>`; else $("skPrik").innerHTML = "";
   const c = min.l[min.i], nr = min.nr = (min.nr || 0) + 1; let r, h;
   if (!selv) $("sk1").setAttribute("aria-busy", "true");
   try { [r, h] = (await Promise.all([hent({select:"*", cvr_nummer:"eq." + c[0]}), hent({select:"valuta,aar", cvr:"eq." + c[0]}, "regnskab_historik").catch(() => [])])).map(x => x[0]); } catch {}
   if (sc !== min || nr !== min.nr) return;
   $("sk1").removeAttribute("aria-busy");
   const I = $("skInd"), glid = min.vist && !roligt(); min.vist = true;
-  if (glid){ await I.animate([{opacity:1}, {opacity:0, transform:"translateX(-36px)"}], {duration:220, easing:"ease-in"}).finished.catch(() => {}); if (sc !== min || nr !== min.nr) return; }
-  $("skInd").innerHTML = `<a class="sknavn" href="#${c[0]}">${esc(c[1])}</a><small>${esc([c[2], c[4] && "Hele koncernen"].filter(Boolean).join(" · "))}</small><div class="sktal"><b>${esc(r ? kr(r.resultat) : "Åbn virksomheden")}</b>${r ? `<small>i ${esc((r.periode_slut || "").slice(0, 4))}</small>` : ""}</div><div class="kv5" id="skKurve"></div>`;
+  if (glid){ await I.animate([{opacity:1}, {opacity:0, transform:`translateX(${-36 * vej}px)`}], {duration:220, easing:"ease-in"}).finished.catch(() => {}); if (sc !== min || nr !== min.nr) return; }
+  $("skInd").innerHTML = `<a class="sknavn" href="#${c[0]}">${esc(c[1])}</a><small>${esc([c[2], c[4] && "Hele koncernen"].filter(Boolean).join(" · "))}</small><div class="sktal"><b>${esc(r ? kr(r.resultat) : "Åbn virksomheden")}</b>${r ? `<small>i ${esc((r.periode_slut || "").slice(0, 4))}</small>` : ""}${skMod(r, h)}</div><div class="kv5" id="skKurve"></div>`; $("skAabn").href = "#" + c[0]; $("skAabn").hidden = false; $("sk1").dataset.klar = 1;
   if (r){ taelTal($("skInd").querySelector("b")); visKurve(r, {}, h, $("skKurve")); }
   I.style.minHeight = Math.max(parseFloat(I.style.minHeight) || 0, I.offsetHeight) + "px";   // så siden ikke hopper, når kurven mangler
-  if (glid) I.animate([{opacity:0, transform:"translateX(44px)"}, {opacity:1, transform:"none"}], {duration:380, easing:"cubic-bezier(.2,.8,.2,1)"});
+  if (glid) I.animate([{opacity:0, transform:`translateX(${44 * vej}px)`}, {opacity:1, transform:"none"}], {duration:380, easing:"cubic-bezier(.2,.8,.2,1)"});
   skVent(min);
 }
 function visSceneNyt(min){   // skifter fem gange og bliver så stående
@@ -58,12 +58,27 @@ function visSceneNyt(min){   // skifter fem gange og bliver så stående
     const l = (d.o[min.o]?.res?.t || []).filter(x => !d.s[x[0]][3]); if (l.length > 8) l.splice(0, 3); l.length = Math.min(6, l.length); $("sk2").hidden = !l.length; if (!l.length || sc !== min) return;
     let i = 0; const vis = () => {
       if (sc !== min) return; if (document.hidden || $("forside").hidden){ scTid = setTimeout(vis, 4000); return; }
-      const c = d.s[l[i][0]]; $("sk2").innerHTML = `<div><small>Nyt regnskab</small><b>${esc(c[1])}</b><span>${esc(kr(l[i][1]))} i overskud</span></div>`;
+      const c = d.s[l[i][0]]; $("sk2").href = "#" + c[0]; $("sk2").innerHTML = `<div><small>Nyt regnskab <i class="skmere" aria-hidden="true">›</i></small><b>${esc(c[1])}</b><span>${esc(kr(l[i][1]))} i overskud</span></div>`;
       if (++i < l.length && !roligt()) scTid = setTimeout(vis, 4000);
     }; vis();
   }).catch(() => { $("sk2").hidden = true; });
 }
-$("skNaeste").onclick = () => { if (!sc?.l.length) return; sc.i = (sc.i + 1) % sc.l.length; skHusk(sc); visSceneFirma(sc); };
+// Forskellen fra året før. Kun når begge år er hele år i kroner
+function skMod(r, h){
+  const a = h?.aar?.filter(x => x[0] < r.periode_slut).sort((x, y) => y[0].localeCompare(x[0]))[0]; if (!a || r.valuta || r.resultat == null || a[2] == null || a[1] !== 12 || a[0].slice(0, 4) !== String(r.periode_slut.slice(0, 4) - 1)) return "";
+  const f = r.resultat - a[2]; return f ? `<span class="skmod ${f > 0 ? "op" : "ned"}">${f > 0 ? "▲" : "▼"} ${esc(kr(Math.abs(f)))} ${f > 0 ? "mere" : "mindre"} end året før</span>` : "";
+}
+const skGaa = vej => { if (!(sc?.l.length > 1)) return; sc.i = (sc.i + vej + sc.l.length) % sc.l.length; skHusk(sc); visSceneFirma(sc, false, vej); };
+$("skNaeste").onclick = () => skGaa(1); $("skForrige").onclick = () => skGaa(-1);
+// Swipe: kortets indhold følger fingeren. Op og ned ruller stadig siden, og et almindeligt tryk virker som før
+{ const I = $("skInd"), S = $("sk1"); let x0 = null, y0, dx = 0, nyligt = 0;
+  const slip = () => { if (x0 === null) return; x0 = null; I.style.transform = ""; if (Math.abs(dx) > 8) nyligt = Date.now(); if (Math.abs(dx) > 45) skGaa(dx < 0 ? 1 : -1); else if (dx && !roligt()) I.animate([{transform:`translateX(${dx}px)`}, {transform:"none"}], {duration:180}); dx = 0; };
+  S.addEventListener("touchstart", e => { x0 = e.touches.length === 1 && sc?.l.length > 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; dx = 0; }, {passive:true});
+  S.addEventListener("touchmove", e => { if (x0 === null) return; const x = e.touches[0].clientX - x0, y = e.touches[0].clientY - y0; if (!dx && Math.abs(y) > Math.abs(x)){ if (Math.abs(y) > 8) x0 = null; return; } if (!dx && Math.abs(x) < 8) return; dx = x || .1; if (e.cancelable) e.preventDefault(); if (!roligt()) I.style.transform = `translateX(${dx}px)`; }, {passive:false});
+  S.addEventListener("touchend", slip); S.addEventListener("touchcancel", () => { dx = 0; slip(); });
+  S.addEventListener("click", e => { if (Date.now() - nyligt < 400){ e.preventDefault(); e.stopPropagation(); } }, true);
+  // Et lille ryk til siden første gang kortet ses, så man kan se, at det kan skubbes
+  naarSet(S, () => setTimeout(() => { if (sc?.l.length > 1 && !roligt() && matchMedia("(pointer:coarse)").matches && x0 === null) I.animate([{transform:"none"}, {transform:"translateX(-26px)"}, {transform:"translateX(8px)"}, {transform:"none"}], {duration:900, easing:"ease-in-out"}); }, 2600), .6); }
 // Linjen: de største nye regnskaber i hele landet. Den står stille uden for skærmen, under musen, og når man trykker på pause
 async function visLinje(){
   const L = $("linje"); if (L.dataset.klar) return;
@@ -113,11 +128,27 @@ function gaet(g){
 }
 $("spilValg").onclick = e => { const b = e.target.closest("[data-g]"); if (b) gaet(+b.dataset.g); };
 $("spilNaeste").onclick = () => { if (spil.ny){ Object.assign(spil, spil.ny, {ny:null, i:[]}); } nytSpil(); $("spilValg").firstElementChild?.focus({preventScroll:true}); };
-// Søjlerne på toplisten vokser frem, og raketternes tal tæller op, første gang man ser dem
-let barSet = null, rakSet = null;
+// Søjlerne på toplisten vokser frem, første gang man ser dem
+let barSet = null;
 function bevaeg(){
   if (roligt()) return;
   const T = $("tListe"); barSet?.disconnect(); T.classList.remove("gro"); barSet = naarSet(T, () => T.classList.add("gro"), .05);
-  const R = $("rListe"); if (rakSet || !R.children.length) return;
-  rakSet = naarSet(R, () => R.querySelectorAll("b").forEach(b => taelTal(b)), .3);
 }
+// Årets raketter: én fra hver region. Højden følger, hvor mange gange større resultatet er blevet, målt fra nul
+const RAKNAVN = {"r-hovedstaden":"Hoved\u00adstaden", "r-midtjylland":"Midt\u00adjylland", "r-nordjylland":"Nord\u00adjylland", "r-sjaelland":"Sjæl\u00adland", "r-syddanmark":"Syd\u00addanmark"};
+const RAKET = '<svg viewBox="0 0 34 62" width="34" height="62" aria-hidden="true"><path class="ild" d="M11 45h12l-6 16z"/><path class="finne" d="M9 27 2 43h8zM25 27l7 16h-8z"/><path class="krop" d="M17 1c6 6 9 13 9 22v22H8V23C8 14 11 7 17 1z"/><circle class="rude" cx="17" cy="22" r="4.500"/></svg>';
+let raketter = [];
+function visRaketter(r){
+  if (!r.length || JSON.stringify(r) === JSON.stringify(raketter)) return; raketter = r;
+  const L = $("rListe"), g = x => x[4] / 100 + 1, top = Math.max(...r.map(g));
+  L.innerHTML = r.map((x, i) => `<button type="button" class="rak" data-i="${i}" aria-pressed="false" style="--h:${(g(x) / top).toFixed(3)};--v:${i * .12}s"><span class="bane"><span class="opad"><b>${fmt(Math.round(g(x)))}×</b>${RAKET}</span></span><span class="rnavn"><span aria-hidden="true">${esc(RAKNAVN[x[0]] || OMR[x[0]])}</span><span class="kunlyd">${esc(OMR[x[0]])}</span></span></button>`).join("");
+  vaelgRaket(r.findIndex(x => g(x) === top)); L.classList.toggle("oppe", roligt()); $("rIgen").hidden = roligt();
+  if (!roligt()) naarSet(L, () => L.classList.add("oppe"), .4);
+}
+function vaelgRaket(i){
+  const x = raketter[i]; if (!x) return;
+  for (const b of $("rListe").children) b.setAttribute("aria-pressed", +b.dataset.i === i);
+  $("rKort").innerHTML = `<small>${esc(OMR[x[0]])}</small><b>${esc(x[2])}</b><p>${x[4] >= 1000 ? `<strong>${esc(maalTekst("vr", x[4]))}</strong> resultat som året før.` : `Resultatet er vokset <strong>${fmt(x[4])} %</strong>.`} Nu tjener de ${esc(kr(x[5]))}</p><small>${esc(x[3])}${x[6] ? " · Reklamebeskyttet" : ""}</small><a href="#${x[1]}">Se virksomheden <span aria-hidden="true">›</span></a>`;
+}
+$("rListe").onclick = e => { const b = e.target.closest(".rak"); if (b) vaelgRaket(+b.dataset.i); };
+$("rIgen").onclick = () => { const L = $("rListe"); L.classList.add("ned"); L.classList.remove("oppe"); setTimeout(() => { L.classList.remove("ned"); L.classList.add("oppe"); }, 60); };

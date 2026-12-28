@@ -120,7 +120,7 @@ const kravKnap = ([id, t]) => `<button type="button" class="kravk" data-fjern="$
 function visKrav(f){
   const k = kravDele(f); if (kunNye) k.push(["kunNye", "Kun nyt siden sidst"]);
   $("krav").innerHTML = k.length ? k.map(kravKnap).join("") + '<button class="link" type="button" id="nulstil">Nulstil alle</button>' : "";
-  $("tomKrav").innerHTML = k.map(kravKnap).join(""); brValg();
+  $("tomKrav").innerHTML = k.map(kravKnap).join(""); brValg(); $("stedNote").hidden = !stedAuto || f.sted !== stedAuto;
   visGemSoeg(f);
 }
 

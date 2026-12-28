@@ -64,8 +64,9 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     <a href="#soeg">Avanceret søgning</a><a href="#mod">Sammenlign virksomheder</a></div>
     <p class="hvernat">Opdateres dagligt</p></div>
     <div class="scene" id="scene">
-      <div class="skort sk1" id="sk1"><p class="skik"><span id="skHvor">Fra toplisten</span></p><div id="skInd"><i class="skv"></i><i class="skv"></i></div><div class="skknap"><button type="button" id="skNaeste" hidden>Vis næste virksomhed ›</button><button type="button" id="skPause" aria-label="Sæt kortet på pause" hidden>❚❚</button></div></div>
-      <div class="skort sk2" id="sk2" aria-hidden="true"></div>
+      <div class="skort sk1" id="sk1"><p class="skik"><span id="skHvor">Fra toplisten</span></p><div id="skInd"><i class="skv"></i><i class="skv"></i></div><div class="skbund"><span id="skPrik" aria-hidden="true"></span><button type="button" id="skPause" aria-label="Sæt kortet på pause" hidden>❚❚</button></div><a id="skAabn" hidden>Se virksomheden <span aria-hidden="true">›</span></a></div>
+      <button type="button" class="skpil" id="skForrige" aria-label="Forrige virksomhed" hidden>‹</button><button type="button" class="skpil" id="skNaeste" aria-label="Næste virksomhed" hidden>›</button>
+      <a class="skort sk2" id="sk2"></a>
       <a class="skort sk3" id="sk3" href="#top/alle/dk/mp"></a>
     </div></section>
   <div class="linje" id="linje" role="region" aria-label="Nye regnskaber lige nu"><b class="ltit">Nyt<span class="ikmob">&nbsp;regnskab</span></b><div class="lrude"><div id="linjeSpor"></div></div><button type="button" id="linjePause" aria-label="Sæt linjen på pause" hidden>❚❚</button></div>
@@ -167,9 +168,10 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     <div class="spillinks" id="spilLinks"></div>
   </section>
   <section id="raketter" hidden>
-    <h3>Årets raketter i hele Danmark</h3>
-    <p class="intro" style="margin-bottom:0">Følger ikke dit valg af område og branche. Én fra hver region: størst vækst i procent i det nyeste regnskab, blandt virksomheder med mindst 2 mio. kr. i overskud.</p>
-    <div class="raketter" id="rListe"></div>
+    <div class="rtop"><div><h3>Årets raketter</h3><p id="rHjaelp">Jo højere raket, jo større vækst. Tryk på en, og se hvem det er.</p></div><button type="button" id="rIgen">Send dem afsted igen</button></div>
+    <div class="rhimmel" id="rListe" role="group" aria-label="Én raket fra hver region" aria-describedby="rHjaelp"></div>
+    <div id="rKort" role="status"></div>
+    <details><summary>Sådan er de fundet</summary><p>Én fra hver region i hele Danmark. Det er den virksomhed, hvis resultat er vokset mest i procent i det nyeste regnskab, blandt dem med mindst 2 mio. kr. i overskud. Listen følger ikke dit valg af område og branche.</p></details>
   </section>
   <h3 id="forstaa">Forstå et regnskab på 1 minut</h3>
   <p class="intro" style="margin-bottom:12px">Tænk på dit eget hjem. Så er det ikke så svært.</p>
@@ -285,6 +287,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
       <label class="wide">By eller kommune<input id="sted" type="search" placeholder="Fx Aarhus"></label>
       <button class="btn" type="submit">Søg</button>
     </div>
+    <p class="note" id="stedNote" hidden>Vi starter i din egen kommune. Søger du på et navn, leder vi i hele landet.</p>
     <input id="omr" type="hidden">
     <label class="chk" id="arbVis" hidden><input id="arb" type="checkbox"> Har arbejdssted i byen eller kommunen, også når hovedsædet ligger et andet sted</label>
     <div class="krav" id="krav" role="group" aria-label="Krav, der er slået til"></div>
