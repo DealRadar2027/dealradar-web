@@ -1,0 +1,140 @@
+/* ---------- Koncerndiagram. Kun efter login. Diagram og liste bliver tegnet af de samme data, og intet bliver gemt ---------- */
+let kd = null, kdNr = 0;
+const KDB = 270, KDH = 104, KDX = 26, KDENK = 100;   // kortets bredde og højde, luft imellem og hvor langt sidegrenen hænger under personen
+async function hentKoncern(param){
+  const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({koncern:1, ...param}), {headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + await nyNoegle()}, cache:"no-store", signal:AbortSignal.timeout(25000)});
+  if (s.status === 401){ lukLogin(); throw new Error("login"); }
+  if (!s.ok) throw s.status; return s.json();
+}
+function rydKoncern(){ kd = null; kdNr++; $("koncern").innerHTML = ""; }   // ved log ud og når man går videre
+async function visKoncern(cvr){
+  const K = $("koncern"), nr = ++kdNr, her = () => nr === kdNr && location.hash === "#koncern/" + cvr, foer = sidstVist, top = '<p><button type="button" class="ghost" id="kdTil">← Tilbage</button></p><h2 id="kdT" tabindex="-1">Koncerndiagram</h2>';
+  const saet = h => { K.innerHTML = top + h; $("kdTil").onclick = () => foer && foer !== location.hash && history.length > 1 ? history.back() : location.hash = "#" + cvr; };
+  document.title = "Koncerndiagram · Regnskabskompasset"; kd = null;
+  if (!login()){ localStorage.setItem(RETUR, JSON.stringify({h:"#koncern/" + cvr, t:Date.now(), f:readForm(), sort})); return saet('<p>Log ind for at se, hvem der ejer hvad. Det er gratis.</p><p><a class="btn" href="#raadgiver">Log ind eller opret dig</a></p>'); }
+  saet('<p class="note" role="status">Henter ejerforhold fra CVR…</p><div class="skitse" aria-hidden="true"><i style="height:320px"></i></div>');
+  let d; try { d = await hentKoncern({cvr}); if (!d.noder) throw 0; }
+  catch(e){
+    if (!her()) return; if (!login()) return visKoncern(cvr);
+    saet(`<div class="boks" role="alert"><p>${e === 404 ? "Vi kan ikke finde virksomheden i CVR." : e === 429 ? "Du har slået mange op. Vent et minut, og prøv igen." : e === 0 ? "Diagrammet er på vej. Kig forbi igen snart." : "Ejerforholdene kunne ikke hentes lige nu. Det er en fejl hos os eller CVR og siger ikke noget om virksomheden."}</p><p><button class="ghost" type="button" id="kdIgen">Prøv igen</button></p></div>`);
+    $("kdIgen").onclick = () => visKoncern(cvr); return;
+  }
+  if (!her()) return;
+  kd = {cvr, valgt:d.valgt, noder:new Map(d.noder.map(x => [x.id, x])), kanter:d.kanter, status:d.status, hentet:new Date(d.hentet), udfoldet:new Set(), vis:null, z:0, her};
+  const n = kd.noder.get(kd.valgt), t = kd.hentet;
+  saet(`<p class="kdu">${esc(n.navn)} · ${t.toLocaleDateString("da-DK", {day:"numeric", month:"long", year:"numeric"})}</p>
+    <div class="kdk"><button type="button" class="ghost" id="kdHel">Vis hele diagrammet</button><button type="button" class="ghost" data-z="-1" aria-label="Gør mindre">−</button><button type="button" class="ghost" data-z="1" aria-label="Gør større">+</button></div>
+    <div class="kdramme" id="kdR" tabindex="0" role="group" aria-label="Koncerndiagram. De samme oplysninger står i listen nedenfor"><div id="kdA"></div></div>
+    <div id="kdV" aria-live="polite"></div><div id="kdNote"></div><h3>Det samme som liste</h3><div id="kdL"></div>
+    <p class="note">Kilde: CVR hos Erhvervsstyrelsen, hentet ${esc(dato(t.toLocaleDateString("sv-SE")))} kl. ${t.toLocaleTimeString("da-DK", {hour:"2-digit", minute:"2-digit"})}. Vi viser registrerede legale ejere med mindst 5 %. En registreret andel kan også omfatte andele, der ejes gennem et andet selskab. <a href="persondata.html">Sådan behandler vi persondata</a></p>`);
+  $("kdHel").onclick = () => kdZoom(0); K.querySelector(".kdk").onclick = e => { const z = e.target.dataset.z; if (z) kdZoom(Math.max(.3, Math.min(1.4, kd.z + z * .15))); };
+  kdTegn(); $("kdT").focus({preventScroll:true});
+}
+const kdForm = f => (f || "").replace("Kommanditaktieselskab/Partnerselskab", "Partnerselskab").replace(/^Filial af udenlandsk.*/, "Filial af udenlandsk selskab");
+const kdArt = n => n.art === "person" ? "Ejer" : n.art === "ukendt" ? "Ejer uden dansk CVR" : n.holding ? "Holdingselskab" : kdForm(n.form) || "Virksomhed";
+const kdTal = k => k.type === "ejer" ? [["Ejerandel", k.andel ?? "Ikke oplyst"], ["Stemmerettigheder", k.stemmer ?? "Ikke oplyst"]] : [[k.type === "indehaver" ? "Eneindehaver" : "Fuldt ansvarlig deltager", ""]];
+const kdLinje = k => kdTal(k).map(([a, b]) => b ? `${a} ${b}` : a).join(" · ");
+// Hvilket led hver virksomhed står i. Ejeren står altid over det, den ejer. En cirkel kan ikke løses, så dér stopper vi
+function kdLed(){
+  const led = new Map([[kd.valgt, 0]]), hoved = kd.kanter.filter(k => k.type !== "indehaver"), loft = kd.noder.size + 1;
+  for (let i = 0, ny = true; ny && i < loft; i++){ ny = false; for (const k of hoved){ if (!led.has(k.fra) && led.has(k.til)){ led.set(k.fra, led.get(k.til) - 1); ny = true; } else if (!led.has(k.til) && led.has(k.fra)){ led.set(k.til, led.get(k.fra) + 1); ny = true; } } }
+  const ned = (a, b, set = new Set()) => a === b || !set.has(a) && (set.add(a), hoved.some(k => k.fra === a && ned(k.til, b, set)));
+  const cirkel = hoved.filter(k => ned(k.til, k.fra)), fri = hoved.filter(k => !cirkel.includes(k));
+  for (let i = 0, ny = true; ny && i < loft; i++){ ny = false; for (const k of fri) if (led.get(k.fra) >= led.get(k.til)){
+    if (led.get(k.til) <= 0 && k.til !== kd.valgt || k.til === kd.valgt) led.set(k.fra, led.get(k.til) - 1); else led.set(k.til, led.get(k.fra) + 1); ny = true; } }
+  for (const k of kd.kanter) if (k.type === "indehaver" && !led.has(k.fra)) led.set(k.fra, (led.get(k.til) ?? 0) - 1);
+  return {led, cirkel:new Set(cirkel)};
+}
+function kdPlan(){
+  const {led, cirkel} = kdLed(), enk = new Map(), pos = new Map(), raekker = new Map();
+  for (const k of kd.kanter) if (k.type === "indehaver") enk.set(k.fra, [...(enk.get(k.fra) || []), k.til]);
+  const side = new Set([...enk.values()].flat());
+  for (const [id, l] of led) if (!side.has(id)) raekker.set(l, [...(raekker.get(l) || []), id]);
+  const orden = [...raekker.keys()].sort((a, b) => a - b), enh = id => enk.has(id) ? 2 * KDB + 46 : KDB;
+  // Rækkefølgen i hvert led følger dem, man er forbundet med, så stregerne krydser mindst muligt
+  const nabo = (id, l) => { const x = kd.kanter.filter(k => k.type !== "indehaver" && (k.til === id && raekker.get(l)?.includes(k.fra) || k.fra === id && raekker.get(l)?.includes(k.til))).map(k => raekker.get(l).indexOf(k.til === id ? k.fra : k.til)); return x.length ? x.reduce((a, b) => a + b) / x.length : 1e3; };
+  for (const l of orden.filter(x => x > 0)){ const m = new Map(raekker.get(l).map(x => [x, nabo(x, l - 1)])); raekker.get(l).sort((a, b) => m.get(a) - m.get(b)); }
+  for (const l of orden.filter(x => x < 0).reverse()){ const m = new Map(raekker.get(l).map(x => [x, nabo(x, l + 1)])); raekker.get(l).sort((a, b) => m.get(a) - m.get(b)); }
+  // Mange selskaber i samme led bliver brudt over flere linjer, så diagrammet ikke bliver meget bredt
+  const PR = 5, linjer = []; for (const l of orden){ const r = raekker.get(l); for (let i = 0; i < r.length; i += PR) linjer.push({l, ids:r.slice(i, i + PR), brudt:i > 0}); }
+  const brede = linjer.map(x => x.ids.reduce((s, id) => s + enh(id) + KDX, -KDX)), venstre = linjer.map((x, i) => x.ids.length === 1 ? KDB / 2 : brede[i] / 2), C = Math.max(...venstre), W = C + Math.max(...brede.map((b, i) => b - venstre[i]));   // et enligt kort står midt for, også når det har en sidegren
+  const ud = new Map(), ind = new Map(); for (const k of kd.kanter) if (k.type !== "indehaver"){ ud.set(k.fra, (ud.get(k.fra) || 0) + 1); ind.set(k.til, (ind.get(k.til) || 0) + 1); }
+  // Tallene står under ejeren, når den kun ejer ét selskab. Ellers står de over det ejede selskab, også med ejerens navn, hvis der er flere ejere
+  const linjeAf = new Map(); linjer.forEach((x, i) => x.ids.forEach(id => linjeAf.set(id, i)));
+  const under = k => ud.get(k.fra) === 1 && linjeAf.get(k.til) === linjeAf.get(k.fra) + 1, over = id => kd.kanter.filter(k => k.til === id && k.type !== "indehaver" && !under(k));
+  let y = 0; linjer.forEach((x, i) => {
+    const antal = Math.max(0, ...x.ids.map(id => over(id).length)), foer = linjer[i - 1]?.ids.some(id => kd.kanter.some(k => k.fra === id && k.type !== "indehaver" && under(k)));
+    if (i) y += (foer ? 72 : 26) + (antal ? 22 + antal * (antal > 1 ? 58 : 42) : 20) + 16;
+    x.top = y; let px = C - venstre[i]; for (const id of x.ids){ pos.set(id, {x:px, y}); (enk.get(id) || []).forEach((e, n) => pos.set(e, {x:px + KDB + 46, y:y + KDENK + n * (KDH + 14)})); px += enh(id) + KDX; }
+    y += Math.max(KDH, ...x.ids.map(id => enk.has(id) ? KDENK + enk.get(id).length * (KDH + 14) - 14 : 0));
+  });
+  return {pos, W, H:y, under, over, cirkel, linjeAf, linjer};
+}
+const KDIKON = {person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-8 8-8s8 3 8 8"/>', hold:'<path d="M4 21V4h9v17M13 9h7v12M2 21h20M7 8h3M7 12h3M7 16h3M16 13h1M16 17h1"/>', firma:'<path d="M4 10v11h16V10M3 10l2-6h14l2 6zM10 21v-6h4v6"/>', ukendt:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
+function kdTegn(){
+  const p = kdPlan(), A = $("kdA"), {pos} = p, S = [], T = []; let H = p.H, bane = new Map(), yderst = p.W;
+  const m = id => pos.get(id).x + KDB / 2, pil = 'marker-end="url(#kdpil)"';
+  for (const k of kd.kanter){
+    const a = pos.get(k.fra), b = pos.get(k.til); if (!a || !b) continue;
+    if (k.type === "indehaver"){ const y = a.y + KDH + 14, yb = b.y + KDH / 2; S.push(`<path class="stip" d="M${m(k.fra)} ${a.y + KDH}V${y}M${m(k.fra)} ${y}H${b.x - 34}q12 0 12 12V${yb - 12}q0 12 12 12H${b.x}"/><circle cx="${m(k.fra)}" cy="${y}" r="5"/>`); continue; }
+    const x1 = m(k.fra), x2 = m(k.til), y1 = a.y + KDH, y2 = b.y, un = p.under(k), naer = p.linjeAf.get(k.til) === p.linjeAf.get(k.fra) + 1;
+    const ov = p.over(k.til).length, bus = y2 - 16 - (ov ? 12 + ov * (ov > 1 ? 58 : 42) : 6);
+    if (naer) S.push(`<path d="M${x1} ${y1}V${bus}H${x2}V${y2 - 2}" ${pil}/>`);
+    else { if (!bane.has(k.fra)) bane.set(k.fra, p.W + 26 + 16 * bane.size); const x = bane.get(k.fra); yderst = Math.max(yderst, x); S.push(`<path ${p.cirkel.has(k) ? 'class="cirk"' : ""} d="M${x1} ${y1}V${y1 + 8}H${x}V${bus}H${x2}V${y2 - 2}" ${pil}/>`); H = Math.max(H, y1 + 10); }
+    if (un) T.push(`<div class="kdt" style="left:${x1 - KDB / 2}px;top:${y1 + 20}px;width:${KDB}px">${kdTal(k).map(([n, v]) => `<span>${n}${v ? ` <b>${esc(v)}</b>` : ""}</span>`).join("")}</div>`);
+  }
+  for (const id of pos.keys()){ const o = p.over(id); if (!o.length) continue; const b = pos.get(id);
+    T.push(`<div class="kdt" style="left:${b.x}px;top:${b.y - 24 - o.length * (o.length > 1 ? 58 : 42)}px;width:${KDB}px">${o.map(k => `<div>${o.length > 1 ? `<em>${esc(kd.noder.get(k.fra).navn)}</em>` : ""}${kdTal(k).map(([n, v]) => `<span>${n}${v ? ` <b>${esc(v)}</b>` : ""}</span>`).join("")}</div>`).join("")}</div>`); }
+  const kort = [...pos].map(([id, q]) => { const n = kd.noder.get(id), e = kd.kanter.some(k => k.til === id && k.type === "indehaver");
+    return `<button type="button" class="kdn ${n.art === "person" ? "pers" : ""} ${e ? "enk" : ""}" data-id="${esc(id)}" aria-pressed="${kd.vis === id}" ${id === kd.valgt ? 'data-valgt="1"' : ""} style="left:${q.x}px;top:${q.y}px;width:${KDB}px;height:${KDH}px"><svg viewBox="0 0 24 24" aria-hidden="true">${KDIKON[n.art === "person" ? "person" : n.art === "ukendt" ? "ukendt" : n.holding ? "hold" : "firma"]}</svg><span><small>${esc(e ? "Enkeltmandsvirksomhed" : kdArt(n))}</small><b title="${esc(n.navn)}">${esc(n.navn)}</b><i>${n.cvr ? "CVR " + esc(n.cvr) : ""}${e ? " · Eneindehaver" : ""}${n.reklamebeskyttet ? " · Reklamebeskyttet" : ""}${n.lukket ? " · Lukket" : ""}</i></span></button>`; });
+  kd.W = yderst + 4; kd.H = H + 14;
+  A.innerHTML = `<div class="kdi" style="width:${kd.W}px;height:${kd.H}px"><svg class="kds" width="${kd.W}" height="${kd.H}" aria-hidden="true"><defs><marker id="kdpil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l10 5-10 5z"/></marker></defs>${S.join("")}</svg>${T.join("")}${kort.join("")}</div>`;
+  A.onclick = e => { const b = e.target.closest(".kdn"); if (b) kdVaelg(b.dataset.id); };
+  kdZoom(kd.z || 0); kdListe(); kdNoter();
+  if (kd.vis) kdVaelg(kd.vis, true);
+}
+function kdZoom(z){   // 0 er hele diagrammet. Teksten må ikke blive for lille på en telefon, så dér starter vi ved det valgte selskab
+  const R = $("kdR"), hel = Math.min(1, (R.clientWidth - 24) / kd.W), foerste = !kd.z && !kd.hel; if (!z){ z = foerste ? Math.max(hel, .72) : hel; kd.hel = true; }
+  kd.z = z; const I = $("kdA").firstChild; I.style.transform = `scale(${z})`; $("kdA").style.cssText = `width:${kd.W * z}px;height:${kd.H * z}px`;
+  if (foerste){ const v = I.querySelector("[data-valgt]"); if (v) R.scrollLeft = (parseFloat(v.style.left) + KDB / 2) * z - R.clientWidth / 2; }
+}
+function kdNoter(){
+  const N = [], s = kd.status, navn = id => esc(kd.noder.get(id).navn), v = kd.noder.get(kd.valgt), ind = id => kd.kanter.filter(k => k.til === id);
+  // Kort forklaring, kun når hele kæden er entydig og 100 % i hvert led
+  const kaede = []; let id = kd.valgt; while (kaede.length < 8){ const e = ind(id); if (e.length !== 1 || e[0].type !== "ejer" || e[0].andel !== "100 %" || kaede.some(k => k.fra === e[0].fra)) break; kaede.push(e[0]); id = e[0].fra; }
+  if (kaede.length > 1 && !ind(id).length && s.op === "ok"){
+    N.push(`<div class="kdind"><h3>Indirekte ejerskab</h3><p>${navn(id)} ejer 100 % af ${navn(kd.valgt)} gennem ${kaede.slice(0, -1).reverse().map(k => navn(k.fra)).join(" og ")}.</p>${kaede[0].stemmer === "100 %" ? `<p>${navn(kaede[0].fra)} har alle stemmer i ${navn(kd.valgt)}.</p>` : ""}</div>`); }
+  if (s.op === "ok" && !ind(kd.valgt).length) N.push(`<p>${v.lukket ? "Virksomheden er lukket, og CVR har ingen nuværende ejere." : "CVR oplyser ingen ejere med mindst 5 %. Det er ikke en fejl."}</p>`);
+  if (s.op === "fejl") N.push("<p><b>Nogle ejere længere oppe kunne ikke hentes lige nu.</b> Resten passer.</p>");
+  if (s.op === "loft") N.push("<p>Der er flere led eller ejere, end vi viser. Åbn det øverste selskab for at følge kæden videre.</p>");
+  if (s.ned === "fejl") N.push("<p><b>De selskaber, virksomheden ejer, kunne ikke hentes lige nu.</b> Resten passer.</p>");
+  if (s.ned === "loft") N.push("<p>Der er flere ejede selskaber. Tryk på et selskab, og vælg “Fold ud”.</p>");
+  if (s.enk === "fejl") N.push("<p><b>Ejernes enkeltmandsvirksomheder kunne ikke hentes lige nu.</b></p>");
+  if (Object.values(s).includes("fejl")) N.push('<p><button type="button" class="ghost" id="kdIgen">Prøv igen</button></p>');
+  $("kdNote").innerHTML = N.join(""); if ($("kdIgen")) $("kdIgen").onclick = () => visKoncern(kd.cvr);
+}
+function kdListe(){   // samme forbindelser og tal som i diagrammet, oppefra og ned
+  const {led} = kdLed(), ids = [...kd.noder.keys()].filter(id => kd.kanter.some(k => k.fra === id)).sort((a, b) => (led.get(a) ?? 0) - (led.get(b) ?? 0)), knap = id => { const n = kd.noder.get(id); return `<button type="button" class="link" data-id="${esc(id)}">${esc(n.navn)}</button>`; };
+  $("kdL").innerHTML = ids.length ? `<ul class="kdl">${ids.map(id => { const n = kd.noder.get(id); return `<li><b>${knap(id)}</b><small>${esc([kdArt(n), n.cvr && "CVR " + n.cvr].filter(Boolean).join(" · "))}</small><ul>${kd.kanter.filter(k => k.fra === id).map(k => `<li>${k.type === "ejer" ? "ejer" : k.type === "indehaver" ? "er eneindehaver af" : "er fuldt ansvarlig deltager i"} ${knap(k.til)}${k.type === "ejer" ? `<small>${esc(kdLinje(k))}</small>` : ""}</li>`).join("")}</ul></li>`; }).join("")}</ul>` : "<p>Der er ingen registrerede forbindelser at vise.</p>";
+  $("kdL").onclick = e => { const id = e.target.dataset?.id; if (id) kdVaelg(id); };
+}
+async function kdVaelg(id, stille){
+  const n = kd?.noder.get(id), V = $("kdV"); if (!n) return; kd.vis = id;
+  for (const b of $("kdA").querySelectorAll(".kdn")) b.setAttribute("aria-pressed", b.dataset.id === id);
+  const post = (k, andet, pre) => `<li>${pre} <b>${esc(kd.noder.get(andet).navn)}</b><small>${esc(kdLinje(k))}${k.siden ? ` · registreret siden ${esc(dato(k.siden))}` : ""}</small></li>`;
+  const l = [...kd.kanter.filter(k => k.til === id).map(k => post(k, k.fra, k.type === "ejer" ? "Ejes af" : k.type === "indehaver" ? "Indehaver:" : "Deltager:")), ...kd.kanter.filter(k => k.fra === id).map(k => post(k, k.til, k.type === "ejer" ? "Ejer" : k.type === "indehaver" ? "Indehaver af" : "Deltager i"))];
+  V.innerHTML = `<div class="boks kdv"><h3>${esc(n.navn)}</h3><p class="note">${esc([kdArt(n), n.holding && kdForm(n.form), n.cvr && "CVR " + n.cvr, n.by, n.branche, n.lukket && "Lukket " + dato(n.lukket)].filter(Boolean).join(" · "))}</p>${n.reklamebeskyttet ? '<p><span class="rb ro">Reklamebeskyttet</span></p>' : ""}
+    ${l.length ? `<ul class="kdp">${l.join("")}</ul>` : ""}${n.andreEjere ? `<p class="note">Har også ${n.andreEjere === 1 ? "én anden ejer" : fmt(n.andreEjere) + " andre ejere"}, som ikke er tegnet her. Åbn selskabets eget diagram for at se dem.</p>` : ""}${n.ingenEjere ? '<p class="note">CVR oplyser ingen ejere med mindst 5 % af denne virksomhed.</p>' : ""}${n.art === "ukendt" ? '<p class="note">Ejeren har ikke et dansk CVR-nummer. Derfor stopper kæden her.</p>' : ""}${n.fejl ? '<p class="note">Ejerne af denne virksomhed kunne ikke hentes lige nu.</p>' : ""}
+    <div class="logknap">${n.cvr ? `<a class="btn" href="#${esc(n.cvr)}">Åbn virksomheden</a>${id !== kd.valgt ? `<a class="btn ghost" href="#koncern/${esc(n.cvr)}">Vis dens eget diagram</a>` : ""}${kd.udfoldet.has(id) ? "" : '<button type="button" id="kdNed">Fold ud: hvad ejer den?</button>'}` : n.ref ? '<button type="button" id="kdPost">Vis øvrige ejerposter</button>' : ""}</div><div id="kdPL"></div><p class="note">Grundlag: ejerregistret i CVR.</p></div>`;
+  if (!stille){ const r = V.getBoundingClientRect(); if (r.top > innerHeight - 120) V.scrollIntoView({block:"center", behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); }
+  const min = kd, gaelder = () => kd === min && min.her() && min.vis === id, fejl = e => { if (!login()) return visKoncern(min.cvr); if (gaelder()) $("kdPL").innerHTML = `<p role="alert">${e === 429 ? "Du har slået mange op. Vent et minut." : "Det kunne ikke hentes lige nu. Prøv igen."}</p>`; };
+  if ($("kdNed")) $("kdNed").onclick = async e => { const b = e.target; b.disabled = true; b.textContent = "Henter…";
+    try { const d = await hentKoncern({cvr:n.cvr, koncern:"ned"}); if (kd !== min || !min.her()) return; const foer = min.kanter.length;
+      for (const x of d.noder) if (!min.noder.has(x.id)) min.noder.set(x.id, x); for (const k of d.kanter) if (!min.kanter.some(y => y.fra === k.fra && y.til === k.til)) min.kanter.push(k);
+      min.udfoldet.add(id); const nye = min.kanter.length - foer; if (nye) kdTegn(); else kdVaelg(id, true); if (gaelder()) $("kdPL").innerHTML = `<p>${nye ? `${nye === 1 ? "Ét selskab" : fmt(nye) + " selskaber"} mere er tegnet.` : "CVR viser ikke flere selskaber, som den ejer mindst 5 % af."}${d.flere ? " Der er endnu flere, end vi kan vise." : ""}</p>`;
+    } catch(f){ b.disabled = false; b.textContent = "Prøv igen"; fejl(f); } };
+  if ($("kdPost")) $("kdPost").onclick = async e => { const b = e.target; b.disabled = true;
+    try { const d = await hentKoncern(n.ref); if (!gaelder()) return; const x = d.poster.filter(y => !min.kanter.some(k => k.fra === id && k.til === "c" + y.cvr)); b.remove();
+      $("kdPL").innerHTML = x.length ? `<h4>Øvrige ejerposter (${fmt(x.length)})</h4><p class="note">De ligger uden for diagrammet.</p><ul class="kdp">${x.map(y => `<li><a href="#${esc(y.cvr)}">${esc(y.navn)}</a>${y.reklamebeskyttet ? ' <span class="rb ro">Reklamebeskyttet</span>' : ""}<small>${esc(kdLinje(y))}</small></li>`).join("")}</ul>` : "<p>CVR viser ingen andre ejerposter på mindst 5 %.</p>";
+    } catch(f){ b.disabled = false; fejl(f); } };
+}

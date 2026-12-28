@@ -186,7 +186,7 @@ async function visFirma(cvr, skift = false){
       <p class="note">Tallene er regnet ud fra det nyeste regnskab. De er ikke en kreditvurdering.</p>
     </details>` : ""}
     </div>
-    <div id="pp-ejere" role="tabpanel" aria-labelledby="pf-ejere" hidden><div id="legale"></div><div id="ejere"></div><details id="hlog"><summary>Historik fra CVR</summary><div id="hlogI"></div></details><div id="arbst"></div></div>
+    <div id="pp-ejere" role="tabpanel" aria-labelledby="pf-ejere" hidden><p class="kdknap"><a class="btn" href="#koncern/${esc(r.cvr_nummer)}">Koncerndiagram</a> <span class="note">Se, hvem der ejer hvad${login() ? "" : ". Kræver login"}</span></p><div id="legale"></div><div id="ejere"></div><details id="hlog"><summary>Historik fra CVR</summary><div id="hlogI"></div></details><div id="arbst"></div></div>
     <div id="pp-noter" role="tabpanel" aria-labelledby="pf-noter" hidden>${login() ? "" : '<h3>Følg virksomheden</h3><p>Med en gratis konto får du besked, når der er et nyt regnskab eller en ændring i CVR. Du kan også skrive dine egne noter.</p><p><a class="btn" href="#raadgiver" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Log ind eller opret dig</a></p>'}<div id="mit"></div></div>`);
   if (!skift) pFane = vej ? "ejere" : "overblik";
   visPf(pFane); if (!skift) taelTal(F.querySelector(".stort b"), 700);

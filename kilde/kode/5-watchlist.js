@@ -15,9 +15,9 @@ async function auth(sti, body, extra = {}){
 }
 const RETUR = "dealradar_retur", EJER = "dealradar_ejer";
 // Hvor man var, da man gik til login. Virker også, når linket i mailen åbner en ny fane. Gælder et døgn
-const retur = () => { const r = laes(RETUR); return r && Date.now() - r.t < 864e5 && /^#(soeg$|\d{8}$|(top|lister)\/)/.test(r.h) ? r : null; };
+const retur = () => { const r = laes(RETUR); return r && Date.now() - r.t < 864e5 && /^#(soeg$|\d{8}$|(top|lister|koncern)\/)/.test(r.h) ? r : null; };
 function huskRetur(h){
-  if (/^#(soeg$|\d{8}$|(top|lister)\/)/.test(h)) localStorage.setItem(RETUR, JSON.stringify({h, t:Date.now(), f:readForm(), sort}));
+  if (/^#(soeg$|\d{8}$|(top|lister|koncern)\/)/.test(h)) localStorage.setItem(RETUR, JSON.stringify({h, t:Date.now(), f:readForm(), sort}));
   else if (h !== null) localStorage.removeItem(RETUR);
 }
 function tilbage(){   // giver adressen at gå til, og sætter søgningen, som den var
@@ -38,8 +38,8 @@ let wKlar = null;   // hvem arbejdspladsen er hentet for. Nulstilles, når man g
 const prik = n => n ? `<span class="antal" aria-label="${n} nye">${n > 99 ? "99+" : n}</span>` : "";
 function visLogin(){
   const l = !!login(); document.body.classList.toggle("inde", l);
-  $("navW").innerHTML = (l ? prik(nytAntal) : "") + "Watchlist"; $("bundW").querySelector(".antal")?.remove(); if (l) $("bundW").insertAdjacentHTML("beforeend", prik(nytAntal));
-  $("navK").textContent = l ? "Min konto" : "Log ind"; $("navM").textContent = l ? "Min konto" : "Log ind"; $("navM").href = l ? "#watchlist/konto" : "#raadgiver";
+  $("navW").innerHTML = (l ? prik(nytAntal) : "") + (l ? "Min watchlist" : "Watchlist"); $("bundW").querySelector(".antal")?.remove(); if (l) $("bundW").insertAdjacentHTML("beforeend", prik(nytAntal));
+  $("navK").hidden = l; $("navM").textContent = l ? "Watchlist" : "Log ind"; $("navM").href = l ? "#watchlist" : "#raadgiver";
   $("menuTekst").textContent = l ? "Se nyt om de virksomheder, du følger." : "Følg virksomheder, og få besked, når der er nyt."; $("menuLogin").textContent = l ? "Åbn din watchlist" : "Log ind";
   $("navW").href = l ? "#watchlist" : "#om-watchlist"; $("mine").hidden = !l; $("salg").hidden = $("wMaerke").hidden = l; visOpfAntal();
 }
@@ -47,7 +47,7 @@ function visOpfAntal(){
   const n = login() ? mine.filter(x => x.opfoelg && x.opfoelg <= iDag()).length + opgaver.filter(x => x.status === "ny").length : 0;
   for (const x of [$("bundF"), $("wNav").querySelector("[data-f=opfoelgning]")]){ x.querySelector(".antal")?.remove(); x.insertAdjacentHTML("beforeend", prik(n).replace("nye", "at følge op på")); }
 }
-const FANER = {nyt:"Watchlist", virksomheder:"Mine virksomheder", opfoelgning:"Opfølgning", soegninger:"Mine søgninger", konto:"Min konto"};
+const FANER = {nyt:"Min watchlist", virksomheder:"Mine virksomheder", opfoelgning:"Opfølgning", soegninger:"Mine søgninger", konto:"Min konto"};
 function visFane(f){
   $("wTitel").textContent = FANER[f]; document.title = FANER[f] + " · Regnskabskompasset";
   for (const x of $("mine").querySelectorAll("[data-fane]")) x.hidden = x.dataset.fane !== f;
@@ -61,7 +61,7 @@ function visSenest(){
 function lukLogin(){   // private data må ikke blive stående på siden, når login er væk eller udløbet
   localStorage.removeItem(LOGIN); localStorage.removeItem(SENEST); nytAntal = 0; mine = []; opgaver = []; wKlar = null; visLogin();
   for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest"]) $(id).textContent = "";
-  $("kForm").reset(); $("nkMail").value = "";
+  $("kForm").reset(); $("nkMail").value = ""; if (kd){ rydKoncern(); $("koncern").innerHTML = '<h2>Koncerndiagram</h2><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se diagrammet.</p>'; }
   if ($("mit")?.innerHTML) $("mit").innerHTML = '<h3>Min liste og noter</h3><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se dine noter.</p>';
 }
 async function nyNoegle(){   // låst, så to faner ikke fornyer på samme tid
@@ -340,7 +340,7 @@ async function visPanel(x, navne, li){   // de vigtigste tal ved siden af listen
   const skjult = r.tjek_tal || val(r) && !omregnet(r), b = v => skjult ? "Skjult" : kr(v), t = (n, v) => `<div><small>${n}</small><b>${esc(v)}</b></div>`;
   P.innerHTML = `<h3>${esc(r.navn || "Ukendt")}</h3><p class="note" style="margin:4px 0 0">${esc([r.bynavn, r.branche].filter(Boolean).join(" · "))}</p>${r.reklamebeskyttet ? '<p style="margin:8px 0 0"><span class="rb ro">Reklamebeskyttet</span></p>' : ""}
     ${r.periode_slut ? `<div class="kv">${t("Årets resultat", b(r.resultat)) + t("Egenkapital", b(r.egenkapital)) + t("Soliditetsgrad", r.tjek_tal ? "Skjult" : r.soliditet == null ? "Ikke oplyst" : r.soliditet.toLocaleString("da-DK") + " %") + t(r.klasse === "IFRS" ? "Ansatte i selve selskabet" : "Ansatte", r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte))}</div><div class="kv5"></div><p class="note">Regnskab til ${esc(dato(r.periode_slut))}</p>` : '<p class="note">Vi har ikke et regnskab.</p>'}
-    <div class="logknap"><a class="btn" href="#${esc(r.cvr_nummer)}">Åbn virksomheden</a><a class="btn ghost" href="#mod/${esc(r.cvr_nummer)}">Sammenlign</a></div>`;
+    <div class="logknap"><a class="btn" href="#${esc(r.cvr_nummer)}">Åbn virksomheden</a><a class="btn ghost" href="#mod/${esc(r.cvr_nummer)}">Sammenlign</a><a class="btn ghost" href="#koncern/${esc(r.cvr_nummer)}">Koncerndiagram</a></div>`;
   if (!r.periode_slut) return;
   const [g, h] = await Promise.all([hent({select:"*", cvr_nummer:"eq." + r.cvr_nummer}, "radar").catch(() => []), hent({select:"valuta,aar", cvr:"eq." + r.cvr_nummer}, "regnskab_historik").catch(() => [])]);
   if (nr === panelNr && login()) visKurve(r, g[0] || {}, h[0], P.querySelector(".kv5"));
