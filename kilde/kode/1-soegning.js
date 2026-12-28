@@ -65,6 +65,30 @@ const listerKlar = () => _lister ??= Promise.all([
   hentListe("radar_steder","kommune,postnr,bynavn").then(x => steder = x)
 ]).catch(() => {});
 
+// De officielle 22 hovedgrupper (Dansk Branchekode 2025, A til V) med de to første cifre i branchekoden.
+// Er en gruppe valgt, står der fx 41-43 i branchefeltet. Så virker gemte søgninger og links som før
+const HOVED = [["01-03","Landbrug, skovbrug og fiskeri"],["05-09","Råstofindvinding"],["10-33","Industri og fremstilling"],["35-35","El, gas og varme"],["36-39","Vand, kloak og affald"],["41-43","Bygge og anlæg"],["46-47","Handel"],["49-53","Transport og lager"],["55-56","Hoteller og restauranter"],["58-60","Forlag, film, radio og tv"],["61-63","Telefoni, IT og software"],["64-66","Finansiering og forsikring"],["68-68","Fast ejendom"],["69-75","Rådgivning, forskning og anden viden"],["77-82","Service til virksomheder og rejser"],["84-84","Offentlig forvaltning og forsvar"],["85-85","Undervisning"],["86-88","Sundhed, pleje og sociale tilbud"],["90-93","Kultur, sport og fritid"],["94-96","Foreninger, reparation og personlig service"],["97-98","Private husstande"],["99-99","Internationale organisationer"]];
+const SPAEND = /^\d\d-\d\d$/, hovedAf = kode => HOVED.find(([k]) => { const c = String(kode || "").slice(0, 2); return c.length === 2 && c >= k.slice(0, 2) && c <= k.slice(3); });
+const iBranche = (x, b) => SPAEND.test(b) ? x.branchekode.slice(0, 2) >= b.slice(0, 2) && x.branchekode.slice(0, 2) <= b.slice(3) : tal(b) ? x.branchekode.startsWith(b) : har(x.branche, b);
+const brTekst = b => { const h = HOVED.find(x => x[0] === b), k = /^\d{6}$/.test(b) && brancher?.find(x => x.branchekode === b); return h ? h[1] : k ? k.branche : `Branche "${b}"`; };
+// Mikro, små, mellemstore og store efter antal ansatte, som i de officielle opgørelser
+const STOER = [["","9","Mikro","under 10 ansatte"],["10","49","Lille","10 til 49 ansatte"],["50","249","Mellemstor","50 til 249 ansatte"],["250","","Stor","250 ansatte eller flere"]];
+const stoerAf = n => n == null ? null : STOER.find(s => (s[0] === "" || n >= s[0]) && (s[1] === "" || n <= s[1]));
+$("brGr").insertAdjacentHTML("beforeend", HOVED.map(([k, n]) => `<option value="${k}">${n}</option>`).join(""));
+$("stoer").insertAdjacentHTML("beforeend", STOER.map((s, i) => `<option value="${i}">${s[2]}, ${s[3]}</option>`).join("") + '<option value="egen" hidden>Dine egne tal</option>');
+// Valglisterne følger felterne, så de altid viser det, der bliver søgt på
+function brValg(){
+  const b = $("branche").value.trim(), h = HOVED.find(x => x[0] === b) || (tal(b) && b.length > 1 ? hovedAf(b) : null), K = $("brKode");
+  $("brGr").value = h ? h[0] : ""; K.disabled = !h || !brancher;
+  K.innerHTML = `<option value="">${h ? "Alle i gruppen" : "Vælg hovedgruppe først"}</option>` + (h && brancher ? brancher.filter(x => iBranche(x, h[0])).sort((x, y) => x.branche.localeCompare(y.branche, "da")).map(x => `<option value="${esc(x.branchekode)}">${esc(x.branche)}</option>`).join("") : "");
+  if (/^\d{6}$/.test(b)) K.value = b; if (K.selectedIndex < 0) K.value = "";
+  const lo = $("minAns").value, hi = $("maxAns").value, i = STOER.findIndex(s => s[0] === lo && s[1] === hi); $("stoer").value = i >= 0 ? i : lo || hi ? "egen" : "";
+}
+$("brGr").onchange = async e => { $("branche").value = e.target.value; brValg(); if (!brancher){ await listerKlar(); brValg(); } };
+$("brKode").onchange = e => { $("branche").value = e.target.value || $("brGr").value; };
+$("stoer").onchange = e => { const s = STOER[e.target.value]; $("minAns").value = s ? s[0] : ""; $("maxAns").value = s ? s[1] : ""; };
+for (const x of ["branche","minAns","maxAns"]) $(x).addEventListener("change", brValg);
+
 // Viser, hvilke krav der er slået til, så man kan se, hvorfor listen er kort
 // Alle selskaber på én gang kan kun sorteres efter største årsresultat. Resten er for tungt for databasen.
 const letSort = s => s.col === "resultat" && s.dir === "desc";
@@ -74,7 +98,7 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   const k = [], er = id => f[id] !== "" && f[id] != null;
   const n = (id, foer, efter = "") => { if (er(id)) k.push([id, `${foer} ${KRONER.includes(id) ? kr(Number(f[id])) : fmt(f[id]) + efter}`]); };
   if (f.q) k.push(["q", `Navn/CVR "${f.q}"`]);
-  if (f.branche) k.push(["branche", `Branche "${f.branche}"`]);
+  if (f.branche) k.push(["branche", brTekst(f.branche)]);
   if (f.sted) k.push(["sted", `Sted "${f.sted}"`]);
   if (f.omr) k.push(["omr", omrNavn(f.omr)]);
   if (f.arb && (f.sted || f.omr)) k.push(["arb", "Også med arbejdssted der"]);
@@ -96,7 +120,7 @@ const kravKnap = ([id, t]) => `<button type="button" class="kravk" data-fjern="$
 function visKrav(f){
   const k = kravDele(f); if (kunNye) k.push(["kunNye", "Kun nyt siden sidst"]);
   $("krav").innerHTML = k.length ? k.map(kravKnap).join("") + '<button class="link" type="button" id="nulstil">Nulstil alle</button>' : "";
-  $("tomKrav").innerHTML = k.map(kravKnap).join("");
+  $("tomKrav").innerHTML = k.map(kravKnap).join(""); brValg();
   visGemSoeg(f);
 }
 
@@ -136,7 +160,8 @@ function buildQuery(f){
   }
   const b = rens(f.branche), st = rens(f.sted);
   if (b){
-    if (brancher) p.append("branchekode", liste(brancher.filter(x => tal(b) ? x.branchekode.startsWith(b) : har(x.branche, b)).map(x => x.branchekode)));
+    if (brancher) p.append("branchekode", liste(brancher.filter(x => iBranche(x, b)).map(x => x.branchekode)));
+    else if (SPAEND.test(b)) throw new Error("Listen over brancher mangler. Prøv igen om lidt.");
     else p.append("or", tal(b) ? `(branchekode.like.${b}*)` : `(branche.ilike."*${b}*")`);
   }
   if (f.arb && (st || f.omr)) p.append("or", arbKrav(arbKommuner(f)));
@@ -196,7 +221,7 @@ async function load(reset){
   $("sortinfo").textContent = fri ? "Klik på en kolonne for at sortere" : "Søg først, så kan du sortere på alle kolonner";
   $("sorthjaelp").hidden = fri;
   try{
-    if (f.branche || f.sted || f.omr) await listerKlar();
+    if (f.branche || f.sted || f.omr){ await listerKlar(); if (min === ctrl && f.branche) visKrav(f); }
     if (f.omr){ await topKlar.catch(() => {}); if (min === ctrl) visKrav(f); }
     if (min !== ctrl) return;   // en nyere søgning er startet
     const p = buildQuery(f);

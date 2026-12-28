@@ -159,8 +159,11 @@ async function visFirma(cvr, skift = false){
       ${r.periode_slut ? t("Årets resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "")
         + (erBank(r) ? t("Balance", kb(r.balance)) : t("Vækst i bruttofortj.", pct(r.vaekst), fv(r.vaekst)) + t("Bruttofortjeneste", kb(r.brutto)) + t("Bruttofortj. året før", kb(r.brutto_forrige)) + t("Omsætning", kb(r.omsaetning))) : ""}
       ${t(r.klasse === "IFRS" ? "Ansatte i selve selskabet" : "Ansatte", r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte))}
+      ${t("Størrelse", stoerAf(r.ansatte)?.[2] || "Ikke oplyst")}
     </div>
     <p class="note">${[r.form && "Selskabsform: " + esc(r.form), r.startdato && "Startet " + esc(dato(r.startdato))].filter(Boolean).join(" · ")}</p>
+    ${r.branchekode ? `<p class="note">Branche: ${hovedAf(r.branchekode) ? esc(hovedAf(r.branchekode)[1]) + " › " : ""}${esc(r.branche || "")} (kode ${esc(r.branchekode)})</p>` : ""}
+    <details><summary>Hvad betyder størrelsen?</summary><p class="note">${STOER.map(s => `${s[2]}: ${s[3]}`).join(". ")}. Vi tæller kun de ansatte i selskabet selv, ikke i hele koncernen.</p></details>
     ${r.periode_slut ? `<h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
     <div id="femaar"></div><div id="helregn" data-cvr="${esc(r.cvr_nummer)}" data-slut="${esc(r.periode_slut || "")}" data-navn="${esc(r.navn || "Ukendt")}" data-rb="${r.reklamebeskyttet === false ? "" : 1}"></div>

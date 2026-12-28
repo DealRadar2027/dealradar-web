@@ -281,7 +281,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     <div class="fhoved"><h2>Find virksomhed</h2></div>
     <div class="grid" id="basis">
       <label class="wide">Firma, CVR eller person<input id="q" type="search" placeholder="Fx stål eller Lars Hansen"></label>
-      <label class="wide">Branche<input id="branche" type="search" placeholder="Fx tømrer"></label>
+      <label class="wide">Branche<input id="branche" type="search" placeholder="Fx tømrer eller 4332"></label>
       <label class="wide">By eller kommune<input id="sted" type="search" placeholder="Fx Aarhus"></label>
       <button class="btn" type="submit">Søg</button>
     </div>
@@ -306,7 +306,9 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
           <div class="grid"><label>Egenkapital fra · kr.<input id="minEk" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEkH" aria-live="polite"></small></label><label>Soliditetsgrad fra · %<input id="minSol" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Balance fra · kr.<input id="minBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBalH" aria-live="polite"></small></label><label>Balance til · kr.<input id="maxBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBalH" aria-live="polite"></small></label><label>Bruttofortjeneste fra · kr.<input id="minBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBruttoH" aria-live="polite"></small></label><label>Bruttofortjeneste til · kr.<input id="maxBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBruttoH" aria-live="polite"></small></label><label>Vækst i bruttofortjeneste fra · %<input id="minVaekst" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
         </details>
       </details>
-      <details><summary>Virksomhed og ansatte</summary>
+      <details id="brStr"><summary>Branche og størrelse</summary>
+        <div class="grid"><label>Hovedgruppe<select id="brGr"><option value="">Alle</option></select></label><label>Præcis branche<select id="brKode" disabled><option value="">Vælg hovedgruppe først</option></select></label><label>Størrelse<select id="stoer"><option value="">Alle</option></select></label></div>
+        <p class="note">Størrelsen følger antallet af ansatte. Virksomheder, hvor antallet ikke er oplyst, kommer ikke med, når du vælger en størrelse.</p>
         <div class="grid"><label>Ansatte fra<input id="minAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Ansatte til<input id="maxAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label>
           <label>Regnskabsklasse<select id="klasse"><option value="">Alle</option><option>B</option><option>C</option><option>D</option></select></label></div>
         <label class="chk"><input id="skjul" type="checkbox"> Skjul reklamebeskyttede</label><label class="chk"><input id="gemte" type="checkbox"> Kun mine gemte</label>
