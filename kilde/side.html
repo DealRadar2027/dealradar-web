@@ -119,6 +119,27 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
   </div>
   <details class="kt" id="hvem"><summary>Hvem er med på listen?</summary><div id="hvemTekst"></div>
     <p class="note">Når du søger i alle selskaber, følger kun området med. Der er alle aktive selskaber med, også dem uden ansatte og uden regnskab.</p></details>
+  <div class="sjovf" id="sjovF">
+  <section class="duel" id="duel" aria-labelledby="dT" hidden>
+    <p class="kicker">Kommune-duel</p>
+    <h3 id="dT">Hvem er stærkest?</h3>
+    <div class="dvalg"><select id="dA" aria-label="Første kommune"></select><span>mod</span><select id="dB" aria-label="Anden kommune"></select></div>
+    <p class="dstil" id="dStilling" aria-hidden="true"></p>
+    <ol class="drunder" id="dRunder"></ol>
+    <p class="dsvar" id="dSvar" role="status"></p>
+    <div class="knapper"><button class="btn" type="button" id="dStart">Start duellen</button><button class="ghost" type="button" id="dDel" hidden>Del duellen</button></div>
+    <details><summary>Sådan tæller vi</summary><p class="note">Fem runder med ét point i hver. Virksomheden hører til dér, hvor den har adresse i CVR. Tallene er fra det nyeste regnskab og følger de samme regler som toplisterne. Store kommuner har flest virksomheder. Derfor er to af runderne målt i procent af dem, vi kan sammenligne.</p></details>
+  </section>
+  <section class="loeb" id="loeb" aria-labelledby="lT" hidden>
+    <p class="kicker">Kapløbet</p>
+    <h3 id="lT">Fem år på få sekunder</h3>
+    <p class="note" id="lSted"></p>
+    <div class="lkn"><button class="btn" type="button" id="lKnap" disabled>Start kapløbet</button><b class="ltal" id="lTal" aria-hidden="true"></b></div>
+    <ol class="lbane" id="lBane"></ol>
+    <div class="laar" id="lAar" role="group" aria-label="Vælg år"></div>
+    <p class="note">Det er dem, der er størst i dag. Andre kan have været større dengang. Året er det, hvor regnskabet slutter.</p>
+  </section>
+  </div>
   <section id="spil" aria-labelledby="spilT" hidden>
     <p class="kicker">Gæt med</p>
     <h3 id="spilT">Hvem tjener mest?</h3>
@@ -348,6 +369,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
 </nav>
 
 <dialog id="hrV" aria-label="Regnskab"></dialog>
+<dialog id="histV" aria-labelledby="histNavn"></dialog>
 <dialog id="kc" aria-label="Hurtig søgning"><input id="kcQ" type="search" role="combobox" aria-expanded="true" aria-controls="kcL" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Søg virksomhed, CVR eller side" placeholder="Søg virksomhed, CVR eller side"><ul id="kcL" role="listbox" aria-label="Resultater"></ul><p>Pil op og ned vælger. Enter åbner. Esc lukker.</p></dialog>
 
 <footer><div class="wrap"><span>Regnskabskompasset · data fra CVR og regnskaber.virk.dk · <a href="#daekning">Så meget er med</a> · <a href="persondata.html">Persondata</a></span><div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div></div></footer>

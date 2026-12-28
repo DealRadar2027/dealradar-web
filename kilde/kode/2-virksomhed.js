@@ -139,12 +139,14 @@ async function visFirma(cvr, skift = false){
       ${foer < 0 && r.resultat > 0 ? `<p class="note">Resultatet var ${esc(kr(foer))} året før. Forskellen er ${esc(kr(r.resultat - foer))}</p>` : ""}
       <div class="kurver"><div id="kurve" class="kv5"></div>${ringHtml(r, soli)}</div>
       <div class="tre"><div><small>Egenkapital</small><b class="${r.egenkapital < 0 ? "neg" : ""}">${esc(aar ? kb(r.egenkapital) : "Ikke oplyst")}</b></div><div><small>Soliditetsgrad</small><b class="${soli < 0 ? "neg" : ""}">${esc(grad(soli))}</b></div><div><small>${r.klasse === "IFRS" ? "Ansatte i selve selskabet" : "Ansatte"}</small><b>${r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte)}</b></div></div>
+      <button type="button" class="btn histk" id="histKnap" hidden>▶ Se regnskabet som en historie</button>
       <div class="ovl">${aar ? '<button type="button" id="alletal">Vis alle regnskabstal</button>' : ""}<a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button>${rapport}</div></section>
       <section id="plads" aria-label="Placering">${pladsHtml(pl)}</section></div></div>
     ${bl?.l.length > 1 ? '<p class="note hint"><span class="stryg">Stryg til siden på tallene for at skifte virksomhed.</span><span class="taster">Du kan også skifte med piletasterne ← og →</span></p>' : ""}
     <div id="maerke" hidden></div>
     <div class="pfaner" id="pFaner" role="tablist" aria-label="Oplysninger om virksomheden">${PFANER.map(([k, t]) => `<button type="button" role="tab" id="pf-${k}" data-pf="${k}" aria-controls="pp-${k}">${k === "noter" && !login() ? "Følg" : t}</button>`).join("")}</div>
     <div id="pp-overblik" role="tabpanel" aria-labelledby="pf-overblik">
+    <div class="sjov"><section id="uret" hidden></section><section id="maaler" hidden></section></div>
     ${kortFortalt(r, g, soli, likv)}
     ${r.periode_slut ? "" : '<div class="boks" id="hvorfor" role="status"><p>Vi undersøger, hvorfor tallene mangler…</p></div>'}
     <div id="sammen"></div><div id="bran" style="min-height:1px"></div><div id="lign"></div></div>
@@ -185,7 +187,7 @@ async function visFirma(cvr, skift = false){
       else { await navigator.clipboard.writeText(location.href); $("del").textContent = "Linket er kopieret"; }
     }catch{}
   };
-  r.ark = {g, soli, likv}; huskSenest(r);
+  r.ark = {g, soli, likv}; huskSenest(r); visHistKnap(r, g, soli, hist); visUr(r, her);
   mit(r, her);
   if (!r.periode_slut) visHvorfor(r, her);
   if (pl === "senere") pladsLoefte.then(x => { if (her()){ $("plads").innerHTML = pladsHtml(x); pladsDel(r, x); } }); else pladsDel(r, pl);

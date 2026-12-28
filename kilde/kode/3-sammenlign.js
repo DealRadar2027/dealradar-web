@@ -140,6 +140,7 @@ function visMaerkeKnap(r){   // kaldes, når placeringen eller de fem år er hen
   $("hentmaerke").onclick = () => { const m = $("maerke"); lukDel(); m.hidden = !m.hidden; if (!m.hidden){ visMaerke(r, r.mb || ["alle", ""], l); m.scrollIntoView({block:"nearest"}); } };
 }
 function pladsDel(r, p){   // "Del placeringen" og "Hent mærke" i Del-menuen
+  r.mPl = p; visMaaler(r, p);
   if (!p) return visMaerkeKnap(r);
   const top = p.foerst, sted = iSted(top.o), b = p.b;
   const maerker = p.alle.map(x => ({...x, ...maerke(x)})).filter(x => x.titel).sort((a, c) => a.trin - c.trin || (a.m === "res" ? 0 : 1) - (c.m === "res" ? 0 : 1) || c.n - a.n);

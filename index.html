@@ -465,6 +465,14 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 @media(prefers-reduced-motion:reduce){.skort,.sk2 div,.kv5 polyline,.kv5 circle,.ring .n,[id^=pp-]{animation:none!important}}
 /* R i navnet har en kompasnål som ben */
 .logo .rr{height:.727em;width:auto;margin-right:.055em;vertical-align:baseline;overflow:visible}
+/* Duel, kapløb, penge-ur, brancheviser og historie */
+.sjovf{display:grid;gap:20px;margin-top:36px;min-height:300px}.sjovf section{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}.sjovf .kicker{margin:0}#forside .sjovf h3{margin:2px 0 10px;font-size:clamp(22px,2.4vw,28px)}@media(min-width:1000px){.sjovf{grid-template-columns:1fr 1fr;align-items:start}}
+#forside .sjovf .duel{background:var(--head);border-color:var(--head);color:#fff;--ink:#fff;--muted:#C6CFDA;--bronze:#D8C3A0;--line:#2B4462}.duel .kicker,.duel summary{color:var(--champ)}.dvalg{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}@media(max-width:359px){.dvalg{gap:6px!important}.dvalg select{padding:0 2px 0 6px!important;font-size:15px}}.dvalg select{width:100%;min-height:48px;background-color:#fff;color:#142033;font-weight:600}.dvalg option{color:#142033;background:#fff}.dstil{display:flex;justify-content:center;gap:14px;margin:14px 0 4px;font-variant-numeric:tabular-nums}.dstil b,.dstil i{font:700 52px/1 Inter,sans-serif}.dstil i{color:var(--champ)}.drunder{list-style:none;margin:0;padding:0}.drunder li{padding:12px 0;border-top:1px solid var(--line);animation:ned .4s both}.drunder li>p{margin:0 0 6px;text-align:center;font-size:14px;color:var(--muted)}.dbar{display:grid;grid-template-columns:1fr 1fr;gap:4px}.dbar span{display:flex;height:10px;background:#ffffff14;border-radius:5px;overflow:hidden}.dbar span:first-child{justify-content:flex-end}.dbar i{background:#7C8BA1;animation:frem .5s both}.dbar .v{background:var(--champ)}.dpar{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}.ds:last-child{text-align:right}.ds b{display:block;white-space:nowrap;font-size:clamp(14px,4.4vw,17px);color:#C6CFDA;font-variant-numeric:tabular-nums}.ds.vandt b{color:#fff}.ds.vandt b::after{content:" ✓";color:var(--champ)}.ds a{display:inline-block;font-size:14px;color:#fff;padding:5px 0;overflow-wrap:anywhere}.drb{display:block;font-size:13px;color:var(--muted)}.dsvar{font-size:20px;font-weight:700;text-align:center;margin:12px 0;min-height:30px}.duel .knapper{justify-content:center}#forside .duel .btn{background:var(--champ);border-color:var(--champ);color:#101F35}#forside .duel .ghost{background:none;color:#fff;border-color:#8C9BB0}.duel :is(a,button,select,summary):focus-visible{outline:3px solid var(--champ);outline-offset:2px}
+.lkn{display:flex;align-items:center;justify-content:space-between;margin:12px 0}.ltal{font-size:44px;line-height:1;color:var(--bronze);font-variant-numeric:tabular-nums}.lbane{list-style:none;margin:0;padding:0;position:relative}.lbane li{position:absolute;inset:0 0 auto;height:44px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;align-items:center;gap:0 10px;transition:transform .45s cubic-bezier(.3,.8,.3,1),opacity .3s}.lbane a{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;grid-area:1/1}.lbane a:hover{text-decoration:underline}.lbane li>small{grid-area:3/1/4/-1;font-size:13px;line-height:1.35;color:var(--muted)}.lbane li>b{grid-area:1/2;font-size:15px;font-variant-numeric:tabular-nums}.lbar{grid-area:2/1/3/-1;height:12px;background:var(--felt);border-radius:4px;overflow:hidden}.lbar i{display:block;height:100%;background:var(--foer);transform-origin:0 0;border-radius:4px}.lbane .foer .lbar i{background:var(--m1)}.lbane .ingen{opacity:.55}.laar{display:flex;gap:6px;margin:14px 0 10px}.laar button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:var(--r2);background:none;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;padding:0}.laar [aria-pressed=true]{background:var(--knap);color:var(--paaknap);border-color:var(--knapkant)}
+.sjov{display:grid;gap:14px;margin:18px 0}.sjov:not(:has(section:not([hidden]))){display:none}@media(min-width:800px){.sjov:has(section:not([hidden])~section:not([hidden])){grid-template-columns:1fr 1fr}}.sjov section{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:16px 18px}.sjov section[hidden]{display:none}#firma .sjov h3{margin:0 0 4px}#forside .loeb #lSted{margin:0}.sjov p{margin:6px 0}#uret:not([hidden]){display:flex;flex-direction:column;justify-content:center}#uret{background:var(--head);color:#fff;border-color:var(--head)}#uret .note{color:var(--headsvag)}.urtal{color:var(--champ);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.urtal b{font-size:clamp(34px,9vw,46px);letter-spacing:-.02em;line-height:1.15}
+#maaler svg{display:block;width:100%;max-width:250px;margin:4px auto 0}#maaler path{fill:none;stroke-width:16}.mb1{stroke:var(--line)}.mb2{stroke:var(--foer)}.mb3{stroke:var(--m1)}#maaler .mnaal path{fill:var(--ink);stroke:none}.mnaal{transform:rotate(-90deg);transform-origin:100px 100px;transition:transform 1.3s cubic-bezier(.3,1.5,.5,1)}#maaler circle{fill:var(--ink)}.mtxt{text-align:center;font-size:18px}.mtxt b{white-space:nowrap}.mvalg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.mvalg button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}.mvalg [aria-pressed=true]{background:var(--knap);color:var(--paaknap);border-color:var(--knapkant)}
+.histk{width:100%;margin:14px 0 0;min-height:48px}.histk[hidden]{display:none}#histV{border:0;padding:0;margin:auto;width:min(440px,100vw);max-width:none;height:min(760px,100dvh);max-height:none;background:var(--head);color:#fff;border-radius:18px;--ink:#fff;--muted:#C6CFDA;--line:#2B4462;--nyt:#D8C3A0;--foer:#A3AFBF;--m1:#D8C3A0;--panel:#101F35;--bronze:#D8C3A0}#histV::backdrop{background:#000a}@media(max-width:500px){#histV{height:100dvh;border-radius:0}}.hboks{height:100%;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom))}.hprik{display:flex;gap:5px}.hprik i{flex:1;height:4px;border-radius:2px;background:#ffffff38}.hprik .ok{background:var(--champ)}.hprik .nu{background:var(--champ);transform-origin:0 0;animation:grox .5s both}.hhoved{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.hhoved b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hhoved button{flex:none;width:44px;height:44px;border:0;background:none;color:#fff;font-size:20px;cursor:pointer}.hind{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;overflow-y:auto;outline:0}.hind>*{animation:hop .5s both}.hind>:nth-child(2){animation-delay:.1s}.hind>:nth-child(3){animation-delay:.25s}.hind>:nth-child(4){animation-delay:.35s}@keyframes hop{from{opacity:0;transform:translateY(16px)}}.hl{margin:0;font-size:20px;color:var(--champ);font-weight:600}.hs{margin:0;font-size:clamp(40px,12vw,58px);line-height:1.08;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.hs.neg{color:#F29A9A}.hs.pos{color:#6CC79C}.hind .neg{color:#F29A9A}.hind .pos{color:#6CC79C}.ht{font-size:19px;line-height:1.5}.moent{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin-top:6px}.moent i{aspect-ratio:1;border-radius:50%;background:#ffffff26}.moent .n{background:var(--champ);animation:frem .2s both;animation-delay:calc(var(--i)*12ms + .3s)}.hknap{display:grid;gap:10px;margin-top:10px}.hfod{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px}.hfod span{color:var(--headsvag);font-size:14px}#histV .btn{background:var(--champ);border-color:var(--champ);color:#101F35;min-height:50px;min-width:112px}#histV .ghost{background:none;color:#fff;border-color:#8C9BB0;min-height:50px;min-width:112px}#histV .ghost:disabled{opacity:.4}#histV :focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.drunder li,.dbar i,.hind>*,.moent .n,.hprik .nu{animation:none}.mnaal,.lbane li{transition:none}}
 </style>
 </head>
 <body>
@@ -549,6 +557,27 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
   </div>
   <details class="kt" id="hvem"><summary>Hvem er med på listen?</summary><div id="hvemTekst"></div>
     <p class="note">Når du søger i alle selskaber, følger kun området med. Der er alle aktive selskaber med, også dem uden ansatte og uden regnskab.</p></details>
+  <div class="sjovf" id="sjovF">
+  <section class="duel" id="duel" aria-labelledby="dT" hidden>
+    <p class="kicker">Kommune-duel</p>
+    <h3 id="dT">Hvem er stærkest?</h3>
+    <div class="dvalg"><select id="dA" aria-label="Første kommune"></select><span>mod</span><select id="dB" aria-label="Anden kommune"></select></div>
+    <p class="dstil" id="dStilling" aria-hidden="true"></p>
+    <ol class="drunder" id="dRunder"></ol>
+    <p class="dsvar" id="dSvar" role="status"></p>
+    <div class="knapper"><button class="btn" type="button" id="dStart">Start duellen</button><button class="ghost" type="button" id="dDel" hidden>Del duellen</button></div>
+    <details><summary>Sådan tæller vi</summary><p class="note">Fem runder med ét point i hver. Virksomheden hører til dér, hvor den har adresse i CVR. Tallene er fra det nyeste regnskab og følger de samme regler som toplisterne. Store kommuner har flest virksomheder. Derfor er to af runderne målt i procent af dem, vi kan sammenligne.</p></details>
+  </section>
+  <section class="loeb" id="loeb" aria-labelledby="lT" hidden>
+    <p class="kicker">Kapløbet</p>
+    <h3 id="lT">Fem år på få sekunder</h3>
+    <p class="note" id="lSted"></p>
+    <div class="lkn"><button class="btn" type="button" id="lKnap" disabled>Start kapløbet</button><b class="ltal" id="lTal" aria-hidden="true"></b></div>
+    <ol class="lbane" id="lBane"></ol>
+    <div class="laar" id="lAar" role="group" aria-label="Vælg år"></div>
+    <p class="note">Det er dem, der er størst i dag. Andre kan have været større dengang. Året er det, hvor regnskabet slutter.</p>
+  </section>
+  </div>
   <section id="spil" aria-labelledby="spilT" hidden>
     <p class="kicker">Gæt med</p>
     <h3 id="spilT">Hvem tjener mest?</h3>
@@ -778,6 +807,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 </nav>
 
 <dialog id="hrV" aria-label="Regnskab"></dialog>
+<dialog id="histV" aria-labelledby="histNavn"></dialog>
 <dialog id="kc" aria-label="Hurtig søgning"><input id="kcQ" type="search" role="combobox" aria-expanded="true" aria-controls="kcL" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Søg virksomhed, CVR eller side" placeholder="Søg virksomhed, CVR eller side"><ul id="kcL" role="listbox" aria-label="Resultater"></ul><p>Pil op og ned vælger. Enter åbner. Esc lukker.</p></dialog>
 
 <footer><div class="wrap"><span>Regnskabskompasset · data fra CVR og regnskaber.virk.dk · <a href="#daekning">Så meget er med</a> · <a href="persondata.html">Persondata</a></span><div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div></div></footer>
@@ -1251,12 +1281,14 @@ async function visFirma(cvr, skift = false){
       ${foer < 0 && r.resultat > 0 ? `<p class="note">Resultatet var ${esc(kr(foer))} året før. Forskellen er ${esc(kr(r.resultat - foer))}</p>` : ""}
       <div class="kurver"><div id="kurve" class="kv5"></div>${ringHtml(r, soli)}</div>
       <div class="tre"><div><small>Egenkapital</small><b class="${r.egenkapital < 0 ? "neg" : ""}">${esc(aar ? kb(r.egenkapital) : "Ikke oplyst")}</b></div><div><small>Soliditetsgrad</small><b class="${soli < 0 ? "neg" : ""}">${esc(grad(soli))}</b></div><div><small>${r.klasse === "IFRS" ? "Ansatte i selve selskabet" : "Ansatte"}</small><b>${r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte)}</b></div></div>
+      <button type="button" class="btn histk" id="histKnap" hidden>▶ Se regnskabet som en historie</button>
       <div class="ovl">${aar ? '<button type="button" id="alletal">Vis alle regnskabstal</button>' : ""}<a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button>${rapport}</div></section>
       <section id="plads" aria-label="Placering">${pladsHtml(pl)}</section></div></div>
     ${bl?.l.length > 1 ? '<p class="note hint"><span class="stryg">Stryg til siden på tallene for at skifte virksomhed.</span><span class="taster">Du kan også skifte med piletasterne ← og →</span></p>' : ""}
     <div id="maerke" hidden></div>
     <div class="pfaner" id="pFaner" role="tablist" aria-label="Oplysninger om virksomheden">${PFANER.map(([k, t]) => `<button type="button" role="tab" id="pf-${k}" data-pf="${k}" aria-controls="pp-${k}">${k === "noter" && !login() ? "Følg" : t}</button>`).join("")}</div>
     <div id="pp-overblik" role="tabpanel" aria-labelledby="pf-overblik">
+    <div class="sjov"><section id="uret" hidden></section><section id="maaler" hidden></section></div>
     ${kortFortalt(r, g, soli, likv)}
     ${r.periode_slut ? "" : '<div class="boks" id="hvorfor" role="status"><p>Vi undersøger, hvorfor tallene mangler…</p></div>'}
     <div id="sammen"></div><div id="bran" style="min-height:1px"></div><div id="lign"></div></div>
@@ -1297,7 +1329,7 @@ async function visFirma(cvr, skift = false){
       else { await navigator.clipboard.writeText(location.href); $("del").textContent = "Linket er kopieret"; }
     }catch{}
   };
-  r.ark = {g, soli, likv}; huskSenest(r);
+  r.ark = {g, soli, likv}; huskSenest(r); visHistKnap(r, g, soli, hist); visUr(r, her);
   mit(r, her);
   if (!r.periode_slut) visHvorfor(r, her);
   if (pl === "senere") pladsLoefte.then(x => { if (her()){ $("plads").innerHTML = pladsHtml(x); pladsDel(r, x); } }); else pladsDel(r, pl);
@@ -1898,6 +1930,7 @@ function visMaerkeKnap(r){   // kaldes, når placeringen eller de fem år er hen
   $("hentmaerke").onclick = () => { const m = $("maerke"); lukDel(); m.hidden = !m.hidden; if (!m.hidden){ visMaerke(r, r.mb || ["alle", ""], l); m.scrollIntoView({block:"nearest"}); } };
 }
 function pladsDel(r, p){   // "Del placeringen" og "Hent mærke" i Del-menuen
+  r.mPl = p; visMaaler(r, p);
   if (!p) return visMaerkeKnap(r);
   const top = p.foerst, sted = iSted(top.o), b = p.b;
   const maerker = p.alle.map(x => ({...x, ...maerke(x)})).filter(x => x.titel).sort((a, c) => a.trin - c.trin || (a.m === "res" ? 0 : 1) - (c.m === "res" ? 0 : 1) || c.n - a.n);
@@ -2836,7 +2869,7 @@ async function visTop(){
     $("tMaal").value = valg.m; $("tKicker").textContent = kicker(valg); $("tKol").textContent = $("tMaal").selectedOptions[0]?.text || "";
     for (const x of document.querySelectorAll("#tDele button")) x.setAttribute("aria-pressed", x.dataset.o === valg.o);
     document.querySelectorAll("#kort path").forEach((p, i) => { const k = kommuner[i]; p.classList.toggle("valgt", valg.o === "dk" || [k[0], k[2], k[3]].includes(valg.o)); });
-    visLinje(); visScene(); visSpil(); visHvem(); const kort = Promise.all([visNye(), visHistorie(), visIndsigt("fk", "f")]);
+    visLinje(); visScene(); visSpil(); visSjov(); visHvem(); const kort = Promise.all([visNye(), visHistorie(), visIndsigt("fk", "f")]);
     const b = $("tBranche").selectedOptions[0].text, nu = {...valg}, fil = topFilNavn(valg);
     const d = await (fil === "alle" ? hentValg(valg) : hentTop(fil));
     if (Object.keys(nu).some(x => nu[x] !== valg[x])) return;
@@ -3240,6 +3273,173 @@ function bevaeg(){
   const R = $("rListe"); if (rakSet || !R.children.length) return;
   rakSet = naarSet(R, () => R.querySelectorAll("b").forEach(b => taelTal(b)), .3);
 }
+/* ---------- Kommune-duel og kapløb på forsiden. Penge-ur, brancheviser og regnskabet som historie på virksomhedens side ---------- */
+const reklTxt = x => x ? '<small class="drb">Reklamebeskyttet</small>' : "";
+// Duellen: fem runder mellem to kommuner. Andele, hvor det ellers kun ville være et spørgsmål om størrelse
+// Duellen og kapløbet henter først tal, når man er på vej ned til dem
+let sjovSyn = null, sjovSet = false;
+function visSjov(){
+  const f = () => { visDuel(); visLoeb(); };
+  if (sjovSet || duelHash()){ sjovSet = true; return f(); }
+  if (sjovSyn) return; sjovSyn = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting) && !$("forside").classList.contains("venter")){ sjovSyn.disconnect(); sjovSet = true; f(); } }, {rootMargin:"500px"}); sjovSyn.observe($("sjovF"));
+}
+let duel = {a:null, b:null, valgt:false}, dTid = 0;
+const duelHash = () => location.hash.length > 7 && decodeURIComponent(location.hash).match(/^#duel\/(k-[^/]+)\/(k-[^/]+)$/);
+const andelTxt = x => x == null ? "For få" : `${(100 * x).toLocaleString("da-DK", {maximumFractionDigits:1})} %`;
+function duelRunder(d, a, b){
+  const top = (o, m) => { const t = d.o[o]?.[m]?.t[0]; return t ? {v:t[1], s:d.s[t[0]]} : {v:null}; };
+  const del = (o, m) => { const x = d.o[o]?.[m]; return {v:x?.af >= 20 ? x.n / x.af : null}; };
+  const par = (t, f, tekst) => { const x = f(a), y = f(b); return {t, x, y, tx:tekst(x.v), ty:tekst(y.v)}; };
+  return [
+    par("Flest virksomheder med overskud", o => ({v:d.o[o]?.res?.n || 0}), fmt),
+    par("Overskud fem år i træk", o => del(o, "fem"), andelTxt),
+    par("Vendte minus til plus", o => del(o, "mp"), andelTxt),
+    par("Største fremgang", o => top(o, "fk"), v => v == null ? "Ingen" : "+" + kr(v)),
+    par("Største overskud", o => top(o, "res"), v => v == null ? "Ingen" : kr(v)),
+  ].map(r => ({...r, vinder:r.x.v == null || r.y.v == null || r.x.v === r.y.v ? 0 : r.x.v > r.y.v ? 1 : 2}));
+}
+function duelModstander(d, a){   // den mest jævnbyrdige i samme region
+  const n = o => d.o[o]?.res?.n || 0, reg = kommuner.find(k => k[0] === a)?.[3];
+  return kommuner.filter(k => k[0] !== a && k[3] === reg).sort((x, y) => Math.abs(n(x[0]) - n(a)) - Math.abs(n(y[0]) - n(a)))[0]?.[0] || "k-VIBORG";
+}
+async function visDuel(){
+  const D = $("duel"), h = duelHash(); let d;
+  try { d = await hentTop("alle"); } catch { D.hidden = true; return; }
+  if (!$("dA").options.length) $("dA").innerHTML = $("dB").innerHTML = kommuner.map(k => `<option value="${esc(k[0])}">${esc(k[1])}</option>`).join("");
+  if (h && OMR[h[1]] && OMR[h[2]] && h[1] !== h[2]){ if (duel.h !== h[0]){ duel = {a:h[1], b:h[2], valgt:true, h:h[0]}; duelKlar(); D.hidden = false; D.scrollIntoView({block:"start"}); } return; }
+  if (!duel.valgt){ const a = valg.o.startsWith("k-") ? valg.o : "k-SILKEBORG"; if (duel.a !== a){ duel.a = a; duel.b = a === "k-SILKEBORG" ? "k-VIBORG" : duelModstander(d, a); duelKlar(); } }
+  D.hidden = false;
+}
+function duelKlar(){
+  clearTimeout(dTid); duel.nr = (duel.nr || 0) + 1; $("dA").value = duel.a; $("dB").value = duel.b;
+  $("dRunder").innerHTML = ""; $("dStilling").innerHTML = "<b>0</b><i>–</i><b>0</b>"; $("dSvar").textContent = "Hvem vinder flest af de fem runder?";
+  $("dStart").hidden = false; $("dStart").textContent = "Start duellen"; $("dDel").hidden = true;
+}
+async function duelKoer(){
+  const {a, b} = duel; clearTimeout(dTid); const nr = duel.nr = (duel.nr || 0) + 1; let d;
+  try { d = await hentTop("alle"); } catch { $("dSvar").textContent = "Tallene kunne ikke hentes. Prøv igen."; return; }
+  if (nr !== duel.nr) return;
+  const R = duelRunder(d, a, b), st = [0, 0]; let i = 0; $("dStart").hidden = true; $("dDel").hidden = true; $("dRunder").innerHTML = ""; $("dStilling").innerHTML = "<b>0</b><i>–</i><b>0</b>"; $("dSvar").textContent = "";
+  const side = (x, t, v) => `<div class="ds${v ? " vandt" : ""}"><b>${esc(t)}</b>${x.s ? `<a href="#${x.s[0]}">${esc(x.s[1])}</a>${reklTxt(x.s[3])}` : ""}</div>`;
+  const naeste = () => {
+    if (nr !== duel.nr) return;
+    const r = R[i++], maks = Math.max(r.x.v || 0, r.y.v || 0) || 1; if (r.vinder) st[r.vinder - 1]++;
+    $("dRunder").insertAdjacentHTML("beforeend", `<li><p>${esc(r.t)}</p><div class="dbar" aria-hidden="true"><span><i class="${r.vinder === 1 ? "v" : ""}" style="width:${100 * (r.x.v || 0) / maks}%"></i></span><span><i class="${r.vinder === 2 ? "v" : ""}" style="width:${100 * (r.y.v || 0) / maks}%"></i></span></div><div class="dpar">${side(r.x, r.tx, r.vinder === 1)}${side(r.y, r.ty, r.vinder === 2)}</div></li>`);
+    $("dStilling").innerHTML = `<b>${st[0]}</b><i>–</i><b>${st[1]}</b>`;
+    if (i < R.length){ if (roligt()) naeste(); else dTid = setTimeout(naeste, 1000); return; }
+    const v = st[0] === st[1] ? null : st[0] > st[1] ? a : b;
+    $("dSvar").textContent = v ? `${omrNavn(v)} vinder ${Math.max(...st)}-${Math.min(...st)}!` : `Uafgjort ${st[0]}-${st[1]}. Prøv et nyt opgør.`;
+    duel.tekst = v ? `${omrNavn(v)} slår ${omrNavn(v === a ? b : a)} ${Math.max(...st)}-${Math.min(...st)} i kommune-duellen. Hvordan klarer din kommune sig?` : `${omrNavn(a)} og ${omrNavn(b)} spiller ${st[0]}-${st[1]} i kommune-duellen. Hvordan klarer din kommune sig?`;
+    $("dStart").textContent = "Kør igen"; $("dStart").hidden = false; $("dDel").hidden = false; $("dDel").textContent = "Del duellen";
+  };
+  naeste();
+}
+$("dStart").onclick = duelKoer;
+$("dA").onchange = $("dB").onchange = e => {
+  const foer = {...duel}; duel.valgt = true; duel.a = $("dA").value; duel.b = $("dB").value;
+  if (duel.a === duel.b){ if (e.target.id === "dA") duel.b = foer.a; else duel.a = foer.b; }   // samme kommune to gange: byt plads
+  duelKlar();
+};
+$("dDel").onclick = async () => {
+  const url = `${location.origin}${location.pathname}#duel/${encodeURIComponent(duel.a)}/${encodeURIComponent(duel.b)}`;
+  try { if (navigator.share) await navigator.share({text:duel.tekst, url}); else { await navigator.clipboard.writeText(duel.tekst + " " + url); $("dDel").textContent = "Tekst og link er kopieret"; } } catch {}
+};
+
+// Kapløbet: dagens ti største på årets resultat, år for år gennem fem regnskabsår
+let kl = null;
+async function visLoeb(){
+  const nu = {b:valg.b, o:valg.o, m:"res", n:10}, K = $("loeb"), nr = nu.b + "/" + nu.o; if (kl?.nr === nr) return;
+  const min = kl = {nr}; $("lKnap").disabled = true; let d, H;
+  try {
+    d = await hentValg(nu); const t = d.o[nu.o]?.res?.t || []; if (kl !== min) return; if (t.length < 4){ K.hidden = true; return; }
+    H = await hent({select:"cvr,til,aar", cvr:`in.(${t.map(x => d.s[x[0]][0]).join()})`}, "regnskab_historik");
+    if (kl !== min) return;
+    const alle = t.map(([i, v]) => { const c = d.s[i], h = H.find(x => x.cvr === c[0]); if (!h?.til || !h.aar?.length) return null;
+      const y = {[h.til.slice(0, 4)]:v}; for (const a of h.aar) if (Math.abs(a[1] - 12) <= 1 && !!a[6] === !!c[4] && a[2] != null) y[a[0].slice(0, 4)] ??= a[2]; return {c, y, slut:+h.til.slice(0, 4)}; }).filter(Boolean);
+    const taeller = {}; for (const x of alle) taeller[x.slut] = (taeller[x.slut] || 0) + 1;
+    const sidst = +Object.keys(taeller).sort((a, b) => taeller[b] - taeller[a] || b - a)[0]; min.aar = [4, 3, 2, 1, 0].map(n => sidst - n);
+    min.l = alle.filter(x => min.aar.filter(y => x.y[y] != null).length >= 2); min.fra = t.length;
+  } catch { if (kl === min){ kl = null; K.hidden = true; } return; }
+  min.aar = min.aar.filter(y => min.l.filter(x => x.y[y] != null).length >= Math.min(4, min.l.length));
+  if (min.l.length < 4 || min.aar.length < 3){ K.hidden = true; return; }
+  K.hidden = false; $("lKnap").disabled = false;
+  $("lSted").textContent = `De ${min.l.length} største ${iOmr(nu.o)} i dag${nu.b === "alle" ? "" : " · " + $("tBranche").selectedOptions[0].text}. Se, hvordan de har overhalet hinanden på årets resultat.`;
+  $("lAar").innerHTML = min.aar.map((y, i) => `<button type="button" data-i="${i}" aria-pressed="false">${y}</button>`).join("");
+  min.h = min.l.some(x => x.c[3]) ? 62 : 46; $("lBane").style.height = min.l.length * min.h + "px";
+  $("lBane").innerHTML = min.l.map(x => `<li><a href="#${x.c[0]}">${esc(x.c[1])}</a>${x.c[3] ? '<small>Reklamebeskyttet</small>' : ""}<span class="lbar"><i></i></span><b></b></li>`).join("");
+  min.el = [...$("lBane").children].map(e => ({e, i:e.querySelector("i"), b:e.querySelector("b")}));
+  min.t = roligt() ? min.aar.length - 1 : 0; loebTegn(min);
+  $("lKnap").hidden = roligt(); $("lKnap").textContent = "Start kapløbet";
+  loebSyn?.disconnect(); if (!roligt()) loebSyn = naarSet($("lBane"), () => { if (kl === min && !min.koert) loebStart(min); }, .6);
+}
+let loebSyn = null;
+function loebTegn(m){   // t er et kommatal: 1,5 er midt mellem det andet og det tredje år
+  const i = Math.min(m.aar.length - 1, Math.floor(m.t)), k = m.t - i, j = Math.min(m.aar.length - 1, i + 1), g = k < .5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2;
+  const v = m.l.map(x => { const a = x.y[m.aar[i]], b = x.y[m.aar[j]]; return a == null || b == null ? (k < .5 ? a : b) ?? null : a + (b - a) * g; });
+  const orden = v.map((x, n) => n).sort((a, b) => (v[b] ?? -Infinity) - (v[a] ?? -Infinity) || a - b), maks = Math.max(1, ...v.map(x => x ?? 0)), hel = Math.round(m.t);
+  orden.forEach((n, plads) => { const x = m.el[n]; x.e.style.transform = `translateY(${plads * m.h}px)`; x.e.classList.toggle("foer", plads === 0); x.e.classList.toggle("ingen", v[n] == null); x.i.style.transform = `scaleX(${Math.max(0, (v[n] ?? 0) / maks)})`; x.b.textContent = v[n] == null ? "Ingen tal" : kr(Math.round(v[n])); x.b.className = v[n] < 0 ? "neg" : ""; });
+  if (m.vist !== hel){ m.vist = hel; $("lTal").textContent = m.aar[hel]; [...$("lAar").children].forEach((b, n) => b.setAttribute("aria-pressed", n === hel)); }
+}
+function loebStart(m){
+  m.koert = true; m.koer = true; if (m.t >= m.aar.length - 1) m.t = 0; $("lKnap").textContent = "Pause"; let foer = performance.now();
+  const trin = nu => {
+    if (kl !== m || !m.koer) return; const dt = Math.min(60, nu - foer); foer = nu;
+    if (!document.hidden && !$("forside").hidden){ m.t = Math.min(m.aar.length - 1, m.t + dt / 1900); loebTegn(m); }
+    if (m.t >= m.aar.length - 1){ m.koer = false; $("lKnap").textContent = "Kør igen"; return; } requestAnimationFrame(trin);
+  }; requestAnimationFrame(trin);
+}
+$("lKnap").onclick = () => { if (!kl?.el) return; if (kl.koer){ kl.koer = false; $("lKnap").textContent = "Fortsæt"; } else loebStart(kl); };
+$("lAar").onclick = e => { const i = e.target.dataset.i; if (i == null || !kl?.el) return; kl.koer = false; kl.koert = true; kl.t = +i; $("lKnap").textContent = +i === kl.aar.length - 1 ? "Kør igen" : "Fortsæt"; loebTegn(kl); };
+
+// Penge-uret: overskuddet delt jævnt ud på et år. Kun ved overskud, og kun når beløbet er i kroner
+let uTid = 0;
+const talOk = r => r.periode_slut && r.resultat != null && !r.tjek_tal && (!val(r) || omregnet(r));
+function visUr(r, her){
+  clearInterval(uTid); const U = $("uret"), foerste = r.startdato && (new Date(r.periode_slut) - new Date(r.startdato)) / 864e5 < 330;
+  if (!U || !talOk(r) || !(r.resultat >= 50) || foerste) return;
+  const sek = r.resultat * 1000 / (365 * 86400), f = (v, dec = 0) => v.toLocaleString("da-DK", {minimumFractionDigits:dec, maximumFractionDigits:dec}), dec = sek < 10 ? 2 : 0, time = sek * 3600, fra = performance.now();
+  U.hidden = false; U.innerHTML = `<h3>Penge-uret</h3><p class="note">Overskud, mens du har kigget</p><p class="urtal" aria-hidden="true"><b>${f(0, dec)}</b> kr.</p><p>Det er cirka <b>${f(time >= 100 ? Math.round(time) : time, time >= 100 ? 0 : 2)} kr. i timen</b>, døgnet rundt.</p><p class="note">Et gennemsnit ud fra regnskabet, der slutter ${esc(dato(r.periode_slut))}. Det er ikke tal fra lige nu.</p>`;
+  const b = U.querySelector(".urtal b");
+  uTid = setInterval(() => { if (!her() || !b.isConnected) return clearInterval(uTid); if (!document.hidden) b.textContent = f(sek * (performance.now() - fra) / 1000, dec); }, roligt() ? 1000 : 80);
+}
+// Brancheviseren: hvor mange af 100 i samme branche har et mindre overskud? Bruger de samme tal som placeringen
+function visMaaler(r, p){
+  const M = $("maaler"); if (!M || !p || p.b[0] === "alle") return;
+  const l = p.alle.filter(x => x.m === "res" && x.n >= 10); if (!l.length) return;
+  const tegn = x => {
+    const a = Math.min(99, Math.floor(100 * (x.n - x.nr) / x.n)); M.dataset.o = x.o;
+    M.querySelector(".mnaal").style.transform = `rotate(${-90 + 180 * (x.n - x.nr) / (x.n - 1)}deg)`;
+    M.querySelector(".mtxt").innerHTML = x.nr === 1 ? `<b>Nummer 1.</b> Ingen andre har større overskud.` : `Større overskud end <b>${a} af 100</b>.`;
+    M.querySelector(".mnote").textContent = `Nr. ${fmt(x.nr)} af ${fmt(x.n)} ${iOmr(x.o)} i branchen "${p.b[1]}". Kun virksomheder med overskud og mindst 1 ansat er talt med. Det er ikke en kreditvurdering.`;
+    for (const b of M.querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.o === x.o);
+  };
+  M.hidden = false; M.innerHTML = `<h3>Mod branchen</h3><svg viewBox="0 0 200 112" aria-hidden="true"><path class="mb1" d="M18 100A82 82 0 0 1 59 29"/><path class="mb2" d="M63 27A82 82 0 0 1 137 27"/><path class="mb3" d="M141 29A82 82 0 0 1 182 100"/><g class="mnaal"><path d="M100 32 105.5 100H94.5Z"/></g><circle cx="100" cy="100" r="8"/></svg><p class="mtxt" aria-live="polite"></p>${l.length > 1 ? `<div class="mvalg" role="group" aria-label="Område">${l.map(x => `<button type="button" data-o="${esc(x.o)}">${esc(x.o === "dk" ? "Danmark" : OMR[x.o])}</button>`).join("")}</div>` : ""}<p class="note mnote"></p>`;
+  M.onclick = e => { const x = l.find(y => y.o === e.target.dataset?.o); if (x) tegn(x); };
+  M.offsetWidth; if (roligt()) tegn(l[0]); else naarSet(M, () => tegn(l[0]), .3);
+}
+// Regnskabet som historie: få skærme med ét tal på hver. Man bladrer selv, så der er ro til at læse
+function visHistKnap(r, g, soli, h){
+  const k = $("histKnap"); if (!k) return; k.hidden = !talOk(r); k.onclick = () => aabnHist(r, g, soli, h);
+}
+function aabnHist(r, g, soli, h){
+  const V = $("histV"), y = r.periode_slut.slice(0, 4), foer = resultatFoer(r, g), op = r.resultat - foer, S = [];
+  const s = (lille, stor, tekst, ekstra = "", k = "") => S.push(`<p class="hl">${esc(lille)}</p><p class="hs ${k}">${esc(stor)}</p><div class="ht">${tekst}</div>${ekstra}`);
+  s(r.resultat < 0 ? `I regnskabet for ${y} tabte de` : r.resultat > 0 ? `I regnskabet for ${y} tjente de` : `Regnskabet for ${y}`, kr(Math.abs(r.resultat)), r.resultat < 0 ? "Udgifterne var større end indtægterne." : r.resultat > 0 ? "Det er det, der er tilbage, når alle regninger og skatten er betalt." : "Det gik lige op. Hverken overskud eller underskud.", "", r.resultat < 0 ? "neg" : "");
+  if (foer != null) s("Siden året før", op === 0 ? "Uændret" : (op > 0 ? "+" : "−") + kr(Math.abs(op)), op === 0 ? "Resultatet er det samme som året før." : foer < 0 && r.resultat > 0 ? "De er gået fra underskud til overskud." : foer > 0 && r.resultat < 0 ? "De er gået fra overskud til underskud." : r.resultat < 0 ? (op > 0 ? "Underskuddet er blevet mindre." : "Underskuddet er blevet større.") : op > 0 ? "Resultatet er blevet bedre." : "Resultatet er blevet mindre.", "", op < 0 ? "neg" : op > 0 ? "pos" : "");
+  const prv = document.createElement("div"); visKurve(r, g, h, prv); if (prv.querySelector("svg")) S.push(`<p class="hl">År for år</p><div class="kv5" id="hvKurve"></div><div class="ht">Tryk på et år for at se beløbet.</div>`);
+  if (soli != null && soli >= 0 && soli <= 100 && !erBank(r)) s("Af hver 100 kr. ejer de selv", `${Math.round(soli)} kr.`, "Resten er lån og anden gæld.", `<div class="moent" aria-hidden="true">${Array.from({length:100}, (_, i) => `<i class="${i < Math.round(soli) ? "n" : ""}" style="--i:${i}"></i>`).join("")}</div>`);
+  else if (r.egenkapital < 0) s("Egenkapitalen er", kr(r.egenkapital), "Gælden er større end det, virksomheden ejer.", "", "neg");
+  const p = r.mPl; s(p ? iOmr(p.foerst.o).replace(/^./, x => x.toUpperCase()) + " er de" : "Det var det korte af det lange", p ? `Nr. ${fmt(p.foerst.nr)}` : r.ansatte ? `${fmt(r.ansatte)} ansatte` : "Slut", p ? `af ${fmt(p.foerst.n)} målt på ${esc(HVAD[p.foerst.m])}.${p.foerst.b === "alle" ? "" : ` Branche: ${esc(p.foerst.bn)}.`}` : "Du kan se alle tallene i regnskabet.", '<div class="hknap"><button type="button" class="btn" data-h="regn">Se hele regnskabet</button><button type="button" class="ghost" data-h="igen">Se igen</button></div>');
+  let n = 0; const vis = () => {
+    V.innerHTML = `<div class="hboks"><div class="hprik" aria-hidden="true">${S.map((_, i) => `<i class="${i < n ? "ok" : i === n ? "nu" : ""}"></i>`).join("")}</div><div class="hhoved"><b id="histNavn">${esc(r.navn)}</b><button type="button" data-h="luk" aria-label="Luk">✕</button></div><div class="hind" tabindex="-1" aria-live="polite">${S[n]}</div><div class="hfod"><button type="button" class="ghost" data-h="foer" ${n ? "" : "disabled"}>‹ Tilbage</button><span>${n + 1} af ${S.length}</span><button type="button" class="btn" data-h="${n < S.length - 1 ? "frem" : "luk"}">${n < S.length - 1 ? "Næste ›" : "Færdig"}</button></div></div>`;
+    if ($("hvKurve")) visKurve(r, g, h, $("hvKurve")); taelTal(V.querySelector(".hs"), 800); V.querySelector(".hfod .btn").focus({preventScroll:true});
+  };
+  const gaa = d => { const m = n + d; if (m >= 0 && m < S.length){ n = m; vis(); } };
+  V.onclick = e => { if (e.target === V) return V.close(); const k = e.target.closest("[data-h]")?.dataset.h; if (k === "luk") V.close(); else if (k === "frem") gaa(1); else if (k === "foer") gaa(-1); else if (k === "igen"){ n = 0; vis(); } else if (k === "regn"){ V.close(); $("alletal")?.click(); } };
+  V.onkeydown = e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft"){ e.preventDefault(); e.stopPropagation(); gaa(e.key === "ArrowRight" ? 1 : -1); } };
+  V.onclose = () => { V.innerHTML = ""; }; vis(); V.showModal();
+}
+addEventListener("hashchange", () => { if ($("histV").open) $("histV").close(); });
 /* ---------- Hurtig søgning: Cmd/Ctrl + K ---------- */
 {
   const D = $("kc"), Q = $("kcQ"), L = $("kcL"); let l = [], n = 0, ur, stop;
