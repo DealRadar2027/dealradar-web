@@ -71,7 +71,7 @@ async function visKamp(){
   for (const x of valg.b !== "alle" || kamp.br ? [b] : KBR){ try { d = await hentTop(x); } catch { d = null; } if (kamp !== min) return; if ((d?.o[valg.o]?.res?.t.length || 0) >= 2){ min.b0 = x; break; } }
   const t = d?.o[valg.o]?.res?.t || [], navn = x => [...$("tBranche").options].find(y => y.value === x)?.text || x;
   $("kKik").textContent = valg.o.startsWith("k-") ? "Lokalt opgør" : "Opgøret"; $("kT").textContent = `Hvem er stærkest ${iOmr(valg.o)}?`;
-  $("kBr").hidden = false; $("kBr").innerHTML = [...new Set([min.b0, ...KBR])].filter(x => x !== "alle").map(x => `<button type="button" data-b="${x}" aria-pressed="${x === min.b0}">${esc(navn(x))}</button>`).join("");
+  $("kBr").hidden = false; $("kBrV").innerHTML = [...$("tBranche").options].map(x => [x.value, x.text]).sort((x, y) => (y[0] === "alle") - (x[0] === "alle") || x[1].localeCompare(y[1], "da")).map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join(""); $("kBrV").value = min.b0;
   K.hidden = false; $("kNyt").hidden = t.length < 3;
   min.l = t.map(x => d.s[x[0]]); min.navn = navn(min.b0);
   if (t.length < 2){ $("kA").innerHTML = $("kB").innerHTML = $("kRunder").innerHTML = ""; $("kVs").hidden = $("kStart").hidden = true; $("kDel").hidden = true; $("kSvar").textContent = `Der er ikke to at vælge imellem i branchen "${min.navn}" ${iOmr(valg.o)}. Prøv en anden branche.`; return; }
@@ -79,12 +79,12 @@ async function visKamp(){
 }
 function kampKlar(){
   const m = kamp; clearTimeout(kTid); m.gang = (m.gang || 0) + 1;
-  const F = (id, i, anden) => { const c = m.l[i]; $(id).innerHTML = `<a href="#${c[0]}">${esc(c[1])}</a><small>${esc([c[2], c[4] && "Hele koncernen"].filter(Boolean).join(" · "))}</small>${reklTxt(c[3])}<b class="kp">0</b>${m.fast ? "" : `<select aria-label="Skift ${id === "kA" ? "den første" : "den anden"} virksomhed"><option value="">Skift</option>${m.l.map((x, n) => n === i || n === anden ? "" : `<option value="${n}">${esc(x[1])}</option>`).join("")}</select>`}`; $(id).className = "kf"; };
+  const F = (id, i, anden) => { const c = m.l[i]; $(id).innerHTML = `<a href="#${c[0]}">${esc(c[1])}</a><small>${esc([c[2], c[4] && "Hele koncernen"].filter(Boolean).join(" · "))}</small>${reklTxt(c[3])}<b class="kp">0</b>${m.fast ? "" : `<select aria-label="Skift ${id === "kA" ? "den første" : "den anden"} virksomhed"><option value="">Skift</option>${m.l.map((x, n) => [x[1], n]).filter(x => x[1] !== i && x[1] !== anden).sort((x, y) => x[0].localeCompare(y[0], "da")).map(([t, n]) => `<option value="${n}">${esc(t)}</option>`).join("")}</select>`}`; $(id).className = "kf"; };
   F("kA", m.a, m.b); F("kB", m.b, m.a); $("kVs").hidden = false; $("kRunder").innerHTML = ""; $("kSvar").textContent = "Hvem tror du vinder?"; $("kStart").hidden = false; $("kStart").disabled = false; $("kStart").textContent = "Start opgøret"; $("kDel").hidden = true;
 }
 for (const [id, k] of [["kA", "a"], ["kB", "b"]]) $(id).onchange = e => { if (e.target.value !== ""){ kamp[k] = +e.target.value; kampKlar(); $(id).querySelector("select")?.focus({preventScroll:true}); } };
 $("kNyt").onclick = () => { const n = kamp.l.length, foer = kamp.a + "," + kamp.b; do { kamp.a = Math.floor(Math.random() * n); kamp.b = Math.floor(Math.random() * n); } while (kamp.a === kamp.b || n > 2 && foer === kamp.a + "," + kamp.b); kampKlar(); };
-$("kBr").onclick = e => { const b = e.target.dataset?.b; if (!b) return; if (valg.b !== "alle") vaelg({b}); else { const x = e.currentTarget.scrollLeft; kamp.br = b; visKamp().then(() => { $("kBr").scrollLeft = 0; $("kBr").querySelector("[aria-pressed=true]")?.focus({preventScroll:true}); }); } };
+$("kBrV").onchange = e => { const b = e.target.value; if (valg.b !== "alle" && b !== "alle") return vaelg({b}); if (valg.b !== "alle") vaelg({b}); kamp.br = b; visKamp(); };
 async function kampTal(c){   // alt om den ene virksomhed
   const cvr = c[0], [[r], [g], [h]] = await Promise.all([hent({select:"*", cvr_nummer:"eq." + cvr}), hent({select:"*", cvr_nummer:"eq." + cvr}, "radar").catch(() => []), hent({select:"valuta,aar", cvr:"eq." + cvr}, "regnskab_historik").catch(() => [])]);
   if (!r) throw 0;
