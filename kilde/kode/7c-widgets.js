@@ -19,17 +19,39 @@ async function visScene(){
   $("skHvor").textContent = `Fra toplisten ${iOmr(nu.o)}`; $("skNaeste").hidden = min.l.length < 2;
   const mp = d.o[nu.o]?.mp; $("sk3").hidden = !mp?.n;
   if (mp?.n){ $("sk3").href = `#top/alle/${nu.o}/mp`; $("sk3").innerHTML = `<b>${fmt(mp.n)}</b><span>gik fra minus til plus</span>`; taelTal($("sk3").firstChild); }
+  skTur = min.l.length; $("skPause").hidden = roligt() || min.l.length < 2; if (skStop) skSaetStop(false);
   visSceneFirma(min); visSceneNyt(min);
 }
 const skHusk = s => { try { localStorage.setItem("skort", s.i); } catch {} };
-async function visSceneFirma(min){
+// Kortet skifter selv til den næste virksomhed. Det venter, når man peger på det, eller det ikke kan ses, og stopper efter én tur gennem listen
+let skTid = 0, skStop = false, skSynlig = true, skTur = 0;
+const skSaetStop = s => { skStop = s; clearTimeout(skTid); const P = $("skPause"); P.textContent = s ? "▶" : "❚❚"; P.setAttribute("aria-label", s ? "Lad kortet køre videre" : "Sæt kortet på pause"); };
+function skVent(min){
+  clearTimeout(skTid); if (skStop || roligt() || min.l.length < 2) return;
+  skTid = setTimeout(() => {
+    if (sc !== min || skStop) return; if (document.hidden || !skSynlig || $("forside").hidden || $("scene").matches(":hover,:focus-within")) return skVent(min);
+    if (--skTur < 1) return skSaetStop(true);
+    min.i = (min.i + 1) % min.l.length; skHusk(min); visSceneFirma(min, true);
+  }, 6000);
+}
+$("skPause").onclick = () => { skSaetStop(!skStop); if (!skStop && sc?.l.length){ skTur = sc.l.length; sc.i = (sc.i + 1) % sc.l.length; skHusk(sc); visSceneFirma(sc, true); } };
+$("skInd").addEventListener("pointerdown", () => { if (sc?.l.length > 1 && !roligt()) skSaetStop(true); });   // man er ved at læse et år eller åbne virksomheden
+new IntersectionObserver(l => { skSynlig = l[0].isIntersecting; }, {threshold:.3}).observe($("sk1"));
+addEventListener("resize", () => { $("skInd").style.minHeight = ""; });
+async function visSceneFirma(min, selv){
+  clearTimeout(skTid);
   const c = min.l[min.i], nr = min.nr = (min.nr || 0) + 1; let r, h;
-  $("sk1").setAttribute("aria-busy", "true");
+  if (!selv) $("sk1").setAttribute("aria-busy", "true");
   try { [r, h] = (await Promise.all([hent({select:"*", cvr_nummer:"eq." + c[0]}), hent({select:"valuta,aar", cvr:"eq." + c[0]}, "regnskab_historik").catch(() => [])])).map(x => x[0]); } catch {}
   if (sc !== min || nr !== min.nr) return;
   $("sk1").removeAttribute("aria-busy");
+  const I = $("skInd"), glid = min.vist && !roligt(); min.vist = true;
+  if (glid){ await I.animate([{opacity:1}, {opacity:0, transform:"translateX(-36px)"}], {duration:220, easing:"ease-in"}).finished.catch(() => {}); if (sc !== min || nr !== min.nr) return; }
   $("skInd").innerHTML = `<a class="sknavn" href="#${c[0]}">${esc(c[1])}</a><small>${esc([c[2], c[4] && "Hele koncernen"].filter(Boolean).join(" · "))}</small><div class="sktal"><b>${esc(r ? kr(r.resultat) : "Åbn virksomheden")}</b>${r ? `<small>i ${esc((r.periode_slut || "").slice(0, 4))}</small>` : ""}</div><div class="kv5" id="skKurve"></div>`;
   if (r){ taelTal($("skInd").querySelector("b")); visKurve(r, {}, h, $("skKurve")); }
+  I.style.minHeight = Math.max(parseFloat(I.style.minHeight) || 0, I.offsetHeight) + "px";   // så siden ikke hopper, når kurven mangler
+  if (glid) I.animate([{opacity:0, transform:"translateX(44px)"}, {opacity:1, transform:"none"}], {duration:380, easing:"cubic-bezier(.2,.8,.2,1)"});
+  skVent(min);
 }
 function visSceneNyt(min){   // skifter fem gange og bliver så stående
   clearTimeout(scTid); hentTop("nye").then(d => {

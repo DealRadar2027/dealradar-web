@@ -454,7 +454,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 .raket,.bento section{transition:transform .2s,opacity .5s}@media(hover:hover){.raket:hover{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.gro .s{animation:none}.spilvalg button:hover,.raket:hover{transform:none!important}}
 /* Øverst på forsiden: søgning og svævende kort */
 .hero{background:var(--head);color:#fff;border-radius:16px;padding:20px 16px;margin:14px 0 0;display:grid;gap:18px;--bronze:#D8C3A0}#forside .hero h2{font-size:clamp(25px,3.6vw,44px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}.hetekst{position:relative;z-index:3}.hesub{margin:8px 0 0;color:var(--headsvag);font-size:clamp(16px,1.5vw,19px)}.hero .fsoeg{margin:16px 0 0}.hero .fsoeg input{background:#fff;color:#142033;border-color:#fff}.hero .fsoeg .btn{background:var(--champ);border-color:var(--champ);color:#101F35}.hero .hvernat{color:var(--headsvag);margin:10px 0 0;font-size:14px}.hero .hvernat::before{background:#6CC79C}.hero :is(a,button,input):focus-visible{outline:3px solid var(--champ);outline-offset:3px}
-.scene{position:relative;padding:0 0 44px;width:100%;max-width:480px;margin:auto}.scene[hidden]{display:none}.skort{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px #0006;text-decoration:none}.skort[hidden]{display:none}.sk1{padding:4px 16px 56px;min-height:404px;transition:opacity .2s}.sk1[aria-busy]{opacity:.75}.skik{margin:8px 0 2px;color:var(--muted);font-size:14px}#skNaeste{display:block;width:100%;margin-top:8px;border:1px solid var(--knapkant);border-radius:var(--r2);background:var(--knap);color:var(--paaknap);font:600 15px Inter,sans-serif;min-height:46px;cursor:pointer}#skNaeste[hidden]{display:none}.hero .skort :focus-visible,.hero a.skort:focus-visible{outline-color:#A98349}
+.scene{position:relative;padding:0 0 44px;width:100%;max-width:480px;margin:auto}.scene[hidden]{display:none}.skort{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px #0006;text-decoration:none}.skort[hidden]{display:none}.sk1{padding:4px 16px 56px;min-height:404px;transition:opacity .2s}.sk1[aria-busy]{opacity:.75}.skik{margin:8px 0 2px;color:var(--muted);font-size:14px}.sk1{overflow:clip}.skknap{display:flex;gap:8px;margin-top:8px}#skPause{flex:none;width:46px;min-height:46px;border:1px solid var(--line);border-radius:var(--r2);background:none;color:var(--ink);font-size:14px;cursor:pointer}#skPause[hidden]{display:none}#skNaeste{display:block;flex:1;border:1px solid var(--knapkant);border-radius:var(--r2);background:var(--knap);color:var(--paaknap);font:600 15px Inter,sans-serif;min-height:46px;cursor:pointer}#skNaeste[hidden]{display:none}.hero .skort :focus-visible,.hero a.skort:focus-visible{outline-color:#A98349}
 .skv{display:block;height:28px;margin:8px 0;width:70%;border-radius:6px;background:var(--felt)}.skv+.skv{height:170px;width:100%}.sknavn{display:block;font-weight:700;font-size:19px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sk1 small{color:var(--muted);font-size:14px}.sktal{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px;margin-top:4px}.sktal b{font-size:28px;letter-spacing:-.015em;font-variant-numeric:tabular-nums}.sk1 .note{margin:2px 0}.sk1 svg{display:block;width:100%;max-width:400px;max-height:190px;margin:auto}
 .sk2,.sk3{position:absolute;z-index:2;padding:10px 14px}.sk2{left:-6px;bottom:0;width:min(62%,250px);border-left:4px solid var(--champ);min-height:78px}.sk2 b,.sk2 small,.sk2 span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sk2 small{color:var(--muted);font-size:13px}.sk2 span{font-size:14px;color:var(--up)}.sk2 div{animation:ned .4s both}.sk3{right:-6px;bottom:10px;background:var(--champ);border-color:var(--champ);color:#101F35;width:min(36%,190px)}.sk3 b{display:block;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}.sk3 span{display:block;font-size:13px;line-height:1.3}
 @keyframes ned{from{opacity:0;transform:translateY(-10px)}}@keyframes svaev{50%{transform:translateY(-7px)}}.sk1{animation:svaev 7s ease-in-out 3}.sk2{animation:svaev 6s ease-in-out .6s 3}.sk3{animation:svaev 5s ease-in-out 1.1s 4}.scene:is(:hover,:focus-within) .skort{animation-play-state:paused}
@@ -488,6 +488,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 @media(prefers-reduced-motion:reduce){#skuffe[open]{animation:none}}
 @media(max-width:1180px){#kcKnap{display:none!important}}#kcKnap{white-space:nowrap}
 @media(min-width:760px){header .top{margin-right:auto}#kcKnap{margin-left:0}}@media(min-width:760px) and (max-width:899px){#navO{display:none}}
+#skNaeste{white-space:nowrap}@media(max-width:360px){#skNaeste{font-size:14px;padding:0 4px}.sk1{padding-bottom:78px}}
 </style>
 </head>
 <body>
@@ -516,7 +517,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     <a href="#soeg">Avanceret søgning</a><a href="#mod">Sammenlign virksomheder</a></div>
     <p class="hvernat">Opdateres dagligt</p></div>
     <div class="scene" id="scene">
-      <div class="skort sk1" id="sk1"><p class="skik"><span id="skHvor">Fra toplisten</span></p><div id="skInd"><i class="skv"></i><i class="skv"></i></div><button type="button" id="skNaeste" hidden>Vis næste virksomhed ›</button></div>
+      <div class="skort sk1" id="sk1"><p class="skik"><span id="skHvor">Fra toplisten</span></p><div id="skInd"><i class="skv"></i><i class="skv"></i></div><div class="skknap"><button type="button" id="skNaeste" hidden>Vis næste virksomhed ›</button><button type="button" id="skPause" aria-label="Sæt kortet på pause" hidden>❚❚</button></div></div>
       <div class="skort sk2" id="sk2" aria-hidden="true"></div>
       <a class="skort sk3" id="sk3" href="#top/alle/dk/mp"></a>
     </div></section>
@@ -3246,17 +3247,39 @@ async function visScene(){
   $("skHvor").textContent = `Fra toplisten ${iOmr(nu.o)}`; $("skNaeste").hidden = min.l.length < 2;
   const mp = d.o[nu.o]?.mp; $("sk3").hidden = !mp?.n;
   if (mp?.n){ $("sk3").href = `#top/alle/${nu.o}/mp`; $("sk3").innerHTML = `<b>${fmt(mp.n)}</b><span>gik fra minus til plus</span>`; taelTal($("sk3").firstChild); }
+  skTur = min.l.length; $("skPause").hidden = roligt() || min.l.length < 2; if (skStop) skSaetStop(false);
   visSceneFirma(min); visSceneNyt(min);
 }
 const skHusk = s => { try { localStorage.setItem("skort", s.i); } catch {} };
-async function visSceneFirma(min){
+// Kortet skifter selv til den næste virksomhed. Det venter, når man peger på det, eller det ikke kan ses, og stopper efter én tur gennem listen
+let skTid = 0, skStop = false, skSynlig = true, skTur = 0;
+const skSaetStop = s => { skStop = s; clearTimeout(skTid); const P = $("skPause"); P.textContent = s ? "▶" : "❚❚"; P.setAttribute("aria-label", s ? "Lad kortet køre videre" : "Sæt kortet på pause"); };
+function skVent(min){
+  clearTimeout(skTid); if (skStop || roligt() || min.l.length < 2) return;
+  skTid = setTimeout(() => {
+    if (sc !== min || skStop) return; if (document.hidden || !skSynlig || $("forside").hidden || $("scene").matches(":hover,:focus-within")) return skVent(min);
+    if (--skTur < 1) return skSaetStop(true);
+    min.i = (min.i + 1) % min.l.length; skHusk(min); visSceneFirma(min, true);
+  }, 6000);
+}
+$("skPause").onclick = () => { skSaetStop(!skStop); if (!skStop && sc?.l.length){ skTur = sc.l.length; sc.i = (sc.i + 1) % sc.l.length; skHusk(sc); visSceneFirma(sc, true); } };
+$("skInd").addEventListener("pointerdown", () => { if (sc?.l.length > 1 && !roligt()) skSaetStop(true); });   // man er ved at læse et år eller åbne virksomheden
+new IntersectionObserver(l => { skSynlig = l[0].isIntersecting; }, {threshold:.3}).observe($("sk1"));
+addEventListener("resize", () => { $("skInd").style.minHeight = ""; });
+async function visSceneFirma(min, selv){
+  clearTimeout(skTid);
   const c = min.l[min.i], nr = min.nr = (min.nr || 0) + 1; let r, h;
-  $("sk1").setAttribute("aria-busy", "true");
+  if (!selv) $("sk1").setAttribute("aria-busy", "true");
   try { [r, h] = (await Promise.all([hent({select:"*", cvr_nummer:"eq." + c[0]}), hent({select:"valuta,aar", cvr:"eq." + c[0]}, "regnskab_historik").catch(() => [])])).map(x => x[0]); } catch {}
   if (sc !== min || nr !== min.nr) return;
   $("sk1").removeAttribute("aria-busy");
+  const I = $("skInd"), glid = min.vist && !roligt(); min.vist = true;
+  if (glid){ await I.animate([{opacity:1}, {opacity:0, transform:"translateX(-36px)"}], {duration:220, easing:"ease-in"}).finished.catch(() => {}); if (sc !== min || nr !== min.nr) return; }
   $("skInd").innerHTML = `<a class="sknavn" href="#${c[0]}">${esc(c[1])}</a><small>${esc([c[2], c[4] && "Hele koncernen"].filter(Boolean).join(" · "))}</small><div class="sktal"><b>${esc(r ? kr(r.resultat) : "Åbn virksomheden")}</b>${r ? `<small>i ${esc((r.periode_slut || "").slice(0, 4))}</small>` : ""}</div><div class="kv5" id="skKurve"></div>`;
   if (r){ taelTal($("skInd").querySelector("b")); visKurve(r, {}, h, $("skKurve")); }
+  I.style.minHeight = Math.max(parseFloat(I.style.minHeight) || 0, I.offsetHeight) + "px";   // så siden ikke hopper, når kurven mangler
+  if (glid) I.animate([{opacity:0, transform:"translateX(44px)"}, {opacity:1, transform:"none"}], {duration:380, easing:"cubic-bezier(.2,.8,.2,1)"});
+  skVent(min);
 }
 function visSceneNyt(min){   // skifter fem gange og bliver så stående
   clearTimeout(scTid); hentTop("nye").then(d => {
