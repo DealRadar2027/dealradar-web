@@ -204,9 +204,9 @@ async function api(params, extra = {}, kilde = "radar_alle", signal = ctrl?.sign
     headers:{apikey:SUPABASE_KEY, ...extra}, signal
   });
   if (!r.ok){
-    let msg = r.status + " " + r.statusText;
-    try { const j = await r.json(); msg = j.message || j.hint || msg; } catch {}
-    throw new Error(msg);
+    let msg = r.status + " " + r.statusText, nede = r.status >= 502 && r.status !== 504;
+    try { const j = await r.json(); msg = j.message || j.hint || msg; nede ||= /^PGRST00[0-3]$/.test(j.code); } catch {}
+    throw new Error(nede ? "NEDE" : msg);
   }
   return r;
 }
@@ -241,8 +241,8 @@ async function load(reset){
   }catch(e){
     if (e.name === "AbortError") return;
     if (min !== ctrl) return;
-    if (reset){ total = 0; sidste = true; render(); $("kMedian").textContent = ""; }
-    $("oversigt").classList.remove("venter");     showErr(e.message === "OMR" ? "Vi kunne ikke finde det område, du havde valgt. Derfor viser vi ingen selskaber. Fjern området, eller vælg det igen på Overblik." : /timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : "Kunne ikke hente data: " + e.message);
+    if (reset){ total = 0; sidste = true; render(); $("kMedian").textContent = ""; $("tomt").hidden = true; }
+    $("oversigt").classList.remove("venter");     showErr(e.message === "OMR" ? "Vi kunne ikke finde det område, du havde valgt. Derfor viser vi ingen selskaber. Fjern området, eller vælg det igen på Overblik." : /timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : e.message === "NEDE" || e instanceof TypeError ? "Vi kan ikke få fat i vores data lige nu. Dine krav er gemt på siden. Prøv igen om et øjeblik." : "Kunne ikke hente data: " + e.message);
     $("info").textContent = "";
   }
   try { localStorage.setItem("dealradar3", JSON.stringify({f:readForm(), sort})); } catch {}
@@ -251,7 +251,7 @@ async function load(reset){
 // Prøver én gang til, hvis databasen var for langsom. Anden gang er den som regel hurtigere.
 async function igen(fn){
   try { return await fn(); }
-  catch(e){ if (!/timeout/i.test(e.message)) throw e; return await fn(); }
+  catch(e){ if (e.message === "NEDE") await new Promise(r => setTimeout(r, 3000)); else if (!/timeout/i.test(e.message)) throw e; return await fn(); }
 }
 
 async function antal(p, signal){
