@@ -8,7 +8,7 @@ const BELOEB = ["resultat","egenkapital","brutto","omsaetning"];
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte,proces";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","uden","udenForm","fraAar","tilAar","klasse","fra","off","syv","positiv","gemte"];
+const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","fra","off","syv","positiv","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -96,6 +96,10 @@ function stedOpslag(st){
 // Det, der står i CVR om konkurs og lukning. Kun selskaber (tabellen cvr_status)
 const PROCES = {konkurs:"Under konkurs", tvang:"Under tvangsopløsning", likvidation:"Under likvidation", rekonstruktion:"Under rekonstruktion", genaabnet:"Genoptaget"};
 const procesMaerke = r => PROCES[r?.proces] ? `<span class="rb">${PROCES[r.proces]}</span>` : "";
+// Banker, som virksomhederne selv har skrevet i årsrapporten (bank.py). Er banker lagt sammen, finder den nye også de gamle navne
+const BANKNAVNE = ["AL Sydbank","Arbejdernes Landsbank","Bankivik","Coop Bank","Danske Andelskassers Bank","Danske Bank","Den Jyske Sparekasse","Djurslands Bank","DNB","Dronninglund Sparekasse","Folkesparekassen","Frøs Sparekasse","Fynske Bank","Fælleskassen","Grønlandsbanken","Handelsbanken","Hvidbjerg Bank","Jyske Bank","Kreditbanken","Lollands Bank","Lunar","Lån & Spar Bank","Merkur Andelskasse","Middelfart Sparekasse","Møns Bank","Nordea","Nordjyske Bank","Nykredit Bank","Ringkjøbing Landbobank","Rise Flemløse Sparekasse","Saxo Bank","SEB","Skjern Bank","Spar Nord","Sparekassen Balling","Sparekassen Bredebro","Sparekassen Danmark","Sparekassen Kronjylland","Sparekassen Sjælland-Fyn","Sparekassen Thy","Sydbank","Vestjysk Bank"];
+const BANKFLERE = {"AL Sydbank":["Sydbank","Arbejdernes Landsbank","Vestjysk Bank"], "Sparekassen Danmark":["Sparekassen Vendsyssel","Jutlander Bank"]};
+$("bank").innerHTML = '<option value="">Alle</option><option value="*">Alle, der har skrevet en bank</option>' + BANKNAVNE.map(b => `<option value="${esc(b)}">${esc(b)}${b === "AL Sydbank" ? " (også Sydbank, Arbejdernes Landsbank og Vestjysk Bank)" : ""}</option>`).join("");
 const UDENFORM = {PROC:"virksomheder under konkurs eller lukning", ENK:"enkeltmandsvirksomheder", FOR:"foreninger", FON:"fonde", OFF:"stat og kommune", ApS:"anpartsselskaber (ApS)", AS:"aktieselskaber (A/S)", IS:"interessentskaber (I/S)", KS:"kommanditselskaber (K/S)", PS:"partnerselskaber (P/S)", AND:"andelsselskaber og a.m.b.a.", IVS:"iværksætterselskaber (IVS)", UDL:"udenlandske selskaber og filialer", KIR:"folkekirken", REST:"andre former"};
 const dele = s => String(s || "").split(",").filter(Boolean);
 const udenDele = f => dele(f.uden).filter(x => /^\d{2,6}$|^\d\d-\d\d$/.test(x)), udenFormer = f => dele(f.udenForm).filter(x => UDENFORM[x]);
@@ -139,6 +143,7 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   if (f.form) k.push(["form", $("form").querySelector(`option[value="${f.form}"]`)?.textContent || f.form]);
   for (const b of udenDele(f)) k.push(["uden:" + b, "Uden " + udenTekst(b)]);
   for (const b of udenFormer(f)) k.push(["udenForm:" + b, "Uden " + UDENFORM[b]]);
+  if (f.bank) k.push(["bank", f.bank === "*" ? "Har skrevet en bank" : `Bank: ${f.bank}`]);
   if (f.fraAar) k.push(["fraAar", `Stiftet fra ${f.fraAar}`]); if (f.tilAar) k.push(["tilAar", `Stiftet til og med ${f.tilAar}`]);
   if (f.klasse) k.push(["klasse", `Klasse ${f.klasse}`]);
   if (f.fra) k.push(["fra", `Regnskab slutter fra ${dato(f.fra)}`]);
@@ -218,6 +223,7 @@ function buildQuery(f){
   if (udenFormer(f).includes("PROC")) p.append("proces", "is.null");
   if (u.length) p.append("or", `(branchekode.is.null,and(${u.map(x => `branchekode.not.like.${x}*`).join(",")}))`);
   if (uf.length) p.append("or", `(form.is.null,form.not.${liste(uf)})`);
+  if (f.bank === "*") p.append("bank", "neq.{}"); else if (BANKNAVNE.includes(f.bank)) p.append("bank", `ov.{${[f.bank, ...(BANKFLERE[f.bank] || [])].map(x => `"${x}"`).join(",")}}`);
   if (/^\d{4}$/.test(f.fraAar)) p.append("startdato", `gte.${f.fraAar}-01-01`); if (/^\d{4}$/.test(f.tilAar)) p.append("startdato", `lte.${f.tilAar}-12-31`);
   if (f.klasse) p.append("klasse","eq."+f.klasse);
   if (f.fra) p.append("periode_slut","gte."+f.fra);

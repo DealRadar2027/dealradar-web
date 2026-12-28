@@ -503,3 +503,4 @@ svg.smaa text{font-size:10.5px}
 .kdn.kdtk{position:relative;width:100%;min-height:62px;overflow:visible}.kdtk b{display:block}.kdpct{display:block;margin:2px 0;font-size:15px;line-height:1.35}.kdpct b{display:inline;font-size:inherit}.kdo{margin:8px 0 2px 14px;font-size:14px;font-weight:600;color:var(--muted)}.kdtr .kdv{margin:8px 0}
 @media(max-width:699px){.kdtr ul{margin-left:8px;padding-left:12px}.kdtr li::before{left:-12px;width:12px}.kdtr li:last-child::after{left:-14px}.kdo{margin-left:8px}}
 .kdpct b{white-space:nowrap}.kdtk small,.kdtk b,.kdtk i{overflow-wrap:anywhere}.kdtk>span{flex:1}
+.kravboks label>small.hj{color:var(--muted)}

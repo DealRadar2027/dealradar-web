@@ -130,7 +130,7 @@ async function visFirma(cvr, skift = false){
   const rapport = /^https?:\/\//.test(link || "") ? `<a href="${esc(link)}" target="_blank" rel="noopener">Åbn årsrapport</a>` : "";
   saet(`${top}<div>
     <div class="phoved"><div><h2>${esc(r.navn || "Ukendt")}</h2>
-    <p class="fakta">CVR ${esc(r.cvr_nummer)}${sted ? " · " + esc(sted) : ""} · ${esc(r.branche || "Branche ikke oplyst")}${off ? `<br>Offentliggjort ${esc(new Date(off + "T12:00").toLocaleDateString("da-DK", {day:"numeric", month:"long", year:"numeric"}))}` : ""}</p>
+    <p class="fakta">CVR ${esc(r.cvr_nummer)}${sted ? " · " + esc(sted) : ""} · ${esc(r.branche || "Branche ikke oplyst")}${off ? `<br>Offentliggjort ${esc(new Date(off + "T12:00").toLocaleDateString("da-DK", {day:"numeric", month:"long", year:"numeric"}))}` : ""}${r.bank?.length ? `<br>Bank ifølge årsrapporten ${esc((r.bank_slut || "").slice(0, 4))}: <b>${esc(r.bank.join(" og "))}</b>` : ""}</p>
     ${PROCES[r.proces] && !r.lukket ? `<div class="advar" role="note"><b>${PROCES[r.proces]}${r.proces_siden ? " siden " + esc(new Date(r.proces_siden + "T12:00").toLocaleDateString("da-DK", {day:"numeric", month:"long", year:"numeric"})) : ""}</b><span>${PROCESTXT[r.proces]}${r.periode_slut && r.proces_siden && r.periode_slut < r.proces_siden ? " Tallene herunder er fra før." : ""} Kilde: CVR.</span></div>` : ""}
     ${r.lukket ? `<p><span class="rb tt">Lukket</span> ${esc(r.status || "Ophørt")} ${esc(dato(r.lukket))}. Oplysningerne er de sidste, CVR har.</p>` : ""}
     ${/^(Enkeltmands|Personligt ejet)/.test(r.form || "") ? '<p><span class="rb ro">Ejet af én person</span> Ejeren hæfter selv for virksomhedens gæld.</p>' : ""}
