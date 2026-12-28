@@ -159,6 +159,7 @@ const kravTekst = f => kravDele(f).map(x => x[1]).join(" · ");
 const kravKnap = ([id, t]) => `<button type="button" class="kravk" data-fjern="${id}" aria-label="Fjern kravet: ${esc(t)}">${esc(t)}<span aria-hidden="true">×</span></button>`;
 function visKrav(f){
   const k = kravDele(f); if (kunNye) k.push(["kunNye", "Kun nyt siden sidst"]);
+  $("bankNote").hidden = !$("bank").value;
   $("krav").innerHTML = k.length ? k.map(kravKnap).join("") + '<button class="btn" type="button" id="nulstil">Nulstil alle</button>' : "";
   $("tomKrav").innerHTML = k.map(kravKnap).join(""); brValg(); $("stedNote").hidden = !stedAuto || f.sted !== stedAuto;
   visGemSoeg(f);
