@@ -1,11 +1,19 @@
 
 /* Forslag i felterne til branche og sted, og fravalg af brancher og virksomhedsformer. */
-const foerst = (l, q) => { const s = ens(q); return l.filter(x => har(x.navn, q) || x.v.startsWith(q)).sort((a, b) => ens(b.navn).startsWith(s) - ens(a.navn).startsWith(s)); };
-const hovedForslag = () => HOVED.map(([v, navn]) => ({v, navn, under:"Hele hovedgruppen"}));
-function brancheForslag(q){
-  if (!q) return hovedForslag();
-  const h = [{v:"6421", navn:SAMLET["6421"], under:"Finansielle og ikke-finansielle"}, ...hovedForslag()].filter(x => har(x.navn, q) || x.v.startsWith(q));
-  return [...h, ...foerst((brancher || []).map(x => ({v:x.branchekode, navn:x.branche, under:[x.branchekode, hovedAf(x.branchekode)?.[1]].filter(Boolean).join(" · ")})), q)].slice(0, 20);
+// Navne, der begynder med teksten, kommer først. Så ord, der begynder med den, og til sidst resten
+const naer = (navn, s) => { const n = ens(navn); return n.startsWith(s) ? 0 : n.includes(" " + s) ? 1 : 2; };
+const foerst = (l, q) => { const s = ens(q); return l.filter(x => har(x.navn, q) || x.v.startsWith(q)).sort((a, b) => naer(a.navn, s) - naer(b.navn, s)); };
+const under = x => ({v:x.branchekode, navn:x.branche, under:[x.branchekode, hovedAf(x.branchekode)?.[1]].filter(Boolean).join(" · ")});
+const iHoved = v => (brancher || []).filter(x => hovedAf(x.branchekode)?.[0] === v).map(x => ({v:x.branchekode, navn:x.branche, under:x.branchekode})).sort((a, b) => a.navn.localeCompare(b.navn, "da"));
+const HOLDING = {v:"6421", navn:SAMLET["6421"], under:"Finansielle og ikke-finansielle"};
+// Uden tekst: de store grupper. Et tryk åbner gruppen med alle dens underbrancher. Med tekst: søg i det hele på én gang
+const grupper = o => HOVED.map(([v, navn], i) => { const n = iHoved(v).length; return {v, navn, under:n > 1 ? `${n} underbrancher` : "Hele gruppen", gaa:n > 1 ? v : null, ...(i ? {} : {o})}; });
+function brancheForslag(q, gaa){
+  if (gaa){ const navn = brNavn(gaa); return [{tilbage:1, v:"tilbage", navn:"‹ Alle brancher", under:"Tilbage til grupperne"}, {v:gaa, navn:"Hele " + navn, under:"Alle underbrancher på én gang"}, ...iHoved(gaa).map((x, i) => i ? x : {...x, o:"Underbrancher"})]; }
+  if (!q) return grupper("Vælg en gruppe, eller skriv i feltet");
+  const h = [HOLDING, ...HOVED.map(([v, navn]) => ({v, navn, under:"Hele gruppen"}))].filter(x => naer(x.navn, ens(q)) < 2 || x.v.startsWith(q)), kom = new Set();
+  const l = [...foerst((brancher || []).map(under), q), ...h.filter(x => x.v !== "6421").flatMap(x => iHoved(x.v).map(y => ({...y, under:`${y.v} · ${x.navn}`})))].filter(x => !kom.has(x.v) && kom.add(x.v));
+  return [...h, ...l].slice(0, 60);
 }
 function stedForslag(q){
   const a = steder || [], kom = [...new Set(a.map(x => x.kommune).filter(Boolean))].map(k => ({v:penKommune(k), navn:penKommune(k), under:"Hele kommunen"})).sort((x, y) => x.navn.localeCompare(y.navn, "da"));
@@ -17,19 +25,23 @@ const nySoeg = () => { nyt = null; kunNye = false; load(true); };
 forslagTil($("branche"), r => { $("branche").value = r.v; brValg(); nySoeg(); }, brancheForslag);
 forslagTil($("sted"), r => { $("sted").value = r.v; stedAuto = ""; $("stedNote").hidden = true; $("omr").value = ""; nySoeg(); }, stedForslag);
 
-const FRAVALG = [["uden","6421","Holdingselskaber"],["uden","68-68","Fast ejendom"],["udenForm","ENK","Enkeltmandsvirksomheder"],["udenForm","FOR","Foreninger"],["udenForm","FON","Fonde"],["udenForm","OFF","Stat og kommune"]];
-function visFravalg(){
-  $("fravalg").innerHTML = FRAVALG.map(([felt, v, t]) => `<button type="button" data-felt="${felt}" data-v="${v}" aria-pressed="${dele($(felt).value).includes(v)}">${t}</button>`).join("");
+// Vælg noget fra: ét felt til både brancher og virksomhedsformer. Det valgte står som "Uden ..." under boksen og kan fjernes igen
+const formForslag = () => Object.entries(UDENFORM).map(([k, t]) => ({v:"f:" + k, navn:t[0].toUpperCase() + t.slice(1), under:"Virksomhedsform"}));
+function udenForslag(q, gaa){
+  const valgt = new Set([...dele($("uden").value), ...dele($("udenForm").value).map(x => "f:" + x)]), fri = l => l.filter(x => !valgt.has(x.v)), med = (l, o) => l.map((x, i) => i ? x : {...x, o});
+  if (gaa) return fri(brancheForslag("", gaa));
+  const f = formForslag();
+  if (q) return fri([...f.filter(x => naer(x.navn, ens(q)) < 2 || x.navn.includes("(" + q)), ...brancheForslag(q)]).slice(0, 60);
+  const ofte = [HOLDING, {v:"68-68", navn:"Fast ejendom", under:"Hele gruppen"}, ...["ENK", "FOR", "FON", "OFF"].map(k => f.find(x => x.v === "f:" + k))], o = new Set(ofte.map(x => x.v));
+  return [...med(fri(ofte), "Ofte valgt fra"), ...med(fri(f.filter(x => !o.has(x.v))), "Andre virksomhedsformer"), ...med(fri(grupper().filter(x => !o.has(x.v))), "Brancher")];
 }
-$("fravalg").addEventListener("click", e => {
-  const k = e.target.closest("button"); if (!k) return; const {felt, v} = k.dataset, l = dele($(felt).value);
-  $(felt).value = (l.includes(v) ? l.filter(x => x !== v) : [...l, v]).join(","); nySoeg(); $("fravalg").querySelector(`[data-v="${v}"]`).focus({preventScroll:true});
-});
-forslagTil($("udenQ"), r => { const l = dele($("uden").value); $("udenQ").value = ""; if (!l.includes(r.v)) $("uden").value = [...l, r.v].slice(-15).join(","); nySoeg(); }, brancheForslag);
-$("udenQ").addEventListener("change", e => { e.stopPropagation(); });   // teksten er kun til at finde branchen med
+forslagTil($("udenQ"), r => {
+  const form = r.v.startsWith("f:"), felt = $(form ? "udenForm" : "uden"), v = form ? r.v.slice(2) : r.v, l = dele(felt.value);
+  $("udenQ").value = ""; if (!l.includes(v)) felt.value = [...l, v].slice(-15).join(","); nySoeg();
+}, udenForslag);
+$("udenQ").addEventListener("change", e => { e.stopPropagation(); });   // teksten er kun til at finde det rigtige med
 $("udenQ").addEventListener("keydown", e => { if (e.key === "Enter" && !e.defaultPrevented) e.preventDefault(); });
 $("udenQ").addEventListener("blur", () => { $("udenQ").value = ""; });
-visFravalg();
 
 /* Excel. En .xlsx er en zip med nogle få tekstfiler. Pakkes uden komprimering, så vi ikke skal bruge et bibliotek. */
 const crcTabel = Array.from({length:256}, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });

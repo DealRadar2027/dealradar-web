@@ -72,7 +72,8 @@ const listerKlar = () => _lister ??= Promise.all([
 // Er en gruppe valgt, står der fx 41-43 i branchefeltet. Så virker gemte søgninger og links som før
 const HOVED = [["01-03","Landbrug, skovbrug og fiskeri"],["05-09","Råstofindvinding"],["10-33","Industri og fremstilling"],["35-35","El, gas og varme"],["36-39","Vand, kloak og affald"],["41-43","Bygge og anlæg"],["46-47","Handel"],["49-53","Transport og lager"],["55-56","Hoteller og restauranter"],["58-60","Forlag, film, radio og tv"],["61-63","Telefoni, IT og software"],["64-66","Finansiering og forsikring"],["68-68","Fast ejendom"],["69-75","Rådgivning, forskning og anden viden"],["77-82","Service til virksomheder og rejser"],["84-84","Offentlig forvaltning og forsvar"],["85-85","Undervisning"],["86-88","Sundhed, pleje og sociale tilbud"],["90-93","Kultur, sport og fritid"],["94-96","Foreninger, reparation og personlig service"],["97-98","Private husstande"],["99-99","Internationale organisationer"]];
 // Navnene er dem, CVR bruger
-const FORMER = {ApS:["Anpartsselskab"], AS:["Aktieselskab"], ENK:["Enkeltmandsvirksomhed","Personligt ejet Mindre Virksomhed"], IS:["Interessentskab"], KS:["Kommanditselskab"], PS:["Kommanditaktieselskab/Partnerselskab"], FON:["Fonde og andre selvejende institutioner","Erhvervsdrivende fond"], FOR:["Forening","Frivillig forening","Forening med begrænset ansvar"], AND:["Andelsselskab (-forening)","Andelsselskab (-forening) med begrænset ansvar","Selskab med begrænset ansvar"], OFF:["Primærkommune","Region","Statslig administrativ enhed","Selvstændig offentlig virksomhed eller dattervirksomhed heraf"]};
+const FORMER = {ApS:["Anpartsselskab"], AS:["Aktieselskab"], ENK:["Enkeltmandsvirksomhed","Personligt ejet Mindre Virksomhed"], IS:["Interessentskab"], KS:["Kommanditselskab"], PS:["Kommanditaktieselskab/Partnerselskab"], FON:["Fonde og andre selvejende institutioner","Erhvervsdrivende fond"], FOR:["Forening","Frivillig forening","Forening med begrænset ansvar"], AND:["Andelsselskab (-forening)","Andelsselskab (-forening) med begrænset ansvar","Selskab med begrænset ansvar"], OFF:["Primærkommune","Region","Statslig administrativ enhed","Selvstændig offentlig virksomhed eller dattervirksomhed heraf"],
+  IVS:["Iværksætterselskab"], UDL:["Anden udenlandsk virksomhed","Filial af udenlandsk anpartsselskab eller selskab","Filial af udenlandsk aktieselskab, kommanditakties","Filial af SE-selskab","Grønlandsk afdeling af udenlandsk selskab eller virksomhed","Fast forretningssted af Europæisk økonomisk Firmag"], KIR:["Folkekirkelige Institutioner"], REST:["Partrederi","SE-selskab","Særlig finansiel virksomhed","Europæisk Økonomisk Firmagruppe","Øvrige virksomhedsformer"]};
 const SPAEND = /^\d\d-\d\d$/, hovedAf = kode => HOVED.find(([k]) => { const c = String(kode || "").slice(0, 2); return c.length === 2 && c >= k.slice(0, 2) && c <= k.slice(3); });
 const iBranche = (x, b) => SPAEND.test(b) ? x.branchekode.slice(0, 2) >= b.slice(0, 2) && x.branchekode.slice(0, 2) <= b.slice(3) : tal(b) ? x.branchekode.startsWith(b) : har(x.branche, b);
 const SAMLET = {"6421":"Alle holdingselskaber"};   // flere brancher under ét navn
@@ -92,7 +93,7 @@ function stedOpslag(st){
   const s = k ? k[1] : st; return {kom:a.filter(x => har(x.kommune, s)).map(x => x.kommune), nr:a.filter(x => har(x.bynavn, s)).map(x => x.postnr), s};
 }
 // Fravalg står som "6421,68-68" og "ENK,FOR"
-const UDENFORM = {ENK:"enkeltmandsvirksomheder", FOR:"foreninger", FON:"fonde", OFF:"stat og kommune"};
+const UDENFORM = {ENK:"enkeltmandsvirksomheder", FOR:"foreninger", FON:"fonde", OFF:"stat og kommune", ApS:"anpartsselskaber (ApS)", AS:"aktieselskaber (A/S)", IS:"interessentskaber (I/S)", KS:"kommanditselskaber (K/S)", PS:"partnerselskaber (P/S)", AND:"andelsselskaber og a.m.b.a.", IVS:"iværksætterselskaber (IVS)", UDL:"udenlandske selskaber og filialer", KIR:"folkekirken", REST:"andre former"};
 const dele = s => String(s || "").split(",").filter(Boolean);
 const udenDele = f => dele(f.uden).filter(x => /^\d{2,6}$|^\d\d-\d\d$/.test(x)), udenFormer = f => dele(f.udenForm).filter(x => UDENFORM[x]);
 const udenTekst = b => b === "6421" ? "holdingselskaber" : (t => /^(IT|EDB)\b/.test(t) ? t : t[0].toLowerCase() + t.slice(1))(brNavn(b) || `branche ${b}`);
@@ -110,7 +111,6 @@ function brValg(){
   if (/^\d{6}$/.test(b)) K.value = b; if (K.selectedIndex < 0) K.value = "";
   const lo = $("minAns").value, hi = $("maxAns").value, i = STOER.findIndex(s => s[0] === lo && s[1] === hi); $("stoer").value = i >= 0 ? i : lo || hi ? "egen" : "";
   const bn = brNavn(b); if (bn && document.activeElement !== $("branche")) $("branche").value = bn;
-  if (typeof visFravalg === "function") visFravalg();
 }
 $("brGr").onchange = async e => { $("branche").value = e.target.value; brValg(); if (!brancher){ await listerKlar(); brValg(); } };
 $("brKode").onchange = e => { $("branche").value = e.target.value || $("brGr").value; };

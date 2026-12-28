@@ -207,7 +207,7 @@ function forslagTil(input, vaelgFirma, find){   // find: forslag fra en liste, v
   for (const [k, v] of Object.entries({role:"combobox", "aria-autocomplete":"list", "aria-expanded":"false", "aria-controls":ul.id, autocomplete:"off", autocapitalize:"off", spellcheck:"false"})) input.setAttribute(k, v);
   let l = [], valgt = -1, ur, stop;
   const luk = () => { clearTimeout(ur); stop?.abort(); ul.hidden = true; valgt = -1; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
-  const aabn = r => { luk(); input.blur(); if (vaelgFirma) return vaelgFirma(r); if (r.alle){ nyt = null; kunNye = false; writeForm({q:r.alle}); listeTop = 0; listeHentet = true; nedTil = location.hash !== "#soeg"; location.hash = "#soeg"; load(true); return tilListen(); } if (r.person){ pValgt = true; nyt = null; kunNye = false; writeForm({q:r.person}); listeTop = 0; listeHentet = true; nedTil = location.hash !== "#soeg"; location.hash = "#soeg"; load(true); return tilListen(); } location.hash = "#" + r.cvr; };
+  const aabn = r => { if (r.gaa || r.tilbage){ input.value = ""; return vis(find("", r.gaa)); } luk(); input.blur(); if (vaelgFirma) return vaelgFirma(r); if (r.alle){ nyt = null; kunNye = false; writeForm({q:r.alle}); listeTop = 0; listeHentet = true; nedTil = location.hash !== "#soeg"; location.hash = "#soeg"; load(true); return tilListen(); } if (r.person){ pValgt = true; nyt = null; kunNye = false; writeForm({q:r.person}); listeTop = 0; listeHentet = true; nedTil = location.hash !== "#soeg"; location.hash = "#soeg"; load(true); return tilListen(); } location.hash = "#" + r.cvr; };
   const marker = n => {
     valgt = n; const li = [...ul.querySelectorAll("[role=option]")];
     li.forEach((x, i) => x.setAttribute("aria-selected", i === n));
@@ -224,7 +224,7 @@ function forslagTil(input, vaelgFirma, find){   // find: forslag fra en liste, v
     if (!l.length || document.activeElement !== input) return luk();
     const g = l.findIndex(r => r.gaet), nyAabnet = ul.hidden;
     ul.innerHTML = l.map((r, i) =>
-      `${i === g ? '<li class="mente" role="presentation">Mente du en af de her?</li>' : ""}<li role="option"${r.person ? ' class="pers"' : ""} id="${ul.id}${i}" data-i="${i}" aria-selected="false">${r.v ? `${esc(r.navn)}<small>${esc(r.under)}</small></li>` : r.alle ? `Se alle, der begynder med ${esc(r.alle)}</li>` : r.person ? `Søg efter personen “${esc(r.person)}”</li>` : `${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`}`).join("");
+      `${i === g ? '<li class="mente" role="presentation">Mente du en af de her?</li>' : ""}${r.o ? `<li class="mente" role="presentation">${esc(r.o)}</li>` : ""}<li role="option"${r.person ? ' class="pers"' : r.gaa ? ' class="gaa"' : ""} id="${ul.id}${i}" data-i="${i}" aria-selected="false">${r.v ? `${esc(r.navn)}<small>${esc(r.under)}</small></li>` : r.alle ? `Se alle, der begynder med ${esc(r.alle)}</li>` : r.person ? `Søg efter personen “${esc(r.person)}”</li>` : `${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`}`).join("");
     ul.hidden = false; ul.scrollTop = 0; valgt = -1; input.setAttribute("aria-expanded", "true"); input.removeAttribute("aria-activedescendant"); if (nyAabnet) op(); tilpas();
   };
   const hent = async () => {

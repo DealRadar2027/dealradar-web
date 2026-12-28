@@ -528,8 +528,8 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 .linje .ltit{flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.25;max-width:42%}.ltit small{font-size:12px;font-weight:400;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.linje[hidden]{display:none}
 .nyudg{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center;width:max-content;max-width:calc(100vw - 24px);padding:12px 14px;background:var(--panel);color:var(--ink);border:1px solid var(--champ);border-radius:var(--r);box-shadow:0 8px 28px #0004}.nyudg[hidden]{display:none}@media(min-width:900px){.nyudg{bottom:24px}}
 @media(max-width:699px){.kdn{gap:8px;padding:8px 12px}.kdn>svg{width:24px;height:24px}.kdn small{font-size:10.8px;letter-spacing:0}}
-.fvh{margin:2px 0 8px;font-weight:600;font-size:15px}.fravalg{display:flex;flex-wrap:wrap;gap:8px}.fravalg button{min-height:44px;padding:0 14px;border:1px solid var(--kant);border-radius:99px;background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}.fravalg button[aria-pressed=true]{background:var(--knap);border-color:var(--knap);color:var(--paaknap);text-decoration:line-through}
-.kravboks label.fvq{margin:12px 0 16px;max-width:360px}#filSvar:empty{display:none}#filSvar{margin:0 0 12px}
+.forslag li.gaa{position:relative;padding-right:34px}.forslag li.gaa::after{content:"›";position:absolute;right:14px;top:50%;transform:translateY(-54%);font-size:22px;color:var(--bronze)}
+.kravboks label.fvq{grid-column:span 2}#filSvar:empty{display:none}#filSvar{margin:0 0 12px}
 @media(max-width:759px){#basis .wide:nth-child(2) .forslag ul{right:auto;width:calc(200% + 10px)}#basis .wide:nth-child(3) .forslag ul{left:auto;width:calc(200% + 10px)}}
 svg.smaa text{font-size:10.5px}
 </style>
@@ -803,10 +803,7 @@ svg.smaa text{font-size:10.5px}
     <p class="note" id="stedNote" hidden>Vi starter i din egen kommune. Søger du på et navn, leder vi i hele landet.</p>
     <input id="omr" type="hidden">
     <details class="kravboks" id="kravBoks"><summary>Lav en liste ud fra dine krav</summary>
-      <div class="grid"><label>Årets resultat fra · t.DKK<input id="minRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minResH" aria-live="polite"></small></label><label id="ebitVis" hidden>EBIT fra · t.DKK<input id="minEbit" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEbitH" aria-live="polite"></small></label><label>Egenkapital fra · t.DKK<input id="minEk" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEkH" aria-live="polite"></small></label><label>Soliditetsgrad fra · %<input id="minSol" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Balance fra · t.DKK<input id="minBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBalH" aria-live="polite"></small></label><label>Balance til · t.DKK<input id="maxBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBalH" aria-live="polite"></small></label><label>Ansatte fra<input id="minAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Ansatte til<input id="maxAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Stiftet fra · år<input id="fraAar" type="number" inputmode="numeric" min="1600" max="2100" placeholder="Fx 2000"></label><label>Stiftet til · år<input id="tilAar" type="number" inputmode="numeric" min="1600" max="2100" placeholder="Fx 2015"></label><label>Virksomhedsform<select id="form"><option value="">Alle</option><option value="ApS">Anpartsselskab (ApS)</option><option value="AS">Aktieselskab (A/S)</option><option value="ENK">Enkeltmandsvirksomhed</option><option value="IS">Interessentskab (I/S)</option><option value="KS">Kommanditselskab (K/S)</option><option value="PS">Partnerselskab (P/S)</option><option value="FON">Fond eller selvejende</option><option value="FOR">Forening</option><option value="AND">Andelsselskab og a.m.b.a.</option><option value="OFF">Stat, region og kommune</option></select></label></div>
-      <p class="fvh" id="fvh">Vælg fra. Tryk på det, du ikke vil se</p>
-      <div class="fravalg" id="fravalg" role="group" aria-labelledby="fvh"></div>
-      <label class="fvq">Vælg en anden branche fra<input id="udenQ" type="text" placeholder="Skriv fx restaurant"></label>
+      <div class="grid"><label>Årets resultat fra · t.DKK<input id="minRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minResH" aria-live="polite"></small></label><label id="ebitVis" hidden>EBIT fra · t.DKK<input id="minEbit" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEbitH" aria-live="polite"></small></label><label>Egenkapital fra · t.DKK<input id="minEk" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEkH" aria-live="polite"></small></label><label>Soliditetsgrad fra · %<input id="minSol" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Balance fra · t.DKK<input id="minBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBalH" aria-live="polite"></small></label><label>Balance til · t.DKK<input id="maxBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBalH" aria-live="polite"></small></label><label>Ansatte fra<input id="minAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Ansatte til<input id="maxAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Stiftet fra · år<input id="fraAar" type="number" inputmode="numeric" min="1600" max="2100" placeholder="Fx 2000"></label><label>Stiftet til · år<input id="tilAar" type="number" inputmode="numeric" min="1600" max="2100" placeholder="Fx 2015"></label><label>Virksomhedsform<select id="form"><option value="">Alle</option><option value="ApS">Anpartsselskab (ApS)</option><option value="AS">Aktieselskab (A/S)</option><option value="ENK">Enkeltmandsvirksomhed</option><option value="IS">Interessentskab (I/S)</option><option value="KS">Kommanditselskab (K/S)</option><option value="PS">Partnerselskab (P/S)</option><option value="FON">Fond eller selvejende</option><option value="FOR">Forening</option><option value="AND">Andelsselskab og a.m.b.a.</option><option value="OFF">Stat, region og kommune</option><option value="IVS">Iværksætterselskab (IVS)</option><option value="UDL">Udenlandsk selskab eller filial</option><option value="KIR">Folkekirken</option><option value="REST">Andre former</option></select></label><label class="fvq">Vælg noget fra<input id="udenQ" type="text" placeholder="Fx holding, ejendom eller forening"></label></div>
       <input id="uden" type="hidden"><input id="udenForm" type="hidden">
     </details>
     <label class="chk" id="arbVis" hidden><input id="arb" type="checkbox"> Har arbejdssted i byen eller kommunen, også når hovedsædet ligger et andet sted</label>
@@ -1007,7 +1004,8 @@ const listerKlar = () => _lister ??= Promise.all([
 // Er en gruppe valgt, står der fx 41-43 i branchefeltet. Så virker gemte søgninger og links som før
 const HOVED = [["01-03","Landbrug, skovbrug og fiskeri"],["05-09","Råstofindvinding"],["10-33","Industri og fremstilling"],["35-35","El, gas og varme"],["36-39","Vand, kloak og affald"],["41-43","Bygge og anlæg"],["46-47","Handel"],["49-53","Transport og lager"],["55-56","Hoteller og restauranter"],["58-60","Forlag, film, radio og tv"],["61-63","Telefoni, IT og software"],["64-66","Finansiering og forsikring"],["68-68","Fast ejendom"],["69-75","Rådgivning, forskning og anden viden"],["77-82","Service til virksomheder og rejser"],["84-84","Offentlig forvaltning og forsvar"],["85-85","Undervisning"],["86-88","Sundhed, pleje og sociale tilbud"],["90-93","Kultur, sport og fritid"],["94-96","Foreninger, reparation og personlig service"],["97-98","Private husstande"],["99-99","Internationale organisationer"]];
 // Navnene er dem, CVR bruger
-const FORMER = {ApS:["Anpartsselskab"], AS:["Aktieselskab"], ENK:["Enkeltmandsvirksomhed","Personligt ejet Mindre Virksomhed"], IS:["Interessentskab"], KS:["Kommanditselskab"], PS:["Kommanditaktieselskab/Partnerselskab"], FON:["Fonde og andre selvejende institutioner","Erhvervsdrivende fond"], FOR:["Forening","Frivillig forening","Forening med begrænset ansvar"], AND:["Andelsselskab (-forening)","Andelsselskab (-forening) med begrænset ansvar","Selskab med begrænset ansvar"], OFF:["Primærkommune","Region","Statslig administrativ enhed","Selvstændig offentlig virksomhed eller dattervirksomhed heraf"]};
+const FORMER = {ApS:["Anpartsselskab"], AS:["Aktieselskab"], ENK:["Enkeltmandsvirksomhed","Personligt ejet Mindre Virksomhed"], IS:["Interessentskab"], KS:["Kommanditselskab"], PS:["Kommanditaktieselskab/Partnerselskab"], FON:["Fonde og andre selvejende institutioner","Erhvervsdrivende fond"], FOR:["Forening","Frivillig forening","Forening med begrænset ansvar"], AND:["Andelsselskab (-forening)","Andelsselskab (-forening) med begrænset ansvar","Selskab med begrænset ansvar"], OFF:["Primærkommune","Region","Statslig administrativ enhed","Selvstændig offentlig virksomhed eller dattervirksomhed heraf"],
+  IVS:["Iværksætterselskab"], UDL:["Anden udenlandsk virksomhed","Filial af udenlandsk anpartsselskab eller selskab","Filial af udenlandsk aktieselskab, kommanditakties","Filial af SE-selskab","Grønlandsk afdeling af udenlandsk selskab eller virksomhed","Fast forretningssted af Europæisk økonomisk Firmag"], KIR:["Folkekirkelige Institutioner"], REST:["Partrederi","SE-selskab","Særlig finansiel virksomhed","Europæisk Økonomisk Firmagruppe","Øvrige virksomhedsformer"]};
 const SPAEND = /^\d\d-\d\d$/, hovedAf = kode => HOVED.find(([k]) => { const c = String(kode || "").slice(0, 2); return c.length === 2 && c >= k.slice(0, 2) && c <= k.slice(3); });
 const iBranche = (x, b) => SPAEND.test(b) ? x.branchekode.slice(0, 2) >= b.slice(0, 2) && x.branchekode.slice(0, 2) <= b.slice(3) : tal(b) ? x.branchekode.startsWith(b) : har(x.branche, b);
 const SAMLET = {"6421":"Alle holdingselskaber"};   // flere brancher under ét navn
@@ -1027,7 +1025,7 @@ function stedOpslag(st){
   const s = k ? k[1] : st; return {kom:a.filter(x => har(x.kommune, s)).map(x => x.kommune), nr:a.filter(x => har(x.bynavn, s)).map(x => x.postnr), s};
 }
 // Fravalg står som "6421,68-68" og "ENK,FOR"
-const UDENFORM = {ENK:"enkeltmandsvirksomheder", FOR:"foreninger", FON:"fonde", OFF:"stat og kommune"};
+const UDENFORM = {ENK:"enkeltmandsvirksomheder", FOR:"foreninger", FON:"fonde", OFF:"stat og kommune", ApS:"anpartsselskaber (ApS)", AS:"aktieselskaber (A/S)", IS:"interessentskaber (I/S)", KS:"kommanditselskaber (K/S)", PS:"partnerselskaber (P/S)", AND:"andelsselskaber og a.m.b.a.", IVS:"iværksætterselskaber (IVS)", UDL:"udenlandske selskaber og filialer", KIR:"folkekirken", REST:"andre former"};
 const dele = s => String(s || "").split(",").filter(Boolean);
 const udenDele = f => dele(f.uden).filter(x => /^\d{2,6}$|^\d\d-\d\d$/.test(x)), udenFormer = f => dele(f.udenForm).filter(x => UDENFORM[x]);
 const udenTekst = b => b === "6421" ? "holdingselskaber" : (t => /^(IT|EDB)\b/.test(t) ? t : t[0].toLowerCase() + t.slice(1))(brNavn(b) || `branche ${b}`);
@@ -1045,7 +1043,6 @@ function brValg(){
   if (/^\d{6}$/.test(b)) K.value = b; if (K.selectedIndex < 0) K.value = "";
   const lo = $("minAns").value, hi = $("maxAns").value, i = STOER.findIndex(s => s[0] === lo && s[1] === hi); $("stoer").value = i >= 0 ? i : lo || hi ? "egen" : "";
   const bn = brNavn(b); if (bn && document.activeElement !== $("branche")) $("branche").value = bn;
-  if (typeof visFravalg === "function") visFravalg();
 }
 $("brGr").onchange = async e => { $("branche").value = e.target.value; brValg(); if (!brancher){ await listerKlar(); brValg(); } };
 $("brKode").onchange = e => { $("branche").value = e.target.value || $("brGr").value; };
@@ -3466,7 +3463,7 @@ function forslagTil(input, vaelgFirma, find){   // find: forslag fra en liste, v
   for (const [k, v] of Object.entries({role:"combobox", "aria-autocomplete":"list", "aria-expanded":"false", "aria-controls":ul.id, autocomplete:"off", autocapitalize:"off", spellcheck:"false"})) input.setAttribute(k, v);
   let l = [], valgt = -1, ur, stop;
   const luk = () => { clearTimeout(ur); stop?.abort(); ul.hidden = true; valgt = -1; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
-  const aabn = r => { luk(); input.blur(); if (vaelgFirma) return vaelgFirma(r); if (r.alle){ nyt = null; kunNye = false; writeForm({q:r.alle}); listeTop = 0; listeHentet = true; nedTil = location.hash !== "#soeg"; location.hash = "#soeg"; load(true); return tilListen(); } if (r.person){ pValgt = true; nyt = null; kunNye = false; writeForm({q:r.person}); listeTop = 0; listeHentet = true; nedTil = location.hash !== "#soeg"; location.hash = "#soeg"; load(true); return tilListen(); } location.hash = "#" + r.cvr; };
+  const aabn = r => { if (r.gaa || r.tilbage){ input.value = ""; return vis(find("", r.gaa)); } luk(); input.blur(); if (vaelgFirma) return vaelgFirma(r); if (r.alle){ nyt = null; kunNye = false; writeForm({q:r.alle}); listeTop = 0; listeHentet = true; nedTil = location.hash !== "#soeg"; location.hash = "#soeg"; load(true); return tilListen(); } if (r.person){ pValgt = true; nyt = null; kunNye = false; writeForm({q:r.person}); listeTop = 0; listeHentet = true; nedTil = location.hash !== "#soeg"; location.hash = "#soeg"; load(true); return tilListen(); } location.hash = "#" + r.cvr; };
   const marker = n => {
     valgt = n; const li = [...ul.querySelectorAll("[role=option]")];
     li.forEach((x, i) => x.setAttribute("aria-selected", i === n));
@@ -3483,7 +3480,7 @@ function forslagTil(input, vaelgFirma, find){   // find: forslag fra en liste, v
     if (!l.length || document.activeElement !== input) return luk();
     const g = l.findIndex(r => r.gaet), nyAabnet = ul.hidden;
     ul.innerHTML = l.map((r, i) =>
-      `${i === g ? '<li class="mente" role="presentation">Mente du en af de her?</li>' : ""}<li role="option"${r.person ? ' class="pers"' : ""} id="${ul.id}${i}" data-i="${i}" aria-selected="false">${r.v ? `${esc(r.navn)}<small>${esc(r.under)}</small></li>` : r.alle ? `Se alle, der begynder med ${esc(r.alle)}</li>` : r.person ? `Søg efter personen “${esc(r.person)}”</li>` : `${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`}`).join("");
+      `${i === g ? '<li class="mente" role="presentation">Mente du en af de her?</li>' : ""}${r.o ? `<li class="mente" role="presentation">${esc(r.o)}</li>` : ""}<li role="option"${r.person ? ' class="pers"' : r.gaa ? ' class="gaa"' : ""} id="${ul.id}${i}" data-i="${i}" aria-selected="false">${r.v ? `${esc(r.navn)}<small>${esc(r.under)}</small></li>` : r.alle ? `Se alle, der begynder med ${esc(r.alle)}</li>` : r.person ? `Søg efter personen “${esc(r.person)}”</li>` : `${esc(r.navn)}<small>${esc([r.bynavn, "CVR " + r.cvr].filter(Boolean).join(" · "))}</small></li>`}`).join("");
     ul.hidden = false; ul.scrollTop = 0; valgt = -1; input.setAttribute("aria-expanded", "true"); input.removeAttribute("aria-activedescendant"); if (nyAabnet) op(); tilpas();
   };
   const hent = async () => {
@@ -4110,12 +4107,20 @@ $("kDel").onclick = async () => {
 };
 
 /* Forslag i felterne til branche og sted, og fravalg af brancher og virksomhedsformer. */
-const foerst = (l, q) => { const s = ens(q); return l.filter(x => har(x.navn, q) || x.v.startsWith(q)).sort((a, b) => ens(b.navn).startsWith(s) - ens(a.navn).startsWith(s)); };
-const hovedForslag = () => HOVED.map(([v, navn]) => ({v, navn, under:"Hele hovedgruppen"}));
-function brancheForslag(q){
-  if (!q) return hovedForslag();
-  const h = [{v:"6421", navn:SAMLET["6421"], under:"Finansielle og ikke-finansielle"}, ...hovedForslag()].filter(x => har(x.navn, q) || x.v.startsWith(q));
-  return [...h, ...foerst((brancher || []).map(x => ({v:x.branchekode, navn:x.branche, under:[x.branchekode, hovedAf(x.branchekode)?.[1]].filter(Boolean).join(" · ")})), q)].slice(0, 20);
+// Navne, der begynder med teksten, kommer først. Så ord, der begynder med den, og til sidst resten
+const naer = (navn, s) => { const n = ens(navn); return n.startsWith(s) ? 0 : n.includes(" " + s) ? 1 : 2; };
+const foerst = (l, q) => { const s = ens(q); return l.filter(x => har(x.navn, q) || x.v.startsWith(q)).sort((a, b) => naer(a.navn, s) - naer(b.navn, s)); };
+const under = x => ({v:x.branchekode, navn:x.branche, under:[x.branchekode, hovedAf(x.branchekode)?.[1]].filter(Boolean).join(" · ")});
+const iHoved = v => (brancher || []).filter(x => hovedAf(x.branchekode)?.[0] === v).map(x => ({v:x.branchekode, navn:x.branche, under:x.branchekode})).sort((a, b) => a.navn.localeCompare(b.navn, "da"));
+const HOLDING = {v:"6421", navn:SAMLET["6421"], under:"Finansielle og ikke-finansielle"};
+// Uden tekst: de store grupper. Et tryk åbner gruppen med alle dens underbrancher. Med tekst: søg i det hele på én gang
+const grupper = o => HOVED.map(([v, navn], i) => { const n = iHoved(v).length; return {v, navn, under:n > 1 ? `${n} underbrancher` : "Hele gruppen", gaa:n > 1 ? v : null, ...(i ? {} : {o})}; });
+function brancheForslag(q, gaa){
+  if (gaa){ const navn = brNavn(gaa); return [{tilbage:1, v:"tilbage", navn:"‹ Alle brancher", under:"Tilbage til grupperne"}, {v:gaa, navn:"Hele " + navn, under:"Alle underbrancher på én gang"}, ...iHoved(gaa).map((x, i) => i ? x : {...x, o:"Underbrancher"})]; }
+  if (!q) return grupper("Vælg en gruppe, eller skriv i feltet");
+  const h = [HOLDING, ...HOVED.map(([v, navn]) => ({v, navn, under:"Hele gruppen"}))].filter(x => naer(x.navn, ens(q)) < 2 || x.v.startsWith(q)), kom = new Set();
+  const l = [...foerst((brancher || []).map(under), q), ...h.filter(x => x.v !== "6421").flatMap(x => iHoved(x.v).map(y => ({...y, under:`${y.v} · ${x.navn}`})))].filter(x => !kom.has(x.v) && kom.add(x.v));
+  return [...h, ...l].slice(0, 60);
 }
 function stedForslag(q){
   const a = steder || [], kom = [...new Set(a.map(x => x.kommune).filter(Boolean))].map(k => ({v:penKommune(k), navn:penKommune(k), under:"Hele kommunen"})).sort((x, y) => x.navn.localeCompare(y.navn, "da"));
@@ -4127,19 +4132,23 @@ const nySoeg = () => { nyt = null; kunNye = false; load(true); };
 forslagTil($("branche"), r => { $("branche").value = r.v; brValg(); nySoeg(); }, brancheForslag);
 forslagTil($("sted"), r => { $("sted").value = r.v; stedAuto = ""; $("stedNote").hidden = true; $("omr").value = ""; nySoeg(); }, stedForslag);
 
-const FRAVALG = [["uden","6421","Holdingselskaber"],["uden","68-68","Fast ejendom"],["udenForm","ENK","Enkeltmandsvirksomheder"],["udenForm","FOR","Foreninger"],["udenForm","FON","Fonde"],["udenForm","OFF","Stat og kommune"]];
-function visFravalg(){
-  $("fravalg").innerHTML = FRAVALG.map(([felt, v, t]) => `<button type="button" data-felt="${felt}" data-v="${v}" aria-pressed="${dele($(felt).value).includes(v)}">${t}</button>`).join("");
+// Vælg noget fra: ét felt til både brancher og virksomhedsformer. Det valgte står som "Uden ..." under boksen og kan fjernes igen
+const formForslag = () => Object.entries(UDENFORM).map(([k, t]) => ({v:"f:" + k, navn:t[0].toUpperCase() + t.slice(1), under:"Virksomhedsform"}));
+function udenForslag(q, gaa){
+  const valgt = new Set([...dele($("uden").value), ...dele($("udenForm").value).map(x => "f:" + x)]), fri = l => l.filter(x => !valgt.has(x.v)), med = (l, o) => l.map((x, i) => i ? x : {...x, o});
+  if (gaa) return fri(brancheForslag("", gaa));
+  const f = formForslag();
+  if (q) return fri([...f.filter(x => naer(x.navn, ens(q)) < 2 || x.navn.includes("(" + q)), ...brancheForslag(q)]).slice(0, 60);
+  const ofte = [HOLDING, {v:"68-68", navn:"Fast ejendom", under:"Hele gruppen"}, ...["ENK", "FOR", "FON", "OFF"].map(k => f.find(x => x.v === "f:" + k))], o = new Set(ofte.map(x => x.v));
+  return [...med(fri(ofte), "Ofte valgt fra"), ...med(fri(f.filter(x => !o.has(x.v))), "Andre virksomhedsformer"), ...med(fri(grupper().filter(x => !o.has(x.v))), "Brancher")];
 }
-$("fravalg").addEventListener("click", e => {
-  const k = e.target.closest("button"); if (!k) return; const {felt, v} = k.dataset, l = dele($(felt).value);
-  $(felt).value = (l.includes(v) ? l.filter(x => x !== v) : [...l, v]).join(","); nySoeg(); $("fravalg").querySelector(`[data-v="${v}"]`).focus({preventScroll:true});
-});
-forslagTil($("udenQ"), r => { const l = dele($("uden").value); $("udenQ").value = ""; if (!l.includes(r.v)) $("uden").value = [...l, r.v].slice(-15).join(","); nySoeg(); }, brancheForslag);
-$("udenQ").addEventListener("change", e => { e.stopPropagation(); });   // teksten er kun til at finde branchen med
+forslagTil($("udenQ"), r => {
+  const form = r.v.startsWith("f:"), felt = $(form ? "udenForm" : "uden"), v = form ? r.v.slice(2) : r.v, l = dele(felt.value);
+  $("udenQ").value = ""; if (!l.includes(v)) felt.value = [...l, v].slice(-15).join(","); nySoeg();
+}, udenForslag);
+$("udenQ").addEventListener("change", e => { e.stopPropagation(); });   // teksten er kun til at finde det rigtige med
 $("udenQ").addEventListener("keydown", e => { if (e.key === "Enter" && !e.defaultPrevented) e.preventDefault(); });
 $("udenQ").addEventListener("blur", () => { $("udenQ").value = ""; });
-visFravalg();
 
 /* Excel. En .xlsx er en zip med nogle få tekstfiler. Pakkes uden komprimering, så vi ikke skal bruge et bibliotek. */
 const crcTabel = Array.from({length:256}, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
