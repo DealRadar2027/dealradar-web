@@ -7,7 +7,7 @@ const COLS = [
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","klasse","fra","off","syv","positiv","gemte"];
+const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","form","klasse","fra","off","syv","positiv","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -68,6 +68,8 @@ const listerKlar = () => _lister ??= Promise.all([
 // De officielle 22 hovedgrupper (Dansk Branchekode 2025, A til V) med de to første cifre i branchekoden.
 // Er en gruppe valgt, står der fx 41-43 i branchefeltet. Så virker gemte søgninger og links som før
 const HOVED = [["01-03","Landbrug, skovbrug og fiskeri"],["05-09","Råstofindvinding"],["10-33","Industri og fremstilling"],["35-35","El, gas og varme"],["36-39","Vand, kloak og affald"],["41-43","Bygge og anlæg"],["46-47","Handel"],["49-53","Transport og lager"],["55-56","Hoteller og restauranter"],["58-60","Forlag, film, radio og tv"],["61-63","Telefoni, IT og software"],["64-66","Finansiering og forsikring"],["68-68","Fast ejendom"],["69-75","Rådgivning, forskning og anden viden"],["77-82","Service til virksomheder og rejser"],["84-84","Offentlig forvaltning og forsvar"],["85-85","Undervisning"],["86-88","Sundhed, pleje og sociale tilbud"],["90-93","Kultur, sport og fritid"],["94-96","Foreninger, reparation og personlig service"],["97-98","Private husstande"],["99-99","Internationale organisationer"]];
+// Navnene er dem, CVR bruger
+const FORMER = {ApS:["Anpartsselskab"], AS:["Aktieselskab"], ENK:["Enkeltmandsvirksomhed"], IS:["Interessentskab"], KS:["Kommanditselskab"], PS:["Kommanditaktieselskab/Partnerselskab"], FON:["Fonde og andre selvejende institutioner","Erhvervsdrivende fond"], FOR:["Forening","Frivillig forening","Forening med begrænset ansvar"], AND:["Andelsselskab (-forening)","Andelsselskab (-forening) med begrænset ansvar","Selskab med begrænset ansvar"], OFF:["Primærkommune","Region","Statslig administrativ enhed","Selvstændig offentlig virksomhed eller dattervirksomhed heraf"]};
 const SPAEND = /^\d\d-\d\d$/, hovedAf = kode => HOVED.find(([k]) => { const c = String(kode || "").slice(0, 2); return c.length === 2 && c >= k.slice(0, 2) && c <= k.slice(3); });
 const iBranche = (x, b) => SPAEND.test(b) ? x.branchekode.slice(0, 2) >= b.slice(0, 2) && x.branchekode.slice(0, 2) <= b.slice(3) : tal(b) ? x.branchekode.startsWith(b) : har(x.branche, b);
 const brTekst = b => { const h = HOVED.find(x => x[0] === b), k = /^\d{6}$/.test(b) && brancher?.find(x => x.branchekode === b); return h ? h[1] : k ? k.branche : `Branche "${b}"`; };
@@ -92,7 +94,7 @@ for (const x of ["branche","minAns","maxAns"]) $(x).addEventListener("change", b
 // Viser, hvilke krav der er slået til, så man kan se, hvorfor listen er kort
 // Alle selskaber på én gang kan kun sorteres efter største årsresultat. Resten er for tungt for databasen.
 const letSort = s => s.col === "resultat" && s.dir === "desc";
-const kanSortere = f => !!(f.q || f.branche || f.sted || f.omr || f.gemte || f.syv || f.off || f.minBrutto !== "" || f.minVaekst !== "");
+const kanSortere = f => !!(f.q || f.branche || f.sted || f.omr || f.gemte || f.syv || f.off || f.form || f.minBrutto !== "" || f.minVaekst !== "");
 const omrNavn = o => (OMR[o] || "ukendt") + (o.startsWith("k-") && OMR[o] && !/Kommune$|^Bornholm$/.test(OMR[o]) ? " Kommune" : "");
 function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   const k = [], er = id => f[id] !== "" && f[id] != null;
@@ -105,6 +107,7 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   n("minRes","Resultat fra"); n("maxRes","Resultat til"); n("minEk","Egenkapital fra"); n("minBal","Balance fra"); n("maxBal","Balance til");
   n("minSol","Soliditetsgrad fra"," %"); n("minBrutto","Bruttofortjeneste fra"); n("maxBrutto","Bruttofortjeneste til");
   n("minVaekst","Vækst i bruttofortjeneste fra"," %"); n("minAns","Ansatte fra"); n("maxAns","Ansatte til");
+  if (f.form) k.push(["form", $("form").querySelector(`option[value="${f.form}"]`)?.textContent || f.form]);
   if (f.klasse) k.push(["klasse", `Klasse ${f.klasse}`]);
   if (f.fra) k.push(["fra", `Regnskab slutter fra ${dato(f.fra)}`]);
   if (f.off) k.push(["off", `Offentliggjort fra ${dato(f.off)}`]);
@@ -180,6 +183,7 @@ function buildQuery(f){
   num("minAns","ansatte","gte"); num("maxAns","ansatte","lte");
   num("minRes","resultat","gte"); num("maxRes","resultat","lte"); num("minEk","egenkapital","gte");
   num("minBal","balance","gte"); num("maxBal","balance","lte"); num("minSol","soliditet","gte");
+  if (f.form) p.append("form", liste(FORMER[f.form] || [f.form]));
   if (f.klasse) p.append("klasse","eq."+f.klasse);
   if (f.fra) p.append("periode_slut","gte."+f.fra);
   if (f.off) p.append("offentliggjort","gte."+f.off);
@@ -232,7 +236,7 @@ async function load(reset){
     rows = rows.concat(data); offset += data.length;
     sidste = data.length < PAGE;
     render();
-    if (reset){ if (total === null) taelOp(f, min); median(f, min); soegPerson((f.q || "").trim(), rows.length); }
+    if (reset){ if (total === null) taelOp(f, min); median(f, min); soegPerson((f.q || "").trim(), rows.length); flereICvr((f.q || "").trim(), rows.length); }
   }catch(e){
     if (e.name === "AbortError") return;
     if (min !== ctrl) return;
@@ -302,7 +306,7 @@ function render(){
   head();
   $("info").textContent = rows.length ? `Viser ${fmt(rows.length)}` + (total === null ? "" : ` af ${fmt(total)}`) : "Ingen selskaber matcher filtrene.";
   const mq = rows.length ? "" : $("q").value.trim();
-  if (/^\d{8}$/.test(mq.replace(/\s/g, ""))) $("info").textContent = `Vi finder ikke et aktivt selskab med CVR ${mq}, der passer til filtrene. Tjek nummeret, og prøv igen.`;
+  if (/^\d{8}$/.test(mq.replace(/\s/g, ""))) $("info").textContent = `Søger i CVR efter ${mq}…`, visNummer(mq);
   else if (mq) hentForslag(mq).then(l => { if (l.length && !rows.length && $("personer").hidden && $("q").value.trim() === mq) $("info").innerHTML = "Ingen selskaber matcher filtrene. Mente du " + l.slice(0, 3).map(r => `<a href="#${esc(r.cvr)}">${esc(r.navn)}</a>`).join(", ") + "?"; }).catch(() => {});
   const af = readForm(), ak = af.arb && (af.sted || af.omr) && steder && (af.sted || kommuner) ? arbKommuner(af) : null;
   $("tomt").hidden = !!rows.length || !$("tomKrav").children.length;
@@ -317,7 +321,7 @@ function render(){
     const kort = [["Årets resultat", res], ["Egenkapital", bel(r.egenkapital)], ["Bruttovækst", vt]];
     const kortHtml = kort.some(x => x[1]) ? `<span class="kort">${kort.map(x => `<span><small>${x[0]}</small><b>${x[1] || '<span class="io">Ikke oplyst</span>'}</b></span>`).join("")}</span>` : "";
     return `<tr>
-      <td>${navn} ${rb}${tt}${nyt?.[r.cvr_nummer] ? `<span class="maerke kunde">${nyt[r.cvr_nummer]}</span>` : ""}${paaListe ? listeKnap(r) : ""}${kortHtml}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}${kortHtml ? "" : '<span class="kunmobil"> · Regnskabstal ikke oplyst</span>'}</span></td>
+      <td>${navn} ${rb}${tt}${nyt?.[r.cvr_nummer] ? `<span class="maerke kunde">${nyt[r.cvr_nummer]}</span>` : ""}${paaListe ? listeKnap(r) : ""}${kortHtml}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.form && !/^(Anpartsselskab|Aktieselskab)$/.test(r.form) ? " · " + esc(r.form.replace("Kommanditaktieselskab/Partnerselskab", "Partnerselskab")) : ""}${r.klasse ? " · klasse " + esc(r.klasse) : ""}${kortHtml ? "" : '<span class="kunmobil"> · Regnskabstal ikke oplyst</span>'}</span></td>
       <td class="sted">${esc(r.branche)}<span class="meta">${esc(sted)}${r.ansatte == null ? "" : `<span class="kunmobil">${sted ? " · " : ""}${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}</span>`}${ak ? `<b class="arbn">${esc(arbTekst(r, ak))}</b>` : ""}</span></td>
       <td class="n">${res}</td><td class="n">${bel(r.egenkapital)}</td><td class="n">${vt}</td>
       <td class="n">${bel(r.brutto)}</td><td class="n">${fmt(r.ansatte)}</td>
@@ -326,6 +330,11 @@ function render(){
   $("flere").hidden = sidste;
 }
 
+async function visNummer(mq){   // et nummer, vi ikke har på listen, kan være en lukket virksomhed
+  const c = mq.replace(/\s/g, ""), nu = t => { if ($("q").value.trim() === mq && !rows.length) $("info").innerHTML = t; };
+  try { const r = await hentFirma(c); nu(`Fundet i CVR: <a href="#${esc(r.cvr_nummer)}">${esc(r.navn)}</a>${r.lukket ? ` (lukket ${esc(dato(r.lukket))})` : ""}`); }
+  catch(e){ nu(e === 404 ? `Vi kan ikke finde CVR ${esc(mq)}. Tjek nummeret, og prøv igen.` : "CVR svarer ikke lige nu. Prøv igen om lidt."); }
+}
 function showErr(t){ $("fejl").innerHTML = t ? `<div class="err" role="alert">${esc(t)}</div>` : ""; }
 
 async function csv(){

@@ -801,6 +801,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
       </details>
       <details id="brStr"><summary>Branche og størrelse</summary>
         <div class="grid"><label>Hovedgruppe<select id="brGr"><option value="">Alle</option></select></label><label>Præcis branche<select id="brKode" disabled><option value="">Vælg hovedgruppe først</option></select></label><label>Størrelse<select id="stoer"><option value="">Alle</option></select></label></div>
+        <div class="grid"><label>Virksomhedsform<select id="form"><option value="">Alle</option><option value="ApS">Anpartsselskab (ApS)</option><option value="AS">Aktieselskab (A/S)</option><option value="ENK">Enkeltmandsvirksomhed</option><option value="IS">Interessentskab (I/S)</option><option value="KS">Kommanditselskab (K/S)</option><option value="PS">Partnerselskab (P/S)</option><option value="FON">Fond eller selvejende</option><option value="FOR">Forening</option><option value="AND">Andelsselskab og a.m.b.a.</option><option value="OFF">Stat, region og kommune</option></select></label></div>
         <p class="note">Størrelsen følger antallet af ansatte. Virksomheder, hvor antallet ikke er oplyst, kommer ikke med, når du vælger en størrelse.</p>
         <div class="grid"><label>Ansatte fra<input id="minAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Ansatte til<input id="maxAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label>
           <label>Regnskabsklasse<select id="klasse"><option value="">Alle</option><option>B</option><option>C</option><option>D</option></select></label></div>
@@ -848,6 +849,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     </table>
   </div>
   <div class="more"><button class="ghost" type="button" id="flere" hidden>Vis 100 mere</button></div>
+  <div class="personer" id="flereCvr" hidden></div>
   <details><summary>Hvad betyder mærkerne og tallene?</summary>
   <p class="note"><b>Reklamebeskyttet</b> betyder, at virksomheden i CVR har sagt nej tak til reklame. Du kan søge, se og gemme den som alle andre. Den kommer ikke med i CSV-filen. CSV-filen har højst 10.000 selskaber.</p>
   <p class="note"><b>Tjek tal</b> betyder, at beløbene i regnskabet ser forkerte ud, fx 1.000 gange for store. De er derfor skjult. Tryk på navnet, og åbn regnskabet for at se de rigtige tal.</p>
@@ -907,7 +909,7 @@ const COLS = [
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","klasse","fra","off","syv","positiv","gemte"];
+const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","form","klasse","fra","off","syv","positiv","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -968,6 +970,8 @@ const listerKlar = () => _lister ??= Promise.all([
 // De officielle 22 hovedgrupper (Dansk Branchekode 2025, A til V) med de to første cifre i branchekoden.
 // Er en gruppe valgt, står der fx 41-43 i branchefeltet. Så virker gemte søgninger og links som før
 const HOVED = [["01-03","Landbrug, skovbrug og fiskeri"],["05-09","Råstofindvinding"],["10-33","Industri og fremstilling"],["35-35","El, gas og varme"],["36-39","Vand, kloak og affald"],["41-43","Bygge og anlæg"],["46-47","Handel"],["49-53","Transport og lager"],["55-56","Hoteller og restauranter"],["58-60","Forlag, film, radio og tv"],["61-63","Telefoni, IT og software"],["64-66","Finansiering og forsikring"],["68-68","Fast ejendom"],["69-75","Rådgivning, forskning og anden viden"],["77-82","Service til virksomheder og rejser"],["84-84","Offentlig forvaltning og forsvar"],["85-85","Undervisning"],["86-88","Sundhed, pleje og sociale tilbud"],["90-93","Kultur, sport og fritid"],["94-96","Foreninger, reparation og personlig service"],["97-98","Private husstande"],["99-99","Internationale organisationer"]];
+// Navnene er dem, CVR bruger
+const FORMER = {ApS:["Anpartsselskab"], AS:["Aktieselskab"], ENK:["Enkeltmandsvirksomhed"], IS:["Interessentskab"], KS:["Kommanditselskab"], PS:["Kommanditaktieselskab/Partnerselskab"], FON:["Fonde og andre selvejende institutioner","Erhvervsdrivende fond"], FOR:["Forening","Frivillig forening","Forening med begrænset ansvar"], AND:["Andelsselskab (-forening)","Andelsselskab (-forening) med begrænset ansvar","Selskab med begrænset ansvar"], OFF:["Primærkommune","Region","Statslig administrativ enhed","Selvstændig offentlig virksomhed eller dattervirksomhed heraf"]};
 const SPAEND = /^\d\d-\d\d$/, hovedAf = kode => HOVED.find(([k]) => { const c = String(kode || "").slice(0, 2); return c.length === 2 && c >= k.slice(0, 2) && c <= k.slice(3); });
 const iBranche = (x, b) => SPAEND.test(b) ? x.branchekode.slice(0, 2) >= b.slice(0, 2) && x.branchekode.slice(0, 2) <= b.slice(3) : tal(b) ? x.branchekode.startsWith(b) : har(x.branche, b);
 const brTekst = b => { const h = HOVED.find(x => x[0] === b), k = /^\d{6}$/.test(b) && brancher?.find(x => x.branchekode === b); return h ? h[1] : k ? k.branche : `Branche "${b}"`; };
@@ -992,7 +996,7 @@ for (const x of ["branche","minAns","maxAns"]) $(x).addEventListener("change", b
 // Viser, hvilke krav der er slået til, så man kan se, hvorfor listen er kort
 // Alle selskaber på én gang kan kun sorteres efter største årsresultat. Resten er for tungt for databasen.
 const letSort = s => s.col === "resultat" && s.dir === "desc";
-const kanSortere = f => !!(f.q || f.branche || f.sted || f.omr || f.gemte || f.syv || f.off || f.minBrutto !== "" || f.minVaekst !== "");
+const kanSortere = f => !!(f.q || f.branche || f.sted || f.omr || f.gemte || f.syv || f.off || f.form || f.minBrutto !== "" || f.minVaekst !== "");
 const omrNavn = o => (OMR[o] || "ukendt") + (o.startsWith("k-") && OMR[o] && !/Kommune$|^Bornholm$/.test(OMR[o]) ? " Kommune" : "");
 function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   const k = [], er = id => f[id] !== "" && f[id] != null;
@@ -1005,6 +1009,7 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   n("minRes","Resultat fra"); n("maxRes","Resultat til"); n("minEk","Egenkapital fra"); n("minBal","Balance fra"); n("maxBal","Balance til");
   n("minSol","Soliditetsgrad fra"," %"); n("minBrutto","Bruttofortjeneste fra"); n("maxBrutto","Bruttofortjeneste til");
   n("minVaekst","Vækst i bruttofortjeneste fra"," %"); n("minAns","Ansatte fra"); n("maxAns","Ansatte til");
+  if (f.form) k.push(["form", $("form").querySelector(`option[value="${f.form}"]`)?.textContent || f.form]);
   if (f.klasse) k.push(["klasse", `Klasse ${f.klasse}`]);
   if (f.fra) k.push(["fra", `Regnskab slutter fra ${dato(f.fra)}`]);
   if (f.off) k.push(["off", `Offentliggjort fra ${dato(f.off)}`]);
@@ -1080,6 +1085,7 @@ function buildQuery(f){
   num("minAns","ansatte","gte"); num("maxAns","ansatte","lte");
   num("minRes","resultat","gte"); num("maxRes","resultat","lte"); num("minEk","egenkapital","gte");
   num("minBal","balance","gte"); num("maxBal","balance","lte"); num("minSol","soliditet","gte");
+  if (f.form) p.append("form", liste(FORMER[f.form] || [f.form]));
   if (f.klasse) p.append("klasse","eq."+f.klasse);
   if (f.fra) p.append("periode_slut","gte."+f.fra);
   if (f.off) p.append("offentliggjort","gte."+f.off);
@@ -1132,7 +1138,7 @@ async function load(reset){
     rows = rows.concat(data); offset += data.length;
     sidste = data.length < PAGE;
     render();
-    if (reset){ if (total === null) taelOp(f, min); median(f, min); soegPerson((f.q || "").trim(), rows.length); }
+    if (reset){ if (total === null) taelOp(f, min); median(f, min); soegPerson((f.q || "").trim(), rows.length); flereICvr((f.q || "").trim(), rows.length); }
   }catch(e){
     if (e.name === "AbortError") return;
     if (min !== ctrl) return;
@@ -1202,7 +1208,7 @@ function render(){
   head();
   $("info").textContent = rows.length ? `Viser ${fmt(rows.length)}` + (total === null ? "" : ` af ${fmt(total)}`) : "Ingen selskaber matcher filtrene.";
   const mq = rows.length ? "" : $("q").value.trim();
-  if (/^\d{8}$/.test(mq.replace(/\s/g, ""))) $("info").textContent = `Vi finder ikke et aktivt selskab med CVR ${mq}, der passer til filtrene. Tjek nummeret, og prøv igen.`;
+  if (/^\d{8}$/.test(mq.replace(/\s/g, ""))) $("info").textContent = `Søger i CVR efter ${mq}…`, visNummer(mq);
   else if (mq) hentForslag(mq).then(l => { if (l.length && !rows.length && $("personer").hidden && $("q").value.trim() === mq) $("info").innerHTML = "Ingen selskaber matcher filtrene. Mente du " + l.slice(0, 3).map(r => `<a href="#${esc(r.cvr)}">${esc(r.navn)}</a>`).join(", ") + "?"; }).catch(() => {});
   const af = readForm(), ak = af.arb && (af.sted || af.omr) && steder && (af.sted || kommuner) ? arbKommuner(af) : null;
   $("tomt").hidden = !!rows.length || !$("tomKrav").children.length;
@@ -1217,7 +1223,7 @@ function render(){
     const kort = [["Årets resultat", res], ["Egenkapital", bel(r.egenkapital)], ["Bruttovækst", vt]];
     const kortHtml = kort.some(x => x[1]) ? `<span class="kort">${kort.map(x => `<span><small>${x[0]}</small><b>${x[1] || '<span class="io">Ikke oplyst</span>'}</b></span>`).join("")}</span>` : "";
     return `<tr>
-      <td>${navn} ${rb}${tt}${nyt?.[r.cvr_nummer] ? `<span class="maerke kunde">${nyt[r.cvr_nummer]}</span>` : ""}${paaListe ? listeKnap(r) : ""}${kortHtml}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.klasse ? " · klasse " + esc(r.klasse) : ""}${kortHtml ? "" : '<span class="kunmobil"> · Regnskabstal ikke oplyst</span>'}</span></td>
+      <td>${navn} ${rb}${tt}${nyt?.[r.cvr_nummer] ? `<span class="maerke kunde">${nyt[r.cvr_nummer]}</span>` : ""}${paaListe ? listeKnap(r) : ""}${kortHtml}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.form && !/^(Anpartsselskab|Aktieselskab)$/.test(r.form) ? " · " + esc(r.form.replace("Kommanditaktieselskab/Partnerselskab", "Partnerselskab")) : ""}${r.klasse ? " · klasse " + esc(r.klasse) : ""}${kortHtml ? "" : '<span class="kunmobil"> · Regnskabstal ikke oplyst</span>'}</span></td>
       <td class="sted">${esc(r.branche)}<span class="meta">${esc(sted)}${r.ansatte == null ? "" : `<span class="kunmobil">${sted ? " · " : ""}${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}</span>`}${ak ? `<b class="arbn">${esc(arbTekst(r, ak))}</b>` : ""}</span></td>
       <td class="n">${res}</td><td class="n">${bel(r.egenkapital)}</td><td class="n">${vt}</td>
       <td class="n">${bel(r.brutto)}</td><td class="n">${fmt(r.ansatte)}</td>
@@ -1226,6 +1232,11 @@ function render(){
   $("flere").hidden = sidste;
 }
 
+async function visNummer(mq){   // et nummer, vi ikke har på listen, kan være en lukket virksomhed
+  const c = mq.replace(/\s/g, ""), nu = t => { if ($("q").value.trim() === mq && !rows.length) $("info").innerHTML = t; };
+  try { const r = await hentFirma(c); nu(`Fundet i CVR: <a href="#${esc(r.cvr_nummer)}">${esc(r.navn)}</a>${r.lukket ? ` (lukket ${esc(dato(r.lukket))})` : ""}`); }
+  catch(e){ nu(e === 404 ? `Vi kan ikke finde CVR ${esc(mq)}. Tjek nummeret, og prøv igen.` : "CVR svarer ikke lige nu. Prøv igen om lidt."); }
+}
 function showErr(t){ $("fejl").innerHTML = t ? `<div class="err" role="alert">${esc(t)}</div>` : ""; }
 
 async function csv(){
@@ -1288,6 +1299,7 @@ function kortFortalt(r, g, soli, likv){
 }
 // Hvorfor mangler tallene? Databasen svarer for ét selskab ad gangen
 async function visHvorfor(r, her){
+  if (UDEN_PLIGT[r.form]){ $("hvorfor").innerHTML = `<p><b>Intet offentligt regnskab</b></p><p>${UDEN_PLIGT[r.form]}</p>`; if (r.form !== "Interessentskab" && r.form !== "Kommanditselskab") return; }
   const vis = (h, t) => { if (her() && $("hvorfor")) $("hvorfor").innerHTML = `<p><b>${h}</b></p><p>${t}</p>`; };
   try{
     const x = await fetch(`${SUPABASE_URL}/rest/v1/rpc/regnskab_status?cvr=${r.cvr_nummer}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(12000)});
@@ -1355,7 +1367,14 @@ async function visFirma(cvr, skift = false){
     $("igenF").onclick = () => visFirma(cvr, skift); return;
   }
   if (!her()) return;
-  if (!r){ saet(top + `<h2>Ikke fundet</h2><p>CVR ${esc(cvr)} er ikke blandt de aktive selskaber${vej ? " hos os. Vi kan ikke følge dette led videre" : ""}.</p>`); return; }
+  if (!r){   // lukket, helt ny eller en form, vi ikke har på listerne: slå den op i CVR
+    try { r = await hentFirma(cvr); } catch(e){
+      if (!her()) return;
+      saet(top + `<h2>${e === 404 ? "Ikke fundet" : "CVR svarer ikke lige nu"}</h2><p>${e === 404 ? `Vi kan ikke finde CVR ${esc(cvr)}. Tjek nummeret, og prøv igen.` : "Det er en fejl hos os eller CVR og siger ikke noget om virksomheden."}</p>${e === 404 ? "" : '<p><button class="btn" type="button" id="igenF">Prøv igen</button></p>'}`);
+      if ($("igenF")) $("igenF").onclick = () => visFirma(cvr, skift); return;
+    }
+    if (!her()) return;
+  }
   const konLoefte = hentTop("koncern").then(k => { konc = k[r.cvr_nummer] || null; }).catch(() => { konc = null; });
   const pladsLoefte = konLoefte.then(() => hentPlads(r, bl)).catch(() => null), pl = await Promise.race([pladsLoefte, new Promise(j => setTimeout(j, 2500, "senere"))]);
   if (!her()) return;
@@ -1377,6 +1396,8 @@ async function visFirma(cvr, skift = false){
   saet(`${top}<div id="ovs">
     <div class="phoved"><div><h2>${esc(r.navn || "Ukendt")}</h2>
     <p class="fakta">CVR ${esc(r.cvr_nummer)}${sted ? " · " + esc(sted) : ""} · ${esc(r.branche || "Branche ikke oplyst")}${off ? `<br>Offentliggjort ${esc(new Date(off + "T12:00").toLocaleDateString("da-DK", {day:"numeric", month:"long", year:"numeric"}))}` : ""}</p>
+    ${r.lukket ? `<p><span class="rb tt">Lukket</span> ${esc(r.status || "Ophørt")} ${esc(dato(r.lukket))}. Oplysningerne er de sidste, CVR har.</p>` : ""}
+    ${/^Enkeltmands/.test(r.form || "") ? '<p><span class="rb ro">Enkeltmandsvirksomhed</span> Ejes og hæftes for af én person.</p>' : ""}
     ${r.reklamebeskyttet ? '<p><span class="rb ro">Reklamebeskyttet</span> Virksomheden har i CVR sagt nej tak til reklame.</p>' : ""}
     ${r.tjek_tal ? '<p><span class="rb tt">Tjek tal</span> Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.</p>' : ""}
     ${val(r) ? `<p>${valMaerke(r)} ${omregnet(r) ? `Regnskabet er i ${esc(valTekst(val(r)))}. Vi har regnet beløbene om til kroner, så de er cirkatal.` : "Beløbene er ikke i kroner og er derfor skjult. Åbn regnskabet for at se dem."}</p>` : ""}
@@ -1619,6 +1640,28 @@ async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
   }
 }
 
+// Stamdata direkte fra CVR for det, der ikke står på vores egne lister
+async function hentFirma(cvr){
+  const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({cvr, firma:1}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
+  if (!s.ok) throw s.status; const d = await s.json(); if (!d.firma) throw 404; return d.firma;
+}
+const UDEN_PLIGT = {"Enkeltmandsvirksomhed":"Enkeltmandsvirksomheder skal ikke offentliggøre et regnskab. Derfor er der ingen tal.", "Interessentskab":"De fleste interessentskaber skal ikke offentliggøre et regnskab.",
+  "Kommanditselskab":"De fleste kommanditselskaber skal ikke offentliggøre et regnskab.", "Frivillig forening":"Frivillige foreninger skal ikke offentliggøre et regnskab.", "Forening":"De fleste foreninger skal ikke offentliggøre et regnskab hos Erhvervsstyrelsen."};
+// Flere virksomheder i CVR med det navn, man har søgt på: lukkede og helt nye. Bliver slået op nu og ikke gemt
+let fcNr = 0;
+async function flereICvr(q, vist){
+  const P = $("flereCvr"), nr = ++fcNr; P.hidden = true; P.innerHTML = "";
+  if (!q || q.replace(/[^\p{L}\p{N}]/gu, "").length < 3 || /^[\d\s]+$/.test(q)) return;
+  const hentDem = async () => {
+    P.hidden = false; P.innerHTML = '<p class="note" role="status">Søger også i lukkede virksomheder…</p>'; let d;
+    try { const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({firmaer:q}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)}); d = s.ok ? await s.json() : null; } catch { d = null; }
+    if (nr !== fcNr) return;
+    const l = d?.firmaer?.filter(x => !rows.some(y => y.cvr_nummer === x.cvr)); if (!l?.length){ P.hidden = true; if (vist) return; P.innerHTML = ""; return; }
+    P.innerHTML = `<details ${vist ? "" : "open"}><summary>Flere i CVR med navnet “${esc(q)}” (${fmt(l.length)}${d.flere ? "+" : ""})</summary><ul>${l.map(x => `<li><a href="#${esc(x.cvr)}">${esc(x.navn)}</a>${x.lukket ? '<span class="rb tt">Lukket</span>' : ""}${x.reklamebeskyttet && !x.lukket ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}<small>${esc(["CVR " + x.cvr, x.form, x.by, x.lukket && "Lukket " + dato(x.lukket), x.foer && "Har heddet noget med det navn"].filter(Boolean).join(" · "))}</small></li>`).join("")}</ul>${d.flere ? '<p class="note">Der er flere. Skriv mere af navnet.</p>' : ""}</details>`;
+  };
+  if (vist <= 25) return hentDem();
+  P.hidden = false; P.innerHTML = '<button type="button" class="ghost">Søg også i lukkede virksomheder</button>'; P.firstChild.onclick = hentDem;
+}
 // Personsøgning. Slår op i CVR lige nu. Navne bliver ikke gemt og kommer ikke i adressen på siden
 const erPerson = q => /^[^\d]*\p{L}{2,}[^\d]*\s+[^\d]*\p{L}{2,}[^\d]*$/u.test(q) && !/(^|\s)(a\/s|aps|i\/s|p\/s|k\/s|a\.m\.b\.a\.?)$/i.test(q);
 let pNr = 0, pSidst = null, pValgt = false;   // pValgt: man har selv valgt "Søg efter personen"
@@ -1635,7 +1678,7 @@ async function soegPerson(q, selskaber){
     if (s.status === 429) throw new Error("Du har søgt mange gange. Vent et minut, og prøv igen.");
     if (!s.ok) throw new Error("CVR svarer ikke lige nu. Prøv igen om lidt.");
     const d = await s.json(); fundet = d.personer.length; gaet = !!d.gaet;
-    t = d.personer.map(p => `<h4>${esc(p.navn)}</h4><ul>${p.selskaber.map(a => `<li><a href="#${esc(a.cvr)}">${esc(a.navn)}</a><small>${esc(a.roller.join(" · "))}</small></li>`).join("")}${p.antal > p.selskaber.length ? `<li><small>og ${fmt(p.antal - p.selskaber.length)} mere</small></li>` : ""}</ul>${p.selskaber.length ? "" : '<p class="note">Ingen roller i aktive selskaber lige nu.</p>'}${tidlRoller(p.tidligere, p.tidligereAntal, d.personer.length === 1)}`).join("")
+    t = d.personer.map(p => `<h4>${esc(p.navn)}</h4><ul>${p.selskaber.map(a => `<li><a href="#${esc(a.cvr)}">${esc(a.navn)}</a><small>${esc([a.form, ...a.roller].filter(Boolean).join(" · "))}</small></li>`).join("")}${p.antal > p.selskaber.length ? `<li><small>og ${fmt(p.antal - p.selskaber.length)} mere</small></li>` : ""}</ul>${p.selskaber.length ? "" : '<p class="note">Ingen roller i aktive selskaber lige nu.</p>'}${tidlRoller(p.tidligere, p.tidligereAntal, d.personer.length === 1)}`).join("")
       || '<p>Vi fandt ingen med det navn, som har eller har haft en rolle i et selskab. Tjek stavningen, eller prøv uden mellemnavn.</p>';
     if (d.gaet) t = '<p class="note">Vi fandt ingen, der staves sådan. Mente du en af de her?</p>' + t;
     if (d.flere) t += '<p class="note">Der er flere med det navn. Skriv også mellemnavnet.</p>';
@@ -1648,9 +1691,9 @@ async function soegPerson(q, selskaber){
   if (!P.hidden && P.getBoundingClientRect().top < 0) tilListen();
 }
 
-// Roller, der er slut. Lukkede selskaber har vi ingen side om, så de får intet link
+// Roller, der er slut
 const rollePeriode = x => x.fra && x.til ? `${dato(x.fra)} til ${dato(x.til)}` : x.til ? `Til ${dato(x.til)}` : x.fra ? `Fra ${dato(x.fra)}` : "";
-const tidlRoller = (l, antal = l?.length, aaben = false) => !l?.length ? "" : `<details class="tidl"${aaben ? " open" : ""}><summary>Ophørte relationer (${fmt(antal)})</summary><ul>${l.map(a => `<li>${a.lukket ? `<b>${esc(a.navn)}</b>` : `<a href="#${esc(a.cvr)}">${esc(a.navn)}</a>`}${a.lukket ? `<small>Selskabet ophørte ${esc(dato(a.lukket))}</small>` : ""}${a.roller.map(r => `<small>${esc([r.rolle, rollePeriode(r)].filter(Boolean).join(" · "))}</small>`).join("")}</li>`).join("")}${antal > l.length ? `<li><small>og ${fmt(antal - l.length)} mere</small></li>` : ""}</ul></details>`;
+const tidlRoller = (l, antal = l?.length, aaben = false) => !l?.length ? "" : `<details class="tidl"${aaben ? " open" : ""}><summary>Ophørte relationer (${fmt(antal)})</summary><ul>${l.map(a => `<li>${`<a href="#${esc(a.cvr)}">${esc(a.navn)}</a>`}${a.form || a.lukket ? `<small>${esc([a.form, a.lukket && "Lukket " + dato(a.lukket)].filter(Boolean).join(" · "))}</small>` : ""}${a.roller.map(r => `<small>${esc([r.rolle, rollePeriode(r)].filter(Boolean).join(" · "))}</small>`).join("")}</li>`).join("")}${antal > l.length ? `<li><small>og ${fmt(antal - l.length)} mere</small></li>` : ""}</ul></details>`;
 
 // Selskabets historik. Hentes fra CVR, når man folder den ud, og bliver ikke gemt
 const HSLAGS = {alt:"Alt", folk:"Ledelse og ejere", selskab:"Selskabet"};
@@ -3323,8 +3366,8 @@ async function visDaekning(){
     // Næsten alle A/S skal offentliggøre regnskab. Mangler mange af dem, er det os, der ikke er færdige med at hente
     const as = d.former.find(x => x[0] === "Aktieselskab"), henter = as && as[2] / as[1] < .85;
     const formnavn = f => f.replace("Kommanditaktieselskab/Partnerselskab", "Partner\u00adselskab (P/S)").replace("Andelsselskab (-forening)", "Andels\u00adselskab").replace(/^Filial af udenlandsk aktieselskab.*/, "Filial af uden\u00adlandsk A/S").replace(/^Filial af udenlandsk anpartsselskab.*/, "Filial af uden\u00adlandsk ApS");
-    P.innerHTML = `${top}<p class="intro">Tallene er talt op den ${esc(dato(d.dato))}. Vi tæller aktive selskaber som ApS og A/S. Enkeltmandsvirksomheder er ikke med.</p>
-      <div class="dkg">${tal(d.ialt, "aktive selskaber")}${tal(d.med, "har et regnskab hos os")}${tal(d.fem, "har fem år, der kan sammenlignes")}${tal(d.uden, "har ikke et regnskab hos os")}</div>
+    P.innerHTML = `${top}<p class="intro">Tallene er talt op den ${esc(dato(d.dato))}. ${d.former.some(x => /^Enkeltmands/.test(x[0])) ? "Vi tæller alle aktive virksomheder i CVR, også enkeltmandsvirksomheder, foreninger og fonde." : "Vi tæller aktive selskaber som ApS og A/S."}</p>
+      <div class="dkg">${tal(d.ialt, "aktive virksomheder")}${tal(d.med, "har et regnskab hos os")}${tal(d.fem, "har fem år, der kan sammenlignes")}${tal(d.uden, "har ikke et regnskab hos os")}</div>
       <h3>Hvorfor mangler nogle?</h3><ul class="gv">${henter ? "<li><b>Vi er ikke færdige.</b> Vi henter bagud i tiden og mangler stadig mange regnskaber fra første halvdel af 2026. Der kommer flere hver dag. Derfor kan der også mangle virksomheder på toplisterne.</li>" : ""}<li>${fmt(d.uden_nye)} af dem uden regnskab er startet inden for de sidste to år. De har måske ikke sendt et regnskab endnu.</li><li>Nogle former har ikke pligt til at offentliggøre et regnskab.</li><li>Nogle har kun sendt en PDF, som vi ikke kan læse tal fra.</li><li>${fmt(d.tjek)} har beløb, der ser forkerte ud. Dem skjuler vi, og siden siger det.</li></ul>
       <h3>Fordelt på selskabsform</h3><table class="aet dkt"><thead><tr><th scope="col">Form</th><th scope="col">Selskaber</th><th scope="col">Med regnskab</th><th scope="col">Andel</th></tr></thead><tbody>${d.former.map(([f, a, m]) => `<tr><th scope="row">${esc(formnavn(f))}</th><td>${fmt(a)}</td><td>${fmt(m)}</td><td>${p(m, a)}</td></tr>`).join("")}</tbody></table>
       <h3>Hvilket år slutter det nyeste regnskab?</h3><table class="aet dkt"><tbody>${d.aar.map(([a, k]) => `<tr><th scope="row">${esc(a)}</th><td>${fmt(k)}</td><td>${p(k, d.med)}</td></tr>`).join("")}</tbody></table>

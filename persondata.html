@@ -34,23 +34,24 @@ a{color:var(--bronze)}li{margin:4px 0}
 <main>
 <a href="./">← Til Regnskabskompasset</a>
 <h1>Persondata</h1>
-<p>Regnskabskompasset viser offentlige oplysninger om danske selskaber. Nogle af dem handler om personer.</p>
+<p>Regnskabskompasset viser offentlige oplysninger om danske virksomheder. Nogle af dem handler om personer.</p>
 <h2>Det viser vi</h2>
 <ul>
 <li>Navn på ejere med mindst 5 %, og hvor stor en andel de ejer.</li>
 <li>Navn og rolle for direktion, bestyrelse, stiftere og fuldt ansvarlige deltagere.</li>
 <li>Personens nuværende roller i andre selskaber, når nogen trykker på navnet.</li>
 <li>Roller, der er slut, og roller i selskaber, der er lukket. Navne på ledelse og ejere er offentlige i CVR, også når rollen er slut.</li>
+<li>Enkeltmandsvirksomheder og interessentskaber. De hedder ofte det samme som ejeren. Vi viser navn, branche, by, startdato, antal ansatte og ejer.</li>
 <li>Selskabets historik. Den viser, hvornår ledelse, ejere og revisor er skiftet.</li>
 <li>De samme oplysninger, når nogen søger på et navn. Vi viser både nuværende og ophørte roller. Vi laver ingen sider om personer til søgemaskiner som Google.</li>
 </ul>
 <h2>Det viser vi ikke</h2>
 <ul>
-<li>Private adresser og CPR-numre.</li>
+<li>Private adresser og CPR-numre. Ved virksomheder viser vi kun postnummer og by.</li>
 <li>Reelle ejere. De er ikke offentlige.</li>
 </ul>
 <h2>Hvor kommer oplysningerne fra?</h2>
-<p>De kommer fra Det Centrale Virksomhedsregister (CVR) hos Erhvervsstyrelsen. Vi henter dem, når nogen åbner et selskab eller søger på et navn. Vi gemmer dem ikke i vores database. Supabase, som driver opslaget, kan i en periode have en teknisk log over opslag. Den kan indeholde det navn, der er søgt på. Er noget forkert, skal det rettes i CVR. Så bliver det også rettet her.</p>
+<p>De kommer fra Det Centrale Virksomhedsregister (CVR) hos Erhvervsstyrelsen. Vi henter dem, når nogen åbner et selskab eller søger på et navn. Vi gemmer dem ikke i vores database. Navnet på en virksomhed gemmer vi, og i en enkeltmandsvirksomhed kan det være ejerens navn. De virksomheder laver vi ingen sider om til Google. Supabase, som driver opslaget, kan i en periode have en teknisk log over opslag. Den kan indeholde det navn, der er søgt på. Er noget forkert, skal det rettes i CVR. Så bliver det også rettet her.</p>
 <h2>Hvorfor må vi vise dem?</h2>
 <p>Oplysningerne er offentlige efter CVR-loven. Formålet er at give indsigt i dansk erhvervsliv. Det retlige grundlag er en legitim interesse, databeskyttelsesforordningens artikel 6, stk. 1, litra f.</p>
 <h2>Reklame</h2>

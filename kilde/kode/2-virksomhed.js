@@ -36,6 +36,7 @@ function kortFortalt(r, g, soli, likv){
 }
 // Hvorfor mangler tallene? Databasen svarer for ét selskab ad gangen
 async function visHvorfor(r, her){
+  if (UDEN_PLIGT[r.form]){ $("hvorfor").innerHTML = `<p><b>Intet offentligt regnskab</b></p><p>${UDEN_PLIGT[r.form]}</p>`; if (r.form !== "Interessentskab" && r.form !== "Kommanditselskab") return; }
   const vis = (h, t) => { if (her() && $("hvorfor")) $("hvorfor").innerHTML = `<p><b>${h}</b></p><p>${t}</p>`; };
   try{
     const x = await fetch(`${SUPABASE_URL}/rest/v1/rpc/regnskab_status?cvr=${r.cvr_nummer}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(12000)});
@@ -103,7 +104,14 @@ async function visFirma(cvr, skift = false){
     $("igenF").onclick = () => visFirma(cvr, skift); return;
   }
   if (!her()) return;
-  if (!r){ saet(top + `<h2>Ikke fundet</h2><p>CVR ${esc(cvr)} er ikke blandt de aktive selskaber${vej ? " hos os. Vi kan ikke følge dette led videre" : ""}.</p>`); return; }
+  if (!r){   // lukket, helt ny eller en form, vi ikke har på listerne: slå den op i CVR
+    try { r = await hentFirma(cvr); } catch(e){
+      if (!her()) return;
+      saet(top + `<h2>${e === 404 ? "Ikke fundet" : "CVR svarer ikke lige nu"}</h2><p>${e === 404 ? `Vi kan ikke finde CVR ${esc(cvr)}. Tjek nummeret, og prøv igen.` : "Det er en fejl hos os eller CVR og siger ikke noget om virksomheden."}</p>${e === 404 ? "" : '<p><button class="btn" type="button" id="igenF">Prøv igen</button></p>'}`);
+      if ($("igenF")) $("igenF").onclick = () => visFirma(cvr, skift); return;
+    }
+    if (!her()) return;
+  }
   const konLoefte = hentTop("koncern").then(k => { konc = k[r.cvr_nummer] || null; }).catch(() => { konc = null; });
   const pladsLoefte = konLoefte.then(() => hentPlads(r, bl)).catch(() => null), pl = await Promise.race([pladsLoefte, new Promise(j => setTimeout(j, 2500, "senere"))]);
   if (!her()) return;
@@ -125,6 +133,8 @@ async function visFirma(cvr, skift = false){
   saet(`${top}<div id="ovs">
     <div class="phoved"><div><h2>${esc(r.navn || "Ukendt")}</h2>
     <p class="fakta">CVR ${esc(r.cvr_nummer)}${sted ? " · " + esc(sted) : ""} · ${esc(r.branche || "Branche ikke oplyst")}${off ? `<br>Offentliggjort ${esc(new Date(off + "T12:00").toLocaleDateString("da-DK", {day:"numeric", month:"long", year:"numeric"}))}` : ""}</p>
+    ${r.lukket ? `<p><span class="rb tt">Lukket</span> ${esc(r.status || "Ophørt")} ${esc(dato(r.lukket))}. Oplysningerne er de sidste, CVR har.</p>` : ""}
+    ${/^Enkeltmands/.test(r.form || "") ? '<p><span class="rb ro">Enkeltmandsvirksomhed</span> Ejes og hæftes for af én person.</p>' : ""}
     ${r.reklamebeskyttet ? '<p><span class="rb ro">Reklamebeskyttet</span> Virksomheden har i CVR sagt nej tak til reklame.</p>' : ""}
     ${r.tjek_tal ? '<p><span class="rb tt">Tjek tal</span> Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.</p>' : ""}
     ${val(r) ? `<p>${valMaerke(r)} ${omregnet(r) ? `Regnskabet er i ${esc(valTekst(val(r)))}. Vi har regnet beløbene om til kroner, så de er cirkatal.` : "Beløbene er ikke i kroner og er derfor skjult. Åbn regnskabet for at se dem."}</p>` : ""}
@@ -367,6 +377,28 @@ async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
   }
 }
 
+// Stamdata direkte fra CVR for det, der ikke står på vores egne lister
+async function hentFirma(cvr){
+  const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({cvr, firma:1}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
+  if (!s.ok) throw s.status; const d = await s.json(); if (!d.firma) throw 404; return d.firma;
+}
+const UDEN_PLIGT = {"Enkeltmandsvirksomhed":"Enkeltmandsvirksomheder skal ikke offentliggøre et regnskab. Derfor er der ingen tal.", "Interessentskab":"De fleste interessentskaber skal ikke offentliggøre et regnskab.",
+  "Kommanditselskab":"De fleste kommanditselskaber skal ikke offentliggøre et regnskab.", "Frivillig forening":"Frivillige foreninger skal ikke offentliggøre et regnskab.", "Forening":"De fleste foreninger skal ikke offentliggøre et regnskab hos Erhvervsstyrelsen."};
+// Flere virksomheder i CVR med det navn, man har søgt på: lukkede og helt nye. Bliver slået op nu og ikke gemt
+let fcNr = 0;
+async function flereICvr(q, vist){
+  const P = $("flereCvr"), nr = ++fcNr; P.hidden = true; P.innerHTML = "";
+  if (!q || q.replace(/[^\p{L}\p{N}]/gu, "").length < 3 || /^[\d\s]+$/.test(q)) return;
+  const hentDem = async () => {
+    P.hidden = false; P.innerHTML = '<p class="note" role="status">Søger også i lukkede virksomheder…</p>'; let d;
+    try { const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({firmaer:q}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)}); d = s.ok ? await s.json() : null; } catch { d = null; }
+    if (nr !== fcNr) return;
+    const l = d?.firmaer?.filter(x => !rows.some(y => y.cvr_nummer === x.cvr)); if (!l?.length){ P.hidden = true; if (vist) return; P.innerHTML = ""; return; }
+    P.innerHTML = `<details ${vist ? "" : "open"}><summary>Flere i CVR med navnet “${esc(q)}” (${fmt(l.length)}${d.flere ? "+" : ""})</summary><ul>${l.map(x => `<li><a href="#${esc(x.cvr)}">${esc(x.navn)}</a>${x.lukket ? '<span class="rb tt">Lukket</span>' : ""}${x.reklamebeskyttet && !x.lukket ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}<small>${esc(["CVR " + x.cvr, x.form, x.by, x.lukket && "Lukket " + dato(x.lukket), x.foer && "Har heddet noget med det navn"].filter(Boolean).join(" · "))}</small></li>`).join("")}</ul>${d.flere ? '<p class="note">Der er flere. Skriv mere af navnet.</p>' : ""}</details>`;
+  };
+  if (vist <= 25) return hentDem();
+  P.hidden = false; P.innerHTML = '<button type="button" class="ghost">Søg også i lukkede virksomheder</button>'; P.firstChild.onclick = hentDem;
+}
 // Personsøgning. Slår op i CVR lige nu. Navne bliver ikke gemt og kommer ikke i adressen på siden
 const erPerson = q => /^[^\d]*\p{L}{2,}[^\d]*\s+[^\d]*\p{L}{2,}[^\d]*$/u.test(q) && !/(^|\s)(a\/s|aps|i\/s|p\/s|k\/s|a\.m\.b\.a\.?)$/i.test(q);
 let pNr = 0, pSidst = null, pValgt = false;   // pValgt: man har selv valgt "Søg efter personen"
@@ -383,7 +415,7 @@ async function soegPerson(q, selskaber){
     if (s.status === 429) throw new Error("Du har søgt mange gange. Vent et minut, og prøv igen.");
     if (!s.ok) throw new Error("CVR svarer ikke lige nu. Prøv igen om lidt.");
     const d = await s.json(); fundet = d.personer.length; gaet = !!d.gaet;
-    t = d.personer.map(p => `<h4>${esc(p.navn)}</h4><ul>${p.selskaber.map(a => `<li><a href="#${esc(a.cvr)}">${esc(a.navn)}</a><small>${esc(a.roller.join(" · "))}</small></li>`).join("")}${p.antal > p.selskaber.length ? `<li><small>og ${fmt(p.antal - p.selskaber.length)} mere</small></li>` : ""}</ul>${p.selskaber.length ? "" : '<p class="note">Ingen roller i aktive selskaber lige nu.</p>'}${tidlRoller(p.tidligere, p.tidligereAntal, d.personer.length === 1)}`).join("")
+    t = d.personer.map(p => `<h4>${esc(p.navn)}</h4><ul>${p.selskaber.map(a => `<li><a href="#${esc(a.cvr)}">${esc(a.navn)}</a><small>${esc([a.form, ...a.roller].filter(Boolean).join(" · "))}</small></li>`).join("")}${p.antal > p.selskaber.length ? `<li><small>og ${fmt(p.antal - p.selskaber.length)} mere</small></li>` : ""}</ul>${p.selskaber.length ? "" : '<p class="note">Ingen roller i aktive selskaber lige nu.</p>'}${tidlRoller(p.tidligere, p.tidligereAntal, d.personer.length === 1)}`).join("")
       || '<p>Vi fandt ingen med det navn, som har eller har haft en rolle i et selskab. Tjek stavningen, eller prøv uden mellemnavn.</p>';
     if (d.gaet) t = '<p class="note">Vi fandt ingen, der staves sådan. Mente du en af de her?</p>' + t;
     if (d.flere) t += '<p class="note">Der er flere med det navn. Skriv også mellemnavnet.</p>';
@@ -396,9 +428,9 @@ async function soegPerson(q, selskaber){
   if (!P.hidden && P.getBoundingClientRect().top < 0) tilListen();
 }
 
-// Roller, der er slut. Lukkede selskaber har vi ingen side om, så de får intet link
+// Roller, der er slut
 const rollePeriode = x => x.fra && x.til ? `${dato(x.fra)} til ${dato(x.til)}` : x.til ? `Til ${dato(x.til)}` : x.fra ? `Fra ${dato(x.fra)}` : "";
-const tidlRoller = (l, antal = l?.length, aaben = false) => !l?.length ? "" : `<details class="tidl"${aaben ? " open" : ""}><summary>Ophørte relationer (${fmt(antal)})</summary><ul>${l.map(a => `<li>${a.lukket ? `<b>${esc(a.navn)}</b>` : `<a href="#${esc(a.cvr)}">${esc(a.navn)}</a>`}${a.lukket ? `<small>Selskabet ophørte ${esc(dato(a.lukket))}</small>` : ""}${a.roller.map(r => `<small>${esc([r.rolle, rollePeriode(r)].filter(Boolean).join(" · "))}</small>`).join("")}</li>`).join("")}${antal > l.length ? `<li><small>og ${fmt(antal - l.length)} mere</small></li>` : ""}</ul></details>`;
+const tidlRoller = (l, antal = l?.length, aaben = false) => !l?.length ? "" : `<details class="tidl"${aaben ? " open" : ""}><summary>Ophørte relationer (${fmt(antal)})</summary><ul>${l.map(a => `<li>${`<a href="#${esc(a.cvr)}">${esc(a.navn)}</a>`}${a.form || a.lukket ? `<small>${esc([a.form, a.lukket && "Lukket " + dato(a.lukket)].filter(Boolean).join(" · "))}</small>` : ""}${a.roller.map(r => `<small>${esc([r.rolle, rollePeriode(r)].filter(Boolean).join(" · "))}</small>`).join("")}</li>`).join("")}${antal > l.length ? `<li><small>og ${fmt(antal - l.length)} mere</small></li>` : ""}</ul></details>`;
 
 // Selskabets historik. Hentes fra CVR, når man folder den ud, og bliver ikke gemt
 const HSLAGS = {alt:"Alt", folk:"Ledelse og ejere", selskab:"Selskabet"};
