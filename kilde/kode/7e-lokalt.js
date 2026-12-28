@@ -34,14 +34,12 @@ $("hjemFind").onclick = () => {
     () => { F.disabled = false; T.textContent = "Vi kunne ikke finde dig. Vælg din kommune på listen."; }, {timeout:12000, maximumAge:6e5});
 };
 
-// Holdingselskabet bag: et dansk selskab, der er registreret med mindst halvdelen af kapitalen
-const holdingAf = l => (l || []).find(x => x.cvr && parseFloat(String(x.andel || "").replace(",", ".")) >= 50);
+// Ejer et andet selskab mindst halvdelen, siger vi til, at der kan være flere penge dér. Vi blander ikke de to selskabers tal
+const HOLDNOTE = "Egenkapitalen er fra virksomhedens eget regnskab. Ejeren kan have flere penge i et holdingselskab bag.";
 const beloebOk = r => r && r.periode_slut && r.egenkapital != null && !r.tjek_tal && (!val(r) || omregnet(r));
-async function visBagved(l, her){
-  const h = holdingAf(l); if (!h) return;
-  try { const [x] = await hent({select:"*", cvr_nummer:"eq." + h.cvr}); if (!her() || !$("bagved") || !beloebOk(x)) return;
-    $("bagved").innerHTML = `<b>Selskabet bag:</b> <a href="#${esc(h.cvr)}">${esc(h.navn)}</a> har ${esc(kr(x.egenkapital))} i egenkapital. Værdien af virksomheden kan være talt med dér, så læg ikke tallene sammen.`; $("bagved").hidden = false;
-  } catch {}
+function visBagved(l){
+  const h = (l || []).find(x => x.cvr && parseFloat(String(x.andel || "").replace(",", ".")) >= 50); if (!h || !$("bagved")) return;
+  $("bagved").innerHTML = `${HOLDNOTE} Se ejeren: <a href="#${esc(h.cvr)}">${esc(h.navn)}</a>.`; $("bagved").hidden = false;
 }
 
 // Opgøret. Man starter med to fra toppen af en lokal branche og kan bytte begge ud
@@ -75,25 +73,24 @@ for (const [id, k] of [["kA", "a"], ["kB", "b"]]) $(id).onchange = e => { if (e.
 $("kNyt").onclick = () => { const n = kamp.l.length, foer = kamp.a + "," + kamp.b; do { kamp.a = Math.floor(Math.random() * n); kamp.b = Math.floor(Math.random() * n); } while (kamp.a === kamp.b || n > 2 && foer === kamp.a + "," + kamp.b); kampKlar(); };
 $("kBr").onclick = e => { const b = e.target.dataset?.b; if (!b) return; if (valg.b !== "alle") vaelg({b}); else { const x = e.currentTarget.scrollLeft; kamp.br = b; visKamp().then(() => { $("kBr").scrollLeft = 0; $("kBr").querySelector("[aria-pressed=true]")?.focus({preventScroll:true}); }); } };
 async function kampTal(c){   // alt om den ene virksomhed
-  const cvr = c[0], ejer = fetch(`${SUPABASE_URL}/functions/v1/clever-api?cvr=${cvr}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(8000)}).then(s => s.ok ? s.json() : null).then(d => holdingAf(d?.ejere)).catch(() => null);
-  const [[r], [g], [h], hold] = await Promise.all([hent({select:"*", cvr_nummer:"eq." + cvr}), hent({select:"*", cvr_nummer:"eq." + cvr}, "radar").catch(() => []), hent({select:"valuta,aar", cvr:"eq." + cvr}, "regnskab_historik").catch(() => []), ejer.then(async x => x ? {navn:x.navn, cvr:x.cvr, r:(await hent({select:"*", cvr_nummer:"eq." + x.cvr}).catch(() => []))[0]} : null)]);
+  const cvr = c[0], [[r], [g], [h]] = await Promise.all([hent({select:"*", cvr_nummer:"eq." + cvr}), hent({select:"*", cvr_nummer:"eq." + cvr}, "radar").catch(() => []), hent({select:"valuta,aar", cvr:"eq." + cvr}, "regnskab_historik").catch(() => [])]);
   if (!r) throw 0;
-  const ok = talOk(r), foer = ok ? resultatFoer(r, g || {}) : null, bal = g?.periode_slut === r.periode_slut && g?.balance > 0 ? g : null, he = beloebOk(hold?.r) ? hold.r.egenkapital : null, ek = beloebOk(r) ? r.egenkapital : null; let raekke = null;
+  const ok = talOk(r), foer = ok ? resultatFoer(r, g || {}) : null, bal = g?.periode_slut === r.periode_slut && g?.balance > 0 ? g : null, ek = beloebOk(r) ? r.egenkapital : null; let raekke = null;
   if (ok && h && harAar(h)){ raekke = 0; for (const x of [...femRaekker(r, g || {}, h).rk].reverse()){ if (!(x.v[0] > 0)) break; raekke++; } }
-  return {res:ok ? r.resultat : null, frem:foer == null ? null : r.resultat - foer, ek, bag:ek == null && he == null ? null : Math.max(ek ?? -Infinity, he ?? -Infinity), hold, he, sol:bal && !r.tjek_tal ? 100 * bal.egenkapital / bal.balance : null, raekke, ans:r.ansatte};
+  return {res:ok ? r.resultat : null, frem:foer == null ? null : r.resultat - foer, ek, sol:bal && !r.tjek_tal ? 100 * bal.egenkapital / bal.balance : null, raekke, ans:r.ansatte};
 }
 async function kampKoer(){
   const m = kamp, gang = m.gang = (m.gang || 0) + 1, A = m.l[m.a], B = m.l[m.b], her = () => kamp === m && m.gang === gang; let x, y;
   clearTimeout(kTid); $("kStart").disabled = true; $("kDel").hidden = true; $("kRunder").innerHTML = ""; $("kSvar").textContent = "Finder tallene…"; $("kA").className = $("kB").className = "kf"; for (const k of ["kA", "kB"]) $(k).querySelector(".kp").textContent = 0;
   try { [x, y] = await Promise.all([kampTal(A), kampTal(B)]); } catch { if (her()){ $("kSvar").textContent = "Tallene kunne ikke hentes. Prøv igen."; $("kStart").disabled = false; } return; }
   if (!her()) return; $("kSvar").textContent = ""; $("kStart").hidden = true;
-  const krT = v => kr(Math.round(v)), hTxt = z => z.hold ? `<span class="kh">${z.he != null && z.he >= (z.ek ?? -Infinity) ? "" : "Selskabet selv er størst. "}<a href="#${esc(z.hold.cvr)}">${esc(z.hold.navn)}</a>${z.he == null ? "Ingen tal for holdingselskabet" : z.he >= (z.ek ?? -Infinity) ? "" : "har " + esc(kr(z.he))}</span>` : '<span class="kh">Intet holdingselskab fundet</span>';
-  const R = [["Årets resultat", "res", krT], ["Fremgang siden året før", "frem", v => (v > 0 ? "+" : "") + krT(v)], ["Egenkapital i selskabet", "ek", krT], ...(x.hold || y.hold ? [["Egenkapital, med holdingselskabet bag", "bag", krT, hTxt]] : []), ["Soliditetsgrad", "sol", v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %"], ["Overskud i træk, højst fem år", "raekke", v => `${v} år`], ["Flest ansatte", "ans", fmt]].filter(z => x[z[1]] != null || y[z[1]] != null);
+  const krT = v => kr(Math.round(v));
+  const R = [["Årets resultat", "res", krT], ["Fremgang siden året før", "frem", v => (v > 0 ? "+" : "") + krT(v)], ["Egenkapital", "ek", krT, HOLDNOTE], ["Soliditetsgrad", "sol", v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %"], ["Overskud i træk, højst fem år", "raekke", v => `${v} år`], ["Flest ansatte", "ans", fmt]].filter(z => x[z[1]] != null || y[z[1]] != null);
   const st = [0, 0]; let i = 0;
   const naeste = () => {
-    if (!her()) return; const [t, k, f, ekstra] = R[i++], a = x[k], b = y[k], v = a == null || b == null || f(a) === f(b) ? 0 : a > b ? 1 : 2, mx = Math.max(a || 0, b || 0) || 1; if (v) st[v - 1]++;
-    const s = (z, w, d) => `<div class="ds${w ? " vandt" : ""}"><b>${esc(z == null ? "Ikke oplyst" : f(z))}</b>${ekstra ? ekstra(d) : ""}</div>`, bar = (z, w) => `<span><i class="${w ? "v" : ""}" style="width:${Math.max(0, 100 * (z || 0) / mx)}%"></i></span>`;
-    $("kRunder").insertAdjacentHTML("beforeend", `<li><p>${esc(t)}</p><div class="dbar" aria-hidden="true">${bar(a, v === 1)}${bar(b, v === 2)}</div><div class="dpar">${s(a, v === 1, x)}${s(b, v === 2, y)}</div></li>`);
+    if (!her()) return; const [t, k, f, note] = R[i++], a = x[k], b = y[k], v = a == null || b == null || f(a) === f(b) ? 0 : a > b ? 1 : 2, mx = Math.max(a || 0, b || 0) || 1; if (v) st[v - 1]++;
+    const s = (z, w) => `<div class="ds${w ? " vandt" : ""}"><b>${esc(z == null ? "Ikke oplyst" : f(z))}</b></div>`, bar = (z, w) => `<span><i class="${w ? "v" : ""}" style="width:${Math.max(0, 100 * (z || 0) / mx)}%"></i></span>`;
+    $("kRunder").insertAdjacentHTML("beforeend", `<li><p>${esc(t)}</p><div class="dbar" aria-hidden="true">${bar(a, v === 1)}${bar(b, v === 2)}</div><div class="dpar">${s(a, v === 1)}${s(b, v === 2)}</div>${note ? `<p class="kh">${note}</p>` : ""}</li>`);
     $("kA").querySelector(".kp").textContent = st[0]; $("kB").querySelector(".kp").textContent = st[1];
     if (i < R.length){ if (roligt()) naeste(); else kTid = setTimeout(naeste, 1000); return; }
     const w = st[0] === st[1] ? null : st[0] > st[1] ? A : B, s2 = `${Math.max(...st)}-${Math.min(...st)}`; if (w) $(w === A ? "kA" : "kB").classList.add("vandt");

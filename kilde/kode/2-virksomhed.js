@@ -339,7 +339,7 @@ async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
     if (!s.ok) throw s.status;
     const d = await s.json(); if (!Array.isArray(d.ejere)) throw 0;
     if (!her()) return;
-    visBagved(d.ejere, her);
+    visBagved(d.ejere);
     const x0 = sti(r.cvr_nummer) || [{c:Number(r.cvr_nummer)}], hentet = new Date(d.hentet || Date.now());
     // Med ?skjul i adressen vises det mærke, der skal bruges i Supabase for at skjule en person. Se PERSONDATA_UDKAST.md i "dealradar"
     const mk = x => x.id && new URLSearchParams(location.search).has("skjul") ? `<small class="mk">Mærke: <code>${esc(r.cvr_nummer)}:${esc(x.id)}</code></small>` : "";
