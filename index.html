@@ -491,6 +491,9 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 #skNaeste{white-space:nowrap}@media(max-width:360px){#skNaeste{font-size:14px;padding:0 4px}.sk1{padding-bottom:78px}}
 /* Forslag på telefonen: hele bredden, og kun listen ruller */
 .forslag ul{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.forslag li.pers{color:var(--bronze);font-weight:600}.hero .forslag li.pers{color:#76592A}:root[data-tema=moerk] .hero .forslag li.pers{color:var(--champ)}@media(max-width:759px){.find{position:relative}.find .forslag{position:static}}
+/* Menuen på telefonen: Lokalt overblik folder sig ud */
+.menuliste .fold{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:0;border:0;background:none;color:var(--ink);font:600 16px Inter,sans-serif;text-align:left;cursor:pointer}.menuliste .fold::after{content:"›";margin-left:auto;font-size:22px;color:var(--bronze);transition:transform .2s}.menuliste .fold[aria-expanded=true]::after{transform:rotate(90deg)}.menuliste .fold:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
+#menuUnder{margin:0 0 12px 11px;padding-left:26px;border-left:2px solid var(--champ)}#menuUnder[hidden]{display:none}#menuUnder:not([hidden]){animation:ned .2s ease-out}#menuUnder ul{list-style:none;margin:0;padding:0}#menuUnder ul+ul{border-top:1px solid var(--line)}#menuUnder li+li{border-top:1px solid var(--line)}#menuUnder :is(a,button){display:flex;align-items:center;min-height:58px;gap:8px;font-weight:600}@media(prefers-reduced-motion:reduce){#menuUnder{animation:none!important}.menuliste .fold::after{transition:none}}
 </style>
 </head>
 <body>
@@ -823,13 +826,12 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
   <div class="drkort"><b>Watchlist</b><p id="menuTekst"></p><a class="btn" id="menuLogin" href="#watchlist"></a> <a class="domw" href="#om-watchlist">Se, hvad den kan</a></div>
   <h3>Udforsk</h3>
   <ul class="menuliste">
-    <li><a href="#"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.500V9.500"/></svg><span>Lokalt overblik</span></a></li>
+    <li><button type="button" class="fold" id="menuFold" aria-expanded="false" aria-controls="menuUnder"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.500V9.500"/></svg><span>Lokalt overblik</span></button>
+      <div id="menuUnder" hidden><ul class="hopliste"><li><a href="#" id="menuO"><span>Hele overblikket<small>Alt på én side</small></span></a></li></ul><ul class="hopliste" id="menuHop"></ul></div></li>
     <li><a href="#soeg"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Find virksomhed</span></a></li>
     <li><a href="#lister" id="menuT"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v-6M12 19V5M18 19v-9" stroke-width="4"/></svg><span>Toplister</span></a></li>
     <li><a href="#mod"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 4 8l4 4M4 8h13M16 12l4 4-4 4M20 16H7"/></svg><span>Sammenlign virksomheder</span></a></li>
   </ul>
-  <h3>Prøv på forsiden</h3>
-  <ul class="menuliste hopliste" id="menuHop"></ul>
   <h3>Udseende</h3>
   <div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div>
   <h3>Om tallene</h3>
@@ -3640,7 +3642,7 @@ $("kDel").onclick = async () => {
   try { if (navigator.share) await navigator.share({text:kamp.tekst, url}); else { await navigator.clipboard.writeText(kamp.tekst + " " + url); $("kDel").textContent = "Tekst og link er kopieret"; } } catch {}
 };
 /* ---------- Menuen med de tre streger, og genveje til de enkelte dele af forsiden ---------- */
-const HOP = [["kamp", "Lokalt opgør", "To virksomheder dyster"], ["loeb", "Kapløbet", "Fem år på få sekunder"], ["duel", "Kommune-duel", "Din kommune mod en anden"], ["spil", "Hvem tjener mest?", "Gæt med"], ["plus", "Fra minus til plus", "De vendte underskud til overskud"], ["nye", "Nye regnskaber", "De seneste, der er kommet"], ["frem", "Største fremgang", "Målt i kroner"], ["raketter", "Årets raketter", "Én fra hver region"], ["forstaa", "Forstå et regnskab", "På 1 minut"]];
+const HOP = [["toplister", "Top 10", "De største virksomheder"], ["kamp", "Lokalt opgør", "To virksomheder dyster"], ["loeb", "Kapløbet", "Fem år på få sekunder"], ["duel", "Kommune-duel", "Din kommune mod en anden"], ["spil", "Hvem tjener mest?", "Gæt med"], ["plus", "Fra minus til plus", "De vendte underskud til overskud"], ["nye", "Nye regnskaber", "De seneste, der er kommet"], ["frem", "Største fremgang", "Målt i kroner"], ["raketter", "Årets raketter", "Én fra hver region"], ["forstaa", "Forstå et regnskab", "På 1 minut"]];
 for (const id of ["menuHop", "skufHop"]) $(id).innerHTML = HOP.map(([k, t, u]) => `<li><button type="button" data-hop="${k}"><span>${t}<small>${u}</small></span></button></li>`).join("");
 let hopNr = 0;
 function hopHen(id){   // ruller hen til delen og retter til, mens resten af siden bliver hentet
@@ -3661,6 +3663,7 @@ function gaaTil(id){
   if (her){ history.pushState(null, "", h); vis(); } else location.hash = h;
 }
 addEventListener("click", e => { const b = e.target.closest?.("[data-hop]"); if (!b) return; if ($("skuffe").open) $("skuffe").close(); gaaTil(b.dataset.hop); });
+$("menuFold").onclick = () => { const U = $("menuUnder"); U.hidden = !U.hidden; $("menuFold").setAttribute("aria-expanded", !U.hidden); $("menuO").href = hashTil(false); };
 $("skufKnap").onclick = () => {
   $("skufO").href = hashTil(false); $("skufL").href = hashTil(true);
   const klar = !$("forside").hidden && !$("forside").classList.contains("venter") && !kunTop;   // dele uden tal i det valgte område bliver ikke vist som genvej

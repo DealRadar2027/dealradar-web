@@ -1,5 +1,5 @@
 /* ---------- Menuen med de tre streger, og genveje til de enkelte dele af forsiden ---------- */
-const HOP = [["kamp", "Lokalt opgør", "To virksomheder dyster"], ["loeb", "Kapløbet", "Fem år på få sekunder"], ["duel", "Kommune-duel", "Din kommune mod en anden"], ["spil", "Hvem tjener mest?", "Gæt med"], ["plus", "Fra minus til plus", "De vendte underskud til overskud"], ["nye", "Nye regnskaber", "De seneste, der er kommet"], ["frem", "Største fremgang", "Målt i kroner"], ["raketter", "Årets raketter", "Én fra hver region"], ["forstaa", "Forstå et regnskab", "På 1 minut"]];
+const HOP = [["toplister", "Top 10", "De største virksomheder"], ["kamp", "Lokalt opgør", "To virksomheder dyster"], ["loeb", "Kapløbet", "Fem år på få sekunder"], ["duel", "Kommune-duel", "Din kommune mod en anden"], ["spil", "Hvem tjener mest?", "Gæt med"], ["plus", "Fra minus til plus", "De vendte underskud til overskud"], ["nye", "Nye regnskaber", "De seneste, der er kommet"], ["frem", "Største fremgang", "Målt i kroner"], ["raketter", "Årets raketter", "Én fra hver region"], ["forstaa", "Forstå et regnskab", "På 1 minut"]];
 for (const id of ["menuHop", "skufHop"]) $(id).innerHTML = HOP.map(([k, t, u]) => `<li><button type="button" data-hop="${k}"><span>${t}<small>${u}</small></span></button></li>`).join("");
 let hopNr = 0;
 function hopHen(id){   // ruller hen til delen og retter til, mens resten af siden bliver hentet
@@ -20,6 +20,7 @@ function gaaTil(id){
   if (her){ history.pushState(null, "", h); vis(); } else location.hash = h;
 }
 addEventListener("click", e => { const b = e.target.closest?.("[data-hop]"); if (!b) return; if ($("skuffe").open) $("skuffe").close(); gaaTil(b.dataset.hop); });
+$("menuFold").onclick = () => { const U = $("menuUnder"); U.hidden = !U.hidden; $("menuFold").setAttribute("aria-expanded", !U.hidden); $("menuO").href = hashTil(false); };
 $("skufKnap").onclick = () => {
   $("skufO").href = hashTil(false); $("skufL").href = hashTil(true);
   const klar = !$("forside").hidden && !$("forside").classList.contains("venter") && !kunTop;   // dele uden tal i det valgte område bliver ikke vist som genvej
