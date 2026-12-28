@@ -140,6 +140,7 @@ async function visFirma(cvr, skift = false){
       <div class="kurver"><div id="kurve" class="kv5"></div>${ringHtml(r, soli)}</div>
       <div class="tre"><div><small>Egenkapital</small><b class="${r.egenkapital < 0 ? "neg" : ""}">${esc(aar ? kb(r.egenkapital) : "Ikke oplyst")}</b></div><div><small>Soliditetsgrad</small><b class="${soli < 0 ? "neg" : ""}">${esc(grad(soli))}</b></div><div><small>${r.klasse === "IFRS" ? "Ansatte i selve selskabet" : "Ansatte"}</small><b>${r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte)}</b></div></div>
       <button type="button" class="btn histk" id="histKnap" hidden>▶ Se regnskabet som en historie</button>
+      <p class="note" id="bagved" hidden></p>
       <div class="ovl">${aar ? '<button type="button" id="alletal">Vis alle regnskabstal</button>' : ""}<a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button>${rapport}</div></section>
       <section id="plads" aria-label="Placering">${pladsHtml(pl)}</section></div></div>
     ${bl?.l.length > 1 ? '<p class="note hint"><span class="stryg">Stryg til siden på tallene for at skifte virksomhed.</span><span class="taster">Du kan også skifte med piletasterne ← og →</span></p>' : ""}
@@ -338,6 +339,7 @@ async function ejere(r, her){   // hentes direkte fra CVR og bliver ikke gemt
     if (!s.ok) throw s.status;
     const d = await s.json(); if (!Array.isArray(d.ejere)) throw 0;
     if (!her()) return;
+    visBagved(d.ejere, her);
     const x0 = sti(r.cvr_nummer) || [{c:Number(r.cvr_nummer)}], hentet = new Date(d.hentet || Date.now());
     // Med ?skjul i adressen vises det mærke, der skal bruges i Supabase for at skjule en person. Se PERSONDATA_UDKAST.md i "dealradar"
     const mk = x => x.id && new URLSearchParams(location.search).has("skjul") ? `<small class="mk">Mærke: <code>${esc(r.cvr_nummer)}:${esc(x.id)}</code></small>` : "";

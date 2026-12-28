@@ -30,8 +30,9 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
   window.saetTema = v => { try { if (v) localStorage.setItem("tema", v); } catch {} const x = v || t(); document.documentElement.dataset.tema = x === "moerk" || x === "auto" && m.matches ? "moerk" : "lys"; for (const b of document.querySelectorAll(".tema button")) b.setAttribute("aria-pressed", b.dataset.t === x); };
   saetTema(); m.addEventListener("change", () => saetTema()); addEventListener("storage", e => { if (e.key === "tema") saetTema(); }); addEventListener("click", e => { const b = e.target.closest?.(".tema button"); if (b) saetTema(b.dataset.t); }); addEventListener("DOMContentLoaded", () => saetTema()); }
 // Henter det første, siden skal bruge, mens resten af siden bliver læst. tidlig() giver svarene videre
-{ const h = location.hash, T = SUPABASE_URL + "/storage/v1/object/public/toplister/", F = window.FORUD = {}, f = u => { (F[u] = fetch(u)).catch(() => {}); }, b = /^#(top|lister)\//.test(h) ? h.split("/")[1] : "alle";
-  if (!/^#(\d{8}|soeg|raadgiver|watchlist|om-watchlist|daekning|menu|mod|afmeld)/.test(h)) for (const u of [T + "brancher.json", "kort.json", T + (b === "alle" && !/^#(top|lister)\//.test(h) ? "start" : b) + ".json", T + (b === "alle" ? "nye" : "nye-" + b) + ".json"]) f(u); }
+{ let hj = ""; try { hj = localStorage.getItem("hjem") || ""; } catch {}
+  const h = location.hash, T = SUPABASE_URL + "/storage/v1/object/public/toplister/", F = window.FORUD = {}, f = u => { (F[u] = fetch(u)).catch(() => {}); }, b = /^#(top|lister)\//.test(h) ? h.split("/")[1] : "alle";
+  if (!/^#(\d{8}|soeg|raadgiver|watchlist|om-watchlist|daekning|menu|mod|afmeld)/.test(h)) for (const u of [T + "brancher.json", "kort.json", T + (b === "alle" && !/^#(top|lister)\//.test(h) && !/^k-/.test(hj) ? "start" : b) + ".json", T + (b === "alle" ? "nye" : "nye-" + b) + ".json"]) f(u); }
 </script>
 <style>
 @@STIL
@@ -39,6 +40,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
 </head>
 <body>
 <header>
+  <button type="button" id="skufKnap" aria-haspopup="dialog" aria-label="Åbn menuen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg><span>Menu</span></button>
   <div class="wrap top">
     <div>
       <h1><a class="logo" href="#" id="logo" aria-label="Regnskabskompasset, gå til forsiden"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#D8C3A0" stroke-linecap="round"><circle cx="24" cy="24" r="19.5" stroke-width="3"/><path d="M24 10v2.5M38 24h-2.5M24 38v-2.5M10 24h2.5" stroke-width="2.5" stroke-opacity=".6"/></g><path d="M36.5 11.5 28 28 20 20Z" fill="#fff"/><path d="M11.5 36.5 20 20 28 28Z" fill="#D8C3A0"/><circle cx="24" cy="24" r="2.4" fill="#101F35"/></svg><span class="ord"><svg class="rr" viewBox="0 0 31 36" aria-hidden="true"><path d="M3.5 36V3.5H16a8.4 8.4 0 0 1 0 16.8H3.5" fill="none" stroke="currentColor" stroke-width="7"/><path d="M10 18 23 19.5 27.5 27.5 18.5 30Z" fill="#fff"/><path d="M27.8 27.3 34 40 18.3 30.2Z" fill="#D8C3A0"/></svg>egnskabs<b>kompasset</b></span></a></h1>
@@ -60,7 +62,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     <p class="hesub">Se, hvem der tjener penge i din by. Gratis og uden login.</p>
     <div class="fsoeg"><form class="find" id="find"><input id="findq" type="search" aria-label="Navn, CVR eller person" placeholder="Firma, CVR eller person"><button class="btn" type="submit">Søg</button></form>
     <a href="#soeg">Avanceret søgning</a><a href="#mod">Sammenlign virksomheder</a></div>
-    <p class="hvernat">Opdateret hver nat</p></div>
+    <p class="hvernat">Opdateres dagligt</p></div>
     <div class="scene" id="scene">
       <div class="skort sk1" id="sk1"><p class="skik"><span id="skHvor">Fra toplisten</span></p><div id="skInd"><i class="skv"></i><i class="skv"></i></div><button type="button" id="skNaeste" hidden>Vis næste virksomhed ›</button></div>
       <div class="skort sk2" id="sk2" aria-hidden="true"></div>
@@ -80,7 +82,22 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
       <svg id="kort" viewBox="0 0 336 386" role="img" aria-label="Kort over Danmark. Tryk på en kommune, eller brug listen Område."></svg>
       <p class="note" style="margin:8px 0 0">Tryk på din kommune på kortet.</p>
   </div>
+  <section class="hjem kt" id="hjem" aria-labelledby="hjemT" hidden>
+    <div><h3 id="hjemT">Start i din egen kommune</h3><p class="note" id="hjemTekst" role="status">Så ser du først de virksomheder, du kender.</p></div>
+    <div class="knapper"><button class="btn" type="button" id="hjemFind">Find min kommune</button><label class="hjemv"><select id="hjemValg" aria-label="Vælg din kommune"></select></label><button class="ghost" type="button" id="hjemNej">Vis hele Danmark</button></div>
+  </section>
+  <p class="hjemlinje kt" id="hjemLinje" hidden><span id="hjemNavn"></span><button type="button" class="link" id="hjemSkift"></button></p>
   <div class="skitse" id="fsk" aria-hidden="true"><i style="width:min(70%,340px);height:28px"></i><div><i style="height:430px"></i><i style="height:430px"></i></div><i style="height:420px"></i></div>
+  <section class="duel kamp" id="kamp" aria-labelledby="kT" hidden>
+    <p class="kicker" id="kKik">Lokalt opgør</p>
+    <h3 id="kT"></h3>
+    <div class="kbr" id="kBr" role="group" aria-label="Branche"></div>
+    <div class="khj"><div class="kf" id="kA"></div><b class="kvs" id="kVs" aria-hidden="true">MOD</b><div class="kf" id="kB"></div></div>
+    <ol class="drunder" id="kRunder"></ol>
+    <p class="dsvar" id="kSvar" role="status"></p>
+    <div class="knapper"><button class="btn" type="button" id="kStart">Start opgøret</button><button class="ghost" type="button" id="kNyt">Nyt par</button><button class="ghost" type="button" id="kDel" hidden>Del opgøret</button></div>
+    <details><summary>Sådan tæller vi</summary><p class="note">Ét point i hver runde. Tallene er fra det nyeste regnskab. Du kan vælge blandt de 10 virksomheder i branchen, der har størst overskud i området.</p><p class="note"><b>Holdingselskabet bag:</b> Mange ejere samler deres penge i et holdingselskab. Ejer et selskab mindst halvdelen, viser vi også dets egenkapital og bruger det største af de to tal i den runde. Vi lægger dem aldrig sammen, for holdingselskabets egenkapital kan allerede have værdien af virksomheden med. Det kan også eje andre ting. Vi følger kun ét led.</p><p class="note">Det er for sjov og ikke en kreditvurdering.</p></details>
+  </section>
   <div class="ohoved"><h2 id="oTitel"></h2></div>
   <div class="dagens">
   <section class="historie" id="plus" aria-labelledby="pTitel">
@@ -154,7 +171,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     <p class="intro" style="margin-bottom:0">Følger ikke dit valg af område og branche. Én fra hver region: størst vækst i procent i det nyeste regnskab, blandt virksomheder med mindst 2 mio. kr. i overskud.</p>
     <div class="raketter" id="rListe"></div>
   </section>
-  <h3>Forstå et regnskab på 1 minut</h3>
+  <h3 id="forstaa">Forstå et regnskab på 1 minut</h3>
   <p class="intro" style="margin-bottom:12px">Tænk på dit eget hjem. Så er det ikke så svært.</p>
   <div class="plan">
     <div><b>Årets resultat</b><p>Det, der er tilbage, når alle regninger og skatten er betalt. Som det, du har til overs, når året er gået.</p></div>
@@ -356,10 +373,12 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     <li><a href="#lister" id="menuT"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v-6M12 19V5M18 19v-9" stroke-width="4"/></svg><span>Toplister</span></a></li>
     <li><a href="#mod"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 4 8l4 4M4 8h13M16 12l4 4-4 4M20 16H7"/></svg><span>Sammenlign virksomheder</span></a></li>
   </ul>
+  <h3>Prøv på forsiden</h3>
+  <ul class="menuliste hopliste" id="menuHop"></ul>
   <h3>Udseende</h3>
   <div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div>
   <h3>Om tallene</h3>
-  <p>Årets resultat viser selskabets overskud eller underskud efter skat. Beløbene står i kroner, medmindre andet er angivet. Tallene kommer fra selskabernes egne regnskaber hos Erhvervsstyrelsen og bliver opdateret hver nat.</p>
+  <p>Årets resultat viser selskabets overskud eller underskud efter skat. Beløbene står i kroner, medmindre andet er angivet. Tallene kommer fra selskabernes egne regnskaber hos Erhvervsstyrelsen og bliver opdateret dagligt.</p>
   <p><a href="#daekning">Så mange virksomheder er med</a></p>
   <p><a href="persondata.html">Læs om persondata</a></p>
 </main>
@@ -369,6 +388,16 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
 </nav>
 
 <dialog id="hrV" aria-label="Regnskab"></dialog>
+<dialog id="skuffe" aria-labelledby="skufT">
+  <div class="skuftop"><h2 id="skufT">Menu</h2><button type="button" id="skufLuk" aria-label="Luk menuen">✕</button></div>
+  <h3>Sider</h3>
+  <ul class="skufl"><li><a href="#" id="skufO">Overblik</a></li><li><a href="#soeg">Find virksomhed</a></li><li><a href="#lister" id="skufL">Toplister</a></li><li><a href="#mod">Sammenlign virksomheder</a></li><li><a href="#watchlist">Watchlist</a></li><li><a href="#watchlist/konto">Min konto</a></li></ul>
+  <h3>Prøv på forsiden</h3>
+  <ul class="skufl hopliste" id="skufHop"></ul>
+  <h3>Udseende</h3>
+  <div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div>
+  <ul class="skufl lille"><li><a href="#daekning">Så mange virksomheder er med</a></li><li><a href="persondata.html">Persondata</a></li></ul>
+</dialog>
 <dialog id="histV" aria-labelledby="histNavn"></dialog>
 <dialog id="kc" aria-label="Hurtig søgning"><input id="kcQ" type="search" role="combobox" aria-expanded="true" aria-controls="kcL" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Søg virksomhed, CVR eller side" placeholder="Søg virksomhed, CVR eller side"><ul id="kcL" role="listbox" aria-label="Resultater"></ul><p>Pil op og ned vælger. Enter åbner. Esc lukker.</p></dialog>
 

@@ -32,8 +32,9 @@ async function visDuel(){
   const D = $("duel"), h = duelHash(); let d;
   try { d = await hentTop("alle"); } catch { D.hidden = true; return; }
   if (!$("dA").options.length) $("dA").innerHTML = $("dB").innerHTML = kommuner.map(k => `<option value="${esc(k[0])}">${esc(k[1])}</option>`).join("");
+  if (!h && valg.o.startsWith("k-")){ D.hidden = true; return; }   // lokalt er det virksomhederne, der dyster
   if (h && OMR[h[1]] && OMR[h[2]] && h[1] !== h[2]){ if (duel.h !== h[0]){ duel = {a:h[1], b:h[2], valgt:true, h:h[0]}; duelKlar(); D.hidden = false; D.scrollIntoView({block:"start"}); } return; }
-  if (!duel.valgt){ const a = valg.o.startsWith("k-") ? valg.o : "k-SILKEBORG"; if (duel.a !== a){ duel.a = a; duel.b = a === "k-SILKEBORG" ? "k-VIBORG" : duelModstander(d, a); duelKlar(); } }
+  if (!duel.valgt){ const st = valg.o.startsWith("r-") || hjemO() === "dk" ? null : hjemO(), a = st || (valg.o.startsWith("r-") ? kommuner.filter(k => k[3] === valg.o).sort((x, y) => (d.o[y[0]]?.res?.n || 0) - (d.o[x[0]]?.res?.n || 0))[0][0] : "k-SILKEBORG"); if (duel.a !== a){ duel.a = a; duel.b = a === "k-SILKEBORG" ? "k-VIBORG" : duelModstander(d, a); duelKlar(); } }
   D.hidden = false;
 }
 function duelKlar(){

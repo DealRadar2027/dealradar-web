@@ -181,6 +181,7 @@ function fokusIgen(id){ const c = frisk; frisk = null; const nu = document.activ
 let sidstVist = null;   // den side, man kom fra
 let listeHentet = false, listeTop = 0, topTop = 0, fra = "#", nedTil = false;   // nedTil: gå direkte til resultaterne på telefon
 const FANE = /^#(?:raadgiver|watchlist)(?:\/(nyt|virksomheder|opfoelgning|soegninger|konto))?$/;
+let hopTil = "";   // den del af forsiden, man har valgt i menuen
 function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen virker
   const h = decodeURIComponent(location.hash), cvr = /^#\d{8}$/.test(h) ? h.slice(1) : null;
   const side = cvr ? "firma" : h === "#soeg" ? "soeg" : /^#mod(\/\d{8}){0,5}$/.test(h) ? "mod" : FANE.test(h) ? "raadgiver" : h === "#menu" ? "menu" : h === "#om-watchlist" ? "omwatch" : h === "#daekning" ? "daekning" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
@@ -213,7 +214,7 @@ function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen v
   else if (side === "omwatch"){ $("navW").setAttribute("aria-current", "page"); visOmWatch(); scrollTo(0, 0); }
   else if (side === "daekning"){ visDaekning(); scrollTo(0, 0); }
   else if (side === "mod"){ visMod(h.split("/").slice(1)); scrollTo(0, 0); }
-  else if (side === "forside"){ laesTop(h); const hop = h === "#top"; visTop().then(() => { if (topTop){ scrollTo(0, topTop); topTop = 0; } else if (hop) tilTop(); fokusIgen("forside"); }); scrollTo(0, 0); }
+  else if (side === "forside"){ laesTop(h); const hop = h === "#top"; visTop().then(() => { if (hopTil){ const x = hopTil; hopTil = ""; hopHen(x); } else if (topTop){ scrollTo(0, topTop); topTop = 0; } else if (hop) tilTop(); fokusIgen("forside"); }); scrollTo(0, 0); }
   else {
     if (!login()){ huskRetur(sidstVist); const r = retur(); $("retur").hidden = !r; if (r) $("retur").querySelector("a").href = r.h; }
     visFane(fane); if (!login() || wKlar !== login().mail){ wKlar = login()?.mail; visMine(); } scrollTo(0, 0);

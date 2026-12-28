@@ -14,12 +14,14 @@ async function visScene(){
   try { d = await hentValg(nu); } catch { if (sc === min){ sc = null; $("scene").hidden = true; } return; }
   if (sc !== min) return;
   min.l = (d.o[nu.o]?.res?.t || []).filter(x => !d.s[x[0]][3]).map(x => d.s[x[0]]); $("scene").hidden = !min.l.length; if (!min.l.length) return;
-  min.i = Math.floor(Date.now() / 864e5) % min.l.length;   // en ny hver dag
+  // En ny, hver gang siden bliver åbnet. Browseren husker kun, hvilket nummer der blev vist sidst
+  let s = NaN; try { s = parseInt(localStorage.getItem("skort"), 10); } catch {} min.i = ((Number.isInteger(s) ? s : Math.floor(Math.random() * min.l.length)) + 1) % min.l.length; skHusk(min);
   $("skHvor").textContent = `Fra toplisten ${iOmr(nu.o)}`; $("skNaeste").hidden = min.l.length < 2;
   const mp = d.o[nu.o]?.mp; $("sk3").hidden = !mp?.n;
   if (mp?.n){ $("sk3").href = `#top/alle/${nu.o}/mp`; $("sk3").innerHTML = `<b>${fmt(mp.n)}</b><span>gik fra minus til plus</span>`; taelTal($("sk3").firstChild); }
   visSceneFirma(min); visSceneNyt(min);
 }
+const skHusk = s => { try { localStorage.setItem("skort", s.i); } catch {} };
 async function visSceneFirma(min){
   const c = min.l[min.i], nr = min.nr = (min.nr || 0) + 1; let r, h;
   $("sk1").setAttribute("aria-busy", "true");
@@ -39,7 +41,7 @@ function visSceneNyt(min){   // skifter fem gange og bliver så stående
     }; vis();
   }).catch(() => { $("sk2").hidden = true; });
 }
-$("skNaeste").onclick = () => { if (!sc?.l.length) return; sc.i = (sc.i + 1) % sc.l.length; visSceneFirma(sc); };
+$("skNaeste").onclick = () => { if (!sc?.l.length) return; sc.i = (sc.i + 1) % sc.l.length; skHusk(sc); visSceneFirma(sc); };
 // Linjen: de største nye regnskaber i hele landet. Den står stille uden for skærmen, under musen, og når man trykker på pause
 async function visLinje(){
   const L = $("linje"); if (L.dataset.klar) return;

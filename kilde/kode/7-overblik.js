@@ -2,7 +2,10 @@
 const TOP_URL = `${SUPABASE_URL}/storage/v1/object/public/toplister/`;
 const MAAL = {res:"Største årsresultat", ek:"Største egenkapital", mp:"Fra minus til plus", fem:"Overskud fem år i træk", fk:"Største fremgang i kroner", vr:"Højeste vækst i procent", sol:"Højeste soliditetsgrad"};
 const OMR = {dk:"Hele Danmark", jylland:"Jylland", fyn:"Fyn", sjaelland:"Sjælland", "r-hovedstaden":"Region Hovedstaden", "r-midtjylland":"Region Midtjylland", "r-nordjylland":"Region Nordjylland", "r-sjaelland":"Region Sjælland", "r-syddanmark":"Region Syddanmark"};
-const valg = {b:"alle", o:"dk", m:"res", n:10};
+// Den kommune, besøgende har valgt som sin egen. Den står kun i browseren. Forsiden åbner i den
+const hjemLaes = () => { try { return localStorage.getItem("hjem") || ""; } catch { return ""; } };
+let hjemNu = hjemLaes(); const hjemO = () => /^k-/.test(hjemNu) ? hjemNu : "dk";
+const valg = {b:"alle", o:hjemO(), m:"res", n:10};
 const topFil = {};
 // Kommunens fulde navn, så det er tydeligt, at hele kommunen er med og ikke kun byen
 const kicker = v => ({dk:"Danmarks", jylland:"Jyllands", fyn:"Fyns", sjaelland:"Sjællands"}[v.o] || (v.o.startsWith("r-") ? "Regionens" : "Kommunens"))
@@ -13,7 +16,7 @@ const tidlig = u => { const p = window.FORUD?.[u]; if (p){ delete FORUD[u]; retu
 const hentTop = n => topFil[n] ??= tidlig(TOP_URL + n + ".json").then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete topFil[n]; throw e; });
 const maalTekst = (m, v) => m === "sol" ? v.toLocaleString("da-DK") + " %" : m === "vr" ? (v >= 1000 ? `${fmt(Math.round(v / 100 + 1))} gange så stort` : `+${fmt(v)} %`) : m === "fk" || m === "mp" ? "+" + kr(v) : m === "fem" ? "Mindst " + kr(v) : kr(v);
 let kunTop = false;   // #lister/... viser kun toplisten. #top/... viser hele overblikket
-const hashTil = (kun, v = valg) => v.b === "alle" && v.o === "dk" && v.m === "res" && v.n === 10 ? (kun ? "#lister" : "#") : `#${kun ? "lister" : "top"}/${v.b}/${v.o}/${v.m}${v.n === 100 ? "/100" : ""}`;
+const hashTil = (kun, v = valg, fuld = false) => v.b === "alle" && v.o === hjemO() && v.m === "res" && v.n === 10 && !fuld ? (kun ? "#lister" : "#") : `#${kun ? "lister" : "top"}/${v.b}/${v.o}/${v.m}${v.n === 100 ? "/100" : ""}`;
 const topHash = () => hashTil(kunTop);
 let kommuner = null;
 const topKlar = Promise.all([hentTop("brancher"), tidlig("kort.json").then(r => r.json())]).then(([b, k]) => {
@@ -26,14 +29,16 @@ const topKlar = Promise.all([hentTop("brancher"), tidlig("kort.json").then(r => 
 topKlar.catch(() => {});
 function laesTop(h){
   const [, b, o, m, n] = h.split("/");
-  Object.assign(valg, /^#(top|lister)\//.test(h) ? {b: b || "alle", o: o || "dk", m: MAAL[m] ? m : "res", n: n === "100" ? 100 : 10} : {b:"alle", o:"dk", m:"res", n:10});
+  Object.assign(valg, /^#(top|lister)\//.test(h) ? {b: b || "alle", o: o || "dk", m: MAAL[m] ? m : "res", n: n === "100" ? 100 : 10} : {b:"alle", o:/^#duel\//.test(h) ? "dk" : hjemO(), m:"res", n:10});
 }
 const synlig = () => $("forside").classList.remove("venter");   // vis først indholdet, når det er der, så siden ikke hopper
 setTimeout(synlig, 9000);
 async function visTop(){
   try{
     await topKlar;
+    if (hjemO() !== "dk" && !OMR[hjemO()]) hjemNu = "";
     if (!OMR[valg.o]) valg.o = "dk";
+    visHjem(); await Promise.race([visKamp(), new Promise(j => setTimeout(j, 2500))]);
     $("tBranche").value = valg.b; if (!$("tBranche").value) $("tBranche").value = valg.b = "alle";
     $("tSted").value = valg.o;
     for (const x of ["navO", "bundO", "tilOver"]) $(x).href = hashTil(false);
@@ -176,7 +181,7 @@ $("tDele").onclick = $("kort").onclick = e => { const o = e.target.dataset.o; if
 $("forside").addEventListener("click", e => { if (e.target.closest(".top10 a,.raket a")) topTop = scrollY; });
 $("tFlere").onclick = () => { const op = valg.n === 100; vaelg({n: op ? 10 : 100}); if (op) $("tTitel").scrollIntoView({block:"center"}); };
 $("tDel").onclick = async () => {
-  const url = location.href.split("#")[0] + hashTil(true);
+  const url = location.href.split("#")[0] + hashTil(true, valg, true);
   try{ if (navigator.share) await navigator.share({title:$("tTitel").textContent, url}); else { await navigator.clipboard.writeText(url); $("tDel").textContent = "Link kopieret"; } }catch{}
 };
 $("find").addEventListener("submit", e => { e.preventDefault(); const q = $("findq").value.trim(); if (!q) return; nyt = null; kunNye = false; writeForm({q}); listeHentet = false; listeTop = 0; nedTil = true; location.hash = "#soeg"; });
