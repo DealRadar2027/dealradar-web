@@ -141,14 +141,21 @@ let raketter = [];
 function visRaketter(r){
   if (!r.length || JSON.stringify(r) === JSON.stringify(raketter)) return; raketter = r;
   const L = $("rListe"), g = x => x[4] / 100 + 1, top = Math.max(...r.map(g));
-  L.innerHTML = r.map((x, i) => `<button type="button" class="rak" data-i="${i}" aria-pressed="false" style="--h:${(g(x) / top).toFixed(3)};--v:${i * .12}s"><span class="bane"><span class="opad"><b>${fmt(Math.round(g(x)))}×</b>${RAKET}</span></span><span class="rnavn"><span aria-hidden="true">${esc(RAKNAVN[x[0]] || OMR[x[0]])}</span><span class="kunlyd">${esc(OMR[x[0]])}</span></span></button>`).join("");
-  vaelgRaket(r.findIndex(x => g(x) === top)); L.classList.toggle("oppe", roligt()); $("rIgen").hidden = roligt();
+  L.innerHTML = r.map((x, i) => `<button type="button" class="rak" data-i="${i}" aria-pressed="false" style="--h:${(g(x) / top).toFixed(3)};--v:${i * .12}s"><span class="bane"><span class="opad"><b>${fmt(Math.round(g(x)))}</b><small>gange</small>${RAKET}</span></span><span class="rnavn"><span aria-hidden="true">${esc(RAKNAVN[x[0]] || OMR[x[0]])}</span><span class="kunlyd">${esc(OMR[x[0]])}</span></span></button>`).join("");
+  naarSet($("raketter"), () => vaelgRaket(rakNu < 0 ? r.findIndex(x => g(x) === top) : rakNu), .01); L.classList.toggle("oppe", roligt()); $("rIgen").hidden = roligt();
   if (!roligt()) naarSet(L, () => L.classList.add("oppe"), .4);
 }
-function vaelgRaket(i){
-  const x = raketter[i]; if (!x) return;
+let rakNu = -1;
+const gangeTekst = v => v >= 1000 ? `${fmt(Math.round(v / 100 + 1))} gange` : `+${fmt(v)} %`;
+async function vaelgRaket(i, valgt){
+  const x = raketter[i]; if (!x) return; rakNu = i; const K = $("rKort"), navn = OMR[x[0]].replace(/^Region /, "");
   for (const b of $("rListe").children) b.setAttribute("aria-pressed", +b.dataset.i === i);
-  $("rKort").innerHTML = `<small>${esc(OMR[x[0]])}</small><b>${esc(x[2])}</b><p>${x[4] >= 1000 ? `<strong>${esc(maalTekst("vr", x[4]))}</strong> resultat som året før.` : `Resultatet er vokset <strong>${fmt(x[4])} %</strong>.`} Nu tjener de ${esc(kr(x[5]))}</p><small>${esc(x[3])}${x[6] ? " · Reklamebeskyttet" : ""}</small><a href="#${x[1]}">Se virksomheden <span aria-hidden="true">›</span></a>`;
+  if (valgt) $("rSig").textContent = `Top 10 i ${OMR[x[0]]}. Nummer 1 er ${x[2]}`;
+  const top = `<small>Nummer 1 i ${esc(OMR[x[0]])}</small><b>${esc(x[2])}</b><p>${x[4] >= 1000 ? `Resultatet er <strong>${esc(maalTekst("vr", x[4]))}</strong> som året før.` : `Resultatet er vokset <strong>${fmt(x[4])} %</strong>.`} Nu tjener de ${esc(kr(x[5]))}</p><small>${esc(x[3])}${x[6] ? " · Reklamebeskyttet" : ""}</small><a class="rse" href="#${x[1]}">Se virksomheden <span aria-hidden="true">›</span></a>`;
+  K.innerHTML = top + '<div class="rtopti"></div>';
+  let d; try { d = await hentTop("alle"); } catch { return; }
+  const l = (d.o[x[0]]?.vr?.t || []).map(y => [d.s[y[0]], y[1]]).filter(y => y[0][0] !== x[1]).slice(0, 9); if (rakNu !== i || !l.length) return;
+  K.lastChild.innerHTML = `<h4>De næste på listen i ${esc(navn)}</h4><ol start="2">${l.map(([c, v], n) => `<li style="--b:${Math.max(3, 100 * v / x[4]).toFixed(1)}%"><span>${n + 2}</span><a href="#${c[0]}">${esc(c[1])}</a><b>${esc(gangeTekst(v))}</b>${c[3] ? "<small>Reklamebeskyttet</small>" : ""}</li>`).join("")}</ol><a class="ralle" href="#top/alle/${x[0]}/vr/100">Se top 100 i ${esc(navn)} ›</a>`;
 }
-$("rListe").onclick = e => { const b = e.target.closest(".rak"); if (b) vaelgRaket(+b.dataset.i); };
+$("rListe").onclick = e => { const b = e.target.closest(".rak"); if (b) vaelgRaket(+b.dataset.i, true); };
 $("rIgen").onclick = () => { const L = $("rListe"); L.classList.add("ned"); L.classList.remove("oppe"); setTimeout(() => { L.classList.remove("ned"); L.classList.add("oppe"); }, 60); };
