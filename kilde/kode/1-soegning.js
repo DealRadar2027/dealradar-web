@@ -24,7 +24,7 @@ const fmt = n => n == null ? "" : Number(n).toLocaleString("da-DK");
 const dato = d => d ? d.split("-").reverse().join(".") : "";
 
 // Felterne viser hele kroner. Alt andet, også gemte søgninger, regner i 1.000 kr.
-const EBIT_KLAR = false;   // bliver sand, når 23_alle_former.sql er kørt, og tallene er lagt ind
+const EBIT_KLAR = true;
 const KRONER = ["minBrutto","maxBrutto","minRes","maxRes","minEk","minBal","maxBal","minEbit"];
 function tusinde(id){   // "5.000.000" -> "5000". Tom, når der ikke er et tal
   const t = $(id).value.trim(), m = t.match(/\d[\d.\s]*/); if (!m) return "";
