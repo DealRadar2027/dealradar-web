@@ -184,7 +184,7 @@ form.gs{position:static;background:none;border:0;box-shadow:none;display:flex;ga
 .paaliste{position:relative;z-index:1;display:block;margin-top:6px;padding:0;border:0;background:none;color:var(--bronze);font:inherit;font-size:14px;font-weight:600;min-height:32px;cursor:pointer}
 .paaliste:disabled{color:var(--muted);cursor:default}
 #logindSvar.sendt{padding:14px 16px;border-radius:var(--r2);font-weight:600;color:var(--up);background:var(--upbund)}
-.kf ul{margin:12px 0;padding-left:20px;display:grid;gap:8px;font-size:16px;line-height:1.5}
+.fortalt ul{margin:12px 0;padding-left:20px;display:grid;gap:8px;font-size:16px;line-height:1.5}
 .felter{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 0}
 .felter button{font:inherit;font-size:14px;line-height:1.3;color:inherit;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer}
 .felter b{display:block;font-size:24px}
@@ -1359,7 +1359,7 @@ function kortFortalt(r, g, soli, likv){
   if (soli != null) u.push(soli < 0 ? "Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ." : soli >= 99.5 && soli <= 100 ? "Næsten alt er virksomhedens eget. Den har stort set ingen gæld." : soli <= 100 ? `<b>${fmt(Math.round(soli))} %</b> af værdierne er virksomhedens egne. ${erBank(r) ? "Resten er mest kundernes penge og lån. Sådan er det hos banker, så tallet kan ikke sammenlignes med andre brancher." : "Resten er lån og anden gæld."}` : "");
   if (likv > 0 && likv <= 1000) u.push(`Penge, varer og beløb, den har til gode, svarer til <b>${fmt(Math.round(likv))} %</b> af det, der snart skal betales.`);
   if (r.ansatte > 0) u.push(r.klasse === "IFRS" ? `Selve selskabet har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}. Datterselskaberne er ikke talt med.` : `Den har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}.`);
-  return `<h3>Kort fortalt</h3><div class="boks kf"><ul>${u.filter(Boolean).map(x => `<li>${x}</li>`).join("")}</ul>${v != null ? '<details><summary>Hvad er forskellen på resultat og bruttofortjeneste?</summary><p class="note"><b>Bruttofortjenesten</b> er det, der er tilbage af salget, når varer og andre udgifter ude af huset er betalt. Løn er ikke trukket fra endnu. <b>Årets resultat</b> er det, der er tilbage, når alt er betalt, også løn, renter og skat. Derfor kan de to vokse forskelligt.</p></details>' : ""}</div>`;
+  return `<h3>Kort fortalt</h3><div class="boks fortalt"><ul>${u.filter(Boolean).map(x => `<li>${x}</li>`).join("")}</ul>${v != null ? '<details><summary>Hvad er forskellen på resultat og bruttofortjeneste?</summary><p class="note"><b>Bruttofortjenesten</b> er det, der er tilbage af salget, når varer og andre udgifter ude af huset er betalt. Løn er ikke trukket fra endnu. <b>Årets resultat</b> er det, der er tilbage, når alt er betalt, også løn, renter og skat. Derfor kan de to vokse forskelligt.</p></details>' : ""}</div>`;
 }
 // Hvorfor mangler tallene? Databasen svarer for ét selskab ad gangen
 async function visHvorfor(r, her){
