@@ -55,10 +55,18 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
 </header>
 
 <main class="wrap venter" id="forside" hidden>
-  <div class="linje" id="linje" role="region" aria-label="Nye regnskaber lige nu"><b class="ltit">Nyt<span class="ikmob">&nbsp;regnskab</span></b><div class="lrude"><div id="linjeSpor"></div></div><button type="button" id="linjePause" aria-label="Sæt linjen på pause" hidden>❚❚</button></div>
-  <div class="fhoved"><h2>Find en virksomhed og se regnskabet</h2><span class="hvernat">Opdateret hver nat</span></div>
-  <div class="fsoeg"><form class="find" id="find"><input id="findq" type="search" aria-label="Navn, CVR eller person" placeholder="Firma, CVR eller person"><button class="btn" type="submit">Søg</button></form>
+  <section class="hero" id="hero"><div class="hetekst">
+    <h2>Find en virksomhed og se regnskabet</h2>
+    <p class="hesub">Se, hvem der tjener penge i din by. Gratis og uden login.</p>
+    <div class="fsoeg"><form class="find" id="find"><input id="findq" type="search" aria-label="Navn, CVR eller person" placeholder="Firma, CVR eller person"><button class="btn" type="submit">Søg</button></form>
     <a href="#soeg">Avanceret søgning</a><a href="#mod">Sammenlign virksomheder</a></div>
+    <p class="hvernat">Opdateret hver nat</p></div>
+    <div class="scene" id="scene">
+      <div class="skort sk1" id="sk1"><p class="skik"><span id="skHvor">Fra toplisten</span><button type="button" id="skNaeste" hidden>Næste ›</button></p><div id="skInd"><i class="skv"></i><i class="skv"></i></div></div>
+      <div class="skort sk2" id="sk2" aria-hidden="true"></div>
+      <a class="skort sk3" id="sk3" href="#top/alle/dk/mp"></a>
+    </div></section>
+  <div class="linje" id="linje" role="region" aria-label="Nye regnskaber lige nu"><b class="ltit">Nyt<span class="ikmob">&nbsp;regnskab</span></b><div class="lrude"><div id="linjeSpor"></div></div><button type="button" id="linjePause" aria-label="Sæt linjen på pause" hidden>❚❚</button></div>
   <a class="tilbage kt tilover" id="tilOver" href="#">← Til overblik</a>
   <div class="valg kt" id="valg">
     <label><span class="feltnavn">Område</span><select id="tSted"></select></label>

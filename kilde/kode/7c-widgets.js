@@ -1,5 +1,45 @@
 /* ---------- Levende dele på forsiden: linjen med nye regnskaber, gættespillet og bevægelser ---------- */
 const naarSet = (el, f, t = .25) => { const o = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)){ o.disconnect(); f(); } }, {threshold:t}); o.observe(el); return o; };
+// Tæller et beløb op til det, der står. Teksten ender altid præcis, som den var
+function taelTal(b, ms = 900){
+  if (roligt() || !b) return; const hel = b.textContent, m = hel.match(/\d[\d.]*(,\d+)?/); if (!m) return;
+  const til = +m[0].replace(/\./g, "").replace(",", "."), dec = m[1] ? m[1].length - 1 : 0, fra = performance.now(); b.style.minWidth = b.offsetWidth + "px";
+  const trin = nu => { if (!b.isConnected) return; const k = Math.min(1, (nu - fra) / ms); b.textContent = k < 1 ? hel.replace(m[0], (til * (1 - (1 - k) ** 3)).toLocaleString("da-DK", {minimumFractionDigits:dec, maximumFractionDigits:dec})) : hel; if (k < 1) requestAnimationFrame(trin); else b.style.minWidth = ""; }; requestAnimationFrame(trin);
+}
+// Kortene øverst: en virksomhed fra toplisten med fem års resultat, de nye regnskaber og dagens historie. Følger valgt område
+let sc = null, scTid = 0;
+async function visScene(){
+  const nu = {b:"alle", o:valg.o, m:"res", n:10}; if (kunTop || sc?.o === nu.o) return;
+  const min = sc = {o:nu.o, l:[], i:0}; let d;
+  try { d = await hentValg(nu); } catch { if (sc === min){ sc = null; $("scene").hidden = true; } return; }
+  if (sc !== min) return;
+  min.l = (d.o[nu.o]?.res?.t || []).filter(x => !d.s[x[0]][3]).map(x => d.s[x[0]]); $("scene").hidden = !min.l.length; if (!min.l.length) return;
+  min.i = Math.floor(Date.now() / 864e5) % min.l.length;   // en ny hver dag
+  $("skHvor").textContent = `Fra toplisten ${iOmr(nu.o)}`; $("skNaeste").hidden = min.l.length < 2;
+  const mp = d.o[nu.o]?.mp; $("sk3").hidden = !mp?.n;
+  if (mp?.n){ $("sk3").href = `#top/alle/${nu.o}/mp`; $("sk3").innerHTML = `<b>${fmt(mp.n)}</b><span>gik fra minus til plus</span>`; taelTal($("sk3").firstChild); }
+  visSceneFirma(min); visSceneNyt(min);
+}
+async function visSceneFirma(min){
+  const c = min.l[min.i], nr = min.nr = (min.nr || 0) + 1; let r, h;
+  $("sk1").setAttribute("aria-busy", "true");
+  try { [r, h] = (await Promise.all([hent({select:"*", cvr_nummer:"eq." + c[0]}), hent({select:"valuta,aar", cvr:"eq." + c[0]}, "regnskab_historik").catch(() => [])])).map(x => x[0]); } catch {}
+  if (sc !== min || nr !== min.nr) return;
+  $("sk1").removeAttribute("aria-busy");
+  $("skInd").innerHTML = `<a class="sknavn" href="#${c[0]}">${esc(c[1])}</a><small>${esc([c[2], c[4] && "Hele koncernen"].filter(Boolean).join(" · "))}</small><div class="sktal"><b>${esc(r ? kr(r.resultat) : "Åbn virksomheden")}</b>${r ? `<small>i ${esc((r.periode_slut || "").slice(0, 4))}</small>` : ""}</div><div class="kv5" id="skKurve"></div>`;
+  if (r){ taelTal($("skInd").querySelector("b")); visKurve(r, {}, h, $("skKurve")); }
+}
+function visSceneNyt(min){   // skifter fem gange og bliver så stående
+  clearTimeout(scTid); hentTop("nye").then(d => {
+    const l = (d.o[min.o]?.res?.t || []).filter(x => !d.s[x[0]][3]); if (l.length > 8) l.splice(0, 3); l.length = Math.min(6, l.length); $("sk2").hidden = !l.length; if (!l.length || sc !== min) return;
+    let i = 0; const vis = () => {
+      if (sc !== min) return; if (document.hidden || $("forside").hidden){ scTid = setTimeout(vis, 4000); return; }
+      const c = d.s[l[i][0]]; $("sk2").innerHTML = `<div><small>Nyt regnskab</small><b>${esc(c[1])}</b><span>${esc(kr(l[i][1]))} i overskud</span></div>`;
+      if (++i < l.length && !roligt()) scTid = setTimeout(vis, 4000);
+    }; vis();
+  }).catch(() => { $("sk2").hidden = true; });
+}
+$("skNaeste").onclick = () => { if (!sc?.l.length) return; sc.i = (sc.i + 1) % sc.l.length; visSceneFirma(sc); };
 // Linjen: de største nye regnskaber i hele landet. Den står stille uden for skærmen, under musen, og når man trykker på pause
 async function visLinje(){
   const L = $("linje"); if (L.dataset.klar) return;
@@ -55,8 +95,5 @@ function bevaeg(){
   if (roligt()) return;
   const T = $("tListe"); barSet?.disconnect(); T.classList.remove("gro"); barSet = naarSet(T, () => T.classList.add("gro"), .05);
   const R = $("rListe"); if (rakSet || !R.children.length) return;
-  rakSet = naarSet(R, () => R.querySelectorAll("b").forEach(b => {
-    const hel = b.textContent, m = hel.match(/\d[\d.]*/); if (!m) return; const til = +m[0].replace(/\./g, ""), fra = performance.now();
-    const trin = nu => { const k = Math.min(1, (nu - fra) / 900); b.textContent = k < 1 ? hel.replace(m[0], fmt(Math.round(til * (1 - (1 - k) ** 3)))) : hel; if (k < 1) requestAnimationFrame(trin); }; requestAnimationFrame(trin);
-  }), .3);
+  rakSet = naarSet(R, () => R.querySelectorAll("b").forEach(b => taelTal(b)), .3);
 }

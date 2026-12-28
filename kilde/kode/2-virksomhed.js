@@ -59,7 +59,16 @@ const PFANER = [["overblik", "Overblik"], ["regnskab", "Regnskab"], ["ejere", "E
 let pFane = "overblik";
 function visPf(k, fokus){
   pFane = k; if (k === "regnskab") hentRegnskab();
-  for (const [x] of PFANER){ const b = $("pf-" + x), v = x === k; if (!b) return; b.setAttribute("aria-selected", v); b.tabIndex = v ? 0 : -1; $("pp-" + x).hidden = !v; if (v){ const f = $("pFaner"); if (f.scrollWidth > f.clientWidth) f.scrollLeft = b.offsetLeft - 40; if (fokus) b.focus({preventScroll:true}); } }
+  for (const [x] of PFANER){ const b = $("pf-" + x), v = x === k; if (!b) return; b.setAttribute("aria-selected", v); b.tabIndex = v ? 0 : -1; $("pp-" + x).hidden = !v; if (v){ const f = $("pFaner"); streg(f, b); if (f.scrollWidth > f.clientWidth) f.scrollLeft = b.offsetLeft - 40; if (fokus) b.focus({preventScroll:true}); } }
+}
+// Stregen under fanerne glider hen til den valgte
+function streg(f, b){ f.style.setProperty("--fx", b.offsetLeft + "px"); f.style.setProperty("--fw", b.offsetWidth); }
+const stregIgen = () => { const b = $("pf-" + pFane); if (b) streg($("pFaner"), b); }; addEventListener("resize", stregIgen); document.fonts?.ready.then(stregIgen);
+// Hvor meget af værdierne ejer virksomheden selv? Kun når tallet kan tegnes som en del af 100
+function ringHtml(r, soli){
+  if (soli == null || soli < 0 || soli > 100 || r.tjek_tal || erBank(r)) return "";
+  const O = 2 * Math.PI * 42, d = O * soli / 100;
+  return `<figure class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="n" cx="50" cy="50" r="42" style="--o:${O.toFixed(1)}" stroke-dasharray="${d.toFixed(1)} ${(O - d).toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle">${Math.round(soli)}</text></svg><figcaption><b>${Math.round(soli)} af 100 kr.</b> ejer virksomheden selv. Resten er lån og anden gæld.</figcaption></figure>`;
 }
 $("firma").addEventListener("click", e => { const k = e.target.dataset?.pf; if (k) visPf(k); });
 $("firma").addEventListener("keydown", e => {
@@ -128,7 +137,7 @@ async function visFirma(cvr, skift = false){
     <div class="overblik"><section><h3>Årets resultat${aar ? ` · ${forskudt ? "regnskab til " + esc(dato(r.periode_slut)) : aar}` : ""}</h3>
       <div class="stort"><b class="${r.resultat < 0 ? "neg" : ""}">${esc(aar ? kb(r.resultat) : "Ikke oplyst")}</b>${pille}</div>
       ${foer < 0 && r.resultat > 0 ? `<p class="note">Resultatet var ${esc(kr(foer))} året før. Forskellen er ${esc(kr(r.resultat - foer))}</p>` : ""}
-      <div id="kurve" class="kv5"></div>
+      <div class="kurver"><div id="kurve" class="kv5"></div>${ringHtml(r, soli)}</div>
       <div class="tre"><div><small>Egenkapital</small><b class="${r.egenkapital < 0 ? "neg" : ""}">${esc(aar ? kb(r.egenkapital) : "Ikke oplyst")}</b></div><div><small>Soliditetsgrad</small><b class="${soli < 0 ? "neg" : ""}">${esc(grad(soli))}</b></div><div><small>${r.klasse === "IFRS" ? "Ansatte i selve selskabet" : "Ansatte"}</small><b>${r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte)}</b></div></div>
       <div class="ovl">${aar ? '<button type="button" id="alletal">Vis alle regnskabstal</button>' : ""}<a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button>${rapport}</div></section>
       <section id="plads" aria-label="Placering">${pladsHtml(pl)}</section></div></div>
@@ -164,7 +173,7 @@ async function visFirma(cvr, skift = false){
     <div id="pp-ejere" role="tabpanel" aria-labelledby="pf-ejere" hidden><div id="legale"></div><div id="ejere"></div><div id="arbst"></div></div>
     <div id="pp-noter" role="tabpanel" aria-labelledby="pf-noter" hidden>${login() ? "" : '<h3>Følg virksomheden</h3><p>Med en gratis konto får du besked, når der er et nyt regnskab eller en ændring i CVR. Du kan også skrive dine egne noter.</p><p><a class="btn" href="#raadgiver" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Log ind eller opret dig</a></p>'}<div id="mit"></div></div>`);
   if (!skift) pFane = vej ? "ejere" : "overblik";
-  visPf(pFane);
+  visPf(pFane); if (!skift) taelTal(F.querySelector(".stort b"), 700);
   if (bl) $("bladrSig").textContent = `${r.navn}, ${bladrTekst(bl, cvr)} på listen`;
   if ($("alletal")) $("alletal").onclick = () => { visPf("regnskab"); $("pFaner").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); $("regnskab").focus({preventScroll:true}); };
   $("tilEjere").onclick = () => { visPf("ejere"); const m = $("legaleT") || $("legale"); $("pFaner").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); m.focus({preventScroll:true}); };
@@ -225,8 +234,12 @@ function visKurve(r, g, h, K = $("kurve")){
     K.innerHTML = `<dl class="toaar"><div><dt>${y - 1}</dt><dd>${esc(kr(foer))}</dd></div><div><dt>${y}</dt><dd>${esc(kr(r.resultat))}</dd></div></dl>`; return;
   }
   const W = 340, H = 118, t = l.map(x => x.v), hoej = Math.max(0, ...t), lav = Math.min(0, ...t), e = enhed(Math.max(hoej, -lav)), y = v => 24 + H * (hoej - v) / (hoej - lav || 1), x = i => 34 + i * (W - 68) / (l.length - 1), n = l.length - 1;
-  K.innerHTML = `<p class="note">Årets resultat i ${e.t}</p><svg viewBox="0 0 ${W} ${H + 66}" role="img" aria-label="${esc("Årets resultat: " + l.map(p => `${p.y} ${kr(p.v)}`).join(", "))}"><line class="nul" x1="6" x2="${W - 6}" y1="${y(0)}" y2="${y(0)}"/>
-    <polyline points="${l.map((p, i) => `${x(i)},${y(p.v)}`).join(" ")}"/>${l.map((p, i) => { const under = i > 0 && i < n ? p.v < l[i - 1].v && p.v < l[i + 1].v : p.v < l[i ? n - 1 : 1].v && p.v < 0; const op = i > 0 && i < n && !under && l[i - 1].v < p.v && l[i + 1].v > p.v; return `<circle class="${i === n ? "n" : ""}" cx="${x(i)}" cy="${y(p.v)}" r="5"/><text class="${i === n ? "n" : ""}" x="${x(i) + (op ? 8 : 0)}" y="${y(p.v) + (under ? 20 : op ? 17 : -11)}" text-anchor="${op ? "start" : "middle"}">${e.f(p.v)}</text><text class="aar" x="${x(i)}" y="${H + 60}" text-anchor="middle">${p.y}</text>`; }).join("")}</svg>`;
+  K.innerHTML = `<p class="note kaflaes" aria-live="polite">Årets resultat i ${e.t}</p><svg viewBox="0 0 ${W} ${H + 66}" role="img" aria-label="${esc("Årets resultat: " + l.map(p => `${p.y} ${kr(p.v)}`).join(", "))}"><line class="nul" x1="6" x2="${W - 6}" y1="${y(0)}" y2="${y(0)}"/>
+    <polyline pathLength="1" points="${l.map((p, i) => `${x(i)},${y(p.v)}`).join(" ")}"/>${l.map((p, i) => { const under = i > 0 && i < n ? p.v < l[i - 1].v && p.v < l[i + 1].v : p.v < l[i ? n - 1 : 1].v && p.v < 0; const op = i > 0 && i < n && !under && l[i - 1].v < p.v && l[i + 1].v > p.v; return `<circle style="--i:${i}" class="${i === n ? "n" : ""}" cx="${x(i)}" cy="${y(p.v)}" r="5"/><text class="${i === n ? "n" : ""}" x="${x(i) + (op ? 8 : 0)}" y="${y(p.v) + (under ? 20 : op ? 17 : -11)}" text-anchor="${op ? "start" : "middle"}">${e.f(p.v)}</text><text class="aar" x="${x(i)}" y="${H + 60}" text-anchor="middle">${p.y}</text><rect data-i="${i}" x="${x(i) - (W - 68) / n / 2}" y="0" width="${(W - 68) / n}" height="${H + 66}"/>`; }).join("")}</svg>`;
+  // Peg eller tryk på et år, og læs beløbet og forskellen til året før
+  const af = K.querySelector(".kaflaes"), fast = af.textContent, c = K.querySelectorAll("circle"), S = K.querySelector("svg");
+  const vaelgAar = i => { c.forEach((x, j) => x.classList.toggle("peg", j === i)); const f = i > 0 ? l[i].v - l[i - 1].v : null; af.innerHTML = i == null ? esc(fast) : `<b>${l[i].y}: ${esc(kr(l[i].v))}</b>${f == null ? "" : ` <span class="${f < 0 ? "neg" : "pos"}">${f < 0 ? "" : "+"}${esc(kr(f))}</span> fra året før`}`; };
+  S.onpointermove = S.onclick = ev => { const i = ev.target.dataset?.i; if (i != null) vaelgAar(+i); }; S.onpointerleave = ev => { if (ev.pointerType === "mouse") vaelgAar(null); };
 }
 function femAar(r, g, h, her){
   if (!r.periode_slut || r.tjek_tal || val(r) && !omregnet(r)) return visKurve(r, g, null);

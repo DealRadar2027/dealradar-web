@@ -42,7 +42,7 @@ async function visTop(){
     $("tMaal").value = valg.m; $("tKicker").textContent = kicker(valg); $("tKol").textContent = $("tMaal").selectedOptions[0]?.text || "";
     for (const x of document.querySelectorAll("#tDele button")) x.setAttribute("aria-pressed", x.dataset.o === valg.o);
     document.querySelectorAll("#kort path").forEach((p, i) => { const k = kommuner[i]; p.classList.toggle("valgt", valg.o === "dk" || [k[0], k[2], k[3]].includes(valg.o)); });
-    visLinje(); visSpil(); visHvem(); const kort = Promise.all([visNye(), visHistorie(), visIndsigt("fk", "f")]);
+    visLinje(); visScene(); visSpil(); visHvem(); const kort = Promise.all([visNye(), visHistorie(), visIndsigt("fk", "f")]);
     const b = $("tBranche").selectedOptions[0].text, nu = {...valg}, fil = topFilNavn(valg);
     const d = await (fil === "alle" ? hentValg(valg) : hentTop(fil));
     if (Object.keys(nu).some(x => nu[x] !== valg[x])) return;
