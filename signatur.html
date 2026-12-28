@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mailsignatur · Regnskabskompasset</title><link rel="icon" href="ikon.png">
+<style>body{margin:0;background:#F7F7F5;color:#142033;font:17px/1.6 system-ui,sans-serif}main{max-width:620px;margin:0 auto;padding:32px 20px}h1{font-size:28px;line-height:1.2;margin:0 0 20px}
+#sig{background:#fff;border:1px solid #E0DDD5;border-radius:12px;padding:24px;overflow-x:auto}button{margin:20px 0 8px;background:#101F35;color:#fff;border:0;border-radius:8px;padding:14px 22px;font:600 17px system-ui,sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid #A98349;outline-offset:2px}#svar{min-height:28px;margin:0}</style></head>
+<body><main><h1>Din mailsignatur</h1>
+<div id="sig"><table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#142033"><tr>
+<td style="padding:4px 16px 4px 0;vertical-align:top;border-right:2px solid #D8C3A0"><img src="https://regnskabskompasset.dk/ikon.png" width="56" height="56" alt="Regnskabskompasset" style="display:block;border:0;width:56px;height:56px"></td>
+<td style="padding:2px 0 2px 16px;vertical-align:top;font-size:14px;line-height:20px"><b style="font-size:15px;color:#101F35">Rasmus Jørgensen</b><br><span style="color:#101F35">Regnskabskompasset</span><br><a href="mailto:kontakt@regnskabskompasset.dk" style="color:#765A2F;text-decoration:none">kontakt@regnskabskompasset.dk</a><br><a href="https://regnskabskompasset.dk" style="color:#765A2F;text-decoration:none">regnskabskompasset.dk</a><br><span style="font-size:12px;line-height:18px;color:#586577">Regnskabskompasset er under udvikling.</span></td></tr></table></div>
+<button type="button" id="kopi">Kopiér signaturen</button><p id="svar" role="status"></p></main>
+<script>
+document.getElementById("kopi").onclick = () => {
+  const o = getSelection(), r = document.createRange(); r.selectNode(document.querySelector("#sig table"));
+  o.removeAllRanges(); o.addRange(r);
+  let ok = false; try { ok = document.execCommand("copy"); } catch {}
+  if (ok) o.removeAllRanges();
+  document.getElementById("svar").textContent = ok ? "Kopieret. Sæt den ind i Gmail med Cmd + V." : "Signaturen er markeret. Tryk Cmd + C for at kopiere.";
+};
+</script></body></html>

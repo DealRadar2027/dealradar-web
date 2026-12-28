@@ -20,7 +20,7 @@ BASE = "https://dczaokqolbcdsktqnjzk.supabase.co/storage/v1/object/public/toplis
 URL = "https://regnskabskompasset.dk"
 MINDST = 20_000   # færre virksomheder end det er en fejl, og så bliver den gamle side liggende
 MAKS = 180_000    # flere kan ikke være på GitHub Pages (1.000 MB). Så er det dem med flest ansatte, der får en side
-FASTE = ["CNAME", "index.html", "persondata.html", "kort.json", "kompas.png", "ikon.png", "robots.txt", "inter.woff2", "inter-licens.txt"]
+FASTE = ["CNAME", "index.html", "persondata.html", "signatur.html", "kort.json", "kompas.png", "ikon.png", "robots.txt", "inter.woff2", "inter-licens.txt"]
 REGION = {"r-hovedstaden": "Region Hovedstaden", "r-sjaelland": "Region Sjælland", "r-syddanmark": "Region Syddanmark",
           "r-midtjylland": "Region Midtjylland", "r-nordjylland": "Region Nordjylland"}
 # Brancher, der er samlet af flere. Håndværkerne er også med på byggelisten
