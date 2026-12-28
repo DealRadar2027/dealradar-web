@@ -134,7 +134,7 @@ async function visFirma(cvr, skift = false){
     <div class="phoved"><div><h2>${esc(r.navn || "Ukendt")}</h2>
     <p class="fakta">CVR ${esc(r.cvr_nummer)}${sted ? " · " + esc(sted) : ""} · ${esc(r.branche || "Branche ikke oplyst")}${off ? `<br>Offentliggjort ${esc(new Date(off + "T12:00").toLocaleDateString("da-DK", {day:"numeric", month:"long", year:"numeric"}))}` : ""}</p>
     ${r.lukket ? `<p><span class="rb tt">Lukket</span> ${esc(r.status || "Ophørt")} ${esc(dato(r.lukket))}. Oplysningerne er de sidste, CVR har.</p>` : ""}
-    ${/^Enkeltmands/.test(r.form || "") ? '<p><span class="rb ro">Enkeltmandsvirksomhed</span> Ejes og hæftes for af én person.</p>' : ""}
+    ${/^(Enkeltmands|Personligt ejet)/.test(r.form || "") ? '<p><span class="rb ro">Ejet af én person</span> Ejeren hæfter selv for virksomhedens gæld.</p>' : ""}
     ${r.reklamebeskyttet ? '<p><span class="rb ro">Reklamebeskyttet</span> Virksomheden har i CVR sagt nej tak til reklame.</p>' : ""}
     ${r.tjek_tal ? '<p><span class="rb tt">Tjek tal</span> Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.</p>' : ""}
     ${val(r) ? `<p>${valMaerke(r)} ${omregnet(r) ? `Regnskabet er i ${esc(valTekst(val(r)))}. Vi har regnet beløbene om til kroner, så de er cirkatal.` : "Beløbene er ikke i kroner og er derfor skjult. Åbn regnskabet for at se dem."}</p>` : ""}
@@ -382,7 +382,7 @@ async function hentFirma(cvr){
   const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({cvr, firma:1}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)});
   if (!s.ok) throw s.status; const d = await s.json(); if (!d.firma) throw 404; return d.firma;
 }
-const UDEN_PLIGT = {"Enkeltmandsvirksomhed":"Enkeltmandsvirksomheder skal ikke offentliggøre et regnskab. Derfor er der ingen tal.", "Interessentskab":"De fleste interessentskaber skal ikke offentliggøre et regnskab.",
+const UDEN_PLIGT = {"Personligt ejet Mindre Virksomhed":"Små virksomheder, som én person ejer, skal ikke offentliggøre et regnskab. Derfor er der ingen tal.", "Enkeltmandsvirksomhed":"Enkeltmandsvirksomheder skal ikke offentliggøre et regnskab. Derfor er der ingen tal.", "Interessentskab":"De fleste interessentskaber skal ikke offentliggøre et regnskab.",
   "Kommanditselskab":"De fleste kommanditselskaber skal ikke offentliggøre et regnskab.", "Frivillig forening":"Frivillige foreninger skal ikke offentliggøre et regnskab.", "Forening":"De fleste foreninger skal ikke offentliggøre et regnskab hos Erhvervsstyrelsen."};
 // Flere virksomheder i CVR med det navn, man har søgt på: lukkede og helt nye. Bliver slået op nu og ikke gemt
 let fcNr = 0;
