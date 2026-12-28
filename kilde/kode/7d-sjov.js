@@ -92,7 +92,7 @@ async function visLoeb(){
   K.hidden = false; $("lKnap").disabled = false;
   $("lSted").textContent = `De ${min.l.length} største ${iOmr(nu.o)} i dag${nu.b === "alle" ? "" : " · " + $("tBranche").selectedOptions[0].text}. Se, hvordan de har overhalet hinanden på årets resultat.`;
   $("lAar").innerHTML = min.aar.map((y, i) => `<button type="button" data-i="${i}" aria-pressed="false">${y}</button>`).join("");
-  min.h = min.l.some(x => x.c[3]) ? 62 : 46; $("lBane").style.height = min.l.length * min.h + "px";
+  min.rb = min.l.some(x => x.c[3]); loebMaal(min);
   $("lBane").innerHTML = min.l.map(x => `<li><a href="#${x.c[0]}">${esc(x.c[1])}</a>${x.c[3] ? '<small>Reklamebeskyttet</small>' : ""}<span class="lbar"><i></i></span><b></b></li>`).join("");
   min.el = [...$("lBane").children].map(e => ({e, i:e.querySelector("i"), b:e.querySelector("b")}));
   min.t = roligt() ? min.aar.length - 1 : 0; loebTegn(min);
@@ -100,6 +100,10 @@ async function visLoeb(){
   loebSyn?.disconnect(); if (!roligt()) loebSyn = naarSet($("lBane"), () => { if (kl === min && !min.koert) loebStart(min); }, .6);
 }
 let loebSyn = null;
+// På computeren står navn, søjle og beløb på én linje, så hele kapløbet kan ses på én gang
+const loebSmal = matchMedia("(min-width:900px)");
+function loebMaal(m){ m.h = loebSmal.matches ? 34 : m.rb ? 62 : 46; $("lBane").style.height = m.l.length * m.h + "px"; }
+loebSmal.addEventListener("change", () => { if (kl?.el){ loebMaal(kl); loebTegn(kl); } });
 function loebTegn(m){   // t er et kommatal: 1,5 er midt mellem det andet og det tredje år
   const i = Math.min(m.aar.length - 1, Math.floor(m.t)), k = m.t - i, j = Math.min(m.aar.length - 1, i + 1), g = k < .5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2;
   const v = m.l.map(x => { const a = x.y[m.aar[i]], b = x.y[m.aar[j]]; return a == null || b == null ? (k < .5 ? a : b) ?? null : a + (b - a) * g; });
