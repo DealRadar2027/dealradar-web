@@ -16,6 +16,8 @@ stil = (her / "kilde/stil.css").read_text()
 kode = "".join(f.read_text() for f in sorted((her / "kilde/kode").glob("*.js")))
 assert side.count("@@STIL\n") == side.count("@@KODE\n") == 1
 ud = side.replace("@@STIL\n", stil).replace("@@KODE\n", kode)
+# byg_sider.py sætter et link ind ved netop dette stykke. Står det flere steder, fejler udgivelsen
+assert ud.count('<a href="persondata.html">Persondata</a>') == 1
 if "--tjek" in sys.argv:
     if (her / "index.html").read_text() != ud:
         sys.exit("index.html passer ikke med delene i kilde/. Kør: python3 byg_index.py")
