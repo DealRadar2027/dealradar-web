@@ -523,6 +523,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 .kravboks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:0 18px;margin:4px 0 12px}.kravboks summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}.kravboks label{justify-content:flex-end}.kravboks .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));padding:2px 0 14px;align-items:start;gap:10px 14px}.kravboks label small{color:var(--up);font-size:13px;min-height:16px}.kravboks input{background-color:var(--felt)!important}@media(max-width:759px){.kravboks .grid{grid-template-columns:1fr 1fr}}
 .stknap{display:flex;gap:8px;flex-wrap:wrap}#tilWb{margin:0 0 14px}#tilWb h3{margin:0 0 8px}#tilWb input:not([type=checkbox]){max-width:360px}
 .linje .ltit{flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.25;max-width:42%}.ltit small{font-size:12px;font-weight:400;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.linje[hidden]{display:none}
+.nyudg{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center;width:max-content;max-width:calc(100vw - 24px);padding:12px 14px;background:var(--panel);color:var(--ink);border:1px solid var(--champ);border-radius:var(--r);box-shadow:0 8px 28px #0004}.nyudg[hidden]{display:none}@media(min-width:900px){.nyudg{bottom:24px}}
 </style>
 </head>
 <body>
@@ -918,6 +919,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 
 <footer><div class="wrap"><span>Regnskabskompasset · data fra CVR og regnskaber.virk.dk · <a href="#daekning">Så meget er med</a> · <a href="persondata.html">Persondata</a></span><div class="tema" role="group" aria-label="Udseende"><button type="button" data-t="lys">Lys</button><button type="button" data-t="moerk">Mørk</button><button type="button" data-t="auto">Følg enheden</button></div></div></footer>
 
+<div id="nyUdgave" class="nyudg" role="status" hidden><span>Der er en ny udgave af siden.</span><button type="button" class="btn" id="nyUdgaveJa">Opdater</button><button type="button" class="ghost" id="nyUdgaveNej">Senere</button></div>
 <script>
 {
 const COLS = [
@@ -4134,6 +4136,23 @@ if (new URLSearchParams(location.search).has("spil")){ hopTil = "spil"; history.
   L.onclick = e => { const x = e.target.closest("[data-i]"); if (x) vaelg(+x.dataset.i); };
   D.addEventListener("click", e => { if (e.target === D) D.close(); });
 }
+/* ---------- Er der kommet en ny udgave af siden? ---------- */
+// Browseren gemmer siden, og et faneblad kan stå åbent i dagevis. Når man kommer tilbage til det, spørger vi, om der er en nyere.
+// Står man på forsiden uden at være i gang med noget, henter siden sig selv igen. Ellers spørger vi først
+const UDGAVE = Date.parse(document.lastModified); let udgTid = 0;
+async function nyUdgave(){
+  if (document.hidden || !(UDGAVE > 0) || Date.now() - udgTid < 12e4 || !$("nyUdgave").hidden) return; udgTid = Date.now();
+  try {
+    const r = await fetch(location.pathname + "?u=" + Math.floor(Date.now() / 12e4), {method:"HEAD", cache:"no-store"}), t = Date.parse(r.headers.get("last-modified")); if (!r.ok || !(t > UDGAVE + 1000)) return;
+    let sidst = 0; try { sidst = Number(sessionStorage.getItem("udgave")); sessionStorage.setItem("udgave", t); } catch { return; }
+    const rolig = !location.hash && !$("forside").hidden && scrollY < 200 && ![...document.querySelectorAll("#forside input:is([type=search],[type=text])")].some(x => x.value !== x.defaultValue) && !document.querySelector("dialog[open]");
+    if (rolig && sidst !== t) hentUdgave(); else $("nyUdgave").hidden = false;
+  } catch {}
+}
+// "reload" spørger altid serveren igen, så den gamle udgave ikke bliver brugt
+async function hentUdgave(){ try { await fetch(location.pathname, {cache:"reload"}); } catch {} location.reload(); }
+$("nyUdgaveJa").onclick = hentUdgave; $("nyUdgaveNej").onclick = () => { $("nyUdgave").hidden = true; udgTid = Date.now() + 36e5; };
+document.addEventListener("visibilitychange", nyUdgave); addEventListener("pageshow", () => setTimeout(nyUdgave, 2500)); setInterval(nyUdgave, 6e5);
 /* ---------- Start ---------- */
 try {
   const s = JSON.parse(localStorage.getItem("dealradar3") || "null");
