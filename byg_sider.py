@@ -158,6 +158,14 @@ def firma(r, brancher, naboer, har_liste):
 def main(ud, data=None):
     ud = Path(ud)
     d = json.loads(Path(data).read_text()) if data else hent("sider.json")
+    # Data ligger i flere filer, fordi Supabase højst tager 50 MB pr. fil
+    for i in range(1, d.get("dele", 0) + 1):
+        x = hent(f"sider-{i}.json")
+        if x["dato"] != d["dato"]:
+            sys.exit("STOP: filerne med virksomheder er ikke fra samme dag. Hjemmesiden bliver ikke ændret.")
+        d["v"] += x["v"]
+    if d.get("antal", len(d["v"])) != len(d["v"]):
+        sys.exit("STOP: der mangler virksomheder i data. Hjemmesiden bliver ikke ændret.")
     if len(d["v"]) < MINDST:
         sys.exit(f"STOP: kun {len(d['v'])} virksomheder i data. Hjemmesiden bliver ikke ændret.")
     brancher = {b[0]: b[1] for b in hent("brancher.json")}
