@@ -306,6 +306,9 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     </div>
     <p class="note" id="stedNote" hidden>Vi starter i din egen kommune. Søger du på et navn, leder vi i hele landet.</p>
     <input id="omr" type="hidden">
+    <details class="kravboks" id="kravBoks"><summary>Lav en liste ud fra dine krav</summary>
+      <div class="grid"><label>Årets resultat fra · kr.<input id="minRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minResH" aria-live="polite"></small></label><label id="ebitVis" hidden>Primært resultat (EBIT) fra · kr.<input id="minEbit" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEbitH" aria-live="polite"></small></label><label>Egenkapital fra · kr.<input id="minEk" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEkH" aria-live="polite"></small></label><label>Soliditetsgrad fra · %<input id="minSol" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Balance fra · kr.<input id="minBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBalH" aria-live="polite"></small></label><label>Balance til · kr.<input id="maxBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBalH" aria-live="polite"></small></label><label>Ansatte fra<input id="minAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Ansatte til<input id="maxAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label></div>
+    </details>
     <label class="chk" id="arbVis" hidden><input id="arb" type="checkbox"> Har arbejdssted i byen eller kommunen, også når hovedsædet ligger et andet sted</label>
     <div class="krav" id="krav" role="group" aria-label="Krav, der er slået til"></div>
     <div class="bar">
@@ -320,17 +323,17 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     </div>
     <div class="filtre" id="ekstra" hidden>
       <details open><summary>Økonomi</summary>
-        <div class="grid"><label>Årets resultat fra · kr.<input id="minRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minResH" aria-live="polite"></small></label><label>Årets resultat til · kr.<input id="maxRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxResH" aria-live="polite"></small></label></div>
+        <div class="grid"><label>Årets resultat til · kr.<input id="maxRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxResH" aria-live="polite"></small></label></div>
         <label class="chk"><input id="positiv" type="checkbox"> Kun overskud</label>
         <details><summary>Flere regnskabstal</summary>
-          <div class="grid"><label>Egenkapital fra · kr.<input id="minEk" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEkH" aria-live="polite"></small></label><label>Soliditetsgrad fra · %<input id="minSol" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Balance fra · kr.<input id="minBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBalH" aria-live="polite"></small></label><label>Balance til · kr.<input id="maxBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBalH" aria-live="polite"></small></label><label>Bruttofortjeneste fra · kr.<input id="minBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBruttoH" aria-live="polite"></small></label><label>Bruttofortjeneste til · kr.<input id="maxBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBruttoH" aria-live="polite"></small></label><label>Vækst i bruttofortjeneste fra · %<input id="minVaekst" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
+          <div class="grid"><label>Bruttofortjeneste fra · kr.<input id="minBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBruttoH" aria-live="polite"></small></label><label>Bruttofortjeneste til · kr.<input id="maxBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBruttoH" aria-live="polite"></small></label><label>Vækst i bruttofortjeneste fra · %<input id="minVaekst" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
         </details>
       </details>
       <details id="brStr"><summary>Branche og størrelse</summary>
         <div class="grid"><label>Hovedgruppe<select id="brGr"><option value="">Alle</option></select></label><label>Præcis branche<select id="brKode" disabled><option value="">Vælg hovedgruppe først</option></select></label><label>Størrelse<select id="stoer"><option value="">Alle</option></select></label></div>
         <div class="grid"><label>Virksomhedsform<select id="form"><option value="">Alle</option><option value="ApS">Anpartsselskab (ApS)</option><option value="AS">Aktieselskab (A/S)</option><option value="ENK">Enkeltmandsvirksomhed</option><option value="IS">Interessentskab (I/S)</option><option value="KS">Kommanditselskab (K/S)</option><option value="PS">Partnerselskab (P/S)</option><option value="FON">Fond eller selvejende</option><option value="FOR">Forening</option><option value="AND">Andelsselskab og a.m.b.a.</option><option value="OFF">Stat, region og kommune</option></select></label></div>
         <p class="note">Størrelsen følger antallet af ansatte. Virksomheder, hvor antallet ikke er oplyst, kommer ikke med, når du vælger en størrelse.</p>
-        <div class="grid"><label>Ansatte fra<input id="minAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Ansatte til<input id="maxAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label>
+        <div class="grid">
           <label>Regnskabsklasse<select id="klasse"><option value="">Alle</option><option>B</option><option>C</option><option>D</option></select></label></div>
         <label class="chk"><input id="skjul" type="checkbox"> Skjul reklamebeskyttede</label><label class="chk"><input id="gemte" type="checkbox"> Kun mine gemte</label>
       </details>
@@ -358,7 +361,8 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     <form class="gs" id="gsForm" hidden><input id="gsNavn" maxlength="80" required aria-label="Navn på søgningen"><button class="btn" type="submit">Gem</button></form>
     <p id="gsSvar" role="status"></p>
   </div>
-  <div class="status"><span><span id="info">Henter…</span> <span id="kMedian"></span></span><span class="kunpc" id="sortinfo"></span><button class="ghost" type="button" id="csv">Hent CSV</button></div>
+  <div class="status"><span><span id="info">Henter…</span> <span id="kMedian"></span></span><span class="kunpc" id="sortinfo"></span><span class="stknap"><button class="btn" type="button" id="tilW">Føj alle til min watchlist</button><button class="ghost" type="button" id="csv">Hent CSV</button></span></div>
+  <div id="tilWb" class="boks" hidden></div>
   <label class="sorter">Sortér
     <select id="sorter">
       <option value="resultat.desc">Største årsresultat</option>

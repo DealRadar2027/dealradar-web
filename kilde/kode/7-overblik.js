@@ -283,6 +283,9 @@ function mereTekst(){
   const n = EKSTRA.filter(id => $(id).type === "checkbox" ? $(id).checked : $(id).value !== "").length;
   $("mere").textContent = ($("ekstra").hidden ? "Flere filtre" : "Færre filtre") + (n ? ` (${n})` : "");
 }
+// Kravene til tal står fremme på computeren og er foldet sammen på telefonen. Listen følger med, når et krav bliver ændret
+$("ebitVis").hidden = !EBIT_KLAR; $("kravBoks").open = matchMedia("(min-width:760px)").matches;
+$("kravBoks").addEventListener("change", () => { nyt = null; kunNye = false; setTimeout(() => load(true)); });   // efter at feltet har skrevet tallet pænt
 $("sorter").addEventListener("change", e => { const [col, dir] = e.target.value.split("."); sort = {col, dir}; load(true); });
 $("mere").addEventListener("click", () => visMere($("ekstra").hidden));
 $("flere").addEventListener("click", () => load(false));

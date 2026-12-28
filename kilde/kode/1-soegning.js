@@ -7,7 +7,7 @@ const COLS = [
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","form","klasse","fra","off","syv","positiv","gemte"];
+const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","klasse","fra","off","syv","positiv","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -24,7 +24,8 @@ const fmt = n => n == null ? "" : Number(n).toLocaleString("da-DK");
 const dato = d => d ? d.split("-").reverse().join(".") : "";
 
 // Felterne viser hele kroner. Alt andet, også gemte søgninger, regner i 1.000 kr.
-const KRONER = ["minBrutto","maxBrutto","minRes","maxRes","minEk","minBal","maxBal"];
+const EBIT_KLAR = false;   // bliver sand, når 23_alle_former.sql er kørt, og tallene er lagt ind
+const KRONER = ["minBrutto","maxBrutto","minRes","maxRes","minEk","minBal","maxBal","minEbit"];
 function tusinde(id){   // "5.000.000" -> "5000". Tom, når der ikke er et tal
   const t = $(id).value.trim(), m = t.match(/\d[\d.\s]*/); if (!m) return "";
   const v = Number(m[0].replace(/\D/g, "")) / 1000 * (/^[-−]/.test(t) ? -1 : 1);
@@ -104,7 +105,7 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   if (f.sted) k.push(["sted", `Sted "${f.sted}"`]);
   if (f.omr) k.push(["omr", omrNavn(f.omr)]);
   if (f.arb && (f.sted || f.omr)) k.push(["arb", "Også med arbejdssted der"]);
-  n("minRes","Resultat fra"); n("maxRes","Resultat til"); n("minEk","Egenkapital fra"); n("minBal","Balance fra"); n("maxBal","Balance til");
+  n("minRes","Resultat fra"); n("maxRes","Resultat til"); n("minEbit","Primært resultat fra"); n("minEk","Egenkapital fra"); n("minBal","Balance fra"); n("maxBal","Balance til");
   n("minSol","Soliditetsgrad fra"," %"); n("minBrutto","Bruttofortjeneste fra"); n("maxBrutto","Bruttofortjeneste til");
   n("minVaekst","Vækst i bruttofortjeneste fra"," %"); n("minAns","Ansatte fra"); n("maxAns","Ansatte til");
   if (f.form) k.push(["form", $("form").querySelector(`option[value="${f.form}"]`)?.textContent || f.form]);
@@ -182,7 +183,7 @@ function buildQuery(f){
   num("minVaekst","vaekst","gte");
   num("minAns","ansatte","gte"); num("maxAns","ansatte","lte");
   num("minRes","resultat","gte"); num("maxRes","resultat","lte"); num("minEk","egenkapital","gte");
-  num("minBal","balance","gte"); num("maxBal","balance","lte"); num("minSol","soliditet","gte");
+  num("minBal","balance","gte"); num("maxBal","balance","lte"); num("minSol","soliditet","gte"); if (EBIT_KLAR) num("minEbit","ebit","gte");
   if (f.form) p.append("form", liste(FORMER[f.form] || [f.form]));
   if (f.klasse) p.append("klasse","eq."+f.klasse);
   if (f.fra) p.append("periode_slut","gte."+f.fra);
@@ -327,7 +328,7 @@ function render(){
       <td class="n">${bel(r.brutto)}</td><td class="n">${fmt(r.ansatte)}</td>
       <td class="n">${bel(r.omsaetning)}</td><td class="n">${esc(dato(r.periode_slut))}</td></tr>`;
   }).join("");
-  $("flere").hidden = sidste;
+  $("flere").hidden = sidste; visTilW();
 }
 
 async function visNummer(mq){   // et nummer, vi ikke har på listen, kan være en lukket virksomhed

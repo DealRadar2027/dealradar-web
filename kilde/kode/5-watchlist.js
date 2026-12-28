@@ -78,7 +78,7 @@ async function min(sti, metode = "GET", body, prefer = "return=representation"){
     headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + await nyNoegle(), "Content-Type":"application/json", Prefer:prefer}});
   if (r.status === 401) lukLogin();
   if (!r.ok) throw new Error(r.status);
-  return r.status === 204 ? null : r.json();
+  const t = await r.text(); return t ? JSON.parse(t) : null;   // svaret er tomt, når vi har bedt om ikke at få rækkerne retur
 }
 // Noter må ikke indeholde CPR-numre. Ti cifre, der begynder med en dato, bliver stoppet, før noget bliver sendt
 const harCpr = t => [...(t || "").matchAll(/(?<!\d)(\d\d)(\d\d)\d\d[-\s]?\d{4}(?!\d)/g)].some(([, d, m]) => +d >= 1 && +d <= 31 && +m >= 1 && +m <= 12);

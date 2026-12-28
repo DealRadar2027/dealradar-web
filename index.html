@@ -520,6 +520,8 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 .kdn.pers{background:#101F35;color:#fff;border-color:var(--muted)}.kdn.pers small,.kdn.pers>svg{color:#D8C3A0}.kdn.enk{background:var(--champlys);border-color:var(--champ)}.kdn[data-valgt]{border:3px solid var(--bronze)}.kdn:hover{border-color:var(--bronze)}.kdn[aria-pressed=true]{box-shadow:0 0 0 3px var(--champ)}
 .kdt{position:absolute;text-align:center;font-size:13.5px;line-height:1.35;color:var(--muted)}.kdt span{display:table;margin:0 auto;background:var(--panel);padding:0 6px}.kdt b{color:var(--ink)}.kdt em{display:block;font-style:normal;font-weight:600;color:var(--ink);background:var(--panel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}.kdt div{min-height:42px}.kdt div:has(em){min-height:58px}
 .kdind{border-left:4px solid var(--champ);padding:2px 0 2px 16px;margin:18px 0}.kdind h3{margin:0 0 6px}.kdind p{margin:4px 0}.kdv{margin-top:14px}.kdv h3{margin:0}.kdp,.kdl,.kdl ul{list-style:none;margin:8px 0;padding:0}.kdp li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.kdp small,.kdl small{display:block;color:var(--muted);font-size:14px}.kdl>li{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 10px;overflow-wrap:anywhere}.kdl ul{padding-left:14px;border-left:3px solid var(--champ);margin-top:8px}.kdl ul li{padding:5px 0}.kdl .link{min-height:32px;text-align:left}
+.kravboks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:0 18px;margin:4px 0 12px}.kravboks summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}.kravboks label{justify-content:flex-end}.kravboks .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));padding:2px 0 14px;align-items:start;gap:10px 14px}.kravboks label small{color:var(--up);font-size:13px;min-height:16px}.kravboks input{background-color:var(--felt)!important}@media(max-width:759px){.kravboks .grid{grid-template-columns:1fr 1fr}}
+.stknap{display:flex;gap:8px;flex-wrap:wrap}#tilWb{margin:0 0 14px}#tilWb h3{margin:0 0 8px}#tilWb input:not([type=checkbox]){max-width:360px}
 </style>
 </head>
 <body>
@@ -790,6 +792,9 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     </div>
     <p class="note" id="stedNote" hidden>Vi starter i din egen kommune. Søger du på et navn, leder vi i hele landet.</p>
     <input id="omr" type="hidden">
+    <details class="kravboks" id="kravBoks"><summary>Lav en liste ud fra dine krav</summary>
+      <div class="grid"><label>Årets resultat fra · kr.<input id="minRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minResH" aria-live="polite"></small></label><label id="ebitVis" hidden>Primært resultat (EBIT) fra · kr.<input id="minEbit" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEbitH" aria-live="polite"></small></label><label>Egenkapital fra · kr.<input id="minEk" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEkH" aria-live="polite"></small></label><label>Soliditetsgrad fra · %<input id="minSol" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Balance fra · kr.<input id="minBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBalH" aria-live="polite"></small></label><label>Balance til · kr.<input id="maxBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBalH" aria-live="polite"></small></label><label>Ansatte fra<input id="minAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Ansatte til<input id="maxAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label></div>
+    </details>
     <label class="chk" id="arbVis" hidden><input id="arb" type="checkbox"> Har arbejdssted i byen eller kommunen, også når hovedsædet ligger et andet sted</label>
     <div class="krav" id="krav" role="group" aria-label="Krav, der er slået til"></div>
     <div class="bar">
@@ -804,17 +809,17 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     </div>
     <div class="filtre" id="ekstra" hidden>
       <details open><summary>Økonomi</summary>
-        <div class="grid"><label>Årets resultat fra · kr.<input id="minRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minResH" aria-live="polite"></small></label><label>Årets resultat til · kr.<input id="maxRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxResH" aria-live="polite"></small></label></div>
+        <div class="grid"><label>Årets resultat til · kr.<input id="maxRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxResH" aria-live="polite"></small></label></div>
         <label class="chk"><input id="positiv" type="checkbox"> Kun overskud</label>
         <details><summary>Flere regnskabstal</summary>
-          <div class="grid"><label>Egenkapital fra · kr.<input id="minEk" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minEkH" aria-live="polite"></small></label><label>Soliditetsgrad fra · %<input id="minSol" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Balance fra · kr.<input id="minBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBalH" aria-live="polite"></small></label><label>Balance til · kr.<input id="maxBal" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBalH" aria-live="polite"></small></label><label>Bruttofortjeneste fra · kr.<input id="minBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBruttoH" aria-live="polite"></small></label><label>Bruttofortjeneste til · kr.<input id="maxBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBruttoH" aria-live="polite"></small></label><label>Vækst i bruttofortjeneste fra · %<input id="minVaekst" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
+          <div class="grid"><label>Bruttofortjeneste fra · kr.<input id="minBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBruttoH" aria-live="polite"></small></label><label>Bruttofortjeneste til · kr.<input id="maxBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBruttoH" aria-live="polite"></small></label><label>Vækst i bruttofortjeneste fra · %<input id="minVaekst" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
         </details>
       </details>
       <details id="brStr"><summary>Branche og størrelse</summary>
         <div class="grid"><label>Hovedgruppe<select id="brGr"><option value="">Alle</option></select></label><label>Præcis branche<select id="brKode" disabled><option value="">Vælg hovedgruppe først</option></select></label><label>Størrelse<select id="stoer"><option value="">Alle</option></select></label></div>
         <div class="grid"><label>Virksomhedsform<select id="form"><option value="">Alle</option><option value="ApS">Anpartsselskab (ApS)</option><option value="AS">Aktieselskab (A/S)</option><option value="ENK">Enkeltmandsvirksomhed</option><option value="IS">Interessentskab (I/S)</option><option value="KS">Kommanditselskab (K/S)</option><option value="PS">Partnerselskab (P/S)</option><option value="FON">Fond eller selvejende</option><option value="FOR">Forening</option><option value="AND">Andelsselskab og a.m.b.a.</option><option value="OFF">Stat, region og kommune</option></select></label></div>
         <p class="note">Størrelsen følger antallet af ansatte. Virksomheder, hvor antallet ikke er oplyst, kommer ikke med, når du vælger en størrelse.</p>
-        <div class="grid"><label>Ansatte fra<input id="minAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label><label>Ansatte til<input id="maxAns" type="number" inputmode="numeric" min="0" placeholder="Ingen grænse"></label>
+        <div class="grid">
           <label>Regnskabsklasse<select id="klasse"><option value="">Alle</option><option>B</option><option>C</option><option>D</option></select></label></div>
         <label class="chk"><input id="skjul" type="checkbox"> Skjul reklamebeskyttede</label><label class="chk"><input id="gemte" type="checkbox"> Kun mine gemte</label>
       </details>
@@ -842,7 +847,8 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
     <form class="gs" id="gsForm" hidden><input id="gsNavn" maxlength="80" required aria-label="Navn på søgningen"><button class="btn" type="submit">Gem</button></form>
     <p id="gsSvar" role="status"></p>
   </div>
-  <div class="status"><span><span id="info">Henter…</span> <span id="kMedian"></span></span><span class="kunpc" id="sortinfo"></span><button class="ghost" type="button" id="csv">Hent CSV</button></div>
+  <div class="status"><span><span id="info">Henter…</span> <span id="kMedian"></span></span><span class="kunpc" id="sortinfo"></span><span class="stknap"><button class="btn" type="button" id="tilW">Føj alle til min watchlist</button><button class="ghost" type="button" id="csv">Hent CSV</button></span></div>
+  <div id="tilWb" class="boks" hidden></div>
   <label class="sorter">Sortér
     <select id="sorter">
       <option value="resultat.desc">Største årsresultat</option>
@@ -921,7 +927,7 @@ const COLS = [
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","form","klasse","fra","off","syv","positiv","gemte"];
+const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","klasse","fra","off","syv","positiv","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -938,7 +944,8 @@ const fmt = n => n == null ? "" : Number(n).toLocaleString("da-DK");
 const dato = d => d ? d.split("-").reverse().join(".") : "";
 
 // Felterne viser hele kroner. Alt andet, også gemte søgninger, regner i 1.000 kr.
-const KRONER = ["minBrutto","maxBrutto","minRes","maxRes","minEk","minBal","maxBal"];
+const EBIT_KLAR = false;   // bliver sand, når 23_alle_former.sql er kørt, og tallene er lagt ind
+const KRONER = ["minBrutto","maxBrutto","minRes","maxRes","minEk","minBal","maxBal","minEbit"];
 function tusinde(id){   // "5.000.000" -> "5000". Tom, når der ikke er et tal
   const t = $(id).value.trim(), m = t.match(/\d[\d.\s]*/); if (!m) return "";
   const v = Number(m[0].replace(/\D/g, "")) / 1000 * (/^[-−]/.test(t) ? -1 : 1);
@@ -1018,7 +1025,7 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   if (f.sted) k.push(["sted", `Sted "${f.sted}"`]);
   if (f.omr) k.push(["omr", omrNavn(f.omr)]);
   if (f.arb && (f.sted || f.omr)) k.push(["arb", "Også med arbejdssted der"]);
-  n("minRes","Resultat fra"); n("maxRes","Resultat til"); n("minEk","Egenkapital fra"); n("minBal","Balance fra"); n("maxBal","Balance til");
+  n("minRes","Resultat fra"); n("maxRes","Resultat til"); n("minEbit","Primært resultat fra"); n("minEk","Egenkapital fra"); n("minBal","Balance fra"); n("maxBal","Balance til");
   n("minSol","Soliditetsgrad fra"," %"); n("minBrutto","Bruttofortjeneste fra"); n("maxBrutto","Bruttofortjeneste til");
   n("minVaekst","Vækst i bruttofortjeneste fra"," %"); n("minAns","Ansatte fra"); n("maxAns","Ansatte til");
   if (f.form) k.push(["form", $("form").querySelector(`option[value="${f.form}"]`)?.textContent || f.form]);
@@ -1096,7 +1103,7 @@ function buildQuery(f){
   num("minVaekst","vaekst","gte");
   num("minAns","ansatte","gte"); num("maxAns","ansatte","lte");
   num("minRes","resultat","gte"); num("maxRes","resultat","lte"); num("minEk","egenkapital","gte");
-  num("minBal","balance","gte"); num("maxBal","balance","lte"); num("minSol","soliditet","gte");
+  num("minBal","balance","gte"); num("maxBal","balance","lte"); num("minSol","soliditet","gte"); if (EBIT_KLAR) num("minEbit","ebit","gte");
   if (f.form) p.append("form", liste(FORMER[f.form] || [f.form]));
   if (f.klasse) p.append("klasse","eq."+f.klasse);
   if (f.fra) p.append("periode_slut","gte."+f.fra);
@@ -1241,7 +1248,7 @@ function render(){
       <td class="n">${bel(r.brutto)}</td><td class="n">${fmt(r.ansatte)}</td>
       <td class="n">${bel(r.omsaetning)}</td><td class="n">${esc(dato(r.periode_slut))}</td></tr>`;
   }).join("");
-  $("flere").hidden = sidste;
+  $("flere").hidden = sidste; visTilW();
 }
 
 async function visNummer(mq){   // et nummer, vi ikke har på listen, kan være en lukket virksomhed
@@ -2593,7 +2600,7 @@ async function min(sti, metode = "GET", body, prefer = "return=representation"){
     headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + await nyNoegle(), "Content-Type":"application/json", Prefer:prefer}});
   if (r.status === 401) lukLogin();
   if (!r.ok) throw new Error(r.status);
-  return r.status === 204 ? null : r.json();
+  const t = await r.text(); return t ? JSON.parse(t) : null;   // svaret er tomt, når vi har bedt om ikke at få rækkerne retur
 }
 // Noter må ikke indeholde CPR-numre. Ti cifre, der begynder med en dato, bliver stoppet, før noget bliver sendt
 const harCpr = t => [...(t || "").matchAll(/(?<!\d)(\d\d)(\d\d)\d\d[-\s]?\d{4}(?!\d)/g)].some(([, d, m]) => +d >= 1 && +d <= 31 && +m >= 1 && +m <= 12);
@@ -3090,6 +3097,40 @@ async function impGem(){
 }
 $("impFind").onclick = () => impTjek(findCvr($("impTekst").value));
 $("impFil").onchange = async e => { const f = e.target.files[0]; if (!f) return; impSvar("Læser filen…"); try { await impTjek(await laesFil(f)); } catch(x){ impSvar(x.message || "Filen kunne ikke læses."); } };
+/* ---------- Hele søgningen over på min watchlist ---------- */
+const TILW_MAX = 1000;
+function visTilW(){
+  const b = $("tilW"), n = total; b.hidden = !rows.length; if (!rows.length) $("tilWb").hidden = true;
+  b.textContent = n && n <= TILW_MAX ? n === 1 ? "Føj til min watchlist" : `Føj alle ${fmt(n)} til min watchlist` : "Føj listen til min watchlist";
+}
+const tilWSvar = h => { $("tilWb").hidden = false; $("tilWb").innerHTML = `<p role="status">${h}</p>`; };
+$("tilW").onclick = async () => {
+  if (!$("tilWb").hidden && $("tilWgo")) return $("tilWb").hidden = true;
+  if (!login()){ huskRetur("#soeg"); return tilWSvar('Log ind for at gemme listen på din watchlist. Din søgning venter på dig, når du er logget ind. <a href="#raadgiver">Log ind eller opret dig gratis</a>'); }
+  if (total === null) return tilWSvar("Vi er ved at tælle listen op. Prøv igen om et øjeblik.");
+  if (total > TILW_MAX) return tilWSvar(`Listen har ${fmt(total)} virksomheder. Der er plads til ${fmt(TILW_MAX)} på din watchlist. Sæt flere krav ovenfor, så listen bliver kortere.`);
+  const f = readForm(), B = $("tilWb"); await lister(); B.hidden = false;
+  B.innerHTML = `<h3 tabindex="-1">Føj ${fmt(total)} til min watchlist</h3>${harLister !== false ? '<label>Giv listen et navn (kan springes over)<input id="tilWnavn" maxlength="40" placeholder="Fx Solide i Silkeborg"></label>' : ""}
+    ${f.skjul ? "" : '<label class="chk"><input id="tilWrb" type="checkbox"> Spring de reklamebeskyttede over</label>'}<p class="stknap"><button class="btn" type="button" id="tilWgo">Føj til watchlist</button><button class="ghost" type="button" id="tilWnej">Fortryd</button></p><p id="tilWs" role="status"></p>`;
+  B.querySelector("h3").focus({preventScroll:true}); B.scrollIntoView({block:"nearest"}); $("tilWnej").onclick = () => { B.hidden = true; $("tilW").focus(); };
+  $("tilWgo").onclick = () => tilWGem(f);
+};
+async function tilWGem(f){
+  const sig = t => { if ($("tilWs")) $("tilWs").textContent = t; }, navn = rensListe($("tilWnavn")?.value || ""), uden = $("tilWrb")?.checked, hvem = login()?.mail; if (harCpr(navn)) return sig(CPR_NEJ);
+  $("tilWgo").disabled = true; sig("Henter listen…"); let gemt = 0;
+  try{
+    await listerKlar(); const alle = [];
+    for (let off = 0; off <= TILW_MAX; off += 500){ const p = buildQuery(uden ? {...f, skjul:true} : f); p.set("select", "cvr_nummer,reklamebeskyttet"); p.set("limit", 500); p.set("offset", off); const s = await (await igen(() => api(p))).json(); alle.push(...s); if (s.length < 500) break; }
+    const har = new Map((await min(`kunder?select=cvr${harLister !== false ? ",lister" : ""}&limit=1000`)).map(x => [x.cvr, x])), nye = alle.filter(x => !har.has(x.cvr_nummer));
+    if (har.size + nye.length > TILW_MAX){ $("tilWgo").disabled = false; return sig(`Der er plads til ${fmt(TILW_MAX)} på din watchlist, og du har ${fmt(har.size)} i forvejen. Listen giver ${fmt(nye.length)} nye. Sæt flere krav, eller fjern nogle først.`); }
+    if (login()?.mail !== hvem) throw new Error("login");
+    for (let i = 0; i < nye.length; i += 100){ sig(`Gemmer ${fmt(i)} af ${fmt(nye.length)}…`); await min("kunder", "POST", nye.slice(i, i + 100).map(x => ({cvr:x.cvr_nummer, aarsag:x.reklamebeskyttet ? "overblik" : null, ...(navn ? {lister:[navn]} : {})})), "return=minimal"); gemt = Math.min(nye.length, i + 100); }
+    // Dem, der allerede er på watchlisten, kommer også på den nye liste. De, der står på de samme lister, bliver rettet sammen
+    if (navn){ const g = new Map(); for (const x of alle){ const y = har.get(x.cvr_nummer), l = y?.lister || []; if (y && !l.includes(navn) && l.length < 10){ const k = JSON.stringify(l); g.set(k, [...(g.get(k) || []), y.cvr]); } }
+      for (const [k, c] of g) for (let i = 0; i < c.length; i += 100) await min(`kunder?cvr=in.(${c.slice(i, i + 100).join()})`, "PATCH", {lister:[...JSON.parse(k), navn]}, "return=minimal"); }
+    wKlar = null; tilWSvar(`<b>${fmt(nye.length)} ny${nye.length === 1 ? "" : "e"} på din watchlist.</b> ${alle.length - nye.length ? fmt(alle.length - nye.length) + " var der i forvejen. " : ""}${navn ? `De er på listen “${esc(navn)}”. ` : ""}<a href="#watchlist/virksomheder">Se min watchlist</a>`); hentPaaListe();
+  }catch{ hentPaaListe(); if (!login()) return tilWSvar('Dit login er udløbet. <a href="#raadgiver">Log ind igen</a>, og prøv en gang til.'); $("tilWgo") && ($("tilWgo").disabled = false); sig(gemt ? `${fmt(gemt)} blev gemt, og så gik det galt. Prøv igen, så kommer resten med.` : "Listen blev ikke gemt. Prøv igen om lidt."); }
+}
 /* ---------- Gemte søgninger ---------- */
 const kravUden = f => Object.fromEntries(Object.entries(f).filter(([k, v]) => v && k !== "gemte"));   // "Kun mine gemte" ligger i browseren
 const fuldForm = k => Object.fromEntries(FIELDS.map(id => [id, k[id] ?? ($(id).type === "checkbox" ? false : "")]));
@@ -3451,6 +3492,9 @@ function mereTekst(){
   const n = EKSTRA.filter(id => $(id).type === "checkbox" ? $(id).checked : $(id).value !== "").length;
   $("mere").textContent = ($("ekstra").hidden ? "Flere filtre" : "Færre filtre") + (n ? ` (${n})` : "");
 }
+// Kravene til tal står fremme på computeren og er foldet sammen på telefonen. Listen følger med, når et krav bliver ændret
+$("ebitVis").hidden = !EBIT_KLAR; $("kravBoks").open = matchMedia("(min-width:760px)").matches;
+$("kravBoks").addEventListener("change", () => { nyt = null; kunNye = false; setTimeout(() => load(true)); });   // efter at feltet har skrevet tallet pænt
 $("sorter").addEventListener("change", e => { const [col, dir] = e.target.value.split("."); sort = {col, dir}; load(true); });
 $("mere").addEventListener("click", () => visMere($("ekstra").hidden));
 $("flere").addEventListener("click", () => load(false));
