@@ -79,18 +79,20 @@ $("skNaeste").onclick = () => skGaa(1); $("skForrige").onclick = () => skGaa(-1)
   S.addEventListener("click", e => { if (Date.now() - nyligt < 400){ e.preventDefault(); e.stopPropagation(); } }, true);
   // Et lille ryk til siden første gang kortet ses, så man kan se, at det kan skubbes
   naarSet(S, () => setTimeout(() => { if (sc?.l.length > 1 && !roligt() && matchMedia("(pointer:coarse)").matches && x0 === null) I.animate([{transform:"none"}, {transform:"translateX(-26px)"}, {transform:"translateX(8px)"}, {transform:"none"}], {duration:900, easing:"ease-in-out"}); }, 2600), .6); }
-// Linjen: de største nye regnskaber i hele landet. Den står stille uden for skærmen, under musen, og når man trykker på pause
+// Linjen: de største nye regnskaber i det valgte område. Har kommunen under fire, bliver det regionen og til sidst hele landet. Den står stille uden for skærmen, under musen, og når man trykker på pause
 async function visLinje(){
-  const L = $("linje"); if (L.dataset.klar) return;
-  let d; try { d = await hentTop("nye"); } catch { return; }
-  const l = d.o.dk?.res?.t || []; if (l.length < 4 || L.dataset.klar) return;
-  L.dataset.klar = 1;
+  const L = $("linje"), valgt = valg.o; if (kunTop || L.dataset.for === valgt) return; L.dataset.for = valgt;
+  let d; try { d = await hentTop("nye"); } catch { if (L.dataset.for === valgt) delete L.dataset.for; return; }
+  if (L.dataset.for !== valgt) return;
+  const af = o => (d.o[o]?.res?.t || []).filter(x => x[1] > 0), region = kommuner?.find(k => k[0] === valgt)?.find(x => /^r-/.test(x));
+  const o = [valgt, region, "dk"].find(x => x && af(x).length >= 4); L.hidden = !o; if (!o) return;
+  const l = af(o); $("linjeHvor").textContent = o === "dk" ? "hele landet" : omrNavn(o).replace(/ Kommune$|^Region /, ""); L.setAttribute("aria-label", `Nye regnskaber ${iOmr(o)}`);
   const del = kopi => `<ul${kopi ? ' aria-hidden="true"' : ""}>${l.map(([i, v]) => { const c = d.s[i]; return `<li><a href="#${c[0]}"${kopi ? ' tabindex="-1"' : ""}><b>${esc(c[1])}</b> <span>${esc(kr(v))} i overskud</span></a></li>`; }).join("")}</ul>`;
-  $("linjeSpor").innerHTML = del(false) + (roligt() ? "" : del(true));
+  $("linjeSpor").style.animationDuration = 8 * l.length + "s"; $("linjeSpor").innerHTML = del(false) + (roligt() ? "" : del(true));
   if (roligt()) return;
   const P = $("linjePause"); P.hidden = false;
   P.onclick = () => { const s = L.classList.toggle("stop"); P.textContent = s ? "▶" : "❚❚"; P.setAttribute("aria-label", s ? "Start linjen igen" : "Sæt linjen på pause"); };
-  new IntersectionObserver(x => L.classList.toggle("ude", !x[0].isIntersecting)).observe(L);
+  if (!L.dataset.set){ L.dataset.set = 1; new IntersectionObserver(x => L.classList.toggle("ude", !x[0].isIntersecting)).observe(L); }
   L.classList.add("koer");
 }
 // Gættespillet: to virksomheder fra toplisten over årets resultat. Følger valgt område og branche

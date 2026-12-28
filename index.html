@@ -522,6 +522,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 .kdind{border-left:4px solid var(--champ);padding:2px 0 2px 16px;margin:18px 0}.kdind h3{margin:0 0 6px}.kdind p{margin:4px 0}.kdv{margin-top:14px}.kdv h3{margin:0}.kdp,.kdl,.kdl ul{list-style:none;margin:8px 0;padding:0}.kdp li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.kdp small,.kdl small{display:block;color:var(--muted);font-size:14px}.kdl>li{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 10px;overflow-wrap:anywhere}.kdl ul{padding-left:14px;border-left:3px solid var(--champ);margin-top:8px}.kdl ul li{padding:5px 0}.kdl .link{min-height:32px;text-align:left}
 .kravboks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:0 18px;margin:4px 0 12px}.kravboks summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}.kravboks label{justify-content:flex-end}.kravboks .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));padding:2px 0 14px;align-items:start;gap:10px 14px}.kravboks label small{color:var(--up);font-size:13px;min-height:16px}.kravboks input{background-color:var(--felt)!important}@media(max-width:759px){.kravboks .grid{grid-template-columns:1fr 1fr}}
 .stknap{display:flex;gap:8px;flex-wrap:wrap}#tilWb{margin:0 0 14px}#tilWb h3{margin:0 0 8px}#tilWb input:not([type=checkbox]){max-width:360px}
+.linje .ltit{flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.25;max-width:42%}.ltit small{font-size:12px;font-weight:400;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.linje[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -555,7 +556,7 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
       <a class="skort sk2" id="sk2"></a>
       <a class="skort sk3" id="sk3" href="#top/alle/dk/mp"></a>
     </div></section>
-  <div class="linje" id="linje" role="region" aria-label="Nye regnskaber lige nu"><b class="ltit">Nyt<span class="ikmob">&nbsp;regnskab</span></b><div class="lrude"><div id="linjeSpor"></div></div><button type="button" id="linjePause" aria-label="Sæt linjen på pause" hidden>❚❚</button></div>
+  <div class="linje" id="linje" role="region" aria-label="Nye regnskaber lige nu"><b class="ltit"><span>Nyt<span class="ikmob"> regnskab</span></span><small id="linjeHvor"></small></b><div class="lrude"><div id="linjeSpor"></div></div><button type="button" id="linjePause" aria-label="Sæt linjen på pause" hidden>❚❚</button></div>
   <a class="tilbage kt tilover" id="tilOver" href="#">← Til overblik</a>
   <div class="valg kt" id="valg">
     <label><span class="feltnavn">Område</span><select id="tSted"></select></label>
@@ -3652,18 +3653,20 @@ $("skNaeste").onclick = () => skGaa(1); $("skForrige").onclick = () => skGaa(-1)
   S.addEventListener("click", e => { if (Date.now() - nyligt < 400){ e.preventDefault(); e.stopPropagation(); } }, true);
   // Et lille ryk til siden første gang kortet ses, så man kan se, at det kan skubbes
   naarSet(S, () => setTimeout(() => { if (sc?.l.length > 1 && !roligt() && matchMedia("(pointer:coarse)").matches && x0 === null) I.animate([{transform:"none"}, {transform:"translateX(-26px)"}, {transform:"translateX(8px)"}, {transform:"none"}], {duration:900, easing:"ease-in-out"}); }, 2600), .6); }
-// Linjen: de største nye regnskaber i hele landet. Den står stille uden for skærmen, under musen, og når man trykker på pause
+// Linjen: de største nye regnskaber i det valgte område. Har kommunen under fire, bliver det regionen og til sidst hele landet. Den står stille uden for skærmen, under musen, og når man trykker på pause
 async function visLinje(){
-  const L = $("linje"); if (L.dataset.klar) return;
-  let d; try { d = await hentTop("nye"); } catch { return; }
-  const l = d.o.dk?.res?.t || []; if (l.length < 4 || L.dataset.klar) return;
-  L.dataset.klar = 1;
+  const L = $("linje"), valgt = valg.o; if (kunTop || L.dataset.for === valgt) return; L.dataset.for = valgt;
+  let d; try { d = await hentTop("nye"); } catch { if (L.dataset.for === valgt) delete L.dataset.for; return; }
+  if (L.dataset.for !== valgt) return;
+  const af = o => (d.o[o]?.res?.t || []).filter(x => x[1] > 0), region = kommuner?.find(k => k[0] === valgt)?.find(x => /^r-/.test(x));
+  const o = [valgt, region, "dk"].find(x => x && af(x).length >= 4); L.hidden = !o; if (!o) return;
+  const l = af(o); $("linjeHvor").textContent = o === "dk" ? "hele landet" : omrNavn(o).replace(/ Kommune$|^Region /, ""); L.setAttribute("aria-label", `Nye regnskaber ${iOmr(o)}`);
   const del = kopi => `<ul${kopi ? ' aria-hidden="true"' : ""}>${l.map(([i, v]) => { const c = d.s[i]; return `<li><a href="#${c[0]}"${kopi ? ' tabindex="-1"' : ""}><b>${esc(c[1])}</b> <span>${esc(kr(v))} i overskud</span></a></li>`; }).join("")}</ul>`;
-  $("linjeSpor").innerHTML = del(false) + (roligt() ? "" : del(true));
+  $("linjeSpor").style.animationDuration = 8 * l.length + "s"; $("linjeSpor").innerHTML = del(false) + (roligt() ? "" : del(true));
   if (roligt()) return;
   const P = $("linjePause"); P.hidden = false;
   P.onclick = () => { const s = L.classList.toggle("stop"); P.textContent = s ? "▶" : "❚❚"; P.setAttribute("aria-label", s ? "Start linjen igen" : "Sæt linjen på pause"); };
-  new IntersectionObserver(x => L.classList.toggle("ude", !x[0].isIntersecting)).observe(L);
+  if (!L.dataset.set){ L.dataset.set = 1; new IntersectionObserver(x => L.classList.toggle("ude", !x[0].isIntersecting)).observe(L); }
   L.classList.add("koer");
 }
 // Gættespillet: to virksomheder fra toplisten over årets resultat. Følger valgt område og branche
