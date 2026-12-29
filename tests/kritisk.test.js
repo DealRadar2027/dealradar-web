@@ -74,7 +74,7 @@ T("Watchlist: føj til, skriv note, stop CPR-nummer, slet og log ud", {inde:true
   await d.p.fill("#note", "Opdigtet note"); await d.p.click("#gemnote"); await d.p.waitForSelector("#mit .nt"); ok.equal(await d.tekst("#mit .nt"), "Opdigtet note");
   await d.p.click("#mit [data-slet]"); await d.p.waitForFunction(() => !document.querySelector("#mit .nt")); ok.equal(d.noter.length, 0);
   for (const f of ["nyt", "virksomheder", "opfoelgning", "soegninger", "konto"]){ await d.gaa("#watchlist/" + f); await d.p.waitForTimeout(500); ok.ok(await d.bred() <= 0, f + " er for bred"); if (f === "virksomheder") ok.match(await d.tekst("#mineListe"), /Prøve Tømrer ApS/); }
-  await d.p.click("#logud"); await d.p.waitForSelector("#logind", {state:"visible"}); ok.equal(await d.p.evaluate(() => localStorage.getItem("dealradar_login")), null);
+  await d.p.click("#logud"); await d.p.waitForSelector("#logind", {state:"visible"}); await d.p.waitForFunction(() => localStorage.getItem("dealradar_login") === null);   // siden genindlæses efter log ud, så vent i stedet for at læse én gang
 });
 
 T("Excel og CSV kan hentes", {}, async d => {
