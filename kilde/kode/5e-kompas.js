@@ -6,7 +6,7 @@ const EMNER = {
   invest:{navn:"Investering", sig:["invest", "slid"], spm:"Er der planer om flere investeringer, og hvordan bliver de betalt?"},
   drift:{navn:"Penge bundet i driften", sig:["bundet", "vaekst"], spm:"Hvor hurtigt betaler kunderne, og passer lageret til salget?"},
   gaeld:{navn:"Gæld og renter", sig:["gaeld", "bank", "renter"], spm:"Hvad er gælden brugt til, og er vilkårene set efter for nylig?"},
-  likvid:{navn:"Mange likvide penge", sig:["likvid"], spm:"Er der en plan for pengene, for eksempel investering, afdrag eller udbytte?"},
+  likvid:{navn:"Mange likvide penge", sig:["likvid", "udbytte"], spm:"Er der en plan for pengene, for eksempel investering, afdrag eller udbytte?"},
   frem:{navn:"Fremgang", regel:kFrem, spm:"Hvad ligger bag fremgangen, og hvad kræver det at fortsætte?"},
   fald:{navn:"Faldende indtjening", sig:["fald"], spm:"Er det noget, der går over, og hvad gør I ved det?"},
   pres:{navn:"Flere tal peger ned", sig:["pres"], spm:"Hvad er årsagen, og hvad er planen for det næste år?"},

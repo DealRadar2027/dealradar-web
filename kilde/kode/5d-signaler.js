@@ -23,6 +23,7 @@ const SIGNALER = [
   {id:"ansatte", navn:"Flere ansatte", f:P => P.har("ansatte") && steget(P.ansatte_f, P.ansatte, .2, 3) && [`Der er ${fmt(P.ansatte)} ansatte mod ${fmt(P.ansatte_f)} året før`]},
   {id:"renter", navn:"Højere finansielle udgifter", f:P => P.har("renter") && steget(P.renter_f, P.renter, .5, 100) && [`Finansielle omkostninger er steget fra ${P.kr(P.renter_f)} til ${P.kr(P.renter)}`]},
   {id:"invest", navn:"Har investeret i anlæg", f:P => P.har("anlaeg") && steget(P.anlaeg_f, P.anlaeg, .25, 500) && [`Materielle anlæg er steget fra ${P.kr(P.anlaeg_f)} til ${P.kr(P.anlaeg)}`]},
+  {id:"udbytte", navn:"Ændret udbytte", f:P => P.har("udbytte") && Math.min(P.udbytte, P.udbytte_f) >= 0 && Math.abs(P.udbytte - P.udbytte_f) >= Math.max(500, .5 * P.udbytte_f) && [`Foreslået udbytte er ${P.kr(P.udbytte)}. Året før var det ${P.kr(P.udbytte_f)}`]},
   {id:"slid", navn:"Anlæggene bliver mindre værd", f:P => P.har("anlaeg") && P.afskrivninger >= 250 && P.anlaeg_f >= 1000 && P.anlaeg < .8 * P.anlaeg_f &&
     [`Materielle anlæg er faldet fra ${P.kr(P.anlaeg_f)} til ${P.kr(P.anlaeg)}. Der er af- og nedskrevet ${P.kr(P.afskrivninger)}. Det kan også være salg`]},
   {id:"vaekst", navn:"Vækst, men færre likvide penge", f:P => P.brutto_f >= 1000 && P.brutto >= 1.1 * P.brutto_f && P.har("likvider") && P.likvider_f >= 500 && P.likvider < .75 * P.likvider_f &&
