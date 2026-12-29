@@ -132,3 +132,12 @@ T("Filtre: overskud i træk, vækst i resultatet og nyt regnskab de sidste 30 da
   await saet("traek", ""); await d.p.fill("#minResV", "-20"); await d.p.evaluate(() => document.querySelector("#f").requestSubmit()); await d.p.waitForTimeout(600); ok.deepEqual(await navne(), [90000001, 90000005]);
   await d.p.fill("#minResV", ""); await d.p.check("#tredive"); await d.p.evaluate(() => document.querySelector("#f").requestSubmit()); await d.p.waitForTimeout(600); ok.deepEqual(await navne(), [90000005]); ok.ok(await d.bred() <= 0, "for bred");
 });
+
+T("Mangler der en virksomhed? Siden viser de krav, der holder den ude", {bredde:390}, async d => {
+  await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); await d.p.evaluate(() => { minRes.value = "1.000"; minAns.value = "5"; document.querySelector("#f").requestSubmit(); }); await d.p.waitForTimeout(500);
+  const spoerg = async c => { await d.p.evaluate(() => { hvorfor.open = true; hvSvar.innerHTML = ""; }); await d.p.fill("#hvQ", c); await d.p.press("#hvQ", "Enter"); await d.p.waitForFunction(() => /ikke med|på listen|aktiv|8 cifre/.test(hvSvar.textContent)); return d.tekst("#hvSvar"); };
+  let t = await spoerg("90000002"); ok.match(t, /2 krav/); ok.match(t, /Resultat fra 1\.000 t\.DKK Virksomheden: 520 t\.DKK/); ok.match(t, /Ansatte fra 5 Virksomheden: 2/); ok.ok(await d.bred() <= 0, "for bred");
+  ok.match(await spoerg("90000004"), /ikke oplyst/); ok.match(await spoerg("90000001"), /passer til alle dine krav/); ok.match(await spoerg("99999999"), /ikke aktiv i CVR/); ok.match(await spoerg("Prøve"), /8 cifre/);
+  t = await spoerg("90000008"); ok.match(t, /skjult/); ok.doesNotMatch(t, /66\.?666/, "rå tal må ikke vises"); await spoerg("90000007"); ok.equal(await d.p.evaluate(() => window.HUL), undefined);
+  await spoerg("90000002"); await d.p.click("#hvSvar [data-fjern=minRes]"); await d.p.waitForTimeout(400); ok.equal(await d.p.inputValue("#minRes"), "");
+});

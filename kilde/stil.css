@@ -508,3 +508,4 @@ svg.smaa text{font-size:10.5px}
 .sig{display:grid;gap:8px;margin:8px 0}.sig details{border:1px solid var(--line);border-left:3px solid var(--bronze);border-radius:var(--r2);background:var(--panel)}
 .sig summary{min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:600;cursor:pointer}.sig ul{margin:0;padding:0 14px 12px 32px}.sig li{margin:4px 0}#sig h4{margin:16px 0 0;font-size:16px}
 .minliste .sigm{font-size:14px;color:var(--muted)}.minliste .sigm b{color:var(--bronze);font-weight:600}
+form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}.hvl li{border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;background:var(--panel);display:grid;gap:2px;justify-items:start;overflow-wrap:anywhere}.hvl span{color:var(--muted)}

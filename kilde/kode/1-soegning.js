@@ -193,7 +193,7 @@ const arbTekst = (r, k) => {
   return `${fmt(n)} arbejdssted${n === 1 ? "" : "er"} ${k.length === 1 ? "i " + penKommune(k[0]) : "i området"}`;
 };
 const penKommune = k => k.toLowerCase().replace(/(^|[\s-])\p{L}/gu, x => x.toUpperCase()) + (/^bornholm/i.test(k) ? "" : " Kommune");
-function buildQuery(f){
+function buildQuery(f, udenNye = false){
   const p = new URLSearchParams();
   p.set("select", "*");
   const q = f.q;
@@ -241,7 +241,7 @@ function buildQuery(f){
   if (f.regnskab) p.append("periode_slut","not.is.null");
   if (f.skjul) p.append("reklamebeskyttet","is.false");
   if (f.gemte) p.append("cvr_nummer", `in.(${[...new Set([...gemte(), ...(paaListe || [])])].join(",") || 0})`);
-  if (kunNye) p.append("cvr_nummer", `in.(${Object.keys(nyt).slice(0, 500).join(",") || 0})`);
+  if (kunNye && !udenNye) p.append("cvr_nummer", `in.(${Object.keys(nyt).slice(0, 500).join(",") || 0})`);
   // Står to selskaber lige, afgør årets resultat, så egenkapital og så vækst rækkefølgen
   p.set("order", [`${sort.col}.${sort.dir}.nullslast`, ...["resultat","egenkapital","vaekst"].filter(c => c !== sort.col).map(c => c + ".desc.nullslast"), "cvr_nummer.asc"].join(","));
   return p;

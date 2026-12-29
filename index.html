@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-Mu3M0ozQoB9tTKFayCfyH1JGRkPRj51Gz8yIrW1KWYY=' 'sha256-Zf2HKlc+FIk5QREkVLMaY4nKcAJXP+Me16T3McKEwsY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-Mu3M0ozQoB9tTKFayCfyH1JGRkPRj51Gz8yIrW1KWYY=' 'sha256-EFnA/Rrq1y/rVwSlsWXUp4pLlIsuGrSzdWihPC+h1VI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -546,6 +546,7 @@ svg.smaa text{font-size:10.5px}
 .sig{display:grid;gap:8px;margin:8px 0}.sig details{border:1px solid var(--line);border-left:3px solid var(--bronze);border-radius:var(--r2);background:var(--panel)}
 .sig summary{min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:600;cursor:pointer}.sig ul{margin:0;padding:0 14px 12px 32px}.sig li{margin:4px 0}#sig h4{margin:16px 0 0;font-size:16px}
 .minliste .sigm{font-size:14px;color:var(--muted)}.minliste .sigm b{color:var(--bronze);font-weight:600}
+form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}.hvl li{border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;background:var(--panel);display:grid;gap:2px;justify-items:start;overflow-wrap:anywhere}.hvl span{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -896,6 +897,10 @@ svg.smaa text{font-size:10.5px}
   </div>
   <div class="more"><button class="ghost" type="button" id="flere" hidden>Vis 100 mere</button></div>
   <div class="personer" id="flereCvr" hidden></div>
+  <details id="hvorfor"><summary>Mangler der en virksomhed på listen?</summary>
+    <form id="hvForm" class="hv"><label>Skriv navnet eller CVR-nummeret<input id="hvQ" type="search" maxlength="80"></label></form>
+    <div id="hvSvar" role="status"></div>
+  </details>
   <details><summary>Hvad betyder mærkerne og tallene?</summary>
   <p class="note"><b>Reklamebeskyttet</b> betyder, at virksomheden i CVR har sagt nej tak til reklame. Du kan søge, se og gemme den som alle andre. Den kommer ikke med i CSV-filen. CSV-filen har højst 10.000 selskaber.</p>
   <p class="note"><b>Tjek tal</b> betyder, at beløbene i regnskabet ser forkerte ud, fx 1.000 gange for store. De er derfor skjult. Tryk på navnet, og åbn regnskabet for at se de rigtige tal.</p>
@@ -1142,7 +1147,7 @@ const arbTekst = (r, k) => {
   return `${fmt(n)} arbejdssted${n === 1 ? "" : "er"} ${k.length === 1 ? "i " + penKommune(k[0]) : "i området"}`;
 };
 const penKommune = k => k.toLowerCase().replace(/(^|[\s-])\p{L}/gu, x => x.toUpperCase()) + (/^bornholm/i.test(k) ? "" : " Kommune");
-function buildQuery(f){
+function buildQuery(f, udenNye = false){
   const p = new URLSearchParams();
   p.set("select", "*");
   const q = f.q;
@@ -1190,7 +1195,7 @@ function buildQuery(f){
   if (f.regnskab) p.append("periode_slut","not.is.null");
   if (f.skjul) p.append("reklamebeskyttet","is.false");
   if (f.gemte) p.append("cvr_nummer", `in.(${[...new Set([...gemte(), ...(paaListe || [])])].join(",") || 0})`);
-  if (kunNye) p.append("cvr_nummer", `in.(${Object.keys(nyt).slice(0, 500).join(",") || 0})`);
+  if (kunNye && !udenNye) p.append("cvr_nummer", `in.(${Object.keys(nyt).slice(0, 500).join(",") || 0})`);
   // Står to selskaber lige, afgør årets resultat, så egenkapital og så vækst rækkefølgen
   p.set("order", [`${sort.col}.${sort.dir}.nullslast`, ...["resultat","egenkapital","vaekst"].filter(c => c !== sort.col).map(c => c + ".desc.nullslast"), "cvr_nummer.asc"].join(","));
   return p;
@@ -4333,6 +4338,43 @@ $("skufLuk").onclick = () => $("skuffe").close();
 $("skuffe").onclick = e => { if (e.target === $("skuffe") && e.clientX > $("skuffe").getBoundingClientRect().right || e.target.closest("a")) $("skuffe").close(); };
 addEventListener("hashchange", () => { if ($("skuffe").open) $("skuffe").close(); });
 if (new URLSearchParams(location.search).has("spil")){ hopTil = "spil"; history.replaceState(null, "", location.pathname + location.hash); }   // delt fra gættespillet
+
+/* "Hvorfor er den ikke med?": prøver ét krav ad gangen på den valgte virksomhed med præcis den samme søgning som listen. */
+const HVPROC = v => v == null ? "ikke oplyst" : fmt(v) + " %", HVTAL = f => r => r.tjek_tal ? "skjult, fordi regnskabet ser forkert ud" : r[f] == null ? "ikke oplyst" : kr(r[f]);
+const HVNU = {   // det, virksomheden selv har. Vises ved siden af kravet
+  q:r => r.navn, branche:r => r.branche ? `${r.branche} (${r.branchekode})` : "ingen branche oplyst", uden:r => `${r.branche} (${r.branchekode})`, form:r => r.form, udenForm:r => r.proces ? PROCES[r.proces] || r.form : r.form,
+  sted:r => [r.postnr, r.bynavn].filter(Boolean).join(" ") || "ikke oplyst", omr:r => r.kommune ? penKommune(r.kommune) : "ikke oplyst",
+  minBrutto:HVTAL("brutto"), maxBrutto:HVTAL("brutto"), minRes:HVTAL("resultat"), maxRes:HVTAL("resultat"), positiv:HVTAL("resultat"), minEk:HVTAL("egenkapital"), minBal:HVTAL("balance"), maxBal:HVTAL("balance"), minEbit:HVTAL("ebit"),
+  minSol:r => HVPROC(r.soliditet), minVaekst:r => HVPROC(r.vaekst), minResV:r => r.res_vaekst == null ? "årene kan ikke sammenlignes" : HVPROC(r.res_vaekst), traek:r => r.overskud_aar == null ? "årene kan ikke sammenlignes" : `${r.overskud_aar} år, som vi kan se`,
+  minAns:r => r.ansatte == null ? "ikke oplyst" : fmt(r.ansatte), maxAns:r => r.ansatte == null ? "ikke oplyst" : fmt(r.ansatte), bank:r => r.bank?.length ? r.bank.join(", ") : "ingen bank fundet i årsrapporten",
+  fraAar:r => r.startdato ? dato(r.startdato) : "ikke oplyst", tilAar:r => r.startdato ? dato(r.startdato) : "ikke oplyst", klasse:r => r.klasse || "ikke oplyst", fra:r => r.periode_slut ? dato(r.periode_slut) : "intet regnskab",
+  off:r => r.offentliggjort ? dato(r.offentliggjort) : "intet regnskab", syv:r => r.offentliggjort ? dato(r.offentliggjort) : "intet regnskab", tredive:r => r.offentliggjort ? dato(r.offentliggjort) : "intet regnskab",
+  regnskab:() => "vi har ikke et regnskab", skjul:() => "den er reklamebeskyttet", gemte:() => "den er ikke gemt"};
+let hvNr = 0;
+async function hvorforIkke(cvr){
+  const S = $("hvSvar"), nr = ++hvNr, f = readForm(), en = {cvr_nummer:"eq." + cvr}; S.innerHTML = '<p class="note">Undersøger…</p>';
+  try{
+    await listerKlar(); if (f.omr) await topKlar.catch(() => {});
+    const r = (await hent({select:"*", ...en}))[0]; if (nr !== hvNr) return;
+    if (!r){ S.innerHTML = "<p>Den er ikke aktiv i CVR, eller også findes nummeret ikke. Derfor er den ikke på listen.</p>"; return; }
+    // Et arbejdssted kan kun prøves sammen med stedet
+    const krav = kravDele(f).filter(([id]) => id !== "arb"), svar = await Promise.all(krav.map(async ([id]) => {
+      const [felt, del] = id.split(/:(.*)/s), kun = {[felt]:del ?? f[felt]}; if (["sted", "omr"].includes(felt)) kun.arb = f.arb;
+      const p = buildQuery(fuldForm(kun), true); p.append("cvr_nummer", en.cvr_nummer); p.set("select", "cvr_nummer"); p.delete("order");
+      return (await (await igen(() => api(p, {}, "radar_alle", null))).json()).length > 0;
+    }));
+    if (nr !== hvNr) return;
+    const nej = krav.filter((_, i) => !svar[i]), navn = `<a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "CVR " + r.cvr_nummer)}</a>`;
+    S.innerHTML = nej.length ? `<p>${navn} er ikke med, fordi ${nej.length === 1 ? "ét krav" : nej.length + " krav"} ikke passer:</p><ul class="hvl">${nej.map(([id, t]) => `<li><b>${esc(t)}</b><span>Virksomheden: ${esc(HVNU[id.split(":")[0]]?.(r) ?? "passer ikke")}</span><button type="button" class="link" data-fjern="${esc(id)}">Fjern kravet</button></li>`).join("")}</ul>`
+      : kunNye ? `<p>${navn} passer til alle krav, men listen viser kun det, der er nyt siden sidst.</p>` : `<p>${navn} passer til alle dine krav, så den er på listen. Den kan ligge længere nede.</p>`;
+  }catch{ if (nr === hvNr) S.innerHTML = "<p>Det kunne ikke undersøges lige nu. Prøv igen om lidt.</p>"; }
+}
+forslagTil($("hvQ"), r => { $("hvQ").value = r.navn || r.cvr; hvorforIkke(r.cvr); });
+$("hvForm").addEventListener("submit", e => {
+  e.preventDefault(); const c = $("hvQ").value.replace(/\s/g, "");
+  if (/^\d{8}$/.test(c)) hvorforIkke(c); else $("hvSvar").innerHTML = '<p class="note">Vælg en virksomhed fra forslagene, eller skriv et CVR-nummer på 8 cifre.</p>';
+});
+$("hvSvar").addEventListener("click", e => { if (e.target.closest("[data-fjern]")) $("hvSvar").innerHTML = ""; });
 /* ---------- Hurtig søgning: Cmd/Ctrl + K ---------- */
 {
   const D = $("kc"), Q = $("kcQ"), L = $("kcL"); let l = [], n = 0, ur, stop;
