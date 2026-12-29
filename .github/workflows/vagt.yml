@@ -1,0 +1,15 @@
+name: Driftsvagt
+# Tjekker hver dag, at nattens kørsler har virket, og at siden svarer. Læser kun offentlige data. Gratis, fordi arkivet er offentligt.
+on:
+  schedule:
+    - cron: "23 10 * * *"   # 11:23 dansk vintertid. De natlige kørsler kan starte et par timer for sent
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vagt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u vagt.py

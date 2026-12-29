@@ -9,6 +9,7 @@ Kommunikér på dansk, kort og uden fagudtryk.
 - `kilde/side.html` er siden, `kilde/stil.css` er designet, `kilde/kode/*.js` er koden. Filerne sættes sammen i rækkefølge efter navn og deler navne. To ting må ikke hedde det samme.
 - Ingen frameworks og ingen byggeværktøjer. Kun HTML, CSS, JavaScript og SVG.
 - `byg_sider.py` laver en almindelig side til hver virksomhed, så Google kan læse den. Den kører hver morgen.
+- `vagt.py` tjekker hver dag, at data er nye, og at siden svarer. Fejler noget, fejler "Driftsvagt" i GitHub.
 - `persondata.html` og `signatur.html` er selvstændige sider.
 
 | Fil i kilde/kode | Indhold |
