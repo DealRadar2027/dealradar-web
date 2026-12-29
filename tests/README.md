@@ -18,7 +18,7 @@ bash tests/sabotage.sh
 ```
 Laver en kopi af siden, ødelægger fem ting én ad gangen og kræver, at testene opdager det. Kører også i GitHub.
 
-## 3. Fuld testpakke (mange minutter)
+## 3. Fuld testpakke (omkring 10 minutter, 84 tests)
 ```
 node tests/arkiv/koer.js
 ```

@@ -105,3 +105,5 @@ ums: stopper med en fejl. Årsagen er ikke undersøgt
 ums2: tager kun billeder og skriver intet
 val: kræver en lokal server, en datafil eller en indstilling, der ikke er med her
 wi: stopper med en fejl. Årsagen er ikke undersøgt
+navn: kræver en datafil, der ikke er med her
+t4: kræver en datafil, der ikke er med her

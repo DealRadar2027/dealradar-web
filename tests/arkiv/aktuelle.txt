@@ -53,7 +53,6 @@ md2
 me
 mf2
 moede
-navn
 navnlive
 ne
 nk
@@ -74,7 +73,6 @@ sj
 sl
 slut
 sw
-t4
 t6
 t8d
 td2
