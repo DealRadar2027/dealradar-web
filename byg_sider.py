@@ -12,6 +12,7 @@ import json
 import re
 import shutil
 import sys
+import time
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
@@ -32,6 +33,21 @@ e = lambda x: html.escape(str(x))
 def hent(navn):
     with urllib.request.urlopen(BASE + navn, timeout=120) as r:
         return json.load(r)
+
+
+def hent_samlet(forsoeg=8, pause=60):
+    """Data ligger i flere filer, fordi Supabase højst tager 50 MB pr. fil. Den natlige kørsel skifter dem én ad gangen.
+    Passer de ikke sammen, venter vi og prøver igen."""
+    for n in range(forsoeg):
+        if n:
+            print("Datafilerne er ved at blive skiftet ud. Prøver igen om lidt.")
+            time.sleep(pause)
+        d = hent("sider.json")
+        dele = [hent(f"sider-{i}.json") for i in range(1, d.get("dele", 0) + 1)]
+        v = d["v"] + [r for x in dele for r in x["v"]]
+        if all(x["dato"] == d["dato"] for x in dele) and d.get("antal", len(v)) == len(v):
+            return {**d, "v": v}
+    sys.exit("STOP: filerne med virksomheder passer ikke sammen. Hjemmesiden bliver ikke ændret.")
 
 
 def tal(n, dec=0):
@@ -156,15 +172,7 @@ def firma(r, brancher, naboer, har_liste):
 
 def main(ud, data=None):
     ud = Path(ud)
-    d = json.loads(Path(data).read_text()) if data else hent("sider.json")
-    # Data ligger i flere filer, fordi Supabase højst tager 50 MB pr. fil
-    for i in range(1, d.get("dele", 0) + 1):
-        x = hent(f"sider-{i}.json")
-        if x["dato"] != d["dato"]:
-            sys.exit("STOP: filerne med virksomheder er ikke fra samme dag. Hjemmesiden bliver ikke ændret.")
-        d["v"] += x["v"]
-    if d.get("antal", len(d["v"])) != len(d["v"]):
-        sys.exit("STOP: der mangler virksomheder i data. Hjemmesiden bliver ikke ændret.")
+    d = json.loads(Path(data).read_text()) if data else hent_samlet()
     if len(d["v"]) < MINDST:
         sys.exit(f"STOP: kun {len(d['v'])} virksomheder i data. Hjemmesiden bliver ikke ændret.")
     brancher = {b[0]: b[1] for b in hent("brancher.json")}
