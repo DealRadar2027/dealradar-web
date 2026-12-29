@@ -1,0 +1,53 @@
+/* Erhvervspulsen (#puls/k-SILKEBORG): nye og lukkede virksomheder pr. måned. Kun antal, talt af CVR om natten (puls.json fra dealradar/puls.py).
+   mdr er 36 hele måneder og til sidst den, vi er i. b og f er [nye de sidste 12 måneder, nye året før, lukkede, lukkede året før]. */
+const PULS = /^#puls(?:\/([\p{L}-]+))?$/u, PUMDR = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
+const PUFORM = {APS:"Anpartsselskaber", AS:"Aktieselskaber", ENK:"Enkeltmandsvirksomheder"}, PUAARSAG = [["konkurs", "Efter konkurs"], ["tvang", "Tvangsopløst"], ["likvidation", "Frivillig likvidation"], ["erklaering", "Lukket ved erklæring"], ["fusion", "Lagt sammen med en anden"], ["spaltning", "Delt op i andre"]];
+const PUMINDST = 50;   // så mange skal der være året før, når kommuner bliver sammenlignet i procent
+let puNr = 0, puNu = null;
+const puMd = m => PUMDR[m.slice(5) - 1] + " " + m.slice(0, 4), puSum = (l, fra, til) => l.slice(fra, til).reduce((a, b) => a + b, 0);
+const puPct = (nu, foer) => foer >= 20 ? Math.round(100 * (nu - foer) / foer) : null;
+const puTegn = (nu, foer) => { const p = puPct(nu, foer); return p == null ? (foer ? `${fmt(foer)} året før` : "Ingen året før") : p === 0 ? "Som året før" : `${p > 0 ? "+" : "−"}${fmt(Math.abs(p))} % mod året før`; };
+function puKurve(x, mdr){   // to linjer med samme skala fra 0. Den sidste måned er ikke slut og er ikke med
+  const n = mdr.length - 1, B = 640, H = innerWidth <= 480 ? 340 : 210, t = 14, b = 26, top = Math.max(...x.nye.slice(0, n), ...x.luk.slice(0, n), 1), e = 10 ** Math.floor(Math.log10(top)), max = [1, 1.5, 2, 3, 4, 5, 7.5, 10].map(k => k * e).find(v => v >= top);
+  const px = i => (i * B / (n - 1)).toFixed(1), py = v => (t + (H - t - b) * (1 - v / max)).toFixed(1), sti = l => l.slice(0, n).map((v, i) => `${i ? "L" : "M"}${px(i)} ${py(v)}`).join("");
+  return `<svg class="pukurve" id="puKurve" viewBox="0 0 ${B} ${H}" role="img" aria-label="Nye og lukkede virksomheder pr. måned. Tallene står i tabellen nedenfor.">${[0, max / 2, max].filter(Number.isInteger).map(v => `<line class="pug" x1="0" x2="${B}" y1="${py(v)}" y2="${py(v)}"/>${v ? `<text x="0" y="${py(v) - 4}">${fmt(v)}</text>` : ""}`).join("")}
+    ${mdr.slice(0, n).map((m, i) => m.endsWith("-01") ? `<text x="${px(i)}" y="${H - 6}"${i > n - 4 ? ' text-anchor="end"' : ""}>${m.slice(0, 4)}</text>` : "").join("")}<path class="pul" d="${sti(x.luk)}"/><path class="pun" d="${sti(x.nye)}"/><line id="puStreg" class="pus" y1="${t}" y2="${H - b}" visibility="hidden"/></svg>`;
+}
+function puLaes(i){ const {x, mdr} = puNu; $("puLaes").textContent = `${puStort(puMd(mdr[i]))}: ${fmt(x.nye[i])} nye og ${fmt(x.luk[i])} lukkede`; }
+const puStort = t => t[0].toUpperCase() + t.slice(1);
+const puTabel = (over, l) => `<table class="aet"><thead><tr><th scope="col">${over}</th><th scope="col">Nye</th><th scope="col">Lukkede</th></tr></thead><tbody>${l.map(([navn, a]) => `<tr><th scope="row">${esc(navn)}</th><td>${fmt(a[0])}<br><small>${puKort(a[0], a[1])}</small></td><td>${fmt(a[2])}<br><small>${puKort(a[2], a[3])}</small></td></tr>`).join("")}</tbody></table>`;
+const puKort = (nu, foer) => { const p = puPct(nu, foer); return p == null ? "–" : `${p > 0 ? "+" : p < 0 ? "−" : ""}${fmt(Math.abs(p))} %`; };
+function puKommuner(P, inde){   // [[sted, nye nu, nye før]], størst vækst først
+  return Object.entries(P.o).filter(([o]) => o.startsWith("k-") && inde(o)).map(([o, x]) => { const n = P.mdr.length - 1; return [o, puSum(x.nye, n - 12, n), puSum(x.nye, n - 24, n - 12)]; }).filter(x => x[2] >= PUMINDST).sort((a, b) => b[1] / b[2] - a[1] / a[2] || a[0].localeCompare(b[0], "da"));
+}
+async function visPuls(o){
+  const S = $("puside"), nr = ++puNr; document.title = "Erhvervspulsen · Regnskabskompasset"; S.innerHTML = '<h2>Erhvervspulsen</h2><p role="status">Henter…</p>';
+  let P; try { [P] = await Promise.all([hentTop("puls"), topKlar.catch(() => {})]); } catch { if (nr === puNr) S.innerHTML = "<h2>Erhvervspulsen</h2><p>Tallene er ikke klar lige nu. De bliver talt op om natten. Prøv igen i morgen.</p>"; return; }
+  if (nr !== puNr) return; if (!o) o = hjemO(); if (!P.o[o]) o = "dk";
+  const x = P.o[o], n = P.mdr.length - 1, sted = o === "dk" ? "hele Danmark" : omrNavn(o); puNu = {x, mdr:P.mdr};
+  const s = (l, k) => puSum(x[l], n - 12 * (k + 1), n - 12 * k), nye = s("nye", 0), nyeF = s("nye", 1), luk = s("luk", 0), lukF = s("luk", 1), net = nye - luk, op = l => l.map(k => `<option value="${esc(k)}" ${k === o ? "selected" : ""}>${esc(k === "dk" ? "Hele Danmark" : omrNavn(k))}</option>`).join("");
+  const steder = Object.keys(P.o), periode = `${puMd(P.mdr[n - 12])} til ${puMd(P.mdr[n - 1])}`, kom = steder.filter(k => k.startsWith("k-") && OMR[k]).sort((a, b) => OMR[a].localeCompare(OMR[b], "da"));
+  const brancher = Object.entries(x.b).map(([k, a]) => [HOVED.find(h => h[0] === k)?.[1], a]).filter(b => b[0] && b[1][0] + b[1][2] >= 5).sort((a, b) => b[1][0] - a[1][0]);
+  const former = Object.entries(PUFORM).filter(([k]) => x.f[k]).map(([k, t]) => [t, x.f[k]]), kendt = PUAARSAG.reduce((a, [k]) => a + (x.s[k]?.[0] || 0), 0);
+  const alle = puKommuner(P, () => true), plads = alle.findIndex(k => k[0] === o) + 1, iReg = new Set((kommuner || []).filter(k => k[3] === o).map(k => k[0])), l = o === "dk" ? alle : o.startsWith("r-") && iReg.size ? puKommuner(P, k => iReg.has(k)) : [];
+  const kl = l => `<ol class="puk">${l.map(([k, a, b]) => `<li><a href="#puls/${encodeURIComponent(k)}">${esc(OMR[k] || k.slice(2))}</a><span>${puKort(a, b)}<small>${fmt(a)} nye</small></span></li>`).join("")}</ol>`, m = Math.min(5, l.length >> 1);
+  S.innerHTML = `<h2>Erhvervspulsen</h2><p class="intro">Så mange virksomheder starter og lukker ${iOmr(o)}.</p>
+    <label class="puvaelg">Område<select id="puSted">${op(["dk"])}<optgroup label="Regioner">${op(steder.filter(k => k.startsWith("r-")))}</optgroup><optgroup label="Kommuner">${op(kom)}</optgroup></select></label>
+    <p class="note">De sidste 12 hele måneder: ${periode}.</p>
+    <div class="putal"><div class="boks"><span>Nye</span><b>${fmt(nye)}</b><small>${puTegn(nye, nyeF)}</small></div><div class="boks"><span>Lukkede</span><b>${fmt(luk)}</b><small>${puTegn(luk, lukF)}</small></div><div class="boks"><span>Forskel</span><b>${net > 0 ? "+" : net < 0 ? "−" : ""}${fmt(Math.abs(net))}</b><small>${net > 0 ? "Flere nye end lukkede" : net < 0 ? "Flere lukkede end nye" : "Lige mange"}</small></div></div>
+    ${plads ? `<p class="puplads"><b>Nr. ${plads} af ${alle.length}</b> kommuner i vækst i nye virksomheder.</p>` : ""}
+    <div class="boks"><h3 class="bover">Måned for måned</h3><p class="puf"><span><i class="pun"></i>Nye</span><span><i class="pul"></i>Lukkede</span></p><p id="puLaes" aria-live="polite"></p>${puKurve(x, P.mdr)}<p class="note">${puStort(puMd(P.mdr[n]))} er ikke med, for den er ikke slut. Indtil nu: ${fmt(x.nye[n])} nye og ${fmt(x.luk[n])} lukkede.</p>
+      <details><summary>Se tallene i en tabel</summary><table class="aet"><thead><tr><th scope="col">Måned</th><th scope="col">Nye</th><th scope="col">Lukkede</th></tr></thead><tbody>${P.mdr.slice(0, n).map((k, i) => `<tr><th scope="row">${puStort(puMd(k))}</th><td>${fmt(x.nye[i])}</td><td>${fmt(x.luk[i])}</td></tr>`).reverse().join("")}</tbody></table></details></div>
+    ${m ? `<h3>Kommuner med størst ændring i nye virksomheder</h3><div class="brto"><section class="boks"><h4>Mest op</h4>${kl(l.slice(0, m))}</section><section class="boks"><h4>Mest ned</h4>${kl(l.slice(-m).reverse())}</section></div><p class="note">Kommuner med mindst ${PUMINDST} nye året før.</p>` : ""}
+    <div class="brto puto">${brancher.length ? `<div class="boks"><h3 class="bover">Brancher</h3>${puTabel("Branche", brancher)}<p class="note">Procenten er mod året før. En streg betyder, at der var under 20.</p></div>` : ""}
+    <div>${former.length ? `<div class="boks"><h3 class="bover">Virksomhedsformer</h3>${puTabel("Form", former)}</div>` : ""}
+    ${kendt ? `<div class="boks"><h3 class="bover">Sådan lukkede de</h3><ul class="pus2">${PUAARSAG.filter(([k]) => x.s[k]?.[0]).map(([k, t]) => `<li><span>${t}</span><b>${fmt(x.s[k][0])}</b><small>${puTegn(...x.s[k])}</small></li>`).join("")}${luk > kendt ? `<li><span>Ophørt på anden vis</span><b>${fmt(luk - kendt)}</b><small>CVR oplyser ikke mere</small></li>` : ""}</ul></div>` : ""}</div></div>
+    <details><summary>Hvad er talt med?</summary><p class="note"><b>Ny</b> betyder, at stiftelsesdatoen i CVR ligger i måneden. En virksomhed, der åbner igen, er ikke ny. <b>Lukket</b> betyder, at virksomheden er ophørt i CVR med en dato i måneden. Er den åbnet igen senere, er den stadig talt med.</p><p class="note">Alle virksomhedsformer er med, også holdingselskaber og foreninger. En ny virksomhed er ikke altid en ny forretning. Den kan være et nyt selskab i en gammel. Sted og branche er dem, der står i CVR i dag. Mangler kommunen, tæller den kun i hele Danmark. Grønland er ikke med.</p><p class="note">De seneste måneder kan stige lidt endnu, for nogle bliver først skrevet ind i CVR senere. Kilde: CVR hos Erhvervsstyrelsen. Talt op ${esc(dato(P.dato))}.</p></details>`;
+  document.title = `Erhvervspulsen ${iOmr(o)} · Regnskabskompasset`; puLaes(n - 1);
+}
+$("puside").addEventListener("change", e => { if (e.target.id === "puSted"){ history.replaceState(null, "", "#puls/" + encodeURIComponent(e.target.value)); visPuls(e.target.value).then(() => $("puSted")?.focus()); } });
+$("puside").addEventListener("pointermove", puPeg); $("puside").addEventListener("pointerdown", puPeg);
+function puPeg(e){
+  const s = e.target.closest?.("#puKurve"); if (!s) return; const r = s.getBoundingClientRect(), n = puNu.mdr.length - 1, i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left) / r.width * (n - 1)))), X = i * 640 / (n - 1);
+  const l = $("puStreg"); l.setAttribute("x1", X); l.setAttribute("x2", X); l.setAttribute("visibility", "visible"); puLaes(i);
+}

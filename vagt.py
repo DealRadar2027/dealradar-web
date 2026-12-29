@@ -59,6 +59,11 @@ def cvr():
     return krav(alder(d["dato"]) <= 1, f"CVR og toplister er fra {d['dato']}, {d['ialt']} virksomheder")
 
 
+def puls():
+    d = json.loads(hent(BASE + "/storage/v1/object/public/toplister/puls.json")[0])
+    return krav(alder(d["dato"]) <= 1 and len(d["o"]) == 104, f"Erhvervspulsen er fra {d['dato']}")
+
+
 def google_data():
     d = json.loads(hent(BASE + "/storage/v1/object/public/toplister/sider.json")[0])
     return krav(alder(d["dato"]) <= 1, f"data til Google-siderne er fra {d['dato']}")
@@ -82,7 +87,7 @@ def regnskab():
 
 def main():
     fejl = 0
-    for f in (forside, google_sider, cvr, google_data, regnskaber, ejere, regnskab):
+    for f in (forside, google_sider, cvr, puls, google_data, regnskaber, ejere, regnskab):
         try:
             print("OK    ", f())
         except Exception as e:   # én fejl må ikke skjule de andre

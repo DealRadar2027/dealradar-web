@@ -55,6 +55,10 @@ function soeg(raekker, p){
   const fra = Number(p.get("offset") || 0); return {ialt:ud.length, ud:ud.slice(fra, fra + Number(p.get("limit") || 1000))};
 }
 const t = (n, l) => ({n, t:l}), LISTE = () => ({res:t(3, [[0, 2500], [1, 900], [2, 520]]), ek:t(3, [[0, 3000], [1, 3000], [2, 612]]), sol:t(1, [[0, 33.3]]), vr:t(1, [[0, 25]]), fk:t(1, [[0, 1000, 1500, "2025-12-31", "2024-12-31"]])});
+// 37 måneder. Den sidste er ikke slut. Silkeborg går fra 10 til 15 nye om måneden, Aarhus fra 20 til 10
+const PULSDATA = (() => { const nu = new Date(), mdr = Array.from({length:37}, (_, i) => new Date(Date.UTC(nu.getUTCFullYear(), nu.getUTCMonth() - 36 + i, 1)).toISOString().slice(0, 7));
+  const sted = (foer, efter, luk) => ({nye:mdr.map((_, i) => i === 36 ? 2 : i >= 24 ? efter : foer), luk:mdr.map((_, i) => i === 36 ? 1 : luk), b:{"41-43":[efter * 6, foer * 6, luk * 6, luk * 6], "01-03":[1, 0, 1, 0]}, f:{APS:[efter * 12, foer * 12, luk * 12, luk * 12]}, s:{konkurs:[24, 20]}});
+  return {dato:dag(0), mdr, o:{dk:sted(1000, 1100, 900), "r-midtjylland":sted(30, 25, 22), "k-SILKEBORG":sted(10, 15, 12), "k-AARHUS":sted(20, 10, 10)}}; })();
 const TOP = {
   brancher:[["alle", "Alle brancher", []], ["toemrere", "Tømrere", ["4332"]], ["malere", "Malere", ["43341"]]],
   alle:{dato:dag(0), s:[[90000001, "Prøve Tømrer ApS", "SILKEBORG", 0, 0, null], [90000005, "Prøve Beskyttet ApS", "SILKEBORG", 1, 0, null], [90000002, "Prøve Afrunding ApS", "SILKEBORG", 0, 0, null]], o:{dk:LISTE(), jylland:LISTE(), "r-midtjylland":LISTE(), "k-SILKEBORG":LISTE()}},
@@ -62,7 +66,7 @@ const TOP = {
   arkiv:[dag(-15), dag(-8), dag(-2)], ["arkiv/" + dag(-8) + "-alle"]:{dato:dag(-8), o:{dk:{res:[90000005, 90000001]}, "k-SILKEBORG":{res:[90000005, 90000001]}}},
   "branche/43":{dato:dag(0), g:{"433200":{aar:"2025", n:200, m:{sol:[20, 30, 45, 200], ek:[300, 900, 2500, 200], ebit:[50, 240, 800, 180]}, s:{"10":{sol:[25, 38, 50, 60], afk:[5, 12, 20, 55]}}, r:{"r-midtjylland":{sol:[20, 31, 44, 90], vb:[-4, 5, 15, 80]}, "r-hovedstaden":{sol:[18, 27, 40, 70]}},
     udv:[110, 70, 190], frem:[[90000001, "Prøve Tømrer ApS", "Silkeborg", 0, 1000, 2500, "2025-12-31"]], fald:[[90000005, "Prøve Beskyttet ApS", "Silkeborg", 1, 900, -300, "2025-12-31"]]}, "4334":{aar:"2025", n:30, m:{sol:[10, 20, 30, 30]}, s:{}, r:{}}}},
-  koncern:{}, daekning:{mulig:true, emner:["ledelse", "ejere", "udbytte"], noegle:true, traek:true, bib:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
+  puls:PULSDATA, koncern:{}, daekning:{mulig:true, emner:["ledelse", "ejere", "udbytte"], noegle:true, traek:true, bib:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
 };
 
 // Hele regnskabet for tre år, som funktionen "regnskab" svarer. Hele kroner, udgifter med minus. null er en post, der ikke står der

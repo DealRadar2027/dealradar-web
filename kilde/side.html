@@ -409,6 +409,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
 <main class="wrap" id="omwatch" hidden></main>
 <main class="wrap" id="daekning" hidden></main>
 <main class="wrap" id="brside" hidden></main>
+<main class="wrap" id="puside" hidden></main>
 <main class="wrap" id="moede" hidden></main>
 <main class="wrap" id="lignside" hidden></main>
 <main class="wrap" id="menu" hidden>
@@ -420,6 +421,8 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
       <div id="menuUnder" hidden><ul class="hopliste"><li><a href="#" id="menuO"><span>Hele overblikket<small>Alt på én side</small></span></a></li></ul><ul class="hopliste" id="menuHop"></ul></div></li>
     <li><a href="#soeg"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Find virksomhed</span></a></li>
     <li><a href="#lister" id="menuT"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v-6M12 19V5M18 19v-9" stroke-width="4"/></svg><span>Toplister</span></a></li>
+    <li><a href="#puls"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h4l3-8 4 14 3-6h4"/></svg><span>Erhvervspulsen<small>Nye og lukkede virksomheder</small></span></a></li>
+    <li><a href="#branche"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Brancher</span></a></li>
     <li><a href="#mod"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 4 8l4 4M4 8h13M16 12l4 4-4 4M20 16H7"/></svg><span>Sammenlign virksomheder</span></a></li>
   </ul>
   <h3>Udseende</h3>
@@ -438,7 +441,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
 <dialog id="skuffe" aria-labelledby="skufT">
   <div class="skuftop"><h2 id="skufT">Menu</h2><button type="button" id="skufLuk" aria-label="Luk menuen">✕</button></div>
   <h3>Sider</h3>
-  <ul class="skufl"><li><a href="#" id="skufO">Overblik</a></li><li><a href="#soeg">Find virksomhed</a></li><li><a href="#lister" id="skufL">Toplister</a></li><li><a href="#branche">Brancher</a></li><li><a href="#mod">Sammenlign virksomheder</a></li><li><a href="#watchlist">Watchlist</a></li><li class="under kuninde"><a href="#watchlist/opfoelgning">Opfølgning</a></li><li><a href="#watchlist/konto">Min konto</a></li></ul>
+  <ul class="skufl"><li><a href="#" id="skufO">Overblik</a></li><li><a href="#soeg">Find virksomhed</a></li><li><a href="#lister" id="skufL">Toplister</a></li><li><a href="#puls">Erhvervspulsen</a></li><li><a href="#branche">Brancher</a></li><li><a href="#mod">Sammenlign virksomheder</a></li><li><a href="#watchlist">Watchlist</a></li><li class="under kuninde"><a href="#watchlist/opfoelgning">Opfølgning</a></li><li><a href="#watchlist/konto">Min konto</a></li></ul>
   <h3>Prøv på forsiden</h3>
   <ul class="skufl hopliste" id="skufHop"></ul>
   <h3>Udseende</h3>

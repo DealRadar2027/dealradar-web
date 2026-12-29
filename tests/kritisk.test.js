@@ -17,7 +17,7 @@ for (const [bredde, tema] of [[320, "lys"], [390, "moerk"], [768, "lys"], [1300,
   });
 
 T("Alle sider kan åbnes uden fejl", {}, async d => {
-  for (const h of ["", "#lister", "#top/toemrere/dk/res", "#soeg", "#mod/90000001/90000002", "#koncern/90000001", "#om-watchlist", "#daekning", "#branche", "#branche/433200", "#branche/999999", "#moede/90000001", "#lignende/90000001", "#lignende/90000004", "#menu", "#raadgiver", "#90000001", "#99999999"]){
+  for (const h of ["", "#lister", "#top/toemrere/dk/res", "#soeg", "#mod/90000001/90000002", "#koncern/90000001", "#om-watchlist", "#daekning", "#puls", "#puls/k-SILKEBORG", "#branche", "#branche/433200", "#branche/999999", "#moede/90000001", "#lignende/90000001", "#lignende/90000004", "#menu", "#raadgiver", "#90000001", "#99999999"]){
     await d.gaa(h); await d.p.waitForTimeout(700); ok.ok((await d.p.evaluate(() => document.body.innerText.length)) > 60, "tom side: " + h);
     // Kører koden slet ikke, melder browseren ikke altid en fejl. Derfor skal hver side også være tegnet af den
     const r = {"#90000001":/Prøve Tømrer ApS/, "#mod/90000001/90000002":/Prøve Tømrer ApS/, "#soeg":/Viser \d/}[h]; if (r) ok.match(await d.p.evaluate(() => document.body.innerText), r, "koden har ikke tegnet " + h); }
@@ -342,6 +342,19 @@ T("Søgningen siger til, når den er langsom, og kan prøves igen", {}, async d 
   await d.p.fill("#q", "Prøve"); await d.p.press("#q", "Enter"); await d.p.waitForFunction(() => /længere lige nu/.test(info.textContent)); await d.p.waitForSelector("#soegIgen", {timeout:20000}); nede = false; await d.p.click("#soegIgen"); await d.p.waitForSelector("#rows a"); ok.equal(await d.p.locator("#soegIgen").count(), 0);
 });
 
+for (const bredde of [320, 1300]) T("Erhvervspulsen: tal, kurve, sted og kommuner, bredde " + bredde, {bredde, tema:bredde === 320 ? "moerk" : "lys"}, async d => {
+  await d.gaa("#puls/k-SILKEBORG"); await d.p.waitForSelector("#puKurve"); let t = await d.tekst("#puside");
+  ok.match(t, /Nye\s*180\s*\+50 % mod året før/); ok.match(t, /Lukkede\s*144\s*Som året før/); ok.match(t, /\+36\s*Flere nye end lukkede/); ok.match(t, /Nr\. 1 af 2 kommuner/);
+  ok.match(t, /Bygge og anlæg\s*90\s*\+50 %/); ok.doesNotMatch(t, /Landbrug|NaN|undefined|Infinity/, "under fem i alt bliver ikke vist"); ok.match(t, /Efter konkurs\s*24\s*\+20 % mod året før/); ok.match(t, /Ophørt på anden vis\s*120/);
+  ok.match(t, /er ikke med, for den er ikke slut\. Indtil nu: 2 nye og 1 lukkede/);
+  const r = await d.p.locator("#puKurve").boundingBox(); await d.p.locator("#puKurve").scrollIntoViewIfNeeded(); await d.p.locator("#puKurve").click({position:{x:1, y:r.height / 2}}); ok.match(await d.tekst("#puLaes"), /: 10 nye og 12 lukkede/);
+  ok.equal(await d.p.locator("#puside tbody tr").first().isVisible(), false); ok.ok(await d.bred() <= 0); if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/pu${bredde}.png`, fullPage:true});
+  await d.p.selectOption("#puSted", "dk"); await d.p.waitForFunction(() => /hele Danmark/.test(document.querySelector("#puside .intro").textContent)); t = await d.tekst("#puside"); ok.match(t, /Mest op\s*Silkeborg\s*\+50 %/); ok.match(t, /Mest ned\s*Aarhus\s*−50 %/); ok.match(d.p.url(), /#puls\/dk$/);
+  await d.p.click('#puside .puk a[href$="k-AARHUS"]'); await d.p.waitForFunction(() => /Aarhus/.test(document.querySelector("#puside .intro")?.textContent || "")); ok.ok(await d.bred() <= 0);
+});
+T("Erhvervspulsen: siger til, når tallene mangler", {}, async d => {
+  await d.p.route(/toplister\/puls\.json/, r => r.fulfill({status:400, contentType:"application/json", body:"{}"})); await d.gaa("#puls"); await d.p.waitForFunction(() => /ikke klar lige nu/.test(document.querySelector("#puside").textContent));
+});
 test("Reglerne: hjemmesiden svarer det samme som den natlige kørsel på de fælles prøver", () => {
   const kode = fs.readFileSync(path.join(__dirname, "..", "kilde/kode/5c2-regler.js"), "utf8"), REGLER = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "kilde/regler.json"), "utf8")), P = JSON.parse(fs.readFileSync(path.join(__dirname, "regler_proever.json"), "utf8")).proever;
   const {regelEmner, regelTekst} = new Function("REGLER", "fmt", kode + "\nreturn {regelEmner, regelTekst};")(REGLER, x => String(x)); ok.ok(P.length > 60);
