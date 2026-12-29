@@ -17,7 +17,7 @@ for (const [bredde, tema] of [[320, "lys"], [390, "moerk"], [768, "lys"], [1300,
   });
 
 T("Alle sider kan åbnes uden fejl", {}, async d => {
-  for (const h of ["", "#lister", "#top/toemrere/dk/res", "#soeg", "#mod/90000001/90000002", "#koncern/90000001", "#om-watchlist", "#daekning", "#menu", "#raadgiver", "#90000001", "#99999999"]){
+  for (const h of ["", "#lister", "#top/toemrere/dk/res", "#soeg", "#mod/90000001/90000002", "#koncern/90000001", "#om-watchlist", "#daekning", "#branche", "#branche/433200", "#branche/999999", "#menu", "#raadgiver", "#90000001", "#99999999"]){
     await d.gaa(h); await d.p.waitForTimeout(700); ok.ok((await d.p.evaluate(() => document.body.innerText.length)) > 60, "tom side: " + h);
     // Kører koden slet ikke, melder browseren ikke altid en fejl. Derfor skal hver side også være tegnet af den
     const r = {"#90000001":/Prøve Tømrer ApS/, "#mod/90000001/90000002":/Prøve Tømrer ApS/, "#soeg":/Viser \d/}[h]; if (r) ok.match(await d.p.evaluate(() => document.body.innerText), r, "koden har ikke tegnet " + h); }
@@ -209,4 +209,11 @@ T("Filtre: likviditetsgrad, afkastningsgrad, vækst i gæld og anlæg", {bredde:
   for (const [id, v, kol] of [["minLikv", "150", "likv"], ["minAfk", "30", "afk"], ["minGaeldV", "25", "gaeld_vaekst"], ["minAnlV", "0", "anlaeg_vaekst"]]){
     await krav(d, "#" + id, v).then(k => ok.ok(k.some(x => x.includes(`${kol}=gte.${v}`)), kol + " blev ikke sendt")); ok.deepEqual(await navne(), [90000001], id); ok.match(await d.tekst("#krav"), new RegExp("fra " + v + " %")); await d.p.fill("#" + id, ""); }
   await krav(d, "#minLikv", "151"); ok.deepEqual(await navne(), []); ok.ok(await d.bred() <= 0, "for bred");
+});
+
+T("Branchesiden: typiske tal, vælg branche og find dem, der skiller sig ud", {bredde:320}, async d => {
+  await d.gaa("#branche"); await d.p.waitForSelector("#bsGr"); await d.p.selectOption("#bsGr", "41-43"); await d.p.selectOption("#bsKode", "433200"); await d.p.waitForSelector("#brside .bench"); const t = await d.tekst("#brside");
+  ok.match(t, /Midten i branchen, 2025/); ok.match(t, /Soliditetsgrad 30 %/); ok.match(t, /Halvdelen ligger mellem 400 t\.DKK og 700 t\.DKK/); ok.doesNotMatch(t, /Likviditetsgrad \d/, "tal, der ikke er regnet ud, må ikke vises"); ok.match(t, /ikke en kreditvurdering/); ok.ok(await d.bred() <= 0, "for bred");
+  const n = d.kald.length; await d.p.click('[data-bf="minAfk"]'); await d.p.waitForSelector("#rows a"); ok.ok(d.kald.slice(n).some(x => x.includes("afk=gte.15") && x.includes("433200")), "kravene blev ikke sendt"); ok.equal(await d.p.inputValue("#minAfk"), "15"); ok.equal(await d.p.locator("#rows tr").count(), 1);
+  await d.gaa("#90000001"); await d.p.waitForSelector('#sammen a[href="#branche/433200"]');
 });
