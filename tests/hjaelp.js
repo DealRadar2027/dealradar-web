@@ -103,6 +103,7 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
     if (!bruger.startsWith("PROEVE")) return sv(r, 401, {message:"ingen adgang"});
     if (m !== "GET") d.skrevet.push([m, navn, krop()]);
     if (navn === "radar_poster"){ if (d.udenPoster) return sv(r, 404, {code:"PGRST205"}); return sv(r, 200, POSTER.filter(x => (u.searchParams.get("cvr_nummer") || "").includes(x.cvr_nummer))); }
+    if (navn === "nyheder") return sv(r, 200, d.nyheder || []);
     if (navn === "profiler") return sv(r, m === "POST" ? 201 : 200, m === "POST" ? [krop()] : []);
     if (navn === "kunder"){
       if (m === "POST"){ const nye = [krop()].flat().map(k => ({id:d.id++, aarsag:null, opfoelg:null, lister:[], ...k, oprettet:new Date().toISOString()})); d.kunder.push(...nye); return sv(r, 201, nye); }

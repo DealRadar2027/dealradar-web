@@ -293,7 +293,7 @@ const MINE = {alle:["Alle", () => true], nyt:["Nyt regnskab", x => x.nyt], sig:[
 const SET = "dealradar_set";   // hvad man allerede har set, i denne browser
 const NYT = {navn:x => `Nyt navn: ${x.efter}. Før: ${x.foer}`, adresse:x => `Flyttet til ${x.efter}`, branche:x => `Ny branche: ${x.efter}`, form:x => `Ny selskabsform: ${x.efter}`,
   reklame:x => x.efter === "ja" ? "Er blevet reklamebeskyttet" : "Er ikke længere reklamebeskyttet", ansatte:x => `Fra ${x.foer} til ${x.efter} ansatte`,
-  ledelse:() => "Ændring i ledelsen", ejere:() => "Ændring i ejerne", lukket:() => "Er ikke længere aktiv i CVR", proces:x => PROCES[x.efter] || "Er ikke længere " + (PROCES[x.foer] || "under opløsning").toLowerCase(), regnskab:() => "Nyt regnskab"};
+  ledelse:() => "Ændring i ledelsen", ejere:() => "Ændring i ejerne", lukket:() => "Er ikke længere aktiv i CVR", proces:x => PROCES[x.efter] || "Er ikke længere " + (PROCES[x.foer] || "under opløsning").toLowerCase(), revisor:() => "Ny revisor", kapital:x => `Selskabskapitalen er ${Number(x.efter) > Number(x.foer) ? "sat op" : "sat ned"} fra ${kr(x.foer / 1000)} til ${kr(x.efter / 1000)}`, datter:x => `Ny ejerandel i ${x.efter}`, regnskab:() => "Nyt regnskab"};
 async function hentNyt(cvr){   // {nyt, regnskab:{cvr: dato}}
   const regnskab = {}, ud = [];
   for (let i = 0; i < cvr.length; i += 100)

@@ -158,3 +158,9 @@ T("Min konto: ja tak til mails bliver gemt, og svaret kan ses", {inde:true, bred
   await d.gaa("#watchlist/konto"); await d.p.waitForSelector("#kNyhed"); await d.p.check("#kNyhed"); await d.p.locator("#konto button[type=submit]").click(); await d.p.waitForFunction(() => /Gemt/.test(document.querySelector("#kontoSvar").textContent));
   ok.match(await d.tekst("#kontoSvar"), /nye funktioner/); ok.equal(d.skrevet.find(x => x[1] === "profiler")[2].nyhedsbrev, true); ok.ok(await d.p.isVisible("#kontoSvar"));
 });
+
+T("Nyt i Watchlist: revisor, kapital og ny ejerandel. Ukendte typer vælter ikke siden", {inde:true, bredde:390}, async d => {
+  d.kunder.push({id:900, cvr:90000001, aarsag:null, opfoelg:null, lister:[], oprettet:new Date(0).toISOString()});
+  d.nyheder = [["revisor", null, null], ["kapital", "50000", "400000"], ["datter", null, "Prøve <b>To</b> ApS"], ["noget-nyt", null, null]].map(([type, foer, efter]) => ({cvr:90000001, dato:new Date().toISOString().slice(0, 10), type, foer, efter}));
+  await d.gaa("#watchlist/nyt"); await d.p.waitForSelector("#nyt .hn"); const t = await d.tekst("#nyt"); ok.match(t, /Ny revisor/); ok.match(t, /sat op fra 50 t\.DKK til 400 t\.DKK/); ok.match(t, /Ny ejerandel i Prøve <b>To<\/b> ApS/); ok.ok(await d.bred() <= 0, "for bred");
+});
