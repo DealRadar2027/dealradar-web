@@ -1,0 +1,10 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright'),fs=require('fs');const live=process.argv[2]=='live';(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});
+const T=[['ny','',56.17,9.545,1],['foer valgt dk','dk',56.17,9.545,1],['har valgt','k-AARHUS',56.17,9.545,1],['nej','',56.17,9.545,0],['udland','',52.5,13.4,1],['gaaet videre','',56.162,10.2,1,'videre'],['topliste-link','',56.17,9.545,1,'link'],['stor','',55.676,12.568,1]];
+await Promise.all(T.map(async([n,h,la,lo,ja,x],i)=>{try{const c=await b.newContext({viewport:{width:i==7?1300:390,height:844},ignoreHTTPSErrors:true,geolocation:{latitude:la,longitude:lo},permissions:ja?['geolocation']:[]});const p=await c.newPage(),f=[];p.on('pageerror',e=>f.push(e.message));p.on('request',r=>{if(r.url().includes(String(lo)))f.push('SENDT')});
+if(!live)await p.route(/regnskabskompasset\.dk\/(\?.*)?$/,r=>r.fulfill({contentType:'text/html',body:fs.readFileSync(ROD+'/index.html','utf8')}));
+await p.addInitScript(([h,sl])=>{if(h&&!localStorage.getItem('hjem'))localStorage.setItem('hjem',h);window.kald=0;const g=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);navigator.geolocation.getCurrentPosition=(a,...r)=>{kald++;g(v=>setTimeout(()=>a(v),sl),...r)}},[h,x==='videre'?2500:0]);
+await p.goto('https://regnskabskompasset.dk/'+(x==='link'?'#top/alle/jylland/res':''));
+if(x==='videre'){await p.waitForFunction(()=>kald>0,null,{timeout:20000});await p.evaluate(()=>{location.hash='#24256790'});await p.waitForTimeout(5000)}else await p.waitForTimeout(9000);
+const s=()=>p.evaluate(()=>[document.getElementById('tSted').selectedOptions[0].text,localStorage.getItem('hjem'),localStorage.getItem('hjemAuto'),'kald'+kald,location.hash,document.getElementById('hjem').hidden?'':document.getElementById('hjemTekst').textContent].join(' | '));
+const a=await s();await p.goto('https://regnskabskompasset.dk/?2');await p.waitForTimeout(6000);console.log(n,'::',a,' IGEN:',await s(),f.join())}catch(e){console.log(n,'STOP',e.message.slice(0,150))}}));await b.close()})()

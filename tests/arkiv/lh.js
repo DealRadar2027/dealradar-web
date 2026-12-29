@@ -1,0 +1,5 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium,firefox}=require('playwright');(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});await Promise.all([[390,0],[1440,0],[1440,1]].map(async([w,geo])=>{try{const c=await b.newContext({viewport:{width:w,height:844},ignoreHTTPSErrors:true,...(geo?{permissions:['geolocation'],geolocation:{latitude:56.17,longitude:9.55}}:{})}),p=await c.newPage();
+if(!geo)await p.addInitScript(()=>{try{localStorage.hjem='k-SILKEBORG'}catch{}});
+await p.goto('https://regnskabskompasset.dk/');for(const t of [1500,2500,3000]){await p.waitForTimeout(t);console.log(w,geo,await p.evaluate(()=>[document.querySelector('#tSted').value,document.querySelector('#hjemTekst')?.innerText,document.querySelector('#linjeHvor').textContent,document.querySelector('#linjeSpor li')?.innerText,JSON.stringify(localStorage)].join(' | ')))}
+}catch(e){console.log('STOP',e.message.slice(0,200))}}));await b.close()})()

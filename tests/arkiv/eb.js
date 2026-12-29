@@ -1,0 +1,8 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright');const live=process.argv[2]=='live';(async()=>{const b=await chromium.launch({proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY}:undefined});await Promise.all([390,1300].map(async w=>{const c=await b.newContext({viewport:{width:w,height:900},ignoreHTTPSErrors:true});const p=await c.newPage();const f=[],kald=[];p.on('pageerror',e=>f.push(e.message));p.on('request',r=>{if(/radar_alle/.test(r.url())&&/ebit/.test(r.url()))kald.push(decodeURIComponent(r.url()).match(/ebit=[^&]*/)?.[0])});
+try{if(!live)await p.route('https://regnskabskompasset.dk/',r=>r.fulfill({path:ROD+'/index.html',contentType:'text/html'}));
+await p.goto('https://regnskabskompasset.dk/#soeg',{timeout:20000});await p.waitForTimeout(2500);
+const s=await p.evaluate(()=>{for(let e=document.getElementById('minEbit');e;e=e.parentElement)if(e.tagName=='DETAILS')e.open=true;const l=document.getElementById('ebitVis');return {hidden:l.hidden,synlig:!!l.offsetParent,hash:location.hash}});
+await p.fill('#minEbit','1000000');await p.locator('#ebitVis').scrollIntoViewIfNeeded();await p.screenshot({path:'eb'+w+'.png'});await p.press('#minEbit','Enter');await p.waitForTimeout(5000);
+const t=await p.evaluate(()=>({info:document.getElementById('info')?.textContent?.slice(0,160),bred:document.documentElement.scrollWidth}));
+console.log(w,JSON.stringify(s),[...new Set(kald)].join(),JSON.stringify(t),'FEJL',f.join())}catch(e){console.log(w,'STOP',e.message.slice(0,250),f.join())}}));await b.close()})()

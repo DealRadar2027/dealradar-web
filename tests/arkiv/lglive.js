@@ -1,0 +1,3 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>console.log('JSFEJL',e.message));
+const U='https://dealradar2027.github.io/dealradar-web/';await p.goto(U);await p.waitForSelector('#tListe li');console.log('forside ok');await p.goto(U+'#raadgiver');await p.waitForTimeout(500);console.log('login synlig',await p.isVisible('#mail'));await p.goto(U+'#19685039');await p.waitForSelector('#gem',{timeout:12000});console.log('firma ok, gem',await p.isVisible('#gem'));await b.close()})().catch(e=>console.log('STOP',e.message))

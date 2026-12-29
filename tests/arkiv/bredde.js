@@ -1,0 +1,4 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright');const live=process.argv[2]=='live';(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});
+for(const w of [780,1000,1180,1300,1500]){const c=await b.newContext({viewport:{width:w,height:900},ignoreHTTPSErrors:true}),p=await c.newPage();if(!live)await p.route('https://regnskabskompasset.dk/',r=>r.fulfill({path:ROD+'/index.html',contentType:'text/html'}));await p.goto('https://regnskabskompasset.dk/#soeg');await p.waitForSelector('#rows a');await p.waitForTimeout(500);
+console.log(w,await p.evaluate(()=>{const s=document.querySelector('#oversigt .scroll'),t=s.querySelector('table');t.style.width='1px';const min=t.offsetWidth;t.style.width='';return 'plads '+s.clientWidth+' behov '+min+' | '+[...document.querySelectorAll('#hoved th')].map(x=>x.offsetWidth).join(',')}))}await b.close()})()

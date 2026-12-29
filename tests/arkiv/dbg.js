@@ -1,0 +1,8 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright');const U='https://regnskabskompasset.dk/';(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});const c=await b.newContext({viewport:{width:1280,height:844}}),p=await c.newPage();p.on('pageerror',e=>console.log('JSFEJL',e.message));
+await c.route(/regnskabskompasset\.dk\/(\?.*)?$/,r=>r.fulfill({path:ROD+'/index.html'}));
+await p.goto(U+'?s=1#soeg');await p.waitForSelector('#rows a');await p.fill('#sted','Silkeborg');await p.click('#f button[type=submit]');await p.waitForTimeout(4000);
+await p.locator('#hoved button').nth(2).click();await p.waitForTimeout(4000);console.log(await p.innerText('#info'),await p.innerText('#sortinfo'),await p.innerText('#fejl'));
+const a=p.locator('#rows a[href^="#"]').nth(4);await a.click();await p.waitForTimeout(1500);console.log(await p.evaluate(()=>[location.hash,JSON.stringify(history.state)?.slice(0,200)]),await a.getAttribute('href').catch(()=>''));
+await p.waitForSelector('#bladr');const t=async()=>[await p.innerText('#bladr b'),await p.innerText('.stort')].join(' ').replace(/\n/g,' ');console.log(await t());await p.keyboard.press('ArrowRight');await p.waitForTimeout(2500);console.log(await t());await p.keyboard.press('ArrowLeft');await p.waitForTimeout(2500);console.log(await t());await p.goBack();await p.waitForTimeout(500);console.log(await p.evaluate(()=>[location.hash,document.querySelector('#hoved [aria-sort]')?.textContent,document.querySelector('#hoved [aria-sort]')?.getAttribute('aria-sort')]));
+await b.close()})().catch(e=>{console.log('STOP',e.message.slice(0,200));process.exit()})

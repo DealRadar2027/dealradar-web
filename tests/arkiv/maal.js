@@ -1,0 +1,6 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});
+for(const w of [390,1300])for(const h of ['','#soeg','#selskab/35533729']){const c=await b.newContext({viewport:{width:w,height:850},ignoreHTTPSErrors:true}),p=await c.newPage();let n=0,by=0,f=[];p.on('pageerror',e=>f.push(e.message));p.on('response',async r=>{n++;try{by+=(await r.request().sizes()).responseBodySize}catch{}});
+await p.addInitScript(()=>{window.__l=0;window.__c=0;new PerformanceObserver(x=>x.getEntries().forEach(e=>__l=e.startTime)).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(x=>x.getEntries().forEach(e=>{if(!e.hadRecentInput)__c+=e.value})).observe({type:'layout-shift',buffered:true})});
+await p.goto('https://regnskabskompasset.dk/'+h);await p.waitForTimeout(5000);
+console.log(w,h||'forside',await p.evaluate(()=>({ttfb:Math.round(performance.getEntriesByType('navigation')[0].responseStart),lcp:Math.round(__l),cls:+__c.toFixed(3),dom:document.querySelectorAll('*').length,titel:document.title,bred:document.documentElement.scrollWidth>innerWidth})),'kald',n,'KB',Math.round(by/1024),f);await c.close()}await b.close()})()

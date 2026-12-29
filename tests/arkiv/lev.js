@@ -1,0 +1,12 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright'),fs=require('fs');const live=process.argv[2]=='live';(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});
+await Promise.all([[320,'light'],[390,'light'],[390,'dark'],[768,'light'],[1024,'light'],[1300,'light'],[1300,'dark'],[390,'light','ro']].map(async([w,t,ro])=>{const n=w+t+(ro||'');try{const c=await b.newContext({viewport:{width:w,height:900},colorScheme:t,ignoreHTTPSErrors:true,reducedMotion:ro?'reduce':'no-preference'});const p=await c.newPage();const fejl=[];p.on('pageerror',e=>fejl.push(e.message));
+await p.addInitScript(t=>localStorage.setItem('tema',t),t=='dark'?'moerk':'lys');
+if(!live)await p.route(/regnskabskompasset\.dk\/(\?.*)?$/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:fs.readFileSync(ROD+'/index.html','utf8')}));
+await p.goto('https://regnskabskompasset.dk/',{waitUntil:'load'});if(t=='dark')await p.evaluate(()=>document.documentElement.dataset.tema='moerk');await p.waitForSelector('#skKurve svg,#skKurve dl',{timeout:20000}).catch(()=>fejl.push('ingen kurve'));await p.waitForTimeout(2200);
+const br=()=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);let o=[await br()];await p.screenshot({path:`lev-f-${n}.png`});
+const nv=await p.textContent('.sknavn');await p.click('#skNaeste');await p.waitForTimeout(2500);o.push(nv+' -> '+await p.textContent('.sknavn'),await p.textContent('.sktal'),(await p.textContent('#sk2')).slice(0,60),await p.textContent('#sk3'));
+await p.goto('https://regnskabskompasset.dk/#54562519');await p.waitForSelector('#kurve svg',{timeout:20000}).catch(()=>fejl.push('firma uden kurve'));await p.waitForTimeout(2000);
+await p.locator('#kurve rect').nth(2).click();await p.waitForTimeout(200);o.push(await p.textContent('#kurve .kaflaes'),await p.textContent('.ring figcaption').catch(()=>'ingen ring'),await p.textContent('.stort b'),await br());await p.screenshot({path:`lev-v-${n}.png`});
+await p.click('#pf-regnskab');await p.waitForTimeout(500);o.push(await p.evaluate(()=>{const b=document.querySelector('#pf-regnskab');return [getComputedStyle(document.querySelector('#pFaner'),'::after').transform,b.offsetLeft,b.offsetWidth].join('|')}));
+console.log(n,JSON.stringify(o),fejl.length?'FEJL '+fejl:'')}catch(e){console.log(n,'STOP',e.message.slice(0,250))}}));await b.close()})()

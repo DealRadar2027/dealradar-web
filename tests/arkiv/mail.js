@@ -1,0 +1,2 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});for(const n of ['login','opret']){const p=await b.newPage({viewport:{width:390,height:600}});await p.setContent(fs.readFileSync(PRIVAT+'/supabase/mails/'+n+'.html','utf8'));await p.waitForTimeout(800);console.log(n,await p.evaluate(()=>document.documentElement.scrollWidth));await p.screenshot({path:'./mail-'+n+'.png'})}await b.close()})()

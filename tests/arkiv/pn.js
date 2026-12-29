@@ -1,0 +1,5 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});await Promise.all([390,1300].map(async w=>{const f=[],p=await(await b.newContext({viewport:{width:w,height:844},ignoreHTTPSErrors:true})).newPage();p.on('pageerror',e=>f.push(e.message.slice(0,100)));try{
+await p.goto('https://regnskabskompasset.dk/#koncern/41949031');await p.waitForTimeout(3500);console.log(w,'gæst:',(await p.innerText('#koncern')).replace(/\s+/g,' ').slice(0,200));
+await p.goto('https://regnskabskompasset.dk/#soeg');await p.waitForTimeout(1500);await p.fill('#q','Lars Hansen');await p.click('#basis .btn');await p.waitForTimeout(6000);const t=await p.innerText('body');console.log(w,'personer:',(t.match(/Personer med navnet[^\n]*/)||[''])[0].slice(0,20),(t.match(/\(\d+\+?\)/g)||[]).slice(0,3),/Enkeltmandsvirksomhed/.test(t),'over',await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),f);
+}catch(e){console.log(w,'STOP',e.message.slice(0,150))}}));await b.close()})()

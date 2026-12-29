@@ -1,0 +1,4 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});const c=await b.newContext({viewport:{width:1300,height:900},ignoreHTTPSErrors:true,acceptDownloads:true}),p=await c.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>console.log('JSFEJL',e.message));
+await p.goto('https://regnskabskompasset.dk/#soeg');await p.waitForSelector('#rows a');await p.evaluate(()=>document.querySelectorAll('details.kravboks').forEach(d=>d.open=true));await p.selectOption('#bank','AL Sydbank');await p.waitForTimeout(2000);
+const [d]=await Promise.all([p.waitForEvent('download'),p.click('#excel')]);await d.saveAs('xl.xlsx');console.log(await p.innerText('#filSvar'));await b.close()})().catch(e=>console.log('STOP',e.message.slice(0,200)))

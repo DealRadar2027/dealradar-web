@@ -1,0 +1,7 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright');const live=process.argv[2]=='live',U='https://regnskabskompasset.dk/';
+(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});await Promise.all([[390,27549950],[1280,47458714],[320,39747197]].map(async([w,k])=>{const L=[w,k],c=await b.newContext({viewport:{width:w,height:900}}),p=await c.newPage();p.setDefaultTimeout(12000);p.on('pageerror',e=>L.push('JSFEJL '+e.message));
+if(!live)await c.route(/regnskabskompasset\.dk\/(\?.*)?$/,r=>r.fulfill({path:ROD+'/index.html'}));
+try{await p.goto(U+'#'+k);await p.waitForSelector('#pf-regnskab');await p.click('#pf-regnskab');await p.waitForSelector('#femaar h3');await p.waitForTimeout(800);L.push('mærke',await p.locator('#femaar .pille').count());await p.click('details.del summary');const v=await p.isVisible('#hentmaerke');L.push('knap',v);if(v){await p.click('#hentmaerke');await p.waitForFunction(()=>document.querySelector('#mbillede')?.src);
+const o=await p.locator('#mvalg option').allInnerTexts();L.push(o.join(' / '));const i=o.findIndex(x=>/fem år/.test(x));if(i>0)await p.selectOption('#mvalg',String(i));await p.waitForTimeout(600);await (await p.$('#mbillede')).screenshot({path:`mf-${w}.png`});L.push('bred',await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))}
+}catch(e){L.push('STOP',e.message.slice(0,200))}console.log(L.join(' | '))}));await b.close()})()

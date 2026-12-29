@@ -1,0 +1,107 @@
+# Passer ikke til siden, som den er nu. Gennemgået 29. december 2026
+af: leder efter noget, der siden er flyttet eller har fået nyt navn
+bank: leder efter noget, der siden er flyttet eller har fået nyt navn
+bs: leder efter noget, der siden er flyttet eller har fået nyt navn
+d1: kræver en lokal server, en datafil eller en indstilling, der ikke er med her
+d1f: leder efter noget, der siden er flyttet eller har fået nyt navn
+d1s: kræver en lokal server, en datafil eller en indstilling, der ikke er med her
+d1x: kræver en lokal server, en datafil eller en indstilling, der ikke er med her
+dt: ikke kørt i gennemgangen: kræver en fil eller en måling, der ikke er med her
+dt2: ikke kørt i gennemgangen: kræver en fil eller en måling, der ikke er med her
+ej: leder efter noget, der siden er flyttet eller har fået nyt navn
+ek: leder efter noget, der siden er flyttet eller har fået nyt navn
+ekm: leder efter noget, der siden er flyttet eller har fået nyt navn
+f5: leder efter noget, der siden er flyttet eller har fået nyt navn
+fe: leder efter noget, der siden er flyttet eller har fået nyt navn
+fk: leder efter noget, der siden er flyttet eller har fået nyt navn
+fklive: leder efter noget, der siden er flyttet eller har fået nyt navn
+fs: tager kun billeder og skriver intet
+fs2: leder efter noget, der siden er flyttet eller har fået nyt navn
+fslive: leder efter noget, der siden er flyttet eller har fået nyt navn
+gs: leder efter noget, der siden er flyttet eller har fået nyt navn
+gslive: leder efter noget, der siden er flyttet eller har fået nyt navn
+gsm: leder efter noget, der siden er flyttet eller har fået nyt navn
+gsn: leder efter noget, der siden er flyttet eller har fået nyt navn
+gso: leder efter noget, der siden er flyttet eller har fået nyt navn
+h3: kræver en lokal server, en datafil eller en indstilling, der ikke er med her
+hi2: leder efter noget, der siden er flyttet eller har fået nyt navn
+hi2l: leder efter noget, der siden er flyttet eller har fået nyt navn
+hk: kræver en lokal server, en datafil eller en indstilling, der ikke er med her
+hr: kræver en lokal server, en datafil eller en indstilling, der ikke er med her
+hr2: kræver en lokal server, en datafil eller en indstilling, der ikke er med her
+hrx: kræver en lokal server, en datafil eller en indstilling, der ikke er med her
+kd: leder efter noget, der siden er flyttet eller har fået nyt navn
+kk: ikke kørt i gennemgangen: kræver en fil eller en måling, der ikke er med her
+ko: leder efter noget, der siden er flyttet eller har fået nyt navn
+ko2: leder efter noget, der siden er flyttet eller har fået nyt navn
+kod: leder efter noget, der siden er flyttet eller har fået nyt navn
+kx: leder efter noget, der siden er flyttet eller har fået nyt navn
+lazy: leder efter noget, der siden er flyttet eller har fået nyt navn
+lh: ikke kørt i gennemgangen: kræver en fil eller en måling, der ikke er med her
+live: leder efter noget, der siden er flyttet eller har fået nyt navn
+lo: leder efter noget, der siden er flyttet eller har fået nyt navn
+log: leder efter noget, der siden er flyttet eller har fået nyt navn
+login: leder efter noget, der siden er flyttet eller har fået nyt navn
+login2: leder efter noget, der siden er flyttet eller har fået nyt navn
+logo: leder efter noget, der siden er flyttet eller har fået nyt navn
+m2: tager kun billeder og skriver intet
+m3: leder efter noget, der siden er flyttet eller har fået nyt navn
+m5: ikke kørt i gennemgangen: kræver en fil eller en måling, der ikke er med her
+maal: ikke kørt i gennemgangen: kræver en fil eller en måling, der ikke er med her
+maerke: leder efter noget, der siden er flyttet eller har fået nyt navn
+md: leder efter noget, der siden er flyttet eller har fået nyt navn
+mf: leder efter noget, der siden er flyttet eller har fået nyt navn
+mk: tager kun billeder og skriver intet
+nuv: tager kun billeder og skriver intet
+ny: leder efter noget, der siden er flyttet eller har fået nyt navn
+ny2: leder efter noget, der siden er flyttet eller har fået nyt navn
+nye: leder efter noget, der siden er flyttet eller har fået nyt navn
+op: leder efter noget, der siden er flyttet eller har fået nyt navn
+oplive: leder efter noget, der siden er flyttet eller har fået nyt navn
+opr: leder efter noget, der siden er flyttet eller har fået nyt navn
+opr2: leder efter noget, der siden er flyttet eller har fået nyt navn
+ov: leder efter noget, der siden er flyttet eller har fået nyt navn
+ov2: leder efter noget, der siden er flyttet eller har fået nyt navn
+pc: leder efter noget, der siden er flyttet eller har fået nyt navn
+pe: leder efter noget, der siden er flyttet eller har fået nyt navn
+pelive: leder efter noget, der siden er flyttet eller har fået nyt navn
+pl: leder efter noget, der siden er flyttet eller har fået nyt navn
+plk: leder efter noget, der siden er flyttet eller har fået nyt navn
+ps: leder efter noget, der siden er flyttet eller har fået nyt navn
+rap: kræver en lokal server, en datafil eller en indstilling, der ikke er med her
+rigtig: leder efter noget, der siden er flyttet eller har fået nyt navn
+sd: stopper med en fejl. Årsagen er ikke undersøgt
+sf: ikke kørt i gennemgangen: kræver en fil eller en måling, der ikke er med her
+sg: leder efter noget, der siden er flyttet eller har fået nyt navn
+sj2: leder efter noget, der siden er flyttet eller har fået nyt navn
+skj: leder efter noget, der siden er flyttet eller har fået nyt navn
+skud: leder efter noget, der siden er flyttet eller har fået nyt navn
+skud2: leder efter noget, der siden er flyttet eller har fået nyt navn
+sp: leder efter noget, der siden er flyttet eller har fået nyt navn
+st: leder efter noget, der siden er flyttet eller har fået nyt navn
+st2: leder efter noget, der siden er flyttet eller har fået nyt navn
+stlive: leder efter noget, der siden er flyttet eller har fået nyt navn
+t100: ikke kørt i gennemgangen: kræver en fil eller en måling, der ikke er med her
+t100live: leder efter noget, der siden er flyttet eller har fået nyt navn
+t2: leder efter noget, der siden er flyttet eller har fået nyt navn
+t3: leder efter noget, der siden er flyttet eller har fået nyt navn
+t5: leder efter noget, der siden er flyttet eller har fået nyt navn
+t7: leder efter noget, der siden er flyttet eller har fået nyt navn
+t8: leder efter noget, der siden er flyttet eller har fået nyt navn
+t8c: leder efter noget, der siden er flyttet eller har fået nyt navn
+t9: leder efter noget, der siden er flyttet eller har fået nyt navn
+t9r: leder efter noget, der siden er flyttet eller har fået nyt navn
+td: kræver en lokal server, en datafil eller en indstilling, der ikke er med her
+tr2: stopper med en fejl. Årsagen er ikke undersøgt
+tr3: leder efter noget, der siden er flyttet eller har fået nyt navn
+ui: stopper med en fejl. Årsagen er ikke undersøgt
+ui2: stopper med en fejl. Årsagen er ikke undersøgt
+ui3: stopper med en fejl. Årsagen er ikke undersøgt
+ui4: stopper med en fejl. Årsagen er ikke undersøgt
+ui5: stopper med en fejl. Årsagen er ikke undersøgt
+ui6: stopper med en fejl. Årsagen er ikke undersøgt
+ui7: stopper med en fejl. Årsagen er ikke undersøgt
+ums: stopper med en fejl. Årsagen er ikke undersøgt
+ums2: tager kun billeder og skriver intet
+val: kræver en lokal server, en datafil eller en indstilling, der ikke er med her
+wi: stopper med en fejl. Årsagen er ikke undersøgt

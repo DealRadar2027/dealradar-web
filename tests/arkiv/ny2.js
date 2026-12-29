@@ -1,0 +1,15 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright');const U='https://regnskabskompasset.dk/',live=process.argv[2]=='live';
+(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});
+await Promise.all([320,390,1240].map(async w=>{const c=await b.newContext({viewport:{width:w,height:844}});await c.addInitScript(()=>{if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('dealradar_login',JSON.stringify({a:'A1',r:'R1',u:Date.now()+3600e3,mail:'test@example.com'}))}});
+const p=await c.newPage(),L=[w],f=[];p.on('pageerror',e=>f.push(e.message));let mangler=false;const d=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+const N=[{cvr:20165715,dato:d(1),type:'ledelse',foer:null,efter:null},{cvr:13590400,dato:d(2),type:'adresse',foer:'Vej 1, 8000 Aarhus C',efter:'Et Meget Langt Vejnavn 123, 8220 Brabrand'},{cvr:13590400,dato:d(2),type:'ansatte',foer:'10',efter:'15'},{cvr:99999999,dato:d(3),type:'lukket',foer:'LUKKET <b>APS</b>',efter:null},...['navn','branche','form','reklame','ejere','ansatte'].map((t,i)=>({cvr:35533729,dato:d(4+i),type:t,foer:'5',efter:'9'}))];
+const H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};const sv=(r,s,j)=>r.fulfill({status:s,headers:H,contentType:'application/json',body:JSON.stringify(j)});
+if(!live)await c.route(/regnskabskompasset\.dk\/(\?.*)?$/,r=>r.fulfill({path:ROD+'/index.html'}));
+await c.route('**/auth/v1/**',r=>sv(r,200,{}));await c.route(/rest\/v1\/(soegninger|profiler)/,r=>sv(r,200,[]));
+await c.route(/rest\/v1\/kunder/,r=>sv(r,200,[20165715,13590400,35533729,99999999].map((x,i)=>({id:i,cvr:x,aarsag:null,opfoelg:null,oprettet:d(40),kunde_noter:[]}))));
+await c.route(/rest\/v1\/nyheder/,r=>mangler&&r.request().method()=='GET'?sv(r,404,{}):sv(r,200,N));
+try{await p.goto(U);await p.waitForSelector('.antal',{timeout:15000});L.push('tal',await p.innerText('.antal'),'bred',await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth));await p.screenshot({path:'nyA-'+w+'.png'});
+await p.click('[data-side=raadgiver]');await p.waitForSelector('.nytliste li');await p.waitForTimeout(500);L.push('linjer',await p.locator('.nytliste li').count(),'nye',await p.locator('.nytliste .maerke').count(),'tal væk',await p.locator('.antal').count()==0);if(await p.locator('#nytAlle').count())await p.click('#nytAlle');L.push('alle',await p.locator('.nytliste li').count(),(await p.innerText('.nytliste')).replace(/\n+/g,' | '));await p.screenshot({path:'nyB-'+w+'.png'});L.push('bred',await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth));
+await p.reload();await p.waitForSelector('.nytliste li');L.push('nye efter',await p.locator('.nytliste .maerke').count());
+mangler=true;await p.reload();await p.waitForFunction(()=>!document.querySelector('#mineListe').matches(':empty'));L.push('uden tabel',(await p.innerText('#nyt')).slice(0,60),await p.locator('#mineListe li').count())}catch(e){L.push('STOP',e.message.slice(0,200))}console.log(JSON.stringify(L),f)}));await b.close()})()

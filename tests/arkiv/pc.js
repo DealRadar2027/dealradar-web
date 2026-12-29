@@ -1,0 +1,10 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright');const live=process.argv[2]=='live',cvr=process.argv[3];(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});
+await Promise.all([320,390,1300].map(async w=>{const L=[w],c=await b.newContext({viewport:{width:w,height:900},ignoreHTTPSErrors:true,colorScheme:w==390?'dark':'light'}),p=await c.newPage();p.setDefaultTimeout(12000);p.on('pageerror',e=>L.push('JSFEJL '+e.message));
+try{if(!live)await p.route('https://regnskabskompasset.dk/',r=>r.fulfill({path:ROD+'/index.html',contentType:'text/html'}));
+let n=0;if(!live)await p.route('**/rest/v1/radar_alle?**',r=>/order=/.test(r.request().url())&&n++<1?r.fulfill({status:503,body:'{"code":"PGRST002","message":"x"}',contentType:'application/json',headers:{'access-control-allow-origin':'*'}}):r.continue());
+await p.goto('https://regnskabskompasset.dk/#soeg');await p.waitForSelector('#rows a');L.push('udfald klaret: '+n+' '+await p.innerText('#info'));
+await p.evaluate(()=>document.querySelectorAll('details.kravboks').forEach(d=>d.open=true));await p.fill('#udenQ','konk');await p.waitForTimeout(500);const v=p.locator('[role=option]:visible').first();L.push('forslag '+(await v.innerText()).replace(/\n/g,'|'));await v.click();await p.waitForTimeout(2500);
+L.push(await p.innerText('#krav')+' '+await p.innerText('#info'));const N=await p.locator('#nulstil').boundingBox();L.push('Nulstil '+Math.round(N.width)+'x'+Math.round(N.height));await p.locator('#krav').screenshot({path:`pck${w}.png`});
+await p.click('#nulstil');await p.waitForTimeout(2000);L.push('efter: ['+await p.innerText('#krav')+'] '+await p.innerText('#info'));
+await p.goto('https://regnskabskompasset.dk/#'+cvr);await p.waitForSelector('.advar');L.push(await p.innerText('.advar'));await p.waitForTimeout(800);await p.screenshot({path:`pcs${w}.png`});L.push('BRED '+await p.evaluate(()=>document.documentElement.scrollWidth))}catch(e){L.push('STOP '+e.message.slice(0,200))}console.log(L.join('\n  '))}));await b.close()})()

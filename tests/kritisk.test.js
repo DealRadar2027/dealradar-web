@@ -4,7 +4,7 @@ const {test, before, after} = require("node:test"), ok = require("node:assert/st
 const {browser, aabn, ROD} = require("./hjaelp.js");
 let b; before(async () => { b = await browser(); }); after(() => b.close());
 // Åbner siden, kører testen og lukker igen. Ingen test må give JavaScript-fejl eller kontakte andre servere
-const T = (navn, valg, f) => test(navn, {timeout:60000}, async () => { const d = await aabn(b, valg); try { await f(d); ok.deepEqual(d.fejl, [], "JavaScript-fejl på siden"); ok.deepEqual(d.udenfor, [], "Siden kontaktede en fremmed server"); } finally { await d.c.close(); } });
+const T = (navn, valg, f) => test(navn, {timeout:60000}, async () => { const d = await aabn(b, valg); try { await f(d); ok.deepEqual(d.fejl, [], "JavaScript-fejl på siden"); ok.deepEqual(d.csp, [], "Siden overtræder sine egne regler (CSP)"); ok.deepEqual(d.udenfor, [], "Siden kontaktede en fremmed server"); } finally { await d.c.close(); } });
 const soeg = async d => { await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); await d.p.evaluate(() => document.querySelectorAll("details.kravboks").forEach(x => x.open = true)); };
 const krav = async (d, felt, v) => { await d.p.fill(felt, v); const n = d.kald.length; await d.p.press(felt, "Enter"); await d.p.waitForFunction(() => !/Henter/.test(document.querySelector("#info").textContent)); await d.p.waitForTimeout(400); return d.kald.slice(n).filter(x => x.includes("/radar_alle?")); };
 
@@ -18,7 +18,9 @@ for (const [bredde, tema] of [[320, "lys"], [390, "moerk"], [768, "lys"], [1300,
 
 T("Alle sider kan åbnes uden fejl", {}, async d => {
   for (const h of ["", "#lister", "#top/toemrere/dk/res", "#soeg", "#mod/90000001/90000002", "#koncern/90000001", "#om-watchlist", "#daekning", "#menu", "#raadgiver", "#90000001", "#99999999"]){
-    await d.gaa(h); await d.p.waitForTimeout(700); ok.ok((await d.p.evaluate(() => document.body.innerText.length)) > 60, "tom side: " + h); }
+    await d.gaa(h); await d.p.waitForTimeout(700); ok.ok((await d.p.evaluate(() => document.body.innerText.length)) > 60, "tom side: " + h);
+    // Kører koden slet ikke, melder browseren ikke altid en fejl. Derfor skal hver side også være tegnet af den
+    const r = {"#90000001":/Prøve Tømrer ApS/, "#mod/90000001/90000002":/Prøve Tømrer ApS/, "#soeg":/Viser \d/}[h]; if (r) ok.match(await d.p.evaluate(() => document.body.innerText), r, "koden har ikke tegnet " + h); }
 });
 
 T("Søgning: krav bliver sendt rigtigt og giver de rigtige virksomheder", {}, async d => {
