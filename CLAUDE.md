@@ -36,7 +36,7 @@ Adresser: `#soeg`, `#12345678`, `#top/…`, `#lister/…`, `#mod/…`, `#koncern
 3. Læg den samme udgave på `main` med et almindeligt push. Aldrig force, og aldrig en udgave, der ikke er testet.
 4. "Byg hjemmesiden" kører selv og slutter med en prøve af den rigtige side.
 
-`main` kan være låst med en regel i GitHub. Så bliver et push uden beståede tests afvist. Omgå den ikke. Ret fejlen.
+`main` er låst med reglen "Kun testet kode på main" i GitHub. Et push uden beståede tests bliver afvist. Omgå den ikke. Ret fejlen.
 
 `kilde/regler.json` og `tests/regler_proever.json` findes også i `dealradar`. Ret dem begge steder i samme ombæring. "Tjek" i `dealradar` sammenligner dem hver uge.
 
