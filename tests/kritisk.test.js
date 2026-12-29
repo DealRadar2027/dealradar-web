@@ -342,6 +342,40 @@ T("Søgningen siger til, når den er langsom, og kan prøves igen", {}, async d 
   await d.p.fill("#q", "Prøve"); await d.p.press("#q", "Enter"); await d.p.waitForFunction(() => /længere lige nu/.test(info.textContent)); await d.p.waitForSelector("#soegIgen", {timeout:20000}); nede = false; await d.p.click("#soegIgen"); await d.p.waitForSelector("#rows a"); ok.equal(await d.p.locator("#soegIgen").count(), 0);
 });
 
+T("Søg med dine egne ord: sætninger bliver til de rigtige filtre", {}, async d => {
+  await soeg(d); const L = (t, o) => d.p.evaluate(([t, o]) => { const x = laesDansk(t, o); return x; }, [t, o]);
+  for (const [t, f] of [
+    ["Find produktionsvirksomheder i Midtjylland med over 20 ansatte og positiv indtjening.", {minAns:"21", positiv:true, omr:"r-midtjylland", branche:"10-33"}],
+    ["Find virksomheder i Silkeborg Kommune med høj egenkapital og lav gældsætning.", {minEk:"5000", minSol:"40", sted:"Silkeborg Kommune"}],
+    ["Find tømrervirksomheder, der har haft overskud fem år i træk.", {traek:"5", branche:"433200"}],
+    ["Find virksomheder med stigende anlægsinvesteringer og voksende bankgæld.", {minAnlV:"10", minGaeldV:"10"}],
+    ["malere i Aarhus med mellem 5 og 10 ansatte", {minAns:"5", maxAns:"10", sted:"Aarhus", branche:"433410"}],
+    ["ApS med egenkapital over 2 mio. kr. og resultat på mindst 500.000 kr", {minEk:"2000", minRes:"500", form:"ApS"}],
+    ["balance mellem 1,5 og 10 mio", {minBal:"1500", maxBal:"10000"}], ["resultat over 750", {minRes:"750"}], ["mere end 3 millioner i overskud", {minRes:"3000"}],
+    ["aktieselskaber uden holding stiftet efter 2015", {uden:"6421", fraAar:"2016", form:"AS"}], ["soliditetsgrad over 35 % på Sjælland", {minSol:"35", omr:"sjaelland"}], ["mellemstore it-virksomheder", {minAns:"50", maxAns:"249", branche:"61-63"}],
+    ["højst 9 ansatte i 8600", {maxAns:"9", sted:"8600"}], ["underskud i region sjælland uden enkeltmandsvirksomheder", {udenForm:"ENK", maxRes:"-1", omr:"r-sjaelland"}]]) ok.deepEqual((await L(t)).f, f, t);
+  let x = await L("virksomheder med stigende bankgæld"); ok.match(x.kanIkke.join(), /Bankgæld for sig/);
+  x = await L("virksomheder med stigende bankgæld og høj likviditet", {noegle:false, traek:true}); ok.deepEqual(x.f, {}); ok.equal(x.kanIkke.length, 2, "tal, der ikke er klar, må ikke blive søgt på");
+  x = await L("tømrere inden for 20 km fra Silkeborg med omsætning over 5 mio"); ok.equal(x.kanIkke.length, 2); ok.deepEqual([x.f.sted, x.f.branche, x.f.minRes], [undefined, "433200", undefined]); ok.deepEqual(x.ukendt, ["silkeborg"]);
+  x = await L("tømrere på Fyn, men ikke i Jylland"); ok.deepEqual([x.f.omr, x.kanIkke.length], ["fyn", 1], "et fravalgt sted må aldrig blive søgt på"); ok.deepEqual((await L("ikke i Silkeborg")).f, {}); ok.equal((await L("dyrlæger på Bornholm")).f.omr, "k-BORNHOLM");
+  x = await L("sjove tømrere der ikke vil have lån"); ok.deepEqual(x.ukendt, ["sjove", "ikke", "have", "lån"], "det, vi ikke forstår, bliver sagt højt"); ok.deepEqual((await L("<b>blabla</b>")).f, {});
+});
+for (const bredde of [320, 1300]) T("Søg med dine egne ord: viser, hvad den søger på, og kan rettes " + bredde, {bredde}, async d => {
+  await soeg(d); const n = d.kald.length; await d.p.fill("#daQ", "Tømrere i Silkeborg med over 5 ansatte og flotte biler"); await d.p.click("#daKnap"); await d.p.waitForFunction(() => /Vi søger på/.test(document.querySelector("#daSvar").textContent)); await d.p.waitForTimeout(500);
+  const t = await d.tekst("#daSvar"); ok.match(t, /Ansatte fra 6/); ok.match(t, /Sted "Silkeborg"/); ok.match(t, /forstod vi ikke: “flotte”\. “biler”/); ok.equal(await d.p.inputValue("#minAns"), "6"); ok.ok(d.kald.slice(n).some(x => x.includes("ansatte=gte.6") && x.includes("433200")), "kravene blev ikke sendt"); ok.ok(await d.bred() <= 0);
+  if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/da${bredde}.png`}); await d.p.click('[data-fjern="minAns"]'); ok.equal(await d.p.inputValue("#minAns"), "");
+  await d.p.fill("#daQ", "hej med dig"); await d.p.press("#daQ", "Enter"); await d.p.waitForFunction(() => /ingen krav/.test(document.querySelector("#daSvar").textContent)); ok.equal(await d.p.inputValue("#branche") !== "", true, "den gamle søgning bliver stående");
+});
+T("Watchlist: bliver en virksomhed reklamebeskyttet, efter den er gemt, forsvinder kontakt og signaler", {inde:true}, async d => {
+  d.kunder.push({id:900, cvr:90000005, aarsag:null, opfoelg:null, lister:[], oprettet:new Date(0).toISOString()}); await d.gaa("#90000005"); await d.p.click("#pf-noter"); await d.p.waitForSelector("#grund");
+  ok.equal(await d.p.inputValue("#grund"), "overblik"); ok.equal(await d.p.locator("#type").count(), 0); ok.equal(await d.p.locator('#mit a[href^="#moede/"]').count(), 0); ok.match(await d.tekst("#mit"), /sagt nej tak til reklame/); await d.p.waitForTimeout(300); ok.equal(await d.tekst("#sig"), "");
+});
+T("Opfølgning: kalenderfilen har dato og navn, men ingen noter", {inde:true}, async d => {
+  d.kunder.push({id:900, cvr:90000001, aarsag:null, opfoelg:"2031-01-31", lister:[], oprettet:new Date(0).toISOString()}); await d.gaa("#watchlist/opfoelgning"); await d.p.waitForSelector("#icsHent");
+  const [fil] = await Promise.all([d.p.waitForEvent("download"), d.p.click("#icsHent")]); ok.match(fil.suggestedFilename(), /\.ics$/); const s = fs.readFileSync(await fil.path(), "utf8");
+  ok.match(s, /DTSTART;VALUE=DATE:20310131\r\nDTEND;VALUE=DATE:20310201\r\n/); ok.match(s, /SUMMARY:Følg op: Prøve Tømrer ApS\r\n/); ok.doesNotMatch(s, /DESCRIPTION|[^\r]\n/); ok.ok(s.split("\r\n").every(l => Buffer.byteLength(l) <= 75));
+  ok.match(await d.p.evaluate(() => icsLav([{cvr:1, opfoelg:"2031-12-31", r:{navn:"A; B, C\\D"}}])), /DTEND;VALUE=DATE:20320101[\s\S]*A\\; B\\, C\\\\D/);
+});
 for (const bredde of [320, 1300]) T("Erhvervspulsen: tal, kurve, sted og kommuner, bredde " + bredde, {bredde, tema:bredde === 320 ? "moerk" : "lys"}, async d => {
   await d.gaa("#puls/k-SILKEBORG"); await d.p.waitForSelector("#puKurve"); let t = await d.tekst("#puside");
   ok.match(t, /Nye\s*180\s*\+50 % mod året før/); ok.match(t, /Lukkede\s*144\s*Som året før/); ok.match(t, /\+36\s*Flere nye end lukkede/); ok.match(t, /Nr\. 1 af 2 kommuner/);
