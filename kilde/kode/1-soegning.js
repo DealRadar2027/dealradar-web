@@ -25,7 +25,7 @@ const fmt = n => n == null ? "" : Number(n).toLocaleString("da-DK");
 const dato = d => d ? d.split("-").reverse().join(".") : "";
 
 // Felterne er i t.DKK ligesom databasen og gemte søgninger
-const EBIT_KLAR = false;
+const EBIT_KLAR = true;
 const KRONER = ["minBrutto","maxBrutto","minRes","maxRes","minEk","minBal","maxBal","minEbit"];
 function tusinde(id){   // "5.000" -> "5000". Tom, når der ikke er et tal
   const t = $(id).value.trim(), m = t.match(/\d[\d.\s]*/); if (!m) return "";

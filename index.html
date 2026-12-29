@@ -818,7 +818,7 @@ svg.smaa text{font-size:10.5px}
     </details>
     <label class="chk" id="arbVis" hidden><input id="arb" type="checkbox"> Har arbejdssted i byen eller kommunen, også når hovedsædet ligger et andet sted</label>
     <div class="krav" id="krav" role="group" aria-label="Krav, der er slået til"></div>
-    <p class="banknote" id="bankNote" role="status" hidden><b>Listen er kortere, end du måske venter.</b> Det er ikke en fejl. Kun ca. 17 % af virksomhederne skriver deres bank i årsrapporten, og kun dem kan vi vise. Banken kan være skiftet siden.</p>
+    <p class="banknote" id="bankNote" role="status" hidden><b>Listen er kortere, end du måske venter.</b> Det er ikke en fejl. Vi har kun fundet banken i ca. 12 % af årsrapporterne. Resten skriver den som regel ikke. Banken kan være skiftet siden.</p>
     <div class="bar">
       <button class="ghost" type="button" id="mere" aria-expanded="false" aria-controls="ekstra">Flere filtre</button>
       <div class="presets" aria-label="Hurtige søgninger">
@@ -968,7 +968,7 @@ const fmt = n => n == null ? "" : Number(n).toLocaleString("da-DK");
 const dato = d => d ? d.split("-").reverse().join(".") : "";
 
 // Felterne er i t.DKK ligesom databasen og gemte søgninger
-const EBIT_KLAR = false;
+const EBIT_KLAR = true;
 const KRONER = ["minBrutto","maxBrutto","minRes","maxRes","minEk","minBal","maxBal","minEbit"];
 function tusinde(id){   // "5.000" -> "5000". Tom, når der ikke er et tal
   const t = $(id).value.trim(), m = t.match(/\d[\d.\s]*/); if (!m) return "";
