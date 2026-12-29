@@ -112,7 +112,7 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
     const navn = v.replace("/rest/v1/", "");
     if (navn !== "radar_poster" && (["radar_alle", "radar", "radar_brancher", "radar_steder"].includes(navn) || navn.startsWith("radar_"))){
       const kilde = navn === "radar_alle" ? FIRMAER : navn === "radar" ? FIRMAER.filter(f => f.periode_slut).map(radar) : navn === "radar_likviditet" ? [] : /branche/.test(navn) ? [["433200", FIRMAER[0].branche], ["433410", "Malerforretninger"]].map(([branchekode, branche]) => ({branchekode, branche}))
-        : [["8600", "Silkeborg", "SILKEBORG"], ["8000", "Aarhus C", "AARHUS"]].map(([postnr, bynavn, kommune]) => ({postnr, bynavn, kommune}));
+        : [["8600", "Silkeborg", "SILKEBORG"], ["8000", "Aarhus C", "AARHUS"], [null, null, "QAASUITSUP"]].map(([postnr, bynavn, kommune]) => ({postnr, bynavn, kommune}));
       const {ialt, ud} = soeg(kilde, u.searchParams); return sv(r, 200, ud, {"content-range":`0-${Math.max(0, ud.length - 1)}/${ialt}`});
     }
     if (navn === "regnskab_historik") return sv(r, 200, [{cvr:90000002, valuta:null, til:"2025-12-31", aar:[["2024-12-31", 12, 525, 612, 3679, 2514, 0]]}, {cvr:90000005, valuta:null, til:"2025-12-31", aar:[["2024-12-31", 12, 310, 1000, 4000, 1500, 0]]}].filter(x => (u.searchParams.get("cvr") || "").includes(x.cvr)));

@@ -65,6 +65,11 @@ T("Nettet falder ud: siden prøver selv igen og siger ikke, at ingen passer", {b
   vaek = 0; await d.p.evaluate(() => dispatchEvent(new Event("online"))); await d.p.waitForFunction(() => /^Viser 1 af 1/.test(info.textContent)); ok.equal(await d.p.locator("#soegIgen").count(), 0); ok.ok(await d.p.isVisible("#info"));
 });
 
+T("Søgning på postnummer og by virker, også når et sted i CVR mangler postnummer", {bredde:390}, async d => {
+  await d.gaa("#soeg"); await d.p.waitForSelector("#rows a");
+  for (const s of ["8000 Aarhus C", "8000", "Aarhus C", "Aarhus Kommune"]){ await krav(d, "#sted", s); await d.p.waitForFunction(() => /^Viser|Ingen|^$/.test(info.textContent)); ok.equal(await d.tekst("#fejl"), "", s); ok.match(await d.tekst("#rows"), /Prøve Maler ApS/, s); }
+});
+
 T("Uden login: ingen noter, ingen watchlist og intet koncerndiagram", {}, async d => {
   await d.gaa("#watchlist"); await d.p.waitForTimeout(700); ok.equal(await d.p.isVisible("#mine"), false); ok.equal(await d.p.isVisible("#logind"), true);
   await d.gaa("#90000001"); await d.p.waitForSelector("#ovs"); await d.p.click("#pf-noter"); ok.equal(await d.p.locator("#note").count(), 0);

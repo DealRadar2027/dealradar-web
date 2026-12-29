@@ -57,7 +57,7 @@ async function hentListe(kilde, felter){
   for (let off = 0; off < 10000; off += 1000){
     const r = await fetch(`${SUPABASE_URL}/rest/v1/${kilde}?select=${felter}&order=${felter}&limit=1000&offset=${off}`, {headers:{apikey:SUPABASE_KEY}});
     if (!r.ok) return null;
-    const side = await r.json(); alt.push(...side);
+    const side = await r.json(); alt.push(...side.map(x => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v ?? ""]))));   // CVR har enkelte steder uden postnummer og by
     if (side.length < 1000) break;
   }
   return alt.length ? alt : null;
@@ -66,7 +66,7 @@ let _lister;
 const listerKlar = () => _lister ??= Promise.all([
   hentListe("radar_brancher","branchekode,branche").then(x => brancher = x),
   hentListe("radar_steder","kommune,postnr,bynavn").then(x => steder = x)
-]).catch(() => {});
+]).catch(() => { _lister = null; });   // hentes igen ved næste søgning
 
 // De officielle 22 hovedgrupper (Dansk Branchekode 2025, A til V) med de to første cifre i branchekoden.
 // Er en gruppe valgt, står der fx 41-43 i branchefeltet. Så virker gemte søgninger og links som før
