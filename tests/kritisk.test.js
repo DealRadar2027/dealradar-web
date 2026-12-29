@@ -162,6 +162,19 @@ T("Sammenligning med branchen: fire nøgletal, og manglende tal bliver udeladt",
   for (const c of [90000004, 90000008]){ await d.gaa("#" + c); await d.p.waitForSelector("#pf-overblik"); await d.p.waitForTimeout(400); ok.equal(await d.p.locator("#sammen .bench").count(), 0); }
 });
 
+test("Alle sider har CSP, og deres egne scripts passer til den", async () => {
+  const ud = fs.mkdtempSync(path.join(require("os").tmpdir(), "csp-"));
+  fs.writeFileSync(path.join(ud, "404.html"), require("child_process").execFileSync("python3", ["-B", "-c", 'import sys;sys.path.insert(0,sys.argv[1]);import byg_sider as b;print(b.side("/x","T","B","<h1>x</h1><script>window.OK=1</script>",\'<script type="application/ld+json">{}</script>\'))', ROD]));
+  for (const f of ["persondata.html", "signatur.html"].map(x => path.join(ROD, x)).concat(path.join(ud, "404.html"))){
+    const c = await b.newContext(), p = await c.newPage();
+    await c.addInitScript(() => { window.CSP = []; addEventListener("securitypolicyviolation", e => CSP.push(e.violatedDirective)); });
+    await c.route("**/*", r => r.request().url() === "https://prove.test/" ? r.fulfill({contentType:"text/html", body:fs.readFileSync(f, "utf8")}) : r.fulfill({status:204, body:""}));
+    await p.goto("https://prove.test/"); await p.waitForTimeout(300); ok.deepEqual(await p.evaluate(() => CSP), [], f);
+    if (/404/.test(f)) ok.equal(await p.evaluate(() => window.OK), 1);
+    await p.evaluate(() => { const s = document.createElement("script"); s.textContent = "window.HUL = 1"; document.body.append(s); }); await p.waitForTimeout(100); ok.equal(await p.evaluate(() => window.HUL), undefined, f); await c.close();
+  }
+});
+
 test("Hvert id findes kun ét sted i filen", () => {
   const s = fs.readFileSync(path.join(ROD, "index.html"), "utf8"), i = s.lastIndexOf("<script>"), ider = x => [...x.matchAll(/\sid="([\w-]+)"/g)].map(m => m[1]), fast = ider(s.slice(0, i)), kode = new Set(ider(s.slice(i))); ok.ok(fast.length > 100);
   ok.deepEqual(fast.filter((x, i) => fast.indexOf(x) !== i || kode.has(x)), []);

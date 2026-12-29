@@ -13,6 +13,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -u vagt.py
+      - run: python3 -u facit.py
+        if: always()
 
   # Rigtige søgninger og sider i en rigtig browser. Fandtes ikke 29.12.2026, da ét sted uden postnummer væltede søgningen
   live:

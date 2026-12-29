@@ -7,6 +7,8 @@ Data er de åbne tal, som "dealradar" lægger i Supabase Storage hver nat (sider
 Sider:  /virksomhed/<cvr>   /liste/<branche>-<kommune>   /kommune/<kommune>   /virksomheder
 Kun virksomheder med ansatte og et læst regnskab. Ingen ejere eller ledelse: de vises kun på selve profilen.
 """
+import base64
+import hashlib
 import html
 import json
 import re
@@ -89,9 +91,15 @@ ul,ol{margin:10px 0;padding-left:20px}li{padding:5px 0}.l li{display:flex;justif
 """
 
 
+def regler(krop):
+    """Siderne deler browserens lager med hovedsiden. Derfor må kun de scripts, vi selv har skrevet, køre her (CSP)."""
+    s = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(x.encode()).digest()).decode() + "'" for x in re.findall(r"<script>(.*?)</script>", krop, re.S))
+    return f"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {s or "'none'"}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'self'">"""
+
+
 def side(sti, titel, tekst, krop, ekstra=""):
     return f"""<!DOCTYPE html>
-<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="da"><head><meta charset="utf-8">{regler(krop)}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titel)}</title><meta name="description" content="{e(tekst)}"><link rel="canonical" href="{URL}{sti}">
 <meta property="og:title" content="{e(titel)}"><meta property="og:description" content="{e(tekst)}"><meta property="og:url" content="{URL}{sti}"><meta property="og:image" content="{URL}/kompas.png">
 <link rel="icon" href="/kompas.png"><link rel="stylesheet" href="/side.css">{ekstra}</head><body>
