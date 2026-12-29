@@ -206,6 +206,16 @@ T("Forbindelse: ejer, fælles ejer og ingen forbindelse", {inde:true, bredde:320
   ok.match(await find("#mod/90000001/90000009"), /ingen forbindelse gennem selskaber/);
 });
 
+T("Næste regnskab: et skøn ud fra tidligere datoer, og ingen gæt", {bredde:320}, async d => {
+  await d.gaa("#90000001"); await d.p.click("#pf-regnskab"); await d.p.waitForSelector("#helregn .hrf"); if (process.env.BILLEDE) await d.p.locator("#helregn").screenshot({path:process.env.BILLEDE + "/nae.png"}); ok.match(await d.tekst("#helregn"), /Næste regnskab ventes mellem 01\.05\.2027 og 10\.06\.2027/);
+  await d.p.click("#helregn [data-d=dok]"); ok.match(await d.tekst("#helregn"), /De seneste 3 regnskaber blev offentliggjort 121 til 161 dage efter/); ok.ok(await d.bred() <= 0);
+  const n = (l, idag = "2026-12-29") => d.p.evaluate(([l, i]) => hrNaeste(l.map(([start, slut, off, rettet]) => ({start, slut, off, rettet})), Date.parse(i)), [l, idag]), a = (y, off) => [y + "-01-01", y + "-12-31", off];
+  const tre = [a(2025, "2026-05-01"), a(2024, "2025-05-01"), a(2023, "2024-05-01")];
+  ok.equal(await n(tre.slice(0, 2)), null, "to år er for lidt"); ok.equal(await n([a(2025, "2026-05-01"), a(2023, "2024-05-01"), a(2022, "2023-05-01")]), null, "et år mangler"); ok.equal(await n([["2025-07-01", "2025-12-31", "2026-05-01"], ...tre.slice(1)]), null, "et kort år");
+  ok.equal((await n([a(2025, "2026-11-01"), ...tre])).max, 122, "den første udgave tæller"); ok.equal((await n(tre, "2027-07-01")).forbi, true); ok.equal((await n(tre)).forbi, false);
+  ok.equal((await n([["2023-03-01", "2024-02-29", "2024-06-01"], ["2022-03-01", "2023-02-28", "2023-06-01"], ["2021-03-01", "2022-02-28", "2022-06-01"]])).slut, "2025-02-28", "skudår");
+  await d.gaa("#90000006"); await d.p.click("#pf-regnskab"); ok.equal(await d.p.locator("#helregn[data-pr]").count(), 1, "under konkurs vises intet skøn");
+});
 T("Bibrancher: slås til i søgningen og vises på listen og hos virksomheden", {bredde:390}, async d => {
   await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); const navne = () => d.p.evaluate(() => [...new Set([...document.querySelectorAll('#rows a[href^="#9"]')].map(a => a.hash))]);
   const saet = async x => { await d.p.evaluate(x => { sted.value = ""; branche.value = "433200"; document.querySelector("#bib").checked = x; document.querySelector("#f").requestSubmit(); }, x); await d.p.waitForTimeout(500); };

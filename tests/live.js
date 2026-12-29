@@ -20,7 +20,8 @@ const SIDER = ["", "#lister", "#top/toemrere/dk/res", "#24256790", "#54562519", 
   };
   const sider = async bredde => {
     const p = await ny(bredde);
-    for (const h of SIDER){ await p.goto("about:blank"); await p.goto(SIDE + h); await p.waitForTimeout(3500);
+    for (const h of SIDER){ await p.goto("about:blank"); await p.goto(SIDE + h); await p.waitForFunction(() => document.body.innerText.length >= 300, null, {timeout:15000}).catch(() => {}); await p.waitForTimeout(2500);   // en virksomhed, ingen har åbnet for nylig, kan være nogle sekunder om at komme
+     
       const [bred, laengde] = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.body.innerText.length]); if (bred > 0) fejl.push(`${h || "forsiden"} er ${bred} punkter for bred ved ${bredde}`); if (laengde < 300) fejl.push(`${h || "forsiden"} er næsten tom ved ${bredde}`); }
   };
   await Promise.all([del(0), del(1), del(2), sider(320), sider(1300)]); await b.close();
