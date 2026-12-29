@@ -1,0 +1,7 @@
+{
+  "name": "regnskabskompasset-tests",
+  "private": true,
+  "description": "Tests af hjemmesiden. Bruges ikke af besøgende.",
+  "scripts": {"kritisk": "node --test kritisk.test.js", "sabotage": "bash sabotage.sh", "fuld": "node arkiv/koer.js"},
+  "dependencies": {"playwright": "1.63.0"}
+}

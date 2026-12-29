@@ -1,0 +1,88 @@
+// De kritiske tests. De kører automatisk, før en ny udgave kommer på hjemmesiden. Fejler én, bliver den gamle udgave liggende.
+// Kør selv: node --test tests/kritisk.test.js
+const {test, before, after} = require("node:test"), ok = require("node:assert/strict"), fs = require("fs"), path = require("path");
+const {browser, aabn, ROD} = require("./hjaelp.js");
+let b; before(async () => { b = await browser(); }); after(() => b.close());
+// Åbner siden, kører testen og lukker igen. Ingen test må give JavaScript-fejl eller kontakte andre servere
+const T = (navn, valg, f) => test(navn, {timeout:60000}, async () => { const d = await aabn(b, valg); try { await f(d); ok.deepEqual(d.fejl, [], "JavaScript-fejl på siden"); ok.deepEqual(d.udenfor, [], "Siden kontaktede en fremmed server"); } finally { await d.c.close(); } });
+const soeg = async d => { await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); await d.p.evaluate(() => document.querySelectorAll("details.kravboks").forEach(x => x.open = true)); };
+const krav = async (d, felt, v) => { await d.p.fill(felt, v); const n = d.kald.length; await d.p.press(felt, "Enter"); await d.p.waitForFunction(() => !/Henter/.test(document.querySelector("#info").textContent)); await d.p.waitForTimeout(400); return d.kald.slice(n).filter(x => x.includes("/radar_alle?")); };
+
+for (const [bredde, tema] of [[320, "lys"], [390, "moerk"], [768, "lys"], [1300, "lys"], [1300, "moerk"]])
+  T(`Forsiden, søgesiden og en virksomhed passer i bredden: ${bredde} ${tema}`, {bredde, tema}, async d => {
+    await d.gaa(""); await d.p.waitForSelector("#tListe a"); ok.match(await d.tekst("#tListe"), /Prøve Tømrer ApS/); ok.ok(await d.bred() <= 0, "forsiden er for bred");
+    await soeg(d); ok.ok(await d.bred() <= 0, "søgesiden er for bred");
+    await d.gaa("#90000001"); await d.p.waitForSelector("#ovs"); ok.ok(await d.bred() <= 0, "virksomhedens side er for bred");
+    for (const f of ["regnskab", "ejere", "noter"]){ await d.p.click("#pf-" + f); await d.p.waitForTimeout(200); ok.ok(await d.bred() <= 0, f + " er for bred"); }
+  });
+
+T("Alle sider kan åbnes uden fejl", {}, async d => {
+  for (const h of ["", "#lister", "#top/toemrere/dk/res", "#soeg", "#mod/90000001/90000002", "#koncern/90000001", "#om-watchlist", "#daekning", "#menu", "#raadgiver", "#90000001", "#99999999"]){
+    await d.gaa(h); await d.p.waitForTimeout(700); ok.ok((await d.p.evaluate(() => document.body.innerText.length)) > 60, "tom side: " + h); }
+});
+
+T("Søgning: krav bliver sendt rigtigt og giver de rigtige virksomheder", {}, async d => {
+  await soeg(d); const k = await krav(d, "#minEbit", "3000"); ok.ok(k.some(x => x.includes("ebit=gte.3000")), "EBIT-kravet blev ikke sendt");
+  ok.equal(await d.p.locator("#rows tr").count(), 1); ok.match(await d.tekst("#rows"), /Prøve Tømrer ApS/);
+  await d.p.click("#nulstil"); await d.p.waitForTimeout(600); ok.equal(await d.p.inputValue("#minEbit"), ""); ok.ok(await d.p.locator("#rows tr").count() > 5);
+  await krav(d, "#sted", "Aarhus"); ok.equal(await d.p.locator("#rows tr").count(), 1); ok.match(await d.tekst("#rows"), /Prøve Maler ApS/);
+});
+
+T("Bank: listen og forklaringen", {}, async d => {
+  await soeg(d); ok.equal(await d.p.isVisible("#bankNote"), false); await d.p.selectOption("#bank", "Jyske Bank"); await d.p.waitForTimeout(900);
+  ok.equal(await d.p.isVisible("#bankNote"), true); ok.equal(await d.p.locator("#rows tr").count(), 1);
+  await d.p.click("#nulstil"); await d.p.waitForTimeout(500); ok.equal(await d.p.isVisible("#bankNote"), false);
+});
+
+T("Tal: t.DKK, faktisk nul og manglende tal bliver ikke blandet sammen", {}, async d => {
+  await d.gaa("#90000001"); await d.p.waitForSelector("#ovs"); ok.match(await d.tekst("#ovs"), /2\.500 t\.DKK/);
+  await d.gaa("#90000003"); await d.p.waitForSelector("#ovs"); ok.match(await d.tekst("#ovs .stort"), /^0 t\.DKK/);
+  await d.gaa("#90000004"); await d.p.waitForSelector("#ovs"); const t = await d.tekst("#ovs"); ok.match(t, /Ikke oplyst/); ok.doesNotMatch(t, /(^|\s)0 t\.DKK/);
+  await d.gaa("#90000008"); await d.p.waitForSelector("#ovs"); const s = await d.tekst("#fi"); ok.match(s, /Skjult/); ok.doesNotMatch(s, /66\.666|77\.777|88\.888|99\.999/, "tal, vi ikke tror på, bliver vist");
+});
+
+T("Mærker: reklamebeskyttet og konkurs står tydeligt", {}, async d => {
+  await d.gaa("#90000005"); await d.p.waitForSelector("#ovs"); ok.match(await d.tekst(".phoved"), /Reklamebeskyttet/);
+  await d.gaa("#90000006"); await d.p.waitForSelector("#ovs"); ok.match(await d.tekst(".phoved"), /konkurs/i);
+  await d.gaa(""); await d.p.waitForSelector("#tListe a"); ok.match(await d.tekst("#tListe"), /Prøve Beskyttet ApS\s*Reklamebeskyttet/);
+});
+
+T("Et firmanavn med kode i bliver vist som tekst og ikke kørt", {}, async d => {
+  await soeg(d); await d.gaa("#90000007"); await d.p.waitForSelector("#ovs"); ok.match(await d.tekst("h2 >> visible=true"), /<img src=x/); ok.equal(await d.p.evaluate(() => window.HUL), undefined);
+});
+
+T("Når databasen er væk, siger siden det", {nede:true}, async d => {
+  await d.gaa("#soeg"); await d.p.waitForFunction(() => /ikke få fat i vores data/.test(document.querySelector("#fejl").textContent), null, {timeout:30000}); ok.equal(await d.p.locator("#rows a").count(), 0);
+});
+
+T("Uden login: ingen noter, ingen watchlist og intet koncerndiagram", {}, async d => {
+  await d.gaa("#watchlist"); await d.p.waitForTimeout(700); ok.equal(await d.p.isVisible("#mine"), false); ok.equal(await d.p.isVisible("#logind"), true);
+  await d.gaa("#90000001"); await d.p.waitForSelector("#ovs"); await d.p.click("#pf-noter"); ok.equal(await d.p.locator("#note").count(), 0);
+  await d.gaa("#koncern/90000001"); await d.p.waitForTimeout(700); ok.match(await d.tekst("#koncern"), /log ind/i); ok.equal(d.kald.filter(x => /koncern=1|\/kunder|\/kunde_noter/.test(x)).length, 0, "siden spurgte efter lukkede data");
+});
+
+T("Login med forkert og rigtig kode", {bredde:390}, async d => {
+  await d.gaa("#raadgiver"); await d.p.fill("#mail", "a@example.com"); await d.p.fill("#adgang", "forkert"); await d.p.click("#logind button"); await d.p.waitForFunction(() => /forkert/.test(document.querySelector("#logindSvar").textContent)); ok.equal(await d.p.isVisible("#mine"), false);
+  await d.p.fill("#adgang", "rigtig-proeve-kode"); await d.p.click("#logind button"); await d.p.waitForSelector("#mine:not([hidden])"); ok.equal(await d.p.inputValue("#adgang"), "");
+});
+
+T("Watchlist: føj til, skriv note, stop CPR-nummer, slet og log ud", {inde:true}, async d => {
+  d.p.on("dialog", x => x.accept()); await d.gaa("#90000001"); await d.p.waitForSelector("#gem:not([disabled])"); await d.p.click("#gem"); await d.p.waitForFunction(() => /På din watchlist/.test(document.querySelector("#gem").textContent)); ok.equal(d.kunder[0].cvr, 90000001);
+  await d.p.click("#pf-noter"); await d.p.fill("#note", "Opdigtet 010190-1234"); await d.p.click("#gemnote"); await d.p.waitForFunction(() => /CPR/.test(document.querySelector("#mit .svar").textContent)); ok.equal(d.noter.length, 0, "et CPR-nummer blev sendt");
+  await d.p.fill("#note", "Opdigtet note"); await d.p.click("#gemnote"); await d.p.waitForSelector("#mit .nt"); ok.equal(await d.tekst("#mit .nt"), "Opdigtet note");
+  await d.p.click("#mit [data-slet]"); await d.p.waitForFunction(() => !document.querySelector("#mit .nt")); ok.equal(d.noter.length, 0);
+  for (const f of ["nyt", "virksomheder", "opfoelgning", "soegninger", "konto"]){ await d.gaa("#watchlist/" + f); await d.p.waitForTimeout(500); ok.ok(await d.bred() <= 0, f + " er for bred"); if (f === "virksomheder") ok.match(await d.tekst("#mineListe"), /Prøve Tømrer ApS/); }
+  await d.p.click("#logud"); await d.p.waitForSelector("#logind", {state:"visible"}); ok.equal(await d.p.evaluate(() => localStorage.getItem("dealradar_login")), null);
+});
+
+T("Excel og CSV kan hentes", {}, async d => {
+  await soeg(d); await krav(d, "#minRes", "500");
+  let [f] = await Promise.all([d.p.waitForEvent("download"), d.p.click("#csv")]); const t = fs.readFileSync(await f.path(), "utf8"); ok.match(t, /Prøve Tømrer ApS/); ok.doesNotMatch(t, /Prøve Beskyttet/, "reklamebeskyttede skal holdes ude af filen");
+  [f] = await Promise.all([d.p.waitForEvent("download"), d.p.click("#excel")]); ok.equal(fs.readFileSync(await f.path()).subarray(0, 2).toString(), "PK");
+});
+
+test("Der ligger ingen hemmelige nøgler i filerne", () => {
+  const filer = ["index.html", "persondata.html", "signatur.html", "byg_sider.py", "byg_index.py"].map(f => path.join(ROD, f)).filter(fs.existsSync);
+  for (const f of filer){ const t = fs.readFileSync(f, "utf8"); ok.doesNotMatch(t, /sb_secret_|sbp_[a-z0-9]{8}|postgres(ql)?:\/\/|-----BEGIN|gh[pousr]_[A-Za-z0-9]{20}|github_pat_/, f);
+    for (const x of t.match(/eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+/g) || []) ok.equal(JSON.parse(Buffer.from(x.split(".")[1], "base64url")).role, "anon", "nøgle, der ikke er den offentlige: " + f); }
+});

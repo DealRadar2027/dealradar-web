@@ -16,7 +16,13 @@ concurrency:
   group: sider
 
 jobs:
+  # Fejler testene, bliver byg sprunget over, og den gamle hjemmeside bliver liggende
+  test:
+    uses: ./.github/workflows/tests.yml
+
   byg:
+    needs: test
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:

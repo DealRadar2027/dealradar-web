@@ -1,0 +1,39 @@
+name: Kritiske tests
+
+# Kører, hver gang en gren bliver lagt op, og før hver udgivelse (sider.yml kalder den).
+# Bruger kun opdigtede data og kontakter ikke databasen.
+on:
+  push:
+    branches-ignore: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: index.html passer med delene
+        run: python3 byg_index.py --tjek
+      - name: Hent browseren
+        working-directory: tests
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps --only-shell chromium
+      - name: Kritiske tests
+        run: node --test --test-reporter=spec tests/kritisk.test.js
+      - name: Opdager testene fejl?
+        run: bash tests/sabotage.sh
+
+  # Viser, at det, der kommer efter testene, bliver stoppet, når de fejler. Udgiver ingenting
+  maa-udgives:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "Testene er bestået. Denne udgave må udgives."

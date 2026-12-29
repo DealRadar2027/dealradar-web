@@ -1,0 +1,118 @@
+// Fælles for de kritiske tests: en opdigtet database og en browser, der aldrig kontakter de rigtige servere.
+// Alt herinde er opdigtet: firmanavne, CVR-numre, tal, brugere og noter.
+const {chromium} = require("playwright"), fs = require("fs"), path = require("path");
+const ROD = process.env.SIDE || path.join(__dirname, ".."), U = "https://regnskabskompasset.dk/";
+const dag = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+
+const firma = (cvr_nummer, navn, x = {}) => ({cvr_nummer, navn, form:"Anpartsselskab", klasse:"B", branchekode:"433200", branche:"Tømrer- og bygningssnedkervirksomhed", postnr:"8600", bynavn:"Silkeborg", kommune:"SILKEBORG",
+  startdato:"2010-01-01", reklamebeskyttet:false, periode_slut:"2025-12-31", omsaetning:null, brutto:5000, brutto_forrige:4000, vaekst:25, resultat:1000, egenkapital:3000, ansatte:12, tjek_tal:false, valuta:null, balance:9000, soliditet:33.3,
+  offentliggjort:"2026-05-01", arb:null, arb_antal:null, ebit:1400, proces:null, proces_siden:null, bank:[], bank_slut:"2025-12-31", ...x});
+const FIRMAER = [
+  firma(90000001, "Prøve Tømrer ApS", {resultat:2500, ebit:3200, bank:["Jyske Bank"]}),
+  firma(90000002, "Prøve Afrunding ApS", {resultat:520, egenkapital:612, ansatte:2, ebit:null}),
+  firma(90000003, "Prøve Nul ApS", {resultat:0, egenkapital:0, ansatte:0, ebit:0}),
+  firma(90000004, "Prøve Mangler ApS", {resultat:null, egenkapital:null, ansatte:null, brutto:null, vaekst:null, balance:null, soliditet:null, ebit:null, periode_slut:null, offentliggjort:null}),
+  firma(90000005, "Prøve Beskyttet ApS", {reklamebeskyttet:true, resultat:900}),
+  firma(90000006, "Prøve Konkurs ApS", {proces:"konkurs", proces_siden:"2026-06-01", resultat:-400}),
+  firma(90000007, "Prøve <img src=x onerror=window.HUL=1> ApS", {resultat:100}),
+  firma(90000008, "Prøve Skjult ApS", {tjek_tal:true, resultat:null, egenkapital:null, brutto:null, brutto_forrige:null, vaekst:null, balance:null, soliditet:null, ebit:null}),   // ligesom i databasen: de tal, vi ikke tror på, bliver holdt tilbage
+  firma(90000009, "Prøve Maler ApS", {branchekode:"433410", branche:"Malerforretninger", postnr:"8000", bynavn:"Aarhus C", kommune:"AARHUS", resultat:300}),
+];
+const RAA = {90000008:{resultat:66666, egenkapital:77777, brutto:88888, balance:99999}};   // de rå tal står stadig i "radar", og siden må ikke vise dem
+const radar = r0 => { const r = {...r0, ...RAA[r0.cvr_nummer]}; return  ({cvr_nummer:r.cvr_nummer, navn:r.navn, klasse:r.klasse, periode_slut:r.periode_slut, offentliggjort:r.offentliggjort, omsaetning:r.omsaetning, brutto:r.brutto, brutto_forrige:r.brutto_forrige, vaekst:r.vaekst,
+  ebit:r.ebit, resultat:r.resultat, resultat_forrige:r.cvr_nummer === 90000002 ? 525 : r.resultat == null ? null : r.resultat - 100, egenkapital:r.egenkapital, balance:r.balance, likvider:null, ansatte:r.ansatte, ansatte_forrige:r.ansatte, link:null}); };
+
+// Lille udgave af databasens søgning: nok til at se, om siden spørger rigtigt og viser det, der kommer tilbage
+function passer(r, k, v){
+  const x = r[k], i = v.indexOf("."), op = v.slice(0, i), a = v.slice(i + 1).replace(/^"|"$/g, "");
+  if (v === "is.null") return x == null; if (v === "not.is.null") return x != null; if (v === "is.false") return x === false; if (v === "is.true") return x === true;
+  if (v === "neq.{}") return x?.length > 0;
+  if (op === "in") return a.slice(1, -1).split(",").map(s => s.replace(/^"|"$/g, "")).includes(String(x));
+  if (op === "ov") return a.slice(1, -1).split(",").some(s => x?.includes(s.replace(/"/g, "")));
+  if (x == null) return false;
+  const n = typeof x === "number", b = n ? Number(a) : a;
+  return op === "eq" ? String(x) === a : op === "gte" ? x >= b : op === "lte" ? x <= b : op === "gt" ? x > b : op === "lt" ? x < b
+    : op === "ilike" || op === "like" ? new RegExp("^" + a.replace(/"/g, "").replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$", "i").test(String(x)) : true;
+}
+function del(s){ const ud = []; let d = 0, q = false, t = ""; for (const c of s){ if (c === '"') q = !q; if (!q && c === "(") d++; if (!q && c === ")") d--; if (c === "," && !d && !q){ ud.push(t); t = ""; } else t += c; } return [...ud, t]; }
+function led(r, s){
+  const m = s.match(/^(and|or)\((.*)\)$/s); if (m) return m[1] === "or" ? del(m[2]).some(x => led(r, x)) : del(m[2]).every(x => led(r, x));
+  const i = s.indexOf("."), k = s.slice(0, i); let v = s.slice(i + 1), ikke = false; if (v.startsWith("not.") && v !== "not.is.null"){ ikke = true; v = v.slice(4); }
+  return ikke !== passer(r, k, v);
+}
+function soeg(raekker, p){
+  let ud = raekker; for (const [k, v] of p) if (!["select", "order", "limit", "offset"].includes(k)) ud = ud.filter(r => k === "or" || k === "and" ? led(r, `${k}${v}`) : led(r, `${k}.${v}`));
+  const o = (p.get("order") || "").split(",")[0].split("."), op = o[1] === "asc" ? 1 : -1;
+  if (o[0]) ud = [...ud].sort((a, b) => a[o[0]] == null ? 1 : b[o[0]] == null ? -1 : a[o[0]] > b[o[0]] ? op : a[o[0]] < b[o[0]] ? -op : 0);
+  const fra = Number(p.get("offset") || 0); return {ialt:ud.length, ud:ud.slice(fra, fra + Number(p.get("limit") || 1000))};
+}
+const t = (n, l) => ({n, t:l}), LISTE = () => ({res:t(3, [[0, 2500], [1, 900], [2, 520]]), ek:t(3, [[0, 3000], [1, 3000], [2, 612]]), sol:t(1, [[0, 33.3]]), vr:t(1, [[0, 25]]), fk:t(1, [[0, 1000, 1500, "2025-12-31", "2024-12-31"]])});
+const TOP = {
+  brancher:[["alle", "Alle brancher", []], ["toemrere", "Tømrere", ["4332"]], ["malere", "Malere", ["43341"]]],
+  alle:{dato:dag(0), s:[[90000001, "Prøve Tømrer ApS", "SILKEBORG", 0, 0, null], [90000005, "Prøve Beskyttet ApS", "SILKEBORG", 1, 0, null], [90000002, "Prøve Afrunding ApS", "SILKEBORG", 0, 0, null]], o:{dk:LISTE(), jylland:LISTE(), "r-midtjylland":LISTE(), "k-SILKEBORG":LISTE()}},
+  koncern:{}, daekning:{dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
+};
+
+async function browser(){ return chromium.launch(process.env.HTTPS_PROXY ? {proxy:{server:process.env.HTTPS_PROXY}} : {}); }
+
+// inde: logget ind. bruger: hvem. Hver bruger har sit eget lager i den opdigtede database
+async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
+  const c = await b.newContext({viewport:{width:bredde, height:900}, ignoreHTTPSErrors:true, acceptDownloads:true, reducedMotion:"reduce"}), p = await c.newPage();
+  const d = {fejl:[], udenfor:[], kald:[], skrevet:[], kunder:[], noter:[], id:1, nede, c, p, U}; p.setDefaultTimeout(9000);
+  p.on("pageerror", e => d.fejl.push(e.message));
+  const H = {"access-control-allow-origin":"*", "access-control-allow-headers":"*", "access-control-allow-methods":"*", "access-control-expose-headers":"content-range"};
+  const sv = (r, s, j, h = {}) => r.fulfill({status:s, headers:{...H, ...h}, contentType:"application/json", body:JSON.stringify(j)});
+  await c.addInitScript(([tema, inde]) => { try { localStorage.hjemAuto = "1"; if (tema) localStorage.tema = tema; if (inde && !sessionStorage.sat){ sessionStorage.sat = 1; localStorage.dealradar_login = JSON.stringify({a:"PROEVE-A", r:"PROEVE-R", u:Date.now() + 36e5, mail:"a@example.com"}); } } catch {} }, [tema, inde]);
+  await c.route("**/*", r => {
+    const q = r.request(), u = new URL(q.url()), m = q.method();
+    if (/^(data|blob):/.test(u.protocol)) return r.continue();
+    if (u.hostname === "regnskabskompasset.dk"){
+      const f = path.join(ROD, u.pathname === "/" ? "index.html" : path.normalize(u.pathname)); if (!f.startsWith(path.normalize(ROD)) || !fs.existsSync(f)) return r.fulfill({status:404, body:""});
+      return r.fulfill({path:f, headers:{"last-modified":"Mon, 01 Jan 2024 00:00:00 GMT"}});
+    }
+    if (!u.hostname.endsWith(".supabase.co")){ d.udenfor.push(q.url()); return r.abort(); }
+    if (m === "OPTIONS") return r.fulfill({status:204, headers:H});
+    if (d.nede) return sv(r, 503, {code:"PGRST000", message:"Database connection error."});
+    const v = u.pathname, bruger = (q.headers().authorization || "").replace("Bearer ", ""), krop = () => { try { return JSON.parse(q.postData() || "{}"); } catch { return {}; } };
+    d.kald.push(decodeURIComponent(v + u.search));
+    let x;
+    if ((x = v.match(/toplister\/(.+)\.json$/))) return TOP[x[1]] ? sv(r, 200, TOP[x[1]]) : sv(r, 400, {error:"not_found"});
+    if (v.startsWith("/auth/v1/")){
+      if (/token/.test(v) && /password/.test(u.search)) return krop().password === "rigtig-proeve-kode" ? sv(r, 200, {access_token:"PROEVE-A", refresh_token:"PROEVE-R", expires_in:3600, user:{id:"proeve", email:"a@example.com"}}) : sv(r, 400, {msg:"Invalid login credentials"});
+      return sv(r, 200, {});
+    }
+    if (v.startsWith("/functions/v1/")){
+      if (u.searchParams.has("koncern") && !bruger.startsWith("PROEVE")) return sv(r, 401, {});
+      if (v.endsWith("/clever-api")) return sv(r, 200, {ejere:[], direktion:[], bestyrelse:[], stiftere:[], ansvarlige:[], personer:[], firmaer:[]});
+      return sv(r, 404, {});
+    }
+    const navn = v.replace("/rest/v1/", "");
+    if (["radar_alle", "radar", "radar_brancher", "radar_steder"].includes(navn) || navn.startsWith("radar_")){
+      const kilde = navn === "radar_alle" ? FIRMAER : navn === "radar" ? FIRMAER.filter(f => f.periode_slut).map(radar) : navn === "radar_likviditet" ? [] : /branche/.test(navn) ? [["433200", FIRMAER[0].branche], ["433410", "Malerforretninger"]].map(([branchekode, branche]) => ({branchekode, branche}))
+        : [["8600", "Silkeborg", "SILKEBORG"], ["8000", "Aarhus C", "AARHUS"]].map(([postnr, bynavn, kommune]) => ({postnr, bynavn, kommune}));
+      const {ialt, ud} = soeg(kilde, u.searchParams); return sv(r, 200, ud, {"content-range":`0-${Math.max(0, ud.length - 1)}/${ialt}`});
+    }
+    if (navn === "regnskab_historik") return sv(r, 200, u.searchParams.get("cvr") === "eq.90000002" ? [{cvr:90000002, valuta:null, til:"2025-12-31", aar:[["2024-12-31", 12, 525, 612, 3679, 2514, 0]]}] : []);
+    if (navn === "rpc/forslag") return sv(r, 200, []); if (navn === "rpc/regnskab_status") return sv(r, 200, {status:"intet", daekket_fra:"2024-01-01"});
+    // Herfra er det brugerens egne data. Uden login er der intet at hente
+    if (!bruger.startsWith("PROEVE")) return sv(r, 401, {message:"ingen adgang"});
+    if (m !== "GET") d.skrevet.push([m, navn, krop()]);
+    if (navn === "kunder"){
+      if (m === "POST"){ const nye = [krop()].flat().map(k => ({id:d.id++, aarsag:null, opfoelg:null, lister:[], ...k, oprettet:new Date().toISOString()})); d.kunder.push(...nye); return sv(r, 201, nye); }
+      if (m === "PATCH"){ d.kunder.filter(k => "eq." + k.id === u.searchParams.get("id")).forEach(k => Object.assign(k, krop())); return sv(r, 200, []); }
+      if (m === "DELETE"){ d.kunder = d.kunder.filter(k => "eq." + k.id !== u.searchParams.get("id")); return sv(r, 200, []); }
+      const cvr = u.searchParams.get("cvr"); return sv(r, 200, d.kunder.filter(k => !cvr || "eq." + k.cvr === cvr).map(k => ({...k, kunde_noter:d.noter.filter(n => n.kunde_id === k.id).reverse()})));
+    }
+    if (navn === "kunde_noter"){
+      if (m === "POST"){ const n = {id:d.id++, type:null, ...krop(), oprettet:new Date().toISOString()}; d.noter.push(n); return sv(r, 201, [n]); }
+      if (m === "DELETE"){ d.noter = d.noter.filter(n => "eq." + n.id !== u.searchParams.get("id")); return sv(r, 200, []); }
+      return sv(r, 200, d.noter);
+    }
+    return sv(r, 200, []);
+  });
+  d.gaa = async h => { await p.goto("about:blank"); await p.goto(U + h); };
+  d.tekst = async s => (await p.innerText(s)).replace(/\s+/g, " ").trim();
+  d.bred = () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  return d;
+}
+module.exports = {browser, aabn, FIRMAER, ROD, dag};
