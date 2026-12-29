@@ -171,3 +171,7 @@ T("Bibrancher: slås til i søgningen og vises på listen og hos virksomheden", 
   await saet(false); ok.ok(!(await navne()).includes("#90000009")); await saet(true); ok.ok((await navne()).includes("#90000009")); ok.match(await d.tekst("#rows"), /Bibranche: Tømrer/); ok.match(await d.tekst("#krav"), /Også bibrancher/); ok.ok(await d.p.isVisible("#bibVis")); ok.ok(await d.bred() <= 0, "for bred");
   await d.gaa("#90000009"); await d.p.waitForSelector("#bibL", {state:"attached"}); await d.p.waitForTimeout(300); ok.match(await d.p.textContent("#bibL"), /Tømrer/);
 });
+
+T("Toplisten viser, hvem der er rykket siden sidste uge", {bredde:390}, async d => {
+  await d.gaa("#lister"); await d.p.waitForSelector("#tListe .ryk", {state:"attached"}); const l = await d.p.$$eval("#tListe > li", x => x.map(y => y.querySelector(".ryk")?.textContent || "")); ok.ok(l.some(x => /▲ Rykket 1 plads op siden/.test(x)), l.join("|")); ok.ok(l.some(x => /▼ Rykket 1 plads ned/.test(x))); ok.ok(l.some(x => /Ny blandt/.test(x))); ok.ok(await d.bred() <= 0, "for bred");
+});

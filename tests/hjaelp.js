@@ -55,6 +55,7 @@ const TOP = {
   brancher:[["alle", "Alle brancher", []], ["toemrere", "Tømrere", ["4332"]], ["malere", "Malere", ["43341"]]],
   alle:{dato:dag(0), s:[[90000001, "Prøve Tømrer ApS", "SILKEBORG", 0, 0, null], [90000005, "Prøve Beskyttet ApS", "SILKEBORG", 1, 0, null], [90000002, "Prøve Afrunding ApS", "SILKEBORG", 0, 0, null]], o:{dk:LISTE(), jylland:LISTE(), "r-midtjylland":LISTE(), "k-SILKEBORG":LISTE()}},
   benchmark:{dato:dag(0), g:{d433200:{2025:{sol:[20, 30, 45, 200], afk:[2, 8, 15, 180], bpa:[400, 520, 700, 150], vb:[-5, 4, 18, 190]}}}},
+  arkiv:[dag(-15), dag(-8), dag(-2)], ["arkiv/" + dag(-8) + "-alle"]:{dato:dag(-8), o:{dk:{res:[90000005, 90000001]}, "k-SILKEBORG":{res:[90000005, 90000001]}}},
   koncern:{}, daekning:{traek:true, bib:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
 };
 

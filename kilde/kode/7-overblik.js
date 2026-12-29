@@ -58,6 +58,7 @@ async function visTop(){
     const max = l?.t[0]?.[1] || 1;
     $("tListe").innerHTML = l?.n ? l.t.map(([i, v, foer, slut, slutFoer], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span class="hv"><a href="#${c[0]}">${esc(c[1])}</a>${c[3] ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}<small>${esc([c[4] && "Hele koncernen", c[5] && "Omregnet fra " + valTekst(c[5]), slut && fraTil(v, foer, slut, slutFoer)].filter(Boolean).join(" · "))}</small></span><span class="by">${esc(c[2] || "")}</span><span class="sb"><span class="s" style="width:${Math.max(2, 100 * v / max)}%"></span></span><span class="v">${esc(maalTekst(valg.m, v))}</span></li>`; }).join("")
       : tomVej(valg.m === "mp" ? plusTom(l) : valg.m === "fem" ? femTom(l) : `Ingen virksomheder ${iOmr(valg.o)} opfylder kravene${valg.b === "alle" ? "" : ` i branchen "${b}"`}.`);
+    if (l?.n) visRyk(d, l, nu).catch(() => {});
     await kort;
     const r = (await (valg.o === "dk" ? hentTop("start").catch(() => hentTop("alle")) : hentTop("alle"))).raketter || [];
     $("raketter").hidden = !r.length;
@@ -69,6 +70,19 @@ async function visTop(){
     for (const x of ["nIntro", "pIntro", "fIntro"]) if ($(x).textContent === "Henter…") $(x).textContent = "Tallene kunne ikke hentes.";
   }
   synlig(); setTimeout(() => hentTop("alle").catch(() => {}), 2500);
+}
+// Hvem er rykket op eller ned? Rækkefølgen bliver gemt én gang om ugen. Vises kun, når den gemte liste er mindst 6 dage ældre
+async function visRyk(d, l, nu){
+  if (!["res", "ek", "sol"].includes(nu.m)) return;
+  const graense = new Date(Date.parse(d.dato) - 6 * 864e5).toISOString().slice(0, 10), dag = (await hentTop("arkiv")).filter(x => x <= graense).at(-1); if (!dag) return;
+  const foer = (await hentTop(`arkiv/${dag}-${nu.b}`)).o[nu.o]?.[nu.m]; if (!foer || Object.keys(nu).some(x => nu[x] !== valg[x])) return;
+  const maks = nu.o.startsWith("k-") ? 30 : 100;
+  $("tListe").querySelectorAll(":scope > li").forEach((li, n) => {
+    if (n >= maks || !l.t[n] || li.querySelector(".ryk")) return;
+    const g = foer.indexOf(d.s[l.t[n][0]][0]), r = g < 0 ? null : g - n; if (r === 0) return;
+    const t = r == null ? `Ny blandt de ${maks} øverste` : `Rykket ${Math.abs(r)} ${Math.abs(r) === 1 ? "plads" : "pladser"} ${r > 0 ? "op" : "ned"}`;
+    li.querySelector(".hv").insertAdjacentHTML("beforeend", `<small class="ryk ${r == null ? "ny" : r > 0 ? "op" : "ned"}">${r == null ? "★" : r > 0 ? "▲" : "▼"} ${t} siden ${esc(dato(dag))}</small>`);
+  });
 }
 const proevIgen = `<li class="tomvej">Der er en fejl i forbindelsen. Det betyder ikke, at der er nul resultater.<div class="knapper"><button class="ghost" type="button" data-igen>Prøv igen</button></div></li>`;
 const aarTekst = x => x.endsWith("-12-31") ? x.slice(0, 4) : "År slut " + dato(x);
