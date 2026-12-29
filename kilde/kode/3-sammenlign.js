@@ -52,9 +52,34 @@ async function visMod(par){
   M.innerHTML = `${top}<div class="modto${to ? "" : " fl"}">${d.map(x => kort(x, true)).join("")}</div>${kortsagt ? `<p class="kortsagt">${kortsagt}</p>` : ""}
     <div class="modr${to ? "" : " fl"}" ${to ? "" : 'tabindex="0" role="region" aria-label="Tallene side om side"'}><table class="modt" style="--n:${d.length}"><thead><tr><td></td>${d.map(x => `<th scope="col">${navn(x.r)}</th>`).join("")}</tr></thead><tbody>${rk}</tbody></table></div>${noter.map(x => `<p class="note">${x}</p>`).join("")}
     ${d.length < MOD_MAX ? felt("Tilføj en virksomhed mere") : ""}${to ? modAar(A, B) : modFlere(d)}
+    ${d.length > 1 ? '<div id="modN"><p><button class="btn ghost" type="button" id="modNoegle">Vis alle nøgletal side om side</button></p></div>' : ""}
     <div class="knapper"><button class="btn" type="button" id="modDel">Del</button><a class="ghost" href="#mod">Vælg andre</a></div><p class="note">Tallene kommer fra virksomhedernes nyeste offentlige regnskaber. Det er ikke en kreditvurdering.</p>`;
   if (d.length < MOD_MAX) soeg("", x => { if (!par.includes(String(x.cvr))) location.hash = `#mod/${par.join("/")}/${x.cvr}`; });
+  if ($("modNoegle")) $("modNoegle").onclick = () => modNoegle(d, her);
   $("modDel").onclick = async () => { try{ if (navigator.share) await navigator.share({title:d.map(x => x.r.navn).join(", "), url:location.href}); else { await navigator.clipboard.writeText(location.href); $("modDel").textContent = "Linket er kopieret"; } }catch{} };
+}
+// Alle nøgletal fra det nyeste hele regnskab, side om side. Hentes først, når man beder om det
+async function modNoegle(d, her){
+  const P = $("modN"); P.innerHTML = '<p role="status">Henter regnskaberne…</p>'; let fejl = false;
+  const S = await Promise.all(d.map(async ({r}) => {
+    if (r.tjek_tal) return null;
+    try{ const x = await fetch(`${HR_URL}?cvr=${r.cvr_nummer}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(40000)}); if (!x.ok) throw 0; const y = await x.json(); return y.saet[hrArt(y)] || null; }catch{ fejl = true; return null; }
+  }));
+  if (!her()) return;
+  if (S.filter(Boolean).length < 2){ P.innerHTML = fejl ? '<p>Regnskaberne kunne ikke hentes lige nu. <button class="link" type="button" id="modIgen">Prøv igen</button></p>' : "<p>Vi har ikke hele regnskabet for mindst to af dem. Derfor kan nøgletallene ikke stå side om side.</p>"; if (fejl) $("modIgen").onclick = () => modNoegle(d, her); return; }
+  const i0 = s => s.aar.findIndex(a => !a.kunSammenligning), beloeb = n => n[1] === "k", tal = (s, n) => !s || beloeb(n) && s.aar[i0(s)].valuta !== "DKK" ? null : hrN(s, n, i0(s));
+  const rk = HR_NOEGLE.map(n => ({n, v:S.map(s => tal(s, n))})).filter(x => x.v.filter(v => v != null).length > 1), navn = n => n[0] + (n[1] === "k" ? ", t.DKK" : "");
+  const slut = S.map(s => s ? s.aar[i0(s)].slut : null); let gr = "";
+  P.innerHTML = `<h3>Alle nøgletal</h3><div class="modr${d.length > 2 ? " fl" : ""}" tabindex="0" role="region" aria-label="Alle nøgletal side om side"><table class="modt noe" style="--n:${d.length}"><thead><tr><td></td>${d.map((x, i) => `<th scope="col">${esc(x.r.navn || "Ukendt")}<br><small>${slut[i] ? "År slut " + esc(dato(slut[i])) : "Intet helt regnskab"}</small></th>`).join("")}</tr></thead><tbody>${rk.map(({n, v}) => `${gr !== n[6] ? `<tr class="modg"><th scope="rowgroup" colspan="${d.length + 1}">${esc(gr = n[6])}</th></tr>` : ""}<tr><th scope="row">${esc(navn(n))}</th>${v.map(y => `<td>${esc(hrNt(n, y))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    ${S.some(s => s && s.aar[i0(s)].valuta !== "DKK") ? '<p class="note">Beløb i en anden valuta end kroner er ikke med her. Procent og dage er med.</p>' : ""}${fejl ? '<p class="note">Mindst ét regnskab kunne ikke hentes lige nu.</p>' : ""}
+    <p class="note">– betyder "Ikke oplyst". Et nøgletal er kun med, når mindst to af virksomhederne har det. Sådan er de regnet ud: åbn en virksomhed, og vælg Regnskab og Nøgletal.</p>${d.filter((x, i) => S[i] && !x.r.reklamebeskyttet).length ? '<p><button type="button" class="ghost" id="modX">Hent til Excel</button></p>' : ""}`;
+  if ($("modX")) $("modX").onclick = e => {
+    const med = d.map((x, i) => i).filter(i => S[i] && !d[i].r.reklamebeskyttet), f = (v, s) => ({v, s});   // reklamebeskyttede må ikke med i filer
+    const ark = {navn:"Nøgletal", fast:2, br:[46, ...med.map(() => 26), 80], rk:[[f("Nøgletal", XL.hoved), ...med.map(i => f(d[i].r.navn || "Ukendt", XL.hoved)), f("Sådan er det regnet ud", XL.hoved)], ["CVR-nummer", ...med.map(i => String(d[i].r.cvr_nummer)), ""], ["Regnskab slutter", ...med.map(i => slut[i]), ""],
+      ...rk.map(({n, v}) => [navn(n), ...med.map(i => v[i] == null ? null : f(beloeb(n) ? v[i] / 1000 : v[i], n[1] === "p" ? XL.pct : n[1] === "x" ? XL.een : XL.tal)), n[2]]),
+      [], ["En tom celle betyder, at tallet ikke er oplyst. Tallene er ikke en kreditvurdering."], ["Kilde: Erhvervsstyrelsen, offentliggjorte årsregnskaber. Hentet fra regnskabskompasset.dk, " + iDag()], ...(med.length < d.length ? [["Reklamebeskyttede virksomheder er ikke med i filen."]] : [])]};
+    try{ hentFilNed(xlFil([ark]), "sammenligning.xlsx"); e.target.textContent = "Filen er hentet"; }catch(x){ console.error(x); e.target.textContent = "Filen kunne ikke laves. Prøv igen"; }
+  };
 }
 function modFlere(d){   // tre til fem: årets resultat år for år, én række pr. virksomhed. Søjlerne passer kun til deres egen række
   const l = d.map(({r, g, h}) => !h || !harAar(h) || r.tjek_tal || val(r) && !omregnet(r) || !r.periode_slut ? null : new Map(femRaekker(r, g, h).rk.map(x => [x.y, x.v[0]])));
