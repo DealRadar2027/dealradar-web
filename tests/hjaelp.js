@@ -60,6 +60,8 @@ const TOP = {
   alle:{dato:dag(0), s:[[90000001, "Prøve Tømrer ApS", "SILKEBORG", 0, 0, null], [90000005, "Prøve Beskyttet ApS", "SILKEBORG", 1, 0, null], [90000002, "Prøve Afrunding ApS", "SILKEBORG", 0, 0, null]], o:{dk:LISTE(), jylland:LISTE(), "r-midtjylland":LISTE(), "k-SILKEBORG":LISTE()}},
   benchmark:{dato:dag(0), g:{d433200:{2025:{sol:[20, 30, 45, 200], afk:[2, 8, 15, 180], bpa:[400, 520, 700, 150], vb:[-5, 4, 18, 190]}}}},
   arkiv:[dag(-15), dag(-8), dag(-2)], ["arkiv/" + dag(-8) + "-alle"]:{dato:dag(-8), o:{dk:{res:[90000005, 90000001]}, "k-SILKEBORG":{res:[90000005, 90000001]}}},
+  "branche/43":{dato:dag(0), g:{"433200":{aar:"2025", n:200, m:{sol:[20, 30, 45, 200], ek:[300, 900, 2500, 200], ebit:[50, 240, 800, 180]}, s:{"10":{sol:[25, 38, 50, 60], afk:[5, 12, 20, 55]}}, r:{"r-midtjylland":{sol:[20, 31, 44, 90], vb:[-4, 5, 15, 80]}, "r-hovedstaden":{sol:[18, 27, 40, 70]}},
+    udv:[110, 70, 190], frem:[[90000001, "Prøve Tømrer ApS", "Silkeborg", 0, 1000, 2500, "2025-12-31"]], fald:[[90000005, "Prøve Beskyttet ApS", "Silkeborg", 1, 900, -300, "2025-12-31"]]}, "4334":{aar:"2025", n:30, m:{sol:[10, 20, 30, 30]}, s:{}, r:{}}}},
   koncern:{}, daekning:{mulig:true, noegle:true, traek:true, bib:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
 };
 

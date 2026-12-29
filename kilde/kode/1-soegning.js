@@ -272,6 +272,8 @@ async function load(reset){
   ctrl?.abort(); const min = ctrl = new AbortController();
   if (reset){ offset = 0; rows = []; }
   $("info").textContent = "Henter…"; showErr("");
+  // Svarer databasen langsomt, siger vi det i stedet for at lade siden stå stille
+  const venter = setTimeout(() => { if (min === ctrl) $("info").textContent = "Det tager lidt længere lige nu. Vi henter stadig…"; }, 4000);
   const f = readForm(); visKrav(f); mereTekst();
   const fri = kanSortere(f);
   if (!fri && !letSort(sort)) sort = {col:"resultat",dir:"desc"};
@@ -295,9 +297,10 @@ async function load(reset){
     if (e.name === "AbortError") return;
     if (min !== ctrl) return;
     if (reset){ total = 0; sidste = true; render(); $("kMedian").textContent = ""; $("tomt").hidden = true; }
-    $("oversigt").classList.remove("venter");     showErr(e.message === "OMR" ? "Vi kunne ikke finde det område, du havde valgt. Derfor viser vi ingen selskaber. Fjern området, eller vælg det igen på Overblik." : /timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : e.message === "NEDE" || e instanceof TypeError ? "Vi kan ikke få fat i vores data lige nu. Dine krav er gemt på siden. Prøv igen om et øjeblik." : "Kunne ikke hente data: " + e.message);
+    $("oversigt").classList.remove("venter");     showErr(e.message === "OMR" ? "Vi kunne ikke finde det område, du havde valgt. Derfor viser vi ingen selskaber. Fjern området, eller vælg det igen på Overblik." : /timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : e.message === "NEDE" || e instanceof TypeError ? "Vi kan ikke få fat i vores data lige nu. Dine krav er gemt på siden. Prøv igen om et øjeblik." : "Kunne ikke hente data: " + e.message, e.message !== "OMR");
     $("info").textContent = "";
   }
+  finally { clearTimeout(venter); }
   try { localStorage.setItem("dealradar3", JSON.stringify({f:readForm(), sort})); } catch {}
 }
 
@@ -389,7 +392,7 @@ async function visNummer(mq){   // et nummer, vi ikke har på listen, kan være 
   try { const r = await hentFirma(c); nu(`Fundet i CVR: <a href="#${esc(r.cvr_nummer)}">${esc(r.navn)}</a>${r.lukket ? ` (lukket ${esc(dato(r.lukket))})` : ""}`); }
   catch(e){ nu(e === 404 ? `Vi kan ikke finde CVR ${esc(mq)}. Tjek nummeret, og prøv igen.` : "CVR svarer ikke lige nu. Prøv igen om lidt."); }
 }
-function showErr(t){ $("fejl").innerHTML = t ? `<div class="err" role="alert">${esc(t)}</div>` : ""; }
+function showErr(t, igenKnap){ $("fejl").innerHTML = t ? `<div class="err" role="alert">${esc(t)}</div>${igenKnap ? '<p><button class="btn" type="button" id="soegIgen">Prøv igen</button></p>' : ""}` : ""; if (igenKnap && $("soegIgen")) $("soegIgen").onclick = () => load(true); }
 
 const HENT_MAX = 10000;
 async function hentAlle(){   // hele listen til en fil. Reklamebeskyttede må aldrig komme med

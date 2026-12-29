@@ -248,6 +248,7 @@ for (const bredde of [320, 1300]) T(`Mødeforberedelse: alt samlet, og hvert sp�
   if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/moe${bredde}.png`, fullPage:true});
   await d.p.click("#moNote"); await d.p.waitForSelector("#pf-noter[aria-selected=true]");
   await d.gaa("#moede/90000005"); await d.p.waitForSelector("#mo-anl"); ok.match(await d.tekst("#mo-anl"), /nej tak til reklame/); ok.equal(await d.p.locator(".mospm").count(), 0);
+  await d.gaa("#moede/90000002"); await d.p.waitForSelector("#mo-aar"); ok.match(await d.tekst("#mo-aar"), /2025 520 612 7 % 2024 525 612/); ok.ok(await d.bred() <= 0);
   await d.gaa("#moede/90000004"); await d.p.waitForSelector("#mo-tal"); ok.match(await d.tekst("#mo-tal"), /ikke et regnskab/);
 });
 T("Mødeforberedelse: kræver login", {}, async d => { await d.gaa("#moede/90000001"); ok.match(await d.tekst("#moede"), /Log ind/); ok.equal(d.kald.filter(x => /kunder|radar_poster|nyheder/.test(x)).length, 0); });
@@ -270,4 +271,16 @@ T("Muligheder: ledelse og ejere, nyt regnskab og faldende indtjening hos dem, ma
   const s = await d.p.evaluate(() => { const r = {cvr_nummer:1, periode_slut:"2025-12-31", branchekode:"433200"}, p = {nye_poster:true, periode_start:"2025-01-01", periode_slut:"2025-12-31", valuta:"DKK", resultat:100, resultat_f:900, ansatte:12, ansatte_f:9, bankgaeld:900, bankgaeld_f:0};
     return [signaler(r, p), signaler(r, {...p, resultat:null, ansatte_f:null}), signaler(r, {...p, periode_start:"2025-07-01"}), signaler(r, {...p, valuta:"EUR"})].map(l => l && l.map(x => x.id)); });
   ok.deepEqual(s, [["fald", "ansatte"], [], null, null], "manglende tal, kort år og anden valuta giver ingen ændringer");
+});
+
+for (const bredde of [320, 1300]) T(`Branchesiden: størrelser, udvikling, regioner og størst fremgang (${bredde})`, {bredde}, async d => {
+  await d.gaa("#branche/433200"); await d.p.waitForSelector("#bsStr"); let t = await d.tekst("#brside"); ok.match(t, /58 % gik frem, og 37 % gik tilbage/); ok.match(t, /190 selskaber med to hele regnskabsår/); ok.match(t, /Egenkapital 900 t\.DKK/); ok.match(t, /Midtjylland 90 selskaber 31 % – 5 %/); ok.match(t, /Fra 900 t\.DKK til -300 t\.DKK/); ok.match(t, /Reklamebeskyttet/); ok.ok(await d.bred() <= 0, "for bred");
+  if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/br${bredde}.png`, fullPage:true});
+  await d.p.selectOption("#bsStr", "10"); ok.match(await d.tekst("#bsStrT"), /Soliditetsgrad 38 %.*60 selskaber/); await d.p.selectOption("#bsStr", "50"); ok.match(await d.tekst("#bsStrT"), /for få med 50 ansatte/);
+  await d.gaa("#branche/433410"); await d.p.waitForSelector("#brside .intro"); ok.doesNotMatch(await d.tekst("#brside"), /gik frem|NaN|undefined/);
+  await d.gaa("#90000001"); await d.p.click("#smKnap"); await d.p.waitForSelector("#smStr .bench"); ok.match(await d.tekst("#smStr"), /10 til 49 ansatte.*Midten er 38 %.*60 selskaber/); ok.ok(await d.bred() <= 0, "for bred");
+});
+T("Søgningen siger til, når den er langsom, og kan prøves igen", {}, async d => {
+  await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); let nede = true; await d.c.route("**/rest/v1/radar_alle*", async r => { if (!nede) return r.fallback(); await new Promise(ok => setTimeout(ok, 5000)); await r.fulfill({status:500, headers:{"access-control-allow-origin":"*"}, contentType:"application/json", body:'{"message":"canceling statement due to statement timeout"}'}); });
+  await d.p.fill("#q", "Prøve"); await d.p.press("#q", "Enter"); await d.p.waitForFunction(() => /længere lige nu/.test(info.textContent)); await d.p.waitForSelector("#soegIgen", {timeout:20000}); nede = false; await d.p.click("#soegIgen"); await d.p.waitForSelector("#rows a"); ok.equal(await d.p.locator("#soegIgen").count(), 0);
 });
