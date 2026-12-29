@@ -88,3 +88,10 @@ test("Der ligger ingen hemmelige nøgler i filerne", () => {
   for (const f of filer){ const t = fs.readFileSync(f, "utf8"); ok.doesNotMatch(t, /sb_secret_|sbp_[a-z0-9]{8}|postgres(ql)?:\/\/|-----BEGIN|gh[pousr]_[A-Za-z0-9]{20}|github_pat_/, f);
     for (const x of t.match(/eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+/g) || []) ok.equal(JSON.parse(Buffer.from(x.split(".")[1], "base64url")).role, "anon", "nøgle, der ikke er den offentlige: " + f); }
 });
+
+T("CSP: siden overtræder ikke sine egne regler, og fremmed kode bliver stoppet", {}, async d => {
+  await d.c.addInitScript(() => { window.CSP = []; addEventListener("securitypolicyviolation", e => CSP.push(e.violatedDirective + " " + e.blockedURI)); });
+  for (const h of ["", "#soeg", "#90000001", "#mod/90000001/90000002", "#daekning"]){ await d.gaa(h); await d.p.waitForTimeout(900); ok.deepEqual(await d.p.evaluate(() => CSP), [], "stoppet på " + h); }
+  await d.p.evaluate(() => { const s = document.createElement("script"); s.textContent = "window.HUL = 1"; document.body.append(s); }); await d.p.waitForTimeout(200);
+  ok.equal(await d.p.evaluate(() => window.HUL), undefined); ok.equal(await d.p.evaluate(() => CSP.length), 1); ok.equal(d.csp.length, 1); d.csp.length = 0;
+});
