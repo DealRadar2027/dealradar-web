@@ -239,7 +239,7 @@ T("Mulighedskompasset: fakta og spørgsmål hver for sig, skjul, opfølgning og 
   for (const [i, c] of [90000001, 90000002, 90000005].entries()) d.kunder.push({id:900 + i, cvr:c, aarsag:c === 90000005 ? "overblik" : null, opfoelg:null, lister:i ? [] : ["Prøveliste"], oprettet:new Date(0).toISOString()});
   d.nyheder = [90000002, 90000005].map(cvr => ({cvr, dato:new Date().toISOString().slice(0, 10), type:"kapital", foer:"50000", efter:"400000"}));
   await d.gaa("#watchlist/muligheder"); await d.p.waitForSelector(".kemne"); let t = await d.tekst("#kompas");
-  ok.match(t, /Gæld og renter/); ok.match(t, /6\.000 t\.DKK til 11\.000 t\.DKK/); ok.match(t, /Penge bundet i driften/); ok.match(t, /sat op fra 50 t\.DKK til 400 t\.DKK/); ok.match(t, /Skiller sig ud i branchen/); ok.ok(await d.bred() <= 0, "for bred");
+  ok.match(t, /Gæld og renter/); ok.match(t, /6\.000 t\.DKK til 11\.000 t\.DKK/); ok.match(t, /Flere penge er bundet/); ok.match(t, /sat op fra 50 t\.DKK til 400 t\.DKK/); ok.match(t, /Skiller sig ud i branchen/); ok.ok(await d.bred() <= 0, "for bred");
   ok.equal(await d.p.locator('.kompas [data-c="90000005"]').count(), 0, "reklamebeskyttede uden relation må ikke være med"); ok.match(await d.p.evaluate(() => kompas.textContent), /1 er reklamebeskyttet/); ok.match(await d.p.evaluate(() => kompas.textContent), /ikke en kreditvurdering/);
   await d.p.click("[data-ke=gaeld]"); ok.equal(await d.p.locator(".kompas > li").count(), 1); await d.p.click("[data-ks=gaeld]"); ok.doesNotMatch(await d.tekst("#kompas"), /6\.000 t\.DKK til/); await d.p.click("#kompasS"); ok.match(await d.tekst("#kompas"), /6\.000 t\.DKK til/); await d.p.click("[data-ks=gaeld]"); await d.p.click("#kompasS");
   await d.p.selectOption("#kompasL", "Prøveliste"); ok.equal(await d.p.locator(".kompas > li").count(), 1);
@@ -327,4 +327,10 @@ for (const bredde of [320, 1300]) T(`Branchesiden: størrelser, udvikling, regio
 T("Søgningen siger til, når den er langsom, og kan prøves igen", {}, async d => {
   await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); let nede = true; await d.c.route("**/rest/v1/radar_alle*", async r => { if (!nede) return r.fallback(); await new Promise(ok => setTimeout(ok, 5000)); await r.fulfill({status:500, headers:{"access-control-allow-origin":"*"}, contentType:"application/json", body:'{"message":"canceling statement due to statement timeout"}'}); });
   await d.p.fill("#q", "Prøve"); await d.p.press("#q", "Enter"); await d.p.waitForFunction(() => /længere lige nu/.test(info.textContent)); await d.p.waitForSelector("#soegIgen", {timeout:20000}); nede = false; await d.p.click("#soegIgen"); await d.p.waitForSelector("#rows a"); ok.equal(await d.p.locator("#soegIgen").count(), 0);
+});
+
+test("Reglerne: hjemmesiden svarer det samme som den natlige kørsel på de fælles prøver", () => {
+  const kode = fs.readFileSync(path.join(__dirname, "..", "kilde/kode/5c2-regler.js"), "utf8"), REGLER = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "kilde/regler.json"), "utf8")), P = JSON.parse(fs.readFileSync(path.join(__dirname, "regler_proever.json"), "utf8")).proever;
+  const {regelEmner, regelTekst} = new Function("REGLER", "fmt", kode + "\nreturn {regelEmner, regelTekst};")(REGLER, x => String(x)); ok.ok(P.length > 60);
+  for (const x of P) ok.deepEqual(regelEmner(x.p), x.svar, JSON.stringify(x.p)); ok.match(regelTekst("invest"), /Steget mindst 25 % og mindst 500 t\.DKK/);
 });

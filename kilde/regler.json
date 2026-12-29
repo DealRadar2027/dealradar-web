@@ -1,0 +1,14 @@
+{
+  "om": "Grænserne for ændringer i regnskaber. Hjemmesiden (5c2-regler.js) og den natlige kørsel (muligheder.py) læser begge denne fil. Beløb i t.DKK. Ret kun her, og kopier filen til dealradar",
+  "emner": {
+    "invest": {"navn": "Investering i anlæg", "type": "steget", "poster": ["anlaeg"], "andel": 0.25, "mindst": 500},
+    "bundet": {"navn": "Flere penge er bundet", "type": "steget", "poster": ["varelager", "debitorer"], "andel": 0.25, "mindst": 500, "over_brutto": 0.1},
+    "likvid": {"navn": "Mange likvide penge", "type": "likvid", "poster": ["likvider"], "andel": 0.25, "mindst": 1000},
+    "bank": {"navn": "Stigende bankgæld", "type": "steget", "poster": ["bankgaeld"], "andel": 0.25, "mindst": 500},
+    "renter": {"navn": "Højere finansielle udgifter", "type": "steget", "poster": ["renter"], "andel": 0.5, "mindst": 100},
+    "vaekst": {"navn": "Vækst", "type": "steget", "poster": ["brutto"], "andel": 0.2, "mindst": 500, "fra": 1000},
+    "fald": {"navn": "Faldende indtjening", "type": "faldet", "poster": ["resultat"], "andel": 0.25, "mindst": 500},
+    "ansatte": {"navn": "Flere ansatte", "type": "steget", "poster": ["ansatte"], "andel": 0.2, "mindst": 3},
+    "udbytte": {"navn": "Ændret udbytte", "type": "aendret", "poster": ["udbytte"], "andel": 0.5, "mindst": 500}
+  }
+}

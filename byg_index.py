@@ -9,6 +9,7 @@ side.html har linjerne @@STIL og @@KODE. Koden er filerne i kilde/kode i rækkef
 """
 import base64
 import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -17,6 +18,8 @@ her = Path(__file__).parent
 side = (her / "kilde/side.html").read_text()
 stil = (her / "kilde/stil.css").read_text()
 kode = "".join(f.read_text() for f in sorted((her / "kilde/kode").glob("*.js")))
+regler = json.loads((her / "kilde/regler.json").read_text())   # de samme grænser som i den natlige kørsel
+kode = f"const REGLER = {json.dumps(regler, ensure_ascii=False)};\n" + kode
 assert side.count("@@STIL\n") == side.count("@@KODE\n") == 1
 ud = side.replace("@@STIL\n", stil).replace("@@KODE\n", kode)
 # Browseren må kun køre de scripts, der står i filen her, og kun hente data fra vores egen side og Supabase. Fremmed kode bliver stoppet.
