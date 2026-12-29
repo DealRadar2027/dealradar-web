@@ -383,6 +383,14 @@ async function visMine(){
     localStorage.setItem(SET, JSON.stringify(nyt.map(x => x.id))); nytAntal = 0; visLogin();
   }catch{ if (login()) $("mineInfo").textContent = "Listen kunne ikke hentes. Prøv igen om lidt."; }
 }
+// Opfølgninger som en kalenderfil. Heldagsaftaler, ingen noter. Samme id hver gang, så kalenderen opdaterer og ikke laver en kopi
+function icsLav(l, nu = new Date()){
+  const t = s => String(s).replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, " "), d = x => x.replace(/-/g, ""), enc = new TextEncoder(), naeste = x => { const y = new Date(x + "T00:00:00Z"); y.setUTCDate(y.getUTCDate() + 1); return d(y.toISOString().slice(0, 10)); };
+  const fold = s => { let ud = "", n = 0; for (const c of s){ const b = enc.encode(c).length; if (n + b > 74){ ud += "\r\n "; n = 1; } ud += c; n += b; } return ud; };
+  const st = nu.toISOString().replace(/[-:]|\.\d+/g, "");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Regnskabskompasset//Watchlist//DA", "CALSCALE:GREGORIAN", ...l.flatMap(x => ["BEGIN:VEVENT", `UID:opfoelgning-${x.cvr}@regnskabskompasset.dk`, `DTSTAMP:${st}`, `DTSTART;VALUE=DATE:${d(x.opfoelg)}`, `DTEND;VALUE=DATE:${naeste(x.opfoelg)}`, `SUMMARY:${t("Følg op: " + (x.r?.navn || "CVR " + x.cvr))}`, `URL:https://regnskabskompasset.dk/#${x.cvr}`, "TRANSP:TRANSPARENT", "END:VEVENT"]), "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n";
+}
+$("opfDatoer").addEventListener("click", e => { if (e.target.id === "icsHent") gemFil(new Blob([icsLav(mine.filter(x => x.opfoelg))], {type:"text/calendar;charset=utf-8"}), "ics"); });
 function tegnMine(){
   tegnListeValg(); const paa = listeVis ? mine.filter(x => (x.lister || []).includes(listeVis)) : mine; tegnListeTal(paa); const vis = paa.filter(MINE[mineVis][1]);
   $("mineInfo").textContent = mine.length ? `${fmt(mine.length)} virksomhed${mine.length === 1 ? "" : "er"}. Kun du kan se listen og dine noter.` : "Listen er tom. Find en virksomhed, og tryk på \"Føj til watchlist\".";
@@ -393,7 +401,7 @@ function tegnMine(){
   const felt = (h, n, t, k = "") => `<a href="#watchlist/${h}" ${k}><b>${n}</b>${t}</a>`;
   $("mineTal").innerHTML = `<div class="felter">${felt("virksomheder", mine.filter(MINE.nyt[1]).length, "har nyt regnskab", 'data-v="nyt"')}${felt("opfoelgning", nu.length, "skal følges op nu", nu.length ? 'class="haster"' : "")}${felt("opfoelgning", uge, "de næste 7 dage")}</div>`;
   const dl = (t, l) => l.length ? `<h3>${t}</h3><ul class="dliste">${l.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a>${opfMaerke(x.opfoelg)}</li>`).join("")}</ul>` : "";
-  $("opfDatoer").innerHTML = dl("Følg op nu", nu) + dl("Kommende", senere) || '<p class="intro">Ingen datoer endnu. Åbn en virksomhed på din watchlist, og vælg en dato.</p>';
+  $("opfDatoer").innerHTML = dl("Følg op nu", nu) + dl("Kommende", senere) + (nu.length + senere.length ? '<p><button class="ghost" type="button" id="icsHent">Hent datoerne til din kalender</button></p><p class="note">Filen har kun virksomhedens navn og datoen. Dine noter er ikke med. Flytter du en dato her, så hent filen igen.</p>' : "") || '<p class="intro">Ingen datoer endnu. Åbn en virksomhed på din watchlist, og vælg en dato.</p>';
   if (log.length) $("opfDatoer").insertAdjacentHTML("beforeend", `<p class="note">Dine sidste 30 dage: ${stk(["talt", "forsoegt"], "kontakt", "kontakter")}, ${stk(["moede"], "møde booket", "møder booket")} og ${stk(["kunde"], "ny kunde", "nye kunder")}.</p>`);
   visOpfAntal(); tegnMorgen(); tegnKalender(); tegnGraenser();
   $("mineFilter").innerHTML = Object.entries(MINE).filter(([k, [, f]]) => k === "alle" || k === mineVis || paa.some(f)).map(([k, [t, f]]) => `<button type="button" data-v="${k}" aria-pressed="${k === mineVis}">${t} (${paa.filter(f).length})</button>`).join("");
@@ -447,12 +455,13 @@ async function mit(r, her){   // boksen med noter på selskabets side
     };
     return;
   }
+  const nejTak = r.reklamebeskyttet ? !k.aarsag || k.aarsag === "overblik" : k.aarsag === "overblik";   // også når den er blevet beskyttet, efter den blev gemt
   M.innerHTML = `${top}<div class="logind" style="margin-top:0"><p style="margin:0">★ På din liste${k.aarsag ? ". " + esc(AARSAG[k.aarsag]) : ""}</p>
-    ${k.aarsag === "overblik" ? `<p class="note" style="margin:8px 0 0">Virksomheden har sagt nej tak til reklame. Kender I allerede hinanden, så vælg det her. Så kan du også notere kontakt og møder.</p>
-    <label style="margin-top:8px">Forhold til virksomheden<select id="grund">${Object.entries(AARSAG).map(([v, t]) => `<option value="${v}" ${v === k.aarsag ? "selected" : ""}>${t}</option>`).join("")}</select></label>`
+    ${nejTak ? `<p class="note" style="margin:8px 0 0">Virksomheden har sagt nej tak til reklame. Kender I allerede hinanden, så vælg det her. Så kan du også notere kontakt og møder.</p>
+    <label style="margin-top:8px">Forhold til virksomheden<select id="grund">${Object.entries(AARSAG).map(([v, t]) => `<option value="${v}" ${v === (k.aarsag || "overblik") ? "selected" : ""}>${t}</option>`).join("")}</select></label>`
     : `<p style="margin:14px 0 0">Hvad skete der?</p><div class="logknap" id="type" role="group" aria-label="Hvad skete der?">${Object.entries(LOG).map(([v, t]) => `<button type="button" data-t="${v}" aria-pressed="false">${t}</button>`).join("")}</div>`}
     <div id="sig"></div>
-    ${k.aarsag === "overblik" ? "" : `<p style="margin:14px 0 0"><a class="domw" href="#moede/${esc(cvr)}">Åbn mødeforberedelsen</a></p><details class="ark"><summary>Spørgsmål til noten</summary><p class="note">Tryk på et spørgsmål. Så kommer det ned i noten, og du kan skrive svaret.</p><div class="spm" id="spm">${spoergsmaal(r).map(x => `<button type="button">${esc(x)}</button>`).join("")}</div></details>`}
+    ${nejTak ? "" : `<p style="margin:14px 0 0"><a class="domw" href="#moede/${esc(cvr)}">Åbn mødeforberedelsen</a></p><details class="ark"><summary>Spørgsmål til noten</summary><p class="note">Tryk på et spørgsmål. Så kommer det ned i noten, og du kan skrive svaret.</p><div class="spm" id="spm">${spoergsmaal(r).map(x => `<button type="button">${esc(x)}</button>`).join("")}</div></details>`}
     <label style="display:block;margin-top:12px">Note<textarea id="note" maxlength="4000"></textarea></label><p class="note" style="margin:4px 0 0">Skriv kun om virksomheden, ikke om personer. Ingen CPR-numre, helbred, privat økonomi eller andet følsomt eller fortroligt.</p>
     <button class="btn" type="button" id="gemnote">Gem</button><p class="svar" role="status"></p>
     <label style="margin:6px 0 14px;max-width:260px">Følg op den<input id="opf" type="date" value="${esc(k.opfoelg || "")}"></label>
@@ -472,7 +481,7 @@ async function mit(r, her){   // boksen med noter på selskabets side
   if ($("grund")) $("grund").onchange = async e => { try { await min("kunder?id=eq." + k.id, "PATCH", {aarsag:e.target.value}); if (her()) mit(r, her); } catch { fejl("Det blev ikke gemt. Prøv igen."); } };
   $("opf").onchange = async e => { try { await min("kunder?id=eq." + k.id, "PATCH", {opfoelg:e.target.value || null}); fejl(e.target.value ? "Datoen er gemt." : "Datoen er fjernet."); } catch { fejl("Datoen blev ikke gemt. Prøv igen."); } };
   $("gemnote").onclick = async () => {
-    const tekst = $("note").value.trim() || null; if (!tekst && !type){ fejl(k.aarsag === "overblik" ? "Skriv en note først." : "Vælg, hvad der skete, eller skriv en note."); return; }
+    const tekst = $("note").value.trim() || null; if (!tekst && !type){ fejl(nejTak ? "Skriv en note først." : "Vælg, hvad der skete, eller skriv en note."); return; }
     if (harCpr(tekst)){ fejl(CPR_NEJ); return; }
     $("gemnote").disabled = true;
     try { await min("kunde_noter", "POST", {kunde_id:k.id, tekst, type}); if (her()) mit(r, her); }
