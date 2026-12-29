@@ -113,7 +113,7 @@ async function visFirma(cvr, skift = false){
     if (!her()) return;
   }
   const konLoefte = hentTop("koncern").then(k => { konc = k[r.cvr_nummer] || null; }).catch(() => { konc = null; });
-  const pladsLoefte = konLoefte.then(() => hentPlads(r, bl)).catch(() => null), pl = await Promise.race([pladsLoefte, new Promise(j => setTimeout(j, 2500, "senere"))]);
+  const pladsLoefte = konLoefte.then(() => hentPlads(r, bl)).catch(() => null), pl = await Promise.race([pladsLoefte, new Promise(j => setTimeout(j, 150, "senere"))]);
   if (!her()) return;
   document.title = `${r.navn || "Ukendt"} · Regnskabskompasset`;
   const t = (navn, v, k = "") => `<div><small>${navn}</small><b class="${k}">${esc(v)}</b></div>`;
@@ -156,7 +156,7 @@ async function visFirma(cvr, skift = false){
       <div class="regnk">${aar ? '<button type="button" class="btn" id="alletal">Se hele regnskabet</button>' : ""}<button type="button" class="ghost" id="histKnap" hidden>▶ Se det som en historie</button></div>
       <p class="note" id="bagved" hidden></p>
       <div class="ovl"><a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button><a href="#koncern/${esc(r.cvr_nummer)}">Koncerndiagram</a>${rapport}</div></section>
-      <section id="plads" aria-label="Placering">${pladsHtml(pl)}</section></div>
+      <section id="plads" aria-label="Placering"${pl === "senere" ? ' class="vent"' : ""}>${pladsHtml(pl)}</section></div>
     ${bl?.l.length > 1 ? '<p class="note hint"><span class="stryg">Stryg til siden på tallene for at skifte virksomhed.</span><span class="taster">Du kan også skifte med piletasterne ← og →</span></p>' : ""}
     <div class="sjov"><section id="uret" hidden></section><section id="maaler" hidden></section></div>
     ${kortFortalt(r, g, soli, likv)}
@@ -209,7 +209,7 @@ async function visFirma(cvr, skift = false){
   r.ark = {g, soli, likv}; huskSenest(r); visHistKnap(r, g, soli, hist); visUr(r, her);
   mit(r, her);
   if (!r.periode_slut) visHvorfor(r, her);
-  if (pl === "senere") pladsLoefte.then(x => { if (her()){ $("plads").innerHTML = pladsHtml(x); pladsDel(r, x); } }); else pladsDel(r, pl);
+  if (pl === "senere") pladsLoefte.then(x => { if (her()){ $("plads").innerHTML = pladsHtml(x); $("plads").classList.remove("vent"); pladsDel(r, x); } }); else pladsDel(r, pl);
   if (r.bib?.length) listerKlar().then(() => { if (her() && $("bibL")) $("bibL").textContent = "Bibrancher: " + r.bib.map(bibNavn).join(" · "); }).catch(() => {});
   sammenlign(r, soli, her, g); femAar(r, g, hist, her);
   if (skift) await new Promise(j => setTimeout(j, 500));   // den, der bladrer hurtigt, slår ikke ejere op for hvert selskab
