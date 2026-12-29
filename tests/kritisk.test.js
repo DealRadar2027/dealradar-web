@@ -124,3 +124,11 @@ T("Værd at se på: siden virker, selv om databasen ikke har visningen", {inde:t
   d.udenPoster = true; d.kunder.push({id:900, cvr:90000001, aarsag:null, opfoelg:null, lister:[], oprettet:new Date().toISOString()});
   await d.gaa("#watchlist/virksomheder"); await d.p.waitForSelector("#mineListe a"); ok.equal(await d.p.locator("#mineListe .sigm").count(), 0); ok.match(await d.tekst("#mineInfo"), /1 virksomhed/);
 });
+
+T("Filtre: overskud i træk, vækst i resultatet og nyt regnskab de sidste 30 dage", {bredde:390}, async d => {
+  await d.gaa("#soeg"); await d.p.click("#mere"); await d.p.waitForSelector("#traek"); const navne = () => d.p.evaluate(() => [...new Set([...document.querySelectorAll('#rows a[href^="#9"]')].map(a => Number(a.hash.slice(1))))].sort()); await d.p.click("text=Regnskabsperiode og status");
+  const saet = async (id, v) => { await d.p.selectOption("#" + id, v); await d.p.evaluate(() => document.querySelector("#f").requestSubmit()); await d.p.waitForTimeout(600); };
+  await saet("traek", "2"); ok.deepEqual(await navne(), [90000001, 90000005]); await saet("traek", "5"); ok.deepEqual(await navne(), [90000001]); ok.match(await d.tekst("#krav"), /Overskud mindst 5 år i træk/);
+  await saet("traek", ""); await d.p.fill("#minResV", "-20"); await d.p.evaluate(() => document.querySelector("#f").requestSubmit()); await d.p.waitForTimeout(600); ok.deepEqual(await navne(), [90000001, 90000005]);
+  await d.p.fill("#minResV", ""); await d.p.check("#tredive"); await d.p.evaluate(() => document.querySelector("#f").requestSubmit()); await d.p.waitForTimeout(600); ok.deepEqual(await navne(), [90000005]); ok.ok(await d.bred() <= 0, "for bred");
+});

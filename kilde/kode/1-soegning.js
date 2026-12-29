@@ -8,7 +8,7 @@ const BELOEB = ["resultat","egenkapital","brutto","omsaetning"];
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte,proces";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","fra","off","syv","positiv","gemte"];
+const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","fra","off","syv","tredive","positiv","traek","minResV","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -127,7 +127,7 @@ for (const x of ["branche","minAns","maxAns"]) $(x).addEventListener("change", b
 // Viser, hvilke krav der er slået til, så man kan se, hvorfor listen er kort
 // Alle selskaber på én gang kan kun sorteres efter største årsresultat. Resten er for tungt for databasen.
 const letSort = s => s.col === "resultat" && s.dir === "desc";
-const kanSortere = f => !!(f.q || f.branche || f.sted || f.omr || f.gemte || f.syv || f.off || f.form || f.minBrutto !== "" || f.minVaekst !== "");
+const kanSortere = f => !!(f.q || f.branche || f.sted || f.omr || f.gemte || f.syv || f.tredive || f.off || f.form || f.minBrutto !== "" || f.minVaekst !== "");
 const omrNavn = o => (OMR[o] || "ukendt") + (o.startsWith("k-") && OMR[o] && !/Kommune$|^Bornholm$/.test(OMR[o]) ? " Kommune" : "");
 function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   const k = [], er = id => f[id] !== "" && f[id] != null;
@@ -149,7 +149,9 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   if (f.fra) k.push(["fra", `Regnskab slutter fra ${dato(f.fra)}`]);
   if (f.off) k.push(["off", `Offentliggjort fra ${dato(f.off)}`]);
   if (f.syv) k.push(["syv", "Nyt regnskab de sidste 7 dage"]);
+  if (f.tredive) k.push(["tredive", "Nyt regnskab de sidste 30 dage"]);
   if (f.positiv) k.push(["positiv", "Kun overskud"]);
+  if (f.traek) k.push(["traek", `Overskud mindst ${f.traek} år i træk`]); n("minResV","Vækst i årets resultat fra"," %");
   if (f.regnskab) k.push(["regnskab", "Kun med regnskab"]);
   if (f.skjul) k.push(["skjul", "Reklamebeskyttede skjult"]);
   if (f.gemte) k.push(["gemte", "Kun mine gemte"]);
@@ -176,7 +178,8 @@ function omrKommuner(o){
   return ud;
 }
 // I dag og de seks dage før, i dansk tid
-const syvDage = () => { const d = new Date(new Date().toLocaleDateString("sv-SE", {timeZone:"Europe/Copenhagen"}) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 6); return d.toISOString().slice(0, 10); };
+const syvDage = () => dageSiden(7);
+const dageSiden = n => { const d = new Date(new Date().toLocaleDateString("sv-SE", {timeZone:"Europe/Copenhagen"}) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - n + 1); return d.toISOString().slice(0, 10); };
 // Arbejdssteder kendes pr. kommune. Skriver man en by, bruges den kommune, byen ligger i
 function arbKommuner(f){
   if (f.omr) return omrKommuner(f.omr);
@@ -232,7 +235,9 @@ function buildQuery(f){
   if (f.fra) p.append("periode_slut","gte."+f.fra);
   if (f.off) p.append("offentliggjort","gte."+f.off);
   if (f.syv) p.append("offentliggjort","gte."+syvDage());   // regnes ud hver gang, så en gemt søgning flytter sig med
+  if (f.tredive) p.append("offentliggjort","gte."+dageSiden(30));
   if (f.positiv) p.append("resultat","gt.0");
+  num("traek","overskud_aar","gte"); num("minResV","res_vaekst","gte");
   if (f.regnskab) p.append("periode_slut","not.is.null");
   if (f.skjul) p.append("reklamebeskyttet","is.false");
   if (f.gemte) p.append("cvr_nummer", `in.(${[...new Set([...gemte(), ...(paaListe || [])])].join(",") || 0})`);

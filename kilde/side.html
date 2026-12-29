@@ -328,6 +328,8 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
       <details open><summary>Økonomi</summary>
         <div class="grid"><label>Årets resultat til · t.DKK<input id="maxRes" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxResH" aria-live="polite"></small></label></div>
         <label class="chk"><input id="positiv" type="checkbox"> Kun overskud</label>
+        <div id="traekVis" hidden><div class="grid"><label>Overskud flere år i træk<select id="traek"><option value="">Alle</option><option value="2">Mindst 2 år</option><option value="3">Mindst 3 år</option><option value="4">Mindst 4 år</option><option value="5">Mindst 5 år</option></select></label><label>Vækst i årets resultat fra · %<input id="minResV" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
+        <p class="note">Kun virksomheder, hvor årene kan sammenlignes, er med. Banker, forsikring og holdingselskaber er ikke med. Vækst kræver et overskud på mindst 100 t.DKK året før.</p></div>
         <details><summary>Flere regnskabstal</summary>
           <div class="grid"><label>Bruttofortjeneste fra · t.DKK<input id="minBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBruttoH" aria-live="polite"></small></label><label>Bruttofortjeneste til · t.DKK<input id="maxBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBruttoH" aria-live="polite"></small></label><label>Vækst i bruttofortjeneste fra · %<input id="minVaekst" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
         </details>
@@ -341,7 +343,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
       </details>
       <details><summary>Regnskabsperiode og status</summary>
         <div class="grid"><label>Regnskabet slutter tidligst<input id="fra" type="date"></label><label>Offentliggjort tidligst<input id="off" type="date"></label></div>
-        <label class="chk"><input id="syv" type="checkbox"> Nyt regnskab de sidste 7 dage</label><label class="chk"><input id="regnskab" type="checkbox"> Kun med regnskab</label>
+        <label class="chk"><input id="syv" type="checkbox"> Nyt regnskab de sidste 7 dage</label><label class="chk"><input id="tredive" type="checkbox"> Nyt regnskab de sidste 30 dage</label><label class="chk"><input id="regnskab" type="checkbox"> Kun med regnskab</label>
       </details>
       <button class="btn" type="submit">Vis virksomheder</button>
     </div>
