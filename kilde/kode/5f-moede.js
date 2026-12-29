@@ -9,13 +9,13 @@ const moTal = l => `<div class="tal">${l.map(([a, b, neg]) => `<div><small>${a}<
 // [{fakta, spm}] ud fra det nyeste regnskab. Emnerne er dem fra Mulighedskompasset
 function moSpoergsmaal(r, g, soli, likv, emner, nyt){
   const u = emner.map(e => ({fakta:e.fakta[0], spm:EMNER[e.id].spm})), f = resultatFoer(r, g), har = id => emner.some(e => e.id === id), nu = r.resultat;
-  if (!r.tjek_tal && !har("pres")){
+  if (!r.tjek_tal && !har("pres") && !har("fald")){
     if (nu < 0 && nu != null) u.push({fakta:`Årets resultat er ${kr(nu)}`, spm:"Hvad var årsagen, og hvad er planen?"});
     else if (nu != null && f > 0 && nu < .9 * f) u.push({fakta:`Årets resultat er faldet fra ${kr(f)} til ${kr(nu)}`, spm:"Hvad har ændret sig?"});
     if (likv != null && likv < 100 && !erBank(r)) u.push({fakta:`Likviditetsgraden er ${fmt(Math.round(likv))} %. Den kortfristede gæld er altså større end omsætningsaktiverne`, spm:"Er der perioder, hvor pengene er stramme?"});
   }
   if (!r.tjek_tal && soli != null && soli < 20 && !erBank(r)) u.push({fakta:`Soliditetsgraden er ${soli.toLocaleString("da-DK", {maximumFractionDigits:1})} %`, spm:"Hvad er jeres mål for egenkapitalen?"});
-  if (g.ansatte_forrige > 0 && g.ansatte >= 1.2 * g.ansatte_forrige && g.ansatte - g.ansatte_forrige >= 2) u.push({fakta:`Der er ${fmt(g.ansatte)} ansatte mod ${fmt(g.ansatte_forrige)} året før`, spm:"Hvordan går det med at følge med, og hvad kræver den næste vækst?"});
+  if (!har("ansatte") && g.ansatte_forrige > 0 && g.ansatte >= 1.2 * g.ansatte_forrige && g.ansatte - g.ansatte_forrige >= 2) u.push({fakta:`Der er ${fmt(g.ansatte)} ansatte mod ${fmt(g.ansatte_forrige)} året før`, spm:"Hvordan går det med at følge med, og hvad kræver den næste vækst?"});
   for (const [type, spm] of [["ledelse", "Hvad betyder ændringen for den retning, I vil?"], ["ejere", "Hvad betyder den nye ejerkreds for planerne?"]]){ const n = nyt.find(x => x.type === type); if (n) u.push({fakta:`${dato(n.dato)}: ${NYT[type](n)}`, spm}); }
   return u;
 }
@@ -40,7 +40,7 @@ async function visMoede(cvr){
   if (r.periode_slut && g.periode_slut !== r.periode_slut) g = {...g, resultat_forrige:null, ansatte_forrige:null};
   const skjult = r.tjek_tal || val(r), kb = v => v == null && skjult && !omregnet(r) ? "Skjult" : kr(v), andel = (a, b) => a == null || !(b > 0) || r.tjek_tal ? null : 100 * a / b, bal = r.balance ?? g.balance;
   const soli = andel(r.egenkapital, bal), pr = v => v == null ? "Ikke oplyst" : v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %", lukket = r.reklamebeskyttet && (!k?.aarsag || k.aarsag === "overblik");
-  const x = {cvr:Number(cvr), r, p, aarsag:k?.aarsag, sig:signaler(r, p, k?.aarsag)}, emner = lukket || r.proces ? [] : Object.entries(EMNER).filter(([id]) => id !== "cvr").map(([id, e]) => ({id, fakta:e.regel ? e.regel(x) : (x.sig || []).filter(s => e.sig.includes(s.id)).flatMap(s => s.hvorfor)})).filter(e => e.fakta.length);
+  const x = {cvr:Number(cvr), r, p, aarsag:k?.aarsag, sig:signaler(r, p, k?.aarsag)}, emner = lukket || r.proces ? [] : Object.entries(EMNER).filter(([id]) => !["cvr", "folk", "regnskab"].includes(id)).map(([id, e]) => ({id, fakta:e.regel ? e.regel(x) : (x.sig || []).filter(s => e.sig.includes(s.id)).flatMap(s => s.hvorfor)})).filter(e => e.fakta.length);
   const spm = lukket || r.proces ? [] : moSpoergsmaal(r, g, soli, likv, emner, nyt), bg = r.periode_slut && !r.tjek_tal && !erBank(r) && benchGruppe(r, kompasB), bl = bg ? BENCH.map(y => [y, y[2](r, soli, g), bg.t[y[0]]]).filter(([, v, q]) => v != null && q) : [];
   const f = resultatFoer(r, g), nej = '<p>Virksomheden har sagt nej tak til reklame. Derfor viser vi kun fakta her. Kender I allerede hinanden, så vælg det under Noter.</p>';
   M.innerHTML = `${top}<p class="kdu">${esc(r.navn || "Ukendt")}</p><p class="intro">Her er det, vi ved om virksomheden. Fakta og vores forslag står hver for sig.</p>

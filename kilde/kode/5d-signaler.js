@@ -1,5 +1,6 @@
 
-/* "Værd at se på": regler, der finder ændringer i to regnskaber i træk. Kun i Watchlist, når man er logget ind.
+/* Grænserne bruges også i dealradar, muligheder.py. Ret begge steder.
+   "Værd at se på": regler, der finder ændringer i to regnskaber i træk. Kun i Watchlist, når man er logget ind.
    Det er fakta med en forklaring, ikke en vurdering af, om virksomheden er god eller dårlig. P er en række fra radar_poster (1.000, regnskabets valuta). */
 const SIGNALER = [
   {id:"pres", navn:"Flere tal peger ned", f:P => {
@@ -16,6 +17,10 @@ const SIGNALER = [
   {id:"bundet", navn:"Flere penge er bundet", f:P => { const n = ["varelager", "debitorer"].filter(k => P.har(k)); if (!n.length) return false;
     const a = n.reduce((s, k) => s + P[k + "_f"], 0), b = n.reduce((s, k) => s + P[k], 0), v = P.brutto_f > 0 ? P.brutto / P.brutto_f - 1 : 0;
     return steget(a, b, .25, 500) && b / a - 1 > v + .1 && [`${n.length > 1 ? "Varelager og penge til gode fra salg" : n[0] === "varelager" ? "Varelageret" : "Penge til gode fra salg"} er steget fra ${P.kr(a)} til ${P.kr(b)}`]; }},
+  {id:"bank", navn:"Bankgælden er steget", f:P => P.har("bankgaeld") && steget(P.bankgaeld_f, P.bankgaeld, .25, 500) && !(P.har("balance", "egenkapital") && steget(P.balance_f - P.egenkapital_f, P.balance - P.egenkapital, .25, 500)) &&
+    [`Gæld til kreditinstitutter er steget fra ${P.kr(P.bankgaeld_f)} til ${P.kr(P.bankgaeld)}`]},
+  {id:"fald", navn:"Faldende indtjening", f:P => P.resultat_f > 0 && P.resultat != null && P.resultat <= .75 * P.resultat_f && P.resultat_f - P.resultat >= 500 && [`Årets resultat er faldet fra ${P.kr(P.resultat_f)} til ${P.kr(P.resultat)}`]},
+  {id:"ansatte", navn:"Flere ansatte", f:P => P.har("ansatte") && steget(P.ansatte_f, P.ansatte, .2, 3) && [`Der er ${fmt(P.ansatte)} ansatte mod ${fmt(P.ansatte_f)} året før`]},
   {id:"renter", navn:"Højere finansielle udgifter", f:P => P.har("renter") && steget(P.renter_f, P.renter, .5, 100) && [`Finansielle omkostninger er steget fra ${P.kr(P.renter_f)} til ${P.kr(P.renter)}`]},
   {id:"invest", navn:"Har investeret i anlæg", f:P => P.har("anlaeg") && steget(P.anlaeg_f, P.anlaeg, .25, 500) && [`Materielle anlæg er steget fra ${P.kr(P.anlaeg_f)} til ${P.kr(P.anlaeg)}`]},
   {id:"slid", navn:"Anlæggene bliver mindre værd", f:P => P.har("anlaeg") && P.afskrivninger >= 250 && P.anlaeg_f >= 1000 && P.anlaeg < .8 * P.anlaeg_f &&

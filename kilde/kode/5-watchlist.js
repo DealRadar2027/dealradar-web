@@ -62,7 +62,7 @@ function visSenest(){
 }
 function lukLogin(){   // private data må ikke blive stående på siden, når login er væk eller udløbet
   localStorage.removeItem(LOGIN); localStorage.removeItem(SENEST); nytAntal = 0; mine = []; opgaver = []; kompasNyt = []; wKlar = null; visLogin();
-  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest", "kompas"]) $(id).textContent = "";
+  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest", "kompas", "opdag"]) $(id).textContent = "";
   if ($("moede").innerHTML) $("moede").innerHTML = '<h2>Mødeforberedelse</h2><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se siden.</p>';
   $("kForm").reset(); $("nkMail").value = ""; if (kd){ rydKoncern(); $("koncern").innerHTML = '<h2>Koncerndiagram</h2><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se diagrammet.</p>'; }
   if ($("mit")?.innerHTML) $("mit").innerHTML = '<h3>Min liste og noter</h3><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se dine noter.</p>';

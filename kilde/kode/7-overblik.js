@@ -300,7 +300,7 @@ function mereTekst(){
   $("mere").textContent = ($("ekstra").hidden ? "Flere filtre" : "Færre filtre") + (n ? ` (${n})` : "");
 }
 // Kravene til tal står fremme på computeren og er foldet sammen på telefonen. Listen følger med, når et krav bliver ændret
-hentTop("daekning").then(d => { if (d.traek) $("traekVis").hidden = false; if (d.bib) $("bibVis").hidden = false; if (d.noegle) $("noegleVis").hidden = false; }).catch(() => {});   // felterne vises først, når databasen har tallene
+hentTop("daekning").then(d => { if (d.mulig) $("kOmr").hidden = false; if (d.traek) $("traekVis").hidden = false; if (d.bib) $("bibVis").hidden = false; if (d.noegle) $("noegleVis").hidden = false; }).catch(() => {});   // felterne vises først, når databasen har tallene
 $("ebitVis").hidden = !EBIT_KLAR; $("kravBoks").open = matchMedia("(min-width:760px)").matches;
 $("kravBoks").addEventListener("change", () => { nyt = null; kunNye = false; setTimeout(() => load(true)); });   // efter at feltet har skrevet tallet pænt
 $("sorter").addEventListener("change", e => { const [col, dir] = e.target.value.split("."); sort = {col, dir}; load(true); });

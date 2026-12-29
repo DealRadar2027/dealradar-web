@@ -5,11 +5,15 @@ const KSKJUL = "dealradar_kompas";   // det, man har skjult. Kun i denne browser
 const EMNER = {
   invest:{navn:"Investering", sig:["invest", "slid"], spm:"Er der planer om flere investeringer, og hvordan bliver de betalt?"},
   drift:{navn:"Penge bundet i driften", sig:["bundet", "vaekst"], spm:"Hvor hurtigt betaler kunderne, og passer lageret til salget?"},
-  gaeld:{navn:"Gæld og renter", sig:["gaeld", "renter"], spm:"Hvad er gælden brugt til, og er vilkårene set efter for nylig?"},
+  gaeld:{navn:"Gæld og renter", sig:["gaeld", "bank", "renter"], spm:"Hvad er gælden brugt til, og er vilkårene set efter for nylig?"},
   likvid:{navn:"Mange likvide penge", sig:["likvid"], spm:"Er der en plan for pengene, for eksempel investering, afdrag eller udbytte?"},
   frem:{navn:"Fremgang", regel:kFrem, spm:"Hvad ligger bag fremgangen, og hvad kræver det at fortsætte?"},
+  fald:{navn:"Faldende indtjening", sig:["fald"], spm:"Er det noget, der går over, og hvad gør I ved det?"},
   pres:{navn:"Flere tal peger ned", sig:["pres"], spm:"Hvad er årsagen, og hvad er planen for det næste år?"},
   branche:{navn:"Skiller sig ud i branchen", regel:kBranche, spm:"Er der en god grund til forskellen, for eksempel en anden måde at drive forretning på?"},
+  ansatte:{navn:"Flere ansatte", sig:["ansatte"], spm:"Hvad kræver det af plads, udstyr og nye aftaler?"},
+  folk:{navn:"Ledelse og ejere", regel:x => kNyt(x, ["ledelse", "ejere"]), spm:"Hvad betyder ændringen for den retning, virksomheden vil?"},
+  regnskab:{navn:"Nyt regnskab", regel:x => x.nyt && x.r && !(x.r.reklamebeskyttet && (!x.aarsag || x.aarsag === "overblik")) ? [`Regnskabet til ${dato(x.r.periode_slut)} blev offentliggjort ${dato(x.nyt)}${x.r.resultat == null || x.r.tjek_tal ? "" : `. Årets resultat er ${kr(x.r.resultat)}`}`] : [], spm:"Hvad er I mest tilfredse med i året, der gik?"},
   cvr:{navn:"Ændringer i CVR", regel:kCvr, spm:"Hvad betyder ændringen for virksomheden?"},
 };
 let kompasEmne = "alle", kompasSkjulte = false, kompasNyt = [], kompasB = null;
@@ -26,8 +30,9 @@ function kBranche(x){   // under eller over den midterste halvdel af branchen. T
   return ["sol", "afk"].flatMap(k => { const y = BENCH.find(z => z[0] === k), v = y[2](x.r, x.r.soliditet), q = b.t[k];
     return v == null || !q || v >= q[0] && v <= q[2] ? [] : [`${y[1]} er ${y[3](v)}. Halvdelen af branchen ligger mellem ${y[3](q[0])} og ${y[3](q[2])}`]; });
 }
-function kCvr(x){ return x.r?.reklamebeskyttet && (!x.aarsag || x.aarsag === "overblik") ? [] : kompasNyt.filter(n => Number(n.cvr) === Number(x.cvr) && ["kapital", "datter", "branche", "form", "adresse", "revisor"].includes(n.type)).map(n => `${dato(n.dato)}: ${NYT[n.type](n)}`); }
-const kNoegle = (x, e) => [x.cvr, e, e === "cvr" ? kompasNyt.filter(n => Number(n.cvr) === Number(x.cvr)).map(n => n.dato).sort().at(-1) : x.r?.periode_slut].join("|");
+function kCvr(x){ return kNyt(x, ["kapital", "datter", "branche", "form", "adresse", "revisor", "ansatte"]); }
+function kNyt(x, typer){ return x.r?.reklamebeskyttet && (!x.aarsag || x.aarsag === "overblik") ? [] : kompasNyt.filter(n => Number(n.cvr) === Number(x.cvr) && typer.includes(n.type)).map(n => `${dato(n.dato)}: ${NYT[n.type](n)}`); }
+const kNoegle = (x, e) => [x.cvr, e, e === "cvr" || e === "folk" ? kompasNyt.filter(n => Number(n.cvr) === Number(x.cvr)).map(n => n.dato).sort().at(-1) : x.r?.periode_slut].join("|");
 // [{x, emner:[{id, fakta}]}] for de virksomheder, der har noget at vise
 function kompasLav(l){
   const skjult = laes(KSKJUL) || {};

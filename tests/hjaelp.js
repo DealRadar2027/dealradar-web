@@ -22,6 +22,10 @@ const FIRMAER = [
 const poster = (cvr_nummer, x = {}) => ({cvr_nummer, periode_start:"2025-01-01", periode_slut:"2025-12-31", valuta:"DKK", klasse:"B", brutto:5000, brutto_f:4900, resultat:1000, resultat_f:900, egenkapital:3000, egenkapital_f:2900, balance:9000, balance_f:8900, likvider:500, likvider_f:500,
   omsaetningsaktiver:4000, kortfristet_gaeld:3000, afskrivninger:200, afskrivninger_f:200, renter:100, renter_f:100, anlaeg:2000, anlaeg_f:2000, varelager:1000, varelager_f:1000, debitorer:1000, debitorer_f:1000, leverandoerer:500, leverandoerer_f:500, bankgaeld:1000, bankgaeld_f:1000, realkredit:null, realkredit_f:null, nye_poster:true, ...x});
 const POSTER = [poster(90000001, {balance:14000, bankgaeld:4000, varelager:3000, renter:400}), poster(90000002), poster(90000005, {balance:14000}), poster(90000006, {balance:14000})];
+// Rækker til "Opdag nye virksomheder". Den reklamebeskyttede er med for at se, om siden selv holder den ude
+const mulig = (cvr, emne, foer, nu, x = {}) => ({cvr, emne, foer, nu, aendring:emne === "likvid" ? nu : Math.abs(nu - (foer || 0)), pct:foer > 0 ? Math.round(100 * (nu - foer) / foer) : null, periode_slut:"2025-12-31", offentliggjort:"2026-05-01", kommune:"SILKEBORG", branchekode:"433200", ansatte:12, balance:9000, tekst:null, ...x});
+const MULIG = [mulig(90000001, "invest", 1000, 3000), mulig(90000001, "bank", 1000, 4000), mulig(90000002, "fald", 900, -100, {offentliggjort:dag(-5), ansatte:2}), mulig(90000005, "invest", 1000, 9000), mulig(90000006, "invest", 1000, 9000),
+  mulig(90000003, "likvid", null, 2000, {periode_slut:"2024-12-31"}), mulig(90000009, "arb", null, 1, {offentliggjort:dag(-3), kommune:"AARHUS", branchekode:"433410", tekst:"AARHUS"}), mulig(90000009, "ansatte", 9, 12, {kommune:"AARHUS", branchekode:"433410"})];
 const RAA = {90000008:{resultat:66666, egenkapital:77777, brutto:88888, balance:99999}};   // de rå tal står stadig i "radar", og siden må ikke vise dem
 const radar = r0 => { const r = {...r0, ...RAA[r0.cvr_nummer]}; return  ({cvr_nummer:r.cvr_nummer, navn:r.navn, klasse:r.klasse, periode_slut:r.periode_slut, offentliggjort:r.offentliggjort, omsaetning:r.omsaetning, brutto:r.brutto, brutto_forrige:r.brutto_forrige, vaekst:r.vaekst,
   ebit:r.ebit, resultat:r.resultat, resultat_forrige:r.cvr_nummer === 90000002 ? 525 : r.resultat == null ? null : r.resultat - 100, egenkapital:r.egenkapital, balance:r.balance, likvider:null, ansatte:r.ansatte, ansatte_forrige:r.ansatte, link:null}); };
@@ -56,7 +60,7 @@ const TOP = {
   alle:{dato:dag(0), s:[[90000001, "Prøve Tømrer ApS", "SILKEBORG", 0, 0, null], [90000005, "Prøve Beskyttet ApS", "SILKEBORG", 1, 0, null], [90000002, "Prøve Afrunding ApS", "SILKEBORG", 0, 0, null]], o:{dk:LISTE(), jylland:LISTE(), "r-midtjylland":LISTE(), "k-SILKEBORG":LISTE()}},
   benchmark:{dato:dag(0), g:{d433200:{2025:{sol:[20, 30, 45, 200], afk:[2, 8, 15, 180], bpa:[400, 520, 700, 150], vb:[-5, 4, 18, 190]}}}},
   arkiv:[dag(-15), dag(-8), dag(-2)], ["arkiv/" + dag(-8) + "-alle"]:{dato:dag(-8), o:{dk:{res:[90000005, 90000001]}, "k-SILKEBORG":{res:[90000005, 90000001]}}},
-  koncern:{}, daekning:{noegle:true, traek:true, bib:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
+  koncern:{}, daekning:{mulig:true, noegle:true, traek:true, bib:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
 };
 
 // Hele regnskabet for tre år, som funktionen "regnskab" svarer. Hele kroner, udgifter med minus. null er en post, der ikke står der
@@ -115,6 +119,9 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
     if (!bruger.startsWith("PROEVE")) return sv(r, 401, {message:"ingen adgang"});
     if (m !== "GET") d.skrevet.push([m, navn, krop()]);
     if (navn === "radar_poster"){ if (d.udenPoster) return sv(r, 404, {code:"PGRST205"}); return sv(r, 200, POSTER.filter(x => (u.searchParams.get("cvr_nummer") || "").includes(x.cvr_nummer))); }
+    if (navn === "muligheder"){
+      const {ud} = soeg(MULIG, u.searchParams), fra = Number(u.searchParams.get("offset") || 0); return d.langsom && d.langsom-- > 0 ? sv(r, 504, {}) : sv(r, 200, ud.slice(0, Number(u.searchParams.get("limit") || 1000)));
+    }
     if (navn === "nyheder") return sv(r, 200, d.nyheder || []);
     if (navn === "profiler") return sv(r, m === "POST" ? 201 : 200, m === "POST" ? [krop()] : []);
     if (navn === "kunder"){

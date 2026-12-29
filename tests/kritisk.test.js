@@ -251,3 +251,23 @@ for (const bredde of [320, 1300]) T(`Mødeforberedelse: alt samlet, og hvert sp�
   await d.gaa("#moede/90000004"); await d.p.waitForSelector("#mo-tal"); ok.match(await d.tekst("#mo-tal"), /ikke et regnskab/);
 });
 T("Mødeforberedelse: kræver login", {}, async d => { await d.gaa("#moede/90000001"); ok.match(await d.tekst("#moede"), /Log ind/); ok.equal(d.kald.filter(x => /kunder|radar_poster|nyheder/.test(x)).length, 0); });
+
+for (const bredde of [320, 1300]) T(`Opdag nye virksomheder: filtre, ingen dubletter, ingen reklamebeskyttede, og gem på listen (${bredde})`, {inde:true, bredde}, async d => {
+  await d.gaa("#watchlist/muligheder"); await d.p.waitForSelector("#kompas .kfind"); d.langsom = 1; await d.p.click("[data-o=opdag]"); await d.p.waitForSelector("#opL > li");
+  const c = () => d.p.$$eval("#opL > li", l => l.map(x => Number(x.dataset.c))), vaelg = async (k, v) => { await d.p.selectOption(`[data-op2=${k}]`, v); await d.p.waitForFunction(() => !/Henter/.test(opInfo.textContent)); };
+  ok.deepEqual((await c()).sort(), [90000001, 90000002, 90000009], "beskyttet, under lukning og gammelt regnskab må ikke være med"); let t = await d.tekst("#opdag"); ok.match(t, /Viser 3 virksomheder/); ok.match(t, /Materielle anlæg er steget fra 1\.000 t\.DKK til 3\.000 t\.DKK \(\+200 %\)/); ok.match(t, /faldet fra 900 t\.DKK til -100 t\.DKK/); ok.match(t, /arbejdssted i CVR det sidste halve år: Aarhus/);
+  ok.equal(await d.p.locator('[data-c="90000001"] .kemne').count(), 2); ok.ok(await d.bred() <= 0, "for bred"); if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/op${bredde}.png`, fullPage:true});
+  await vaelg("emne", "ansatte"); ok.deepEqual(await c(), [90000009]); ok.ok(!await d.p.isVisible("[data-op2=mindst]")); await vaelg("emne", "");
+  await vaelg("mindst", "5000"); ok.deepEqual(await c(), []); ok.match(await d.tekst("#opInfo"), /Ingen passer/); await vaelg("mindst", "1000"); ok.deepEqual((await c()).sort(), [90000001, 90000002]); await vaelg("mindst", "");
+  await vaelg("omr", "k-AARHUS"); ok.deepEqual(await c(), [90000009]); await vaelg("omr", "dk"); await vaelg("hoved", "41-43"); await vaelg("kode", "433200"); ok.deepEqual((await c()).sort(), [90000001, 90000002]); await vaelg("hoved", "");
+  await d.p.click("#opdag .ark summary"); await vaelg("dage", "30"); ok.deepEqual((await c()).sort(), [90000002, 90000009]); await vaelg("ans", "1-9"); ok.deepEqual(await c(), [90000002]); await vaelg("ans", ""); await vaelg("dage", "");
+  await d.p.click('#opdag [data-gem="90000001"]'); await d.p.waitForSelector('#opdag [data-gem="90000001"]:text("★")'); ok.deepEqual(d.kunder.map(k => k.cvr), [90000001]); await d.p.click("[data-o=mine]"); await d.p.waitForSelector('#kompas [data-c="90000001"]');
+  await d.p.evaluate(() => lukLogin()); ok.equal(await d.p.evaluate(() => opdag.textContent), "");
+});
+T("Muligheder: ledelse og ejere, nyt regnskab og faldende indtjening hos dem, man følger", {inde:true, bredde:390}, async d => {
+  d.kunder.push({id:900, cvr:90000001, aarsag:null, opfoelg:null, lister:[], oprettet:new Date(0).toISOString()}); d.nyheder = [["ledelse", dagen(-2)], ["ledelse", dagen(-9)], ["ejere", dagen(-3)]].map(([type, dato]) => ({cvr:90000001, dato, type, foer:null, efter:null}));
+  await d.gaa("#watchlist/muligheder"); await d.p.waitForSelector(".kemne"); await d.p.click("[data-ke=folk]"); ok.equal(await d.p.locator(".kemne li").count(), 3); ok.match(await d.tekst("#kompas"), /Ændring i ejerne/);
+  const s = await d.p.evaluate(() => { const r = {cvr_nummer:1, periode_slut:"2025-12-31", branchekode:"433200"}, p = {nye_poster:true, periode_start:"2025-01-01", periode_slut:"2025-12-31", valuta:"DKK", resultat:100, resultat_f:900, ansatte:12, ansatte_f:9, bankgaeld:900, bankgaeld_f:0};
+    return [signaler(r, p), signaler(r, {...p, resultat:null, ansatte_f:null}), signaler(r, {...p, periode_start:"2025-07-01"}), signaler(r, {...p, valuta:"EUR"})].map(l => l && l.map(x => x.id)); });
+  ok.deepEqual(s, [["fald", "ansatte"], [], null, null], "manglende tal, kort år og anden valuta giver ingen ændringer");
+});
