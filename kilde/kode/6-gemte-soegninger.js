@@ -59,6 +59,7 @@ async function visSoegninger(){
     }catch{ t = "Kunne ikke se efter nyt lige nu."; }
     if (li?.isConnected) li.querySelector(".nyt").innerHTML = t;
   }
+  if (login() && l.some(x => Object.keys(x.nyt || {}).length)) tegnMorgen();
 }
 $("soegListe").onclick = async e => {
   const g = e.target.dataset.g; if (!g) return;

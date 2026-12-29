@@ -49,7 +49,7 @@ function visOpfAntal(){
   saet($("wNav").querySelector("[data-f=opfoelgning]"), "beforeend", n, "at følge op på");
   const ialt = login() ? nytAntal + n : 0; saet($("bundW"), "beforeend", ialt, "at se på"); saet($("navW"), "afterbegin", ialt, "at se på");   // nyt og opfølgning under ét
 }
-const FANER = {nyt:"Min watchlist", virksomheder:"Mine virksomheder", muligheder:"Mulighedskompasset", opfoelgning:"Opfølgning", soegninger:"Mine søgninger", konto:"Min konto"};
+const FANER = {nyt:"Min watchlist", virksomheder:"Mine virksomheder", muligheder:"Mulighedskompasset", opfoelgning:"Opfølgning og kalender", soegninger:"Mine søgninger", konto:"Min konto"};
 function visFane(f){
   $("wTitel").textContent = FANER[f]; document.title = FANER[f] + " · Regnskabskompasset";
   for (const x of $("mine").querySelectorAll("[data-fane]")) x.hidden = x.dataset.fane !== f;
@@ -61,8 +61,8 @@ function visSenest(){
   $("senest").innerHTML = `<h3>Senest besøgt</h3><ul class="dliste">${l.map(x => `<li><a href="#${esc(x.c)}">${esc(x.n)}</a></li>`).join("")}</ul>`;
 }
 function lukLogin(){   // private data må ikke blive stående på siden, når login er væk eller udløbet
-  localStorage.removeItem(LOGIN); localStorage.removeItem(SENEST); nytAntal = 0; mine = []; opgaver = []; kompasNyt = []; wKlar = null; visLogin();
-  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest", "kompas", "opdag", "listeTalI"]) $(id).textContent = ""; $("listeTal").hidden = true;
+  localStorage.removeItem(LOGIN); localStorage.removeItem(SENEST); localStorage.removeItem(MORGEN); graenser = null; soegninger = []; nytAntal = 0; mine = []; opgaver = []; kompasNyt = []; wKlar = null; visLogin();
+  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest", "kompas", "opdag", "listeTalI", "morgen", "kalender", "graenser"]) $(id).textContent = ""; $("listeTal").hidden = true;
   if ($("modF")) $("modF").innerHTML = '<h3>Hænger de sammen?</h3><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se svaret.</p>';
   if ($("moede").innerHTML) $("moede").innerHTML = '<h2>Mødeforberedelse</h2><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se siden.</p>';
   $("kForm").reset(); $("nkMail").value = ""; if (kd){ rydKoncern(); $("koncern").innerHTML = '<h2>Koncerndiagram</h2><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se diagrammet.</p>'; }
@@ -375,7 +375,7 @@ async function visMine(){
     const navne = {};
     for (let i = 0; i < k.length; i += 100)
       for (const x of await hent({select:"*", cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`})) navne[x.cvr_nummer] = x;
-    const [{nyt, regnskab:nye}, poster] = await Promise.all([hentNyt(k.map(x => x.cvr)), hentPoster(k.map(x => x.cvr))]);
+    const [{nyt, regnskab:nye}, poster] = await Promise.all([hentNyt(k.map(x => x.cvr)), hentPoster(k.map(x => x.cvr)), hentGraenser()]); if (!login()) return; morgenHusk(nyt);
     mine = k.map(x => ({...x, r:navne[x.cvr], nyt:nye[x.cvr], p:poster[x.cvr], sig:signaler(navne[x.cvr], poster[x.cvr], x.aarsag), status:x.kunde_noter.find(n => n.type)?.type, note:x.kunde_noter.find(n => n.tekst)}))
       .sort((a, b) => (a.opfoelg || "9999").localeCompare(b.opfoelg || "9999"));   // dem, der skal følges op på, først
     kompasNyt = nyt; tegnMine(); tegnNyt(nyt, navne); tegnKompas(); visOpgaver(klarSoeg);
@@ -395,7 +395,7 @@ function tegnMine(){
   const dl = (t, l) => l.length ? `<h3>${t}</h3><ul class="dliste">${l.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a>${opfMaerke(x.opfoelg)}</li>`).join("")}</ul>` : "";
   $("opfDatoer").innerHTML = dl("Følg op nu", nu) + dl("Kommende", senere) || '<p class="intro">Ingen datoer endnu. Åbn en virksomhed på din watchlist, og vælg en dato.</p>';
   if (log.length) $("opfDatoer").insertAdjacentHTML("beforeend", `<p class="note">Dine sidste 30 dage: ${stk(["talt", "forsoegt"], "kontakt", "kontakter")}, ${stk(["moede"], "møde booket", "møder booket")} og ${stk(["kunde"], "ny kunde", "nye kunder")}.</p>`);
-  visOpfAntal();
+  visOpfAntal(); tegnMorgen(); tegnKalender(); tegnGraenser();
   $("mineFilter").innerHTML = Object.entries(MINE).filter(([k, [, f]]) => k === "alle" || k === mineVis || paa.some(f)).map(([k, [t, f]]) => `<button type="button" data-v="${k}" aria-pressed="${k === mineVis}">${t} (${paa.filter(f).length})</button>`).join("");
   $("mineListe").innerHTML = vis.length || !mine.length ? vis.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a> ${procesMaerke(x.r)}${x.r?.reklamebeskyttet ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}
       <span class="meta">${x.r ? esc([x.r.branche, [x.r.postnr, x.r.bynavn].filter(Boolean).join(" ")].filter(Boolean).join(" · ")) : "Ikke længere aktiv i CVR"}${x.aarsag ? "<br>" + esc(AARSAG[x.aarsag]) : ""}</span>

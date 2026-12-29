@@ -124,6 +124,12 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
     if (navn === "muligheder"){
       const {ud} = soeg(MULIG, u.searchParams), fra = Number(u.searchParams.get("offset") || 0); return d.langsom && d.langsom-- > 0 ? sv(r, 504, {}) : sv(r, 200, ud.slice(0, Number(u.searchParams.get("limit") || 1000)));
     }
+    if (navn === "graenser"){
+      if (d.udenGraenser) return sv(r, 404, {code:"PGRST205"}); d.graenser ??= [];
+      if (m === "POST"){ const g = {id:d.id++, liste:null, ...krop()}; if (d.graenser.some(x => x.felt === g.felt && x.retning === g.retning && x.tal === g.tal && x.liste === g.liste)) return sv(r, 409, {code:"23505"}); d.graenser.push(g); return sv(r, 201, [g]); }
+      if (m === "DELETE"){ d.graenser = d.graenser.filter(g => "eq." + g.id !== u.searchParams.get("id")); return sv(r, 200, []); }
+      return sv(r, 200, d.graenser);
+    }
     if (navn === "nyheder") return sv(r, 200, d.nyheder || []);
     if (navn === "profiler") return sv(r, m === "POST" ? 201 : 200, m === "POST" ? [krop()] : []);
     if (navn === "kunder"){
@@ -144,4 +150,4 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
   d.bred = () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   return d;
 }
-module.exports = {poster, browser, aabn, FIRMAER, ROD, dag};
+module.exports = {poster, browser, aabn, FIRMAER, dag, ROD, dag};

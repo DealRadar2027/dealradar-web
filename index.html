@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-ssJ9ulz+HMfuvD5qmewFbYZ1SG7ihxL/b/h/3SWjz0k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-52p/u5hKLV+Rh+nAAw2yBJkrcla6n/yLA2qQWoOKQvw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -571,6 +571,9 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 #brside .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));display:grid;gap:12px;max-width:640px}#brside .grid label{min-width:0}#brside .grid select{width:100%;min-width:0}
 #modF{margin:26px 0}.forb{list-style:none;padding:0;margin:14px 0;max-width:620px}.forb li{padding:0;margin:0}.forb li>a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;overflow-wrap:anywhere}.forb small{display:block;color:var(--muted)}.fpil{display:block;margin:8px 0;padding:8px 0 8px 14px;border-left:2px solid var(--champ);font-size:15px}
 #listeTalI small{display:block;color:var(--muted);font-size:13px}
+#morgen{margin:0 0 14px}#morgen h3{margin:0}#morgen>.note{margin:2px 0 8px}.morgen,.morgen ul,.kal,.morgenl{list-style:none;margin:0;padding:0}.morgen>li{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.morgen>li>a,.kal a{font-weight:600;color:var(--ink);display:inline-flex;align-items:center;min-height:44px}.morgen ul{display:grid;gap:6px}.morgen ul li{border-left:3px solid var(--line);padding-left:12px;line-height:1.45}.morgen .m1,.morgen .m2,.morgen .m3{border-color:var(--bronze)}.morgen ul b{display:block;font-size:13px;color:var(--muted)}.morgen .nytk{margin:4px 0 0}.morgen .nytk a,.morgenl a{display:inline-flex;align-items:center;min-height:44px}.morgenl{border-top:1px solid var(--line);padding-top:4px}
+#kalender{margin-top:28px}#kalender h4{margin:18px 0 4px;font-size:16px}.kal>li{padding:6px 0 10px;border-top:1px solid var(--line);overflow-wrap:anywhere}.kal small{display:block;color:var(--muted);line-height:1.45}.kompas .kal{margin:10px 0}#gForm{margin:14px 0 4px}
+@media(max-width:759px){.wnav{gap:4px;overflow-x:auto;margin:0 -10px 12px;padding:2px 10px}.wnav a{flex:0 0 auto;padding:0 10px}.wnav .antal{margin-left:4px}}#morgen{margin-top:10px}#kOmr{margin-top:10px}
 </style>
 </head>
 <body>
@@ -757,10 +760,10 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 <main class="wrap" id="raadgiver" hidden>
   <div class="dr" id="wMaerke"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24 24 5A19 19 0 0 1 43 24Z" fill="#D8C3A0" fill-opacity=".28"/><g fill="none" stroke="#D8C3A0" stroke-width="3" stroke-linecap="round"><path d="M31.3 6.5A19 19 0 1 0 41.5 16.7"/><path d="M24 14.5A9.5 9.5 0 1 0 33.5 24" stroke-opacity=".6"/><path d="M24 24 35 13"/></g><circle cx="24" cy="24" r="3" fill="#D8C3A0"/><circle cx="37" cy="11" r="4.5" fill="#fff"/></svg><div><b>Watch<i>list</i></b><span>En del af Regnskabskompasset</span></div></div>
   <section id="mine" class="arb" hidden>
-    <nav class="wnav" id="wNav" aria-label="Watchlist"><a href="#watchlist/nyt" data-f="nyt"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/><path d="m12 12 6-6"/></svg><span>Nyt</span></a><a href="#watchlist/virksomheder" data-f="virksomheder"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Virksomheder</span></a><a href="#watchlist/muligheder" data-f="muligheder"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.500 8.500-2 5-5 2 2-5z"/></svg><span>Muligheder</span></a><a href="#watchlist/opfoelgning" data-f="opfoelgning"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>Opfølgning</span></a><a href="#watchlist/soegninger" data-f="soegninger"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Søgninger</span></a><a href="#watchlist/konto" data-f="konto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span>Min konto</span></a></nav>
+    <nav class="wnav" id="wNav" aria-label="Watchlist"><a href="#watchlist/nyt" data-f="nyt"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/><path d="m12 12 6-6"/></svg><span>I dag</span></a><a href="#watchlist/virksomheder" data-f="virksomheder"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Virksomheder</span></a><a href="#watchlist/muligheder" data-f="muligheder"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.500 8.500-2 5-5 2 2-5z"/></svg><span>Muligheder</span></a><a href="#watchlist/opfoelgning" data-f="opfoelgning"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>Opfølgning</span></a><a href="#watchlist/soegninger" data-f="soegninger"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Søgninger</span></a><a href="#watchlist/konto" data-f="konto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span>Min konto</span></a></nav>
     <div class="wind">
       <h2 id="wTitel" tabindex="-1">Watchlist</h2>
-      <div data-fane="nyt"><div id="mineTal" hidden></div><div id="nyt" hidden></div><div id="senest" hidden></div></div>
+      <div data-fane="nyt"><section id="morgen" class="boks" aria-label="Morgenoverblik" hidden></section><div id="mineTal" hidden></div><div id="nyt" hidden></div><div id="senest" hidden></div></div>
       <div data-fane="virksomheder" hidden>
         <p class="intro" id="mineInfo"></p>
         <div id="listeValg" hidden></div>
@@ -777,8 +780,8 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
         </details>
         <p><a class="btn" id="findflere" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Find virksomheder</a></p>
       </div>
-      <div data-fane="muligheder" hidden><div class="logknap" id="kOmr" role="group" aria-label="Vælg virksomheder" hidden><button type="button" data-o="mine" aria-pressed="true">Mine virksomheder</button><button type="button" data-o="opdag" aria-pressed="false">Opdag nye virksomheder</button></div><div id="kompas"></div><div id="opdag" hidden></div></div>
-      <div data-fane="opfoelgning" hidden><div id="opfDatoer"></div><div id="opgaver" hidden></div></div>
+      <div data-fane="muligheder" hidden><div class="logknap" id="kOmr" role="group" aria-label="Vælg virksomheder" hidden><button type="button" data-o="mine" aria-pressed="true">Mine virksomheder</button><button type="button" data-o="opdag" aria-pressed="false">Opdag nye virksomheder</button><button type="button" data-o="graenser" aria-pressed="false" hidden>Mine grænser</button></div><div id="kompas"></div><div id="opdag" hidden></div><div id="graenser" hidden></div></div>
+      <div data-fane="opfoelgning" hidden><div id="opfDatoer"></div><div id="opgaver" hidden></div><section id="kalender" hidden></section></div>
       <div data-fane="soegninger" hidden>
         <p class="intro">Gem en søgning, så kan du se, hvad der er nyt i den.</p>
         <div id="mineSoeg" hidden><ul class="minliste soegliste" id="soegListe"></ul></div>
@@ -3115,7 +3118,7 @@ function visOpfAntal(){
   saet($("wNav").querySelector("[data-f=opfoelgning]"), "beforeend", n, "at følge op på");
   const ialt = login() ? nytAntal + n : 0; saet($("bundW"), "beforeend", ialt, "at se på"); saet($("navW"), "afterbegin", ialt, "at se på");   // nyt og opfølgning under ét
 }
-const FANER = {nyt:"Min watchlist", virksomheder:"Mine virksomheder", muligheder:"Mulighedskompasset", opfoelgning:"Opfølgning", soegninger:"Mine søgninger", konto:"Min konto"};
+const FANER = {nyt:"Min watchlist", virksomheder:"Mine virksomheder", muligheder:"Mulighedskompasset", opfoelgning:"Opfølgning og kalender", soegninger:"Mine søgninger", konto:"Min konto"};
 function visFane(f){
   $("wTitel").textContent = FANER[f]; document.title = FANER[f] + " · Regnskabskompasset";
   for (const x of $("mine").querySelectorAll("[data-fane]")) x.hidden = x.dataset.fane !== f;
@@ -3127,8 +3130,8 @@ function visSenest(){
   $("senest").innerHTML = `<h3>Senest besøgt</h3><ul class="dliste">${l.map(x => `<li><a href="#${esc(x.c)}">${esc(x.n)}</a></li>`).join("")}</ul>`;
 }
 function lukLogin(){   // private data må ikke blive stående på siden, når login er væk eller udløbet
-  localStorage.removeItem(LOGIN); localStorage.removeItem(SENEST); nytAntal = 0; mine = []; opgaver = []; kompasNyt = []; wKlar = null; visLogin();
-  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest", "kompas", "opdag", "listeTalI"]) $(id).textContent = ""; $("listeTal").hidden = true;
+  localStorage.removeItem(LOGIN); localStorage.removeItem(SENEST); localStorage.removeItem(MORGEN); graenser = null; soegninger = []; nytAntal = 0; mine = []; opgaver = []; kompasNyt = []; wKlar = null; visLogin();
+  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest", "kompas", "opdag", "listeTalI", "morgen", "kalender", "graenser"]) $(id).textContent = ""; $("listeTal").hidden = true;
   if ($("modF")) $("modF").innerHTML = '<h3>Hænger de sammen?</h3><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se svaret.</p>';
   if ($("moede").innerHTML) $("moede").innerHTML = '<h2>Mødeforberedelse</h2><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se siden.</p>';
   $("kForm").reset(); $("nkMail").value = ""; if (kd){ rydKoncern(); $("koncern").innerHTML = '<h2>Koncerndiagram</h2><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se diagrammet.</p>'; }
@@ -3441,7 +3444,7 @@ async function visMine(){
     const navne = {};
     for (let i = 0; i < k.length; i += 100)
       for (const x of await hent({select:"*", cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`})) navne[x.cvr_nummer] = x;
-    const [{nyt, regnskab:nye}, poster] = await Promise.all([hentNyt(k.map(x => x.cvr)), hentPoster(k.map(x => x.cvr))]);
+    const [{nyt, regnskab:nye}, poster] = await Promise.all([hentNyt(k.map(x => x.cvr)), hentPoster(k.map(x => x.cvr)), hentGraenser()]); if (!login()) return; morgenHusk(nyt);
     mine = k.map(x => ({...x, r:navne[x.cvr], nyt:nye[x.cvr], p:poster[x.cvr], sig:signaler(navne[x.cvr], poster[x.cvr], x.aarsag), status:x.kunde_noter.find(n => n.type)?.type, note:x.kunde_noter.find(n => n.tekst)}))
       .sort((a, b) => (a.opfoelg || "9999").localeCompare(b.opfoelg || "9999"));   // dem, der skal følges op på, først
     kompasNyt = nyt; tegnMine(); tegnNyt(nyt, navne); tegnKompas(); visOpgaver(klarSoeg);
@@ -3461,7 +3464,7 @@ function tegnMine(){
   const dl = (t, l) => l.length ? `<h3>${t}</h3><ul class="dliste">${l.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a>${opfMaerke(x.opfoelg)}</li>`).join("")}</ul>` : "";
   $("opfDatoer").innerHTML = dl("Følg op nu", nu) + dl("Kommende", senere) || '<p class="intro">Ingen datoer endnu. Åbn en virksomhed på din watchlist, og vælg en dato.</p>';
   if (log.length) $("opfDatoer").insertAdjacentHTML("beforeend", `<p class="note">Dine sidste 30 dage: ${stk(["talt", "forsoegt"], "kontakt", "kontakter")}, ${stk(["moede"], "møde booket", "møder booket")} og ${stk(["kunde"], "ny kunde", "nye kunder")}.</p>`);
-  visOpfAntal();
+  visOpfAntal(); tegnMorgen(); tegnKalender(); tegnGraenser();
   $("mineFilter").innerHTML = Object.entries(MINE).filter(([k, [, f]]) => k === "alle" || k === mineVis || paa.some(f)).map(([k, [t, f]]) => `<button type="button" data-v="${k}" aria-pressed="${k === mineVis}">${t} (${paa.filter(f).length})</button>`).join("");
   $("mineListe").innerHTML = vis.length || !mine.length ? vis.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a> ${procesMaerke(x.r)}${x.r?.reklamebeskyttet ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}
       <span class="meta">${x.r ? esc([x.r.branche, [x.r.postnr, x.r.bynavn].filter(Boolean).join(" ")].filter(Boolean).join(" · ")) : "Ikke længere aktiv i CVR"}${x.aarsag ? "<br>" + esc(AARSAG[x.aarsag]) : ""}</span>
@@ -3995,7 +3998,7 @@ $("opdag").addEventListener("click", async e => {
 let opNyGemt = false;   // så "Mine virksomheder" bliver hentet igen
 function visOmraade(o){
   kOmraade = o; for (const b of $("kOmr").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.o === o);
-  $("kompas").hidden = o !== "mine"; $("opdag").hidden = o === "mine"; if (o !== "mine") tegnOpdag(); else if (opNyGemt){ opNyGemt = false; visMine(); }
+  $("kompas").hidden = o !== "mine"; $("opdag").hidden = o !== "opdag"; $("graenser").hidden = o !== "graenser"; if (o === "opdag") tegnOpdag(); else if (o === "graenser") tegnGraenser(); else if (opNyGemt){ opNyGemt = false; visMine(); }
 }
 $("kOmr").addEventListener("click", e => { const o = e.target.closest("[data-o]")?.dataset.o; if (o) visOmraade(o); });
 /* ---------- "Min liste i tal": hvordan ser virksomhederne på listen ud samlet? Kun tal, der allerede er hentet ----------
@@ -4016,6 +4019,128 @@ function tegnListeTal(l){
   $("listeTalI").innerHTML = `<ul class="lign">${li("Årets resultat, midten", kr(Math.round(t.res.v)), t.res.n)}${li("Soliditetsgrad, midten", (t.sol.v ?? 0).toLocaleString("da-DK", {maximumFractionDigits:1}) + " %", t.sol.n)}${li("Ansatte, midten", (t.ans.v ?? 0).toLocaleString("da-DK", {maximumFractionDigits:1}), t.ans.n)}${li("Med underskud", af(t.under), t.under[1])}${li("Med negativ egenkapital", af(t.negativ), t.negativ[1])}</ul>
     ${t.brancher.length ? `<p><b>Flest i:</b> ${t.brancher.map(([b, n]) => `${esc(b)} (${fmt(n)})`).join(", ")}</p>` : ""}
     <p class="note">Midten betyder, at halvdelen ligger over og halvdelen under. ${t.alle > t.tal ? `${fmt(t.alle - t.tal)} ${t.alle - t.tal === 1 ? "virksomhed" : "virksomheder"} på listen har ikke tal, vi kan bruge. ` : ""}Regnskaberne kan slutte på forskellige tidspunkter. Det er ikke en vurdering af virksomhederne.</p>`;
+}
+/* ---------- Morgenoverblik, regnskabskalender og egne grænser. Kun efter login ----------
+   Alt bliver regnet ud i browseren af det, Watchlist allerede har hentet. Kun grænserne bliver gemt i databasen. */
+const MORGEN = "dealradar_morgen";   // det, der var nyt i dag, så det ikke forsvinder, når siden bliver åbnet igen samme dag
+function morgenHusk(nyt){
+  const m = laes(MORGEN), ids = new Set([...(m?.d === iDag() ? m.ids : []), ...nyt.filter(x => x.ny).map(x => x.id)]);
+  localStorage.setItem(MORGEN, JSON.stringify({d:iDag(), ids:[...ids]})); for (const x of nyt) x.idag = ids.has(x.id);
+}
+const paaListen = () => listeVis ? mine.filter(x => (x.lister || []).includes(listeVis)) : mine;
+
+/* Kalender: hvornår kommer det næste regnskab? Et skøn: lige så mange dage efter årets slutning som sidst, med luft til begge sider.
+   Listen har kun det seneste regnskab. På virksomhedens egen side bruger vi flere år (hrNaeste). */
+const KALLUFT = 30, dagTal = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / DAG), plusDage = (d, n) => new Date(Date.parse(d) + n * DAG).toISOString().slice(0, 10);
+function naesteSlut(slut){   // samme dag året efter. Den sidste dag i måneden bliver ved med at være den sidste
+  const n = new Date(slut + "T00:00Z"), y = n.getUTCFullYear() + 1, m = n.getUTCMonth(), sidst = new Date(n.getTime() + DAG).getUTCDate() === 1;
+  return new Date(sidst ? Date.UTC(y, m + 1, 0) : Date.UTC(y, m, n.getUTCDate())).toISOString().slice(0, 10);
+}
+function kalSkoen(r, p, idag = iDag()){
+  if (!r?.periode_slut || !r.offentliggjort || r.proces) return null;
+  const dage = p?.periode_start && p.periode_slut === r.periode_slut ? dagTal(r.periode_slut, p.periode_start) + 1 : 365, vent = dagTal(r.offentliggjort.slice(0, 10), r.periode_slut);
+  if (dage < 350 || dage > 380 || vent < 1 || vent > 330) return null;
+  const slut = naesteSlut(r.periode_slut), midt = plusDage(slut, vent), fra = plusDage(slut, Math.max(1, vent - KALLUFT)), til = plusDage(midt, KALLUFT);
+  return {slut, midt, fra, til, sent:vent > 200, forbi:idag > til};
+}
+const maanedNavn = d => { const t = new Date(d + "T12:00").toLocaleDateString("da-DK", {month:"long", year:"numeric"}); return t[0].toUpperCase() + t.slice(1); };
+function kalender(l){
+  const med = l.map(x => ({x, k:kalSkoen(x.r, x.p)})), k = med.filter(y => y.k).sort((a, b) => a.k.midt.localeCompare(b.k.midt) || (a.x.r.navn || "").localeCompare(b.x.r.navn || "", "da"));
+  return {venter:k.filter(y => !y.k.forbi), forbi:k.filter(y => y.k.forbi), uden:l.length - k.length};
+}
+let kalAlle = false;
+function tegnKalender(){
+  const K = $("kalender"), k = kalender(paaListen()); K.hidden = !mine.length; if (K.hidden){ K.innerHTML = ""; return; }
+  const li = ({x, k}) => `<li><a href="#${esc(x.cvr)}">${esc(x.r.navn || "CVR " + x.cvr)}</a><small>Regnskab til ${esc(dato(k.slut))}. ${k.forbi ? `Vi ventede det senest omkring ${esc(dato(k.til))}` : `Ventes mellem ${esc(dato(k.fra))} og ${esc(dato(k.til))}`}${k.sent ? ". Sidste regnskab kom sent eller blev rettet, så skønnet er usikkert" : ""}</small></li>`;
+  const vis = kalAlle ? k.venter : k.venter.slice(0, 12), grupper = Map.groupBy ? Map.groupBy(vis, y => y.k.midt.slice(0, 7)) : vis.reduce((m, y) => m.set(y.k.midt.slice(0, 7), [...(m.get(y.k.midt.slice(0, 7)) || []), y]), new Map());
+  K.innerHTML = `<h3>Regnskabskalender</h3><p class="note">Her ventes de næste regnskaber${listeVis ? ` fra listen “${esc(listeVis)}”` : ""}. Datoerne er skøn.</p>
+    ${k.forbi.length ? `<h4>Ikke kommet endnu</h4><ul class="kal">${k.forbi.slice(0, 10).map(li).join("")}</ul>${k.forbi.length > 10 ? `<p class="note">Og ${fmt(k.forbi.length - 10)} mere.</p>` : ""}<p class="note">Der kan være en almindelig grund, for eksempel et nyt regnskabsår.</p>` : ""}
+    ${[...grupper].map(([m, l]) => `<h4>${esc(maanedNavn(m + "-01"))}</h4><ul class="kal">${l.map(li).join("")}</ul>`).join("")}
+    ${vis.length < k.venter.length ? `<p><button class="ghost" type="button" id="kalMere">Vis alle ${fmt(k.venter.length)}</button></p>` : ""}${k.venter.length || k.forbi.length ? "" : "<p>Vi kan ikke regne et skøn ud for dine virksomheder endnu.</p>"}
+    <details class="konto"><summary>Sådan regner vi</summary><p>Vi tæller, hvor mange dage der gik sidst, fra regnskabsåret sluttede, til regnskabet blev offentliggjort. Vi regner med det samme næste gang, plus og minus ${KALLUFT} dage. Vi har prøvet det på 60 virksomheder. Skønnet ramte rigtigt tre ud af fire gange.</p>${k.uden ? `<p>${fmt(k.uden)} ${k.uden === 1 ? "virksomhed har" : "virksomheder har"} ikke et regnskab, vi kan regne ud fra.</p>` : ""}</details>`;
+  if ($("kalMere")) $("kalMere").onclick = () => { kalAlle = true; tegnKalender(); };
+}
+
+/* Egne grænser. Brugeren vælger selv, hvornår siden skal sige til. Det er et filter på fakta og ikke en vurdering */
+// [navn, enhed, (r, p) => [nu, året før]]. p er kun med, når de to år kan sammenlignes
+const andelPct = (a, b) => a == null || !(b > 0) ? null : 100 * a / b, pctAendr = (nu, foer) => nu == null || !(foer > 0) ? null : 100 * (nu / foer - 1);
+const GFELT = {
+  resultat:["Årets resultat", "t.DKK", (r, p) => [r.resultat, p?.resultat_f]],
+  resultat_pct:["Ændring i årets resultat", "%", (r, p) => [p && pctAendr(p.resultat, p.resultat_f)]],
+  brutto_pct:["Ændring i bruttofortjeneste", "%", (r, p) => [p && pctAendr(p.brutto, p.brutto_f)]],
+  egenkapital:["Egenkapital", "t.DKK", (r, p) => [r.egenkapital, p?.egenkapital_f]],
+  soliditet:["Soliditetsgrad", "%", (r, p) => [erBank(r) ? null : r.soliditet, p && andelPct(p.egenkapital_f, p.balance_f)]],
+  likvider:["Likvide beholdninger", "t.DKK", (r, p) => [p?.likvider, p?.likvider_f]],
+  gaeld_pct:["Ændring i gæld og hensættelser", "%", (r, p) => [p && p.balance != null && p.egenkapital != null && p.balance_f != null && p.egenkapital_f != null ? pctAendr(p.balance - p.egenkapital, p.balance_f - p.egenkapital_f) : null]],
+  ansatte:["Ansatte", "", (r, p) => [r.ansatte, p?.ansatte_f]],
+};
+let graenser = null;   // null, til tabellen findes i Supabase
+const gTal = (v, felt) => felt === "ansatte" ? fmt(v) : GFELT[felt][1] === "%" ? v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %" : kr(v);
+const gTekst = g => `${GFELT[g.felt][0]} ${g.retning === "under" ? "under" : "over"} ${gTal(Number(g.tal), g.felt)}`;
+// "ny": passeret siden året før. "er": på den forkerte side, også året før, eller året før er ikke kendt. "ok" eller "mangler"
+function gStatus(g, x){
+  const r = x.r, F = GFELT[g.felt]; if (!r || !F || r.tjek_tal || val(r) && !omregnet(r)) return {s:"mangler"};
+  const q = x.p, dage = q?.periode_start ? dagTal(q.periode_slut, q.periode_start) + 1 : 0, p = q && q.periode_slut === r.periode_slut && dage >= 350 && dage <= 380 && (!q.valuta || q.valuta === "DKK") ? q : null;
+  const [nu, foer] = F[2](r, p), t = Number(g.tal), over = v => g.retning === "under" ? v < t : v > t;
+  return nu == null || !Number.isFinite(nu) ? {s:"mangler"} : !over(nu) ? {s:"ok", nu, foer} : {s:foer != null && !over(foer) ? "ny" : "er", nu, foer};
+}
+const gFor = g => mine.filter(x => !g.liste || (x.lister || []).includes(g.liste));
+const gRamt = x => (graenser || []).filter(g => !g.liste || (x.lister || []).includes(g.liste)).map(g => ({g, ...gStatus(g, x)})).filter(y => y.s === "ny" || y.s === "er");
+async function hentGraenser(){ try { graenser = (await min("graenser?select=id,felt,retning,tal,liste&order=oprettet")).filter(g => GFELT[g.felt]); } catch { graenser = null; } $("kOmr").querySelector("[data-o=graenser]").hidden = !graenser; }
+function tegnGraenser(){
+  const G = $("graenser"); if (!graenser){ G.innerHTML = ""; return; }
+  const l = alleLister(), kort = g => {
+    const alle = gFor(g).map(x => ({x, ...gStatus(g, x)})), ramt = alle.filter(y => y.s === "ny" || y.s === "er").sort((a, b) => (b.s === "ny") - (a.s === "ny") || (a.x.r.navn || "").localeCompare(b.x.r.navn || "", "da")), mangler = alle.filter(y => y.s === "mangler").length;
+    return `<li data-g="${g.id}"><h3>${esc(gTekst(g))}</h3><p class="note">${g.liste ? `Listen “${esc(g.liste)}”` : "Alle mine virksomheder"} · ${fmt(ramt.length)} af ${fmt(alle.length)}</p>
+      ${ramt.length ? `<ul class="kal">${ramt.slice(0, 20).map(y => `<li><a href="#${esc(y.x.cvr)}">${esc(y.x.r.navn || "CVR " + y.x.cvr)}</a>${y.s === "ny" ? ' <span class="maerke">Passeret i nyeste regnskab</span>' : ""}<small>${esc(gTal(y.nu, g.felt))}${y.foer == null ? "" : `. Året før ${esc(gTal(y.foer, g.felt))}`}. Regnskab til ${esc(dato(y.x.r.periode_slut))}</small></li>`).join("")}</ul>${ramt.length > 20 ? `<p class="note">Og ${fmt(ramt.length - 20)} mere.</p>` : ""}` : "<p>Ingen lige nu.</p>"}
+      ${mangler ? `<p class="note">${fmt(mangler)} ${mangler === 1 ? "virksomhed har" : "virksomheder har"} ikke tallet, vi skal bruge.</p>` : ""}<button class="link" type="button" data-gslet="${g.id}">Slet grænsen</button></li>`; };
+  G.innerHTML = `<p class="intro">Vælg selv, hvornår vi skal sige til. Når et nyt regnskab passerer din grænse, står det i dit morgenoverblik.</p>
+    <form id="gForm" class="grid opf"><label>Tal<select id="gFelt">${Object.entries(GFELT).map(([k, [n, e]]) => `<option value="${k}">${n}${e ? ` (${e})` : ""}</option>`).join("")}</select></label><label>Sig til, når tallet er<select id="gRet"><option value="under">under</option><option value="over">over</option></select></label>
+      <label>Grænse<input id="gVal" inputmode="decimal" required maxlength="14" placeholder="Fx 20"></label>${l.length ? `<label>Gælder for<select id="gListe"><option value="">Alle mine virksomheder</option>${l.map(n => `<option>${esc(n)}</option>`).join("")}</select></label>` : ""}<p style="margin:0;align-self:end"><button class="btn" type="submit">Gem grænsen</button></p></form><p id="gSvar" role="status"></p>
+    ${graenser.length ? `<ul class="kompas">${graenser.map(kort).join("")}</ul>` : '<p class="note">Du har ingen grænser endnu. Prøv for eksempel “Soliditetsgrad under 20 %”.</p>'}
+    <p class="note">Vi bruger tallene fra det nyeste offentliggjorte regnskab. Det er dine egne grænser og ikke en kreditvurdering.</p>`;
+}
+function gLaes(t){ const s = t.trim().replace(/\s/g, "").replace(/−/g, "-"), x = /^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s) ? s.replace(/\./g, "").replace(",", ".") : /^-?\d+([.,]\d+)?$/.test(s) ? s.replace(",", ".") : ""; return x === "" ? null : Number(x); }
+$("graenser").addEventListener("submit", async e => {
+  e.preventDefault(); const tal = gLaes($("gVal").value), S = $("gSvar"); if (tal == null){ S.textContent = "Skriv et tal, for eksempel 20 eller 1.500."; return; }
+  const b = e.target.querySelector("button"); b.disabled = true;
+  try { await min("graenser", "POST", {felt:$("gFelt").value, retning:$("gRet").value, tal, liste:$("gListe")?.value || null}); await hentGraenser(); if (!login()) return; tegnGraenser(); tegnMorgen(); $("gSvar").textContent = "Grænsen er gemt."; }
+  catch(f){ if (!login()) return; b.disabled = false; S.textContent = f.message === "409" ? "Den grænse har du allerede." : graenser?.length >= 20 ? "Du kan have 20 grænser. Slet en først." : "Grænsen blev ikke gemt. Prøv igen."; }
+});
+$("graenser").addEventListener("click", async e => {
+  const id = e.target.dataset.gslet; if (!id) return; e.target.disabled = true;
+  try { await min("graenser?id=eq." + id, "DELETE"); await hentGraenser(); if (!login()) return; tegnGraenser(); tegnMorgen(); } catch { e.target.disabled = false; e.target.textContent = "Ikke slettet. Prøv igen"; }
+});
+
+/* Morgenoverblik: det, der er værd at se på i dag. Én linje pr. virksomhed, også når der er sket flere ting. Rækkefølgen er fast og står på siden */
+function morgenLav(){
+  const ud = [], frist = omDage(-30);
+  for (const x of mine){
+    const p = [], r = x.r, nyt = kompasNyt.filter(n => n.idag && Number(n.cvr) === Number(x.cvr));
+    if (x.opfoelg && x.opfoelg <= iDag()) p.push([1, "Opfølgning", x.opfoelg === iDag() ? "Du har aftalt at følge op i dag" : `Du skulle have fulgt op ${dato(x.opfoelg)}`]);
+    for (const n of nyt.filter(n => n.type === "proces" || n.type === "lukket")) p.push([2, "CVR", NYT[n.type](n)]);
+    if (x.nyt && x.nyt.slice(0, 10) >= frist) for (const y of gRamt(x).filter(y => y.s === "ny")) p.push([3, "Din grænse", `${gTekst(y.g)}. Nu er tallet ${gTal(y.nu, y.g.felt)}`]);
+    const g = nyt.find(n => n.type === "regnskab");
+    if (g){
+      const kan = r && !r.tjek_tal && r.resultat != null && !(val(r) && !omregnet(r)) && r.periode_slut === g.g?.periode_slut, f = kan ? resultatFoer(r, g.g) : null;
+      p.push([4, "Nyt regnskab", kan ? `Årets resultat er ${kr(r.resultat)}${f == null ? "" : `. Året før ${kr(f)}`}` : "Åbn virksomheden for at se tallene"]);
+      if (x.sig?.length) p.push([4, "Værd at se på", x.sig.map(s => s.navn).join(", ")]);
+    }
+    for (const n of nyt.filter(n => !["proces", "lukket", "regnskab"].includes(n.type))) p.push([5, "CVR", NYT[n.type](n)]);
+    if (p.length) ud.push({x, p, v:p[0][0]});
+  }
+  return ud.sort((a, b) => a.v - b.v || (a.x.r?.navn || "").localeCompare(b.x.r?.navn || "", "da"));
+}
+let morgenAlle = false;
+function tegnMorgen(){
+  const M = $("morgen"); M.hidden = !mine.length; if (M.hidden){ M.innerHTML = ""; return; }
+  const l = morgenLav(), vis = morgenAlle ? l : l.slice(0, 6), k = kalender(mine), snart = k.venter.filter(y => y.k.midt <= omDage(14)), s = soegninger.filter(x => Object.keys(x.nyt || {}).length);
+  M.innerHTML = `<h3>Morgenoverblik</h3><p class="note">${esc((t => t[0].toUpperCase() + t.slice(1))(new Date().toLocaleDateString("da-DK", {weekday:"long", day:"numeric", month:"long"})))}</p>
+    ${l.length ? `<ul class="morgen">${vis.map(({x, p}) => `<li data-c="${esc(x.cvr)}"><a href="#${esc(x.cvr)}">${esc(x.r?.navn || "CVR " + x.cvr)}</a>${x.r?.reklamebeskyttet ? ' <span class="rb ro">Reklamebeskyttet</span>' : ""}<ul>${p.map(([v, h, t]) => `<li class="m${v}"><b>${h}</b> ${esc(t)}</li>`).join("")}</ul><p class="nytk"><a href="#moede/${esc(x.cvr)}">Mødeforberedelse</a></p></li>`).join("")}</ul>${vis.length < l.length ? `<p><button class="ghost" type="button" id="morgenMere">Vis alle ${fmt(l.length)}</button></p>` : ""}`
+      : `<p><b>Intet nyt i dag.</b> ${k.venter.length ? `Det næste regnskab ventes fra ${esc(k.venter[0].x.r.navn || "CVR " + k.venter[0].x.cvr)} mellem ${esc(dato(k.venter[0].k.fra))} og ${esc(dato(k.venter[0].k.til))}.` : "Vi siger til her, når der sker noget."}</p>`}
+    ${snart.length || s.length ? `<ul class="morgenl">${snart.length ? `<li><a href="#watchlist/opfoelgning">${fmt(snart.length)} ${snart.length === 1 ? "regnskab" : "regnskaber"} ventes inden for 14 dage</a></li>` : ""}${s.length ? `<li><a href="#watchlist/soegninger">Nyt i ${s.length === 1 ? "én gemt søgning" : fmt(s.length) + " gemte søgninger"}</a></li>` : ""}</ul>` : ""}
+    <details class="konto"><summary>Sådan vælger vi</summary><p>Først det, du selv har aftalt at følge op på. Så konkurs og lukning, dine egne grænser, nye regnskaber og til sidst andre ændringer i CVR. Det, der er nyt i dag, bliver stående til i morgen.</p></details>`;
+  if ($("morgenMere")) $("morgenMere").onclick = () => { morgenAlle = true; tegnMorgen(); };
 }
 /* ---------- Gemte søgninger ---------- */
 const kravUden = f => Object.fromEntries(Object.entries(f).filter(([k, v]) => v && k !== "gemte"));   // "Kun mine gemte" ligger i browseren
@@ -4078,6 +4203,7 @@ async function visSoegninger(){
     }catch{ t = "Kunne ikke se efter nyt lige nu."; }
     if (li?.isConnected) li.querySelector(".nyt").innerHTML = t;
   }
+  if (login() && l.some(x => Object.keys(x.nyt || {}).length)) tegnMorgen();
 }
 $("soegListe").onclick = async e => {
   const g = e.target.dataset.g; if (!g) return;

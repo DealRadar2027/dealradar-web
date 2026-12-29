@@ -79,6 +79,6 @@ $("opdag").addEventListener("click", async e => {
 let opNyGemt = false;   // så "Mine virksomheder" bliver hentet igen
 function visOmraade(o){
   kOmraade = o; for (const b of $("kOmr").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.o === o);
-  $("kompas").hidden = o !== "mine"; $("opdag").hidden = o === "mine"; if (o !== "mine") tegnOpdag(); else if (opNyGemt){ opNyGemt = false; visMine(); }
+  $("kompas").hidden = o !== "mine"; $("opdag").hidden = o !== "opdag"; $("graenser").hidden = o !== "graenser"; if (o === "opdag") tegnOpdag(); else if (o === "graenser") tegnGraenser(); else if (opNyGemt){ opNyGemt = false; visMine(); }
 }
 $("kOmr").addEventListener("click", e => { const o = e.target.closest("[data-o]")?.dataset.o; if (o) visOmraade(o); });

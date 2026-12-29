@@ -1,7 +1,7 @@
 // De kritiske tests. De kører automatisk, før en ny udgave kommer på hjemmesiden. Fejler én, bliver den gamle udgave liggende.
 // Kør selv: node --test tests/kritisk.test.js
 const {test, before, after} = require("node:test"), ok = require("node:assert/strict"), fs = require("fs"), path = require("path");
-const {browser, aabn, ROD, poster, FIRMAER} = require("./hjaelp.js");
+const {browser, aabn, ROD, poster, FIRMAER, dag} = require("./hjaelp.js");
 let b; before(async () => { b = await browser(); }); after(() => b.close());
 // Åbner siden, kører testen og lukker igen. Ingen test må give JavaScript-fejl eller kontakte andre servere
 const T = (navn, valg, f) => test(navn, {timeout:60000}, async () => { const d = await aabn(b, valg); try { await f(d); ok.deepEqual(d.fejl, [], "JavaScript-fejl på siden"); ok.deepEqual(d.csp, [], "Siden overtræder sine egne regler (CSP)"); ok.deepEqual(d.udenfor, [], "Siden kontaktede en fremmed server"); } finally { await d.c.close(); } });
@@ -334,3 +334,43 @@ test("Reglerne: hjemmesiden svarer det samme som den natlige kørsel på de fæl
   const {regelEmner, regelTekst} = new Function("REGLER", "fmt", kode + "\nreturn {regelEmner, regelTekst};")(REGLER, x => String(x)); ok.ok(P.length > 60);
   for (const x of P) ok.deepEqual(regelEmner(x.p), x.svar, JSON.stringify(x.p)); ok.match(regelTekst("invest"), /Steget mindst 25 % og mindst 500 t\.DKK/);
 });
+
+const foelg = (d, ...l) => { for (const [i, x] of l.entries()) d.kunder.push({id:900 + i, aarsag:null, opfoelg:null, lister:[], oprettet:new Date(0).toISOString(), ...(typeof x === "number" ? {cvr:x} : x)}); };
+for (const bredde of [320, 1300]) T(`Morgenoverblik: det vigtigste først, én linje pr. virksomhed: ${bredde}`, {inde:true, bredde}, async d => {
+  foelg(d, 90000001, {cvr:90000002, opfoelg:dag(-1)}, {cvr:90000005, aarsag:"overblik"}, 90000006); d.graenser = [{id:1, felt:"resultat", retning:"under", tal:950, liste:null}];
+  d.nyheder = [{cvr:90000006, dato:dag(0), type:"proces", foer:null, efter:"konkurs"}, {cvr:90000001, dato:dag(0), type:"ledelse", foer:null, efter:null}, {cvr:90000001, dato:dag(0), type:"revisor", foer:null, efter:null}];
+  await d.gaa("#watchlist"); await d.p.waitForSelector("#morgen .morgen"); const navne = await d.p.locator("#morgen .morgen > li > a").allInnerTexts();
+  ok.deepEqual(navne, ["Prøve Afrunding ApS", "Prøve Konkurs ApS", "Prøve Beskyttet ApS", "Prøve Tømrer ApS"]); const t = await d.tekst("#morgen");
+  ok.match(t, /Du skulle have fulgt op/); ok.match(t, /900 t\.DKK/); ok.match(t, /Reklamebeskyttet/); ok.match(t, /Ændring i ledelsen/); ok.equal(await d.p.locator('#morgen [data-c="90000001"]').count(), 1);
+  ok.ok(await d.p.evaluate(() => { const l = [...document.querySelectorAll("#wNav a")].filter(x => x.offsetWidth).map(x => x.getBoundingClientRect()); return innerWidth >= 1000 || l.every((r, i) => !i || r.left >= l[i - 1].right) && [...document.querySelectorAll("#wNav a")].every(x => x.scrollWidth <= x.clientWidth + 1); }), "fanerne går ind over hinanden");
+  ok.ok(await d.bred() <= 0, "for bred"); if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/mo${bredde}.png`, fullPage:true});
+  // Det, der var nyt i dag, står der stadig, når siden bliver åbnet igen. Efter log ud er det væk
+  await d.p.reload(); await d.p.waitForSelector("#morgen .morgen"); ok.equal(await d.p.locator("#morgen .morgen > li").count(), 4);
+  await d.p.evaluate(() => lukLogin()); ok.equal(await d.p.evaluate(() => ["morgen", "kalender", "graenser"].map(x => document.getElementById(x).textContent).join("") + (localStorage.dealradar_morgen || "")), "");
+});
+
+T("Morgenoverblik: intet nyt siger det rent ud", {inde:true}, async d => {
+  foelg(d, 90000002); await d.gaa("#watchlist"); await d.p.waitForSelector("#morgen b"); const t = await d.tekst("#morgen"); ok.match(t, /Intet nyt i dag/); ok.match(t, /Det næste regnskab ventes fra Prøve Afrunding ApS/);
+});
+
+T("Kalender: skøn ud fra sidste gang, og ingen gæt uden grundlag", {inde:true, bredde:390}, async d => {
+  await d.gaa(""); const s = await d.p.evaluate(() => { const r = (periode_slut, offentliggjort, x) => ({periode_slut, offentliggjort, ...x}), p = (a, b) => ({periode_start:a, periode_slut:b}), k = (...a) => kalSkoen(...a);
+    return [k(r("2025-12-31", "2026-05-01"), null, "2026-12-29"), k(r("2024-02-29", "2024-06-01"), null, "2024-07-01")?.slut, k(r("2025-12-31", null)), k(r("2025-12-31", "2026-05-01", {proces:"konkurs"})), k(r("2025-12-31", "2026-05-01"), p("2025-07-01", "2025-12-31")), k(r("2025-12-31", "2026-05-01"), null, "2027-06-30").forbi, k(r("2025-12-31", "2026-09-30"), null, "2026-10-01").sent, k(null)]; });
+  ok.equal(s[0].slut, "2026-12-31"); ok.equal(s[0].midt, "2027-05-01"); ok.ok(s[0].fra < s[0].midt && s[0].midt < s[0].til); ok.deepEqual(s.slice(1), ["2025-02-28", null, null, null, true, true, null]);
+  foelg(d, 90000001, 90000004, 90000006); await d.gaa("#watchlist/opfoelgning"); await d.p.waitForSelector("#kalender .kal, #kalender p"); await d.p.waitForTimeout(400); const t = await d.p.evaluate(() => document.getElementById("kalender").textContent);
+  ok.match(t, /Prøve Tømrer ApS/); ok.doesNotMatch(t, /Prøve Konkurs/); ok.match(t, /2 virksomheder har ikke et regnskab/); ok.match(t, /skøn/); ok.ok(await d.bred() <= 0, "for bred"); if (process.env.BILLEDE) await d.p.screenshot({path:process.env.BILLEDE + "/ka.png", fullPage:true});
+});
+
+T("Grænser: gem, vis dem der rammer, og slet igen", {inde:true, bredde:320}, async d => {
+  foelg(d, {cvr:90000001, lister:["Prøveliste"]}, 90000002, 90000008, 90000003); await d.gaa("#watchlist/muligheder"); await d.p.waitForSelector("[data-o=graenser]:visible"); await d.p.click("[data-o=graenser]"); await d.p.waitForSelector("#gForm");
+  await d.p.selectOption("#gFelt", "resultat"); await d.p.fill("#gVal", "abc"); await d.p.click("#gForm button"); ok.match(await d.tekst("#gSvar"), /Skriv et tal/); ok.equal(d.skrevet.length, 0);
+  await d.p.fill("#gVal", "1.000"); await d.p.click("#gForm button"); await d.p.waitForSelector("#graenser [data-g]"); ok.deepEqual(d.skrevet[0].slice(1), ["graenser", {felt:"resultat", retning:"under", tal:1000, liste:null}]);
+  const t = await d.tekst("#graenser [data-g]"); ok.match(t, /Årets resultat under 1\.000 t\.DKK/); ok.match(t, /2 af 4/); ok.match(t, /Prøve Afrunding ApS/); ok.match(t, /Prøve Nul ApS/, "et rigtigt nul er et tal"); ok.match(t, /1 virksomhed har ikke tallet/); ok.doesNotMatch(t, /66\.666|Tømrer/);
+  await d.p.selectOption("#gFelt", "resultat"); await d.p.fill("#gVal", "1000"); await d.p.click("#gForm button"); await d.p.waitForFunction(() => /har du allerede/.test(document.querySelector("#gSvar").textContent));
+  ok.ok(await d.bred() <= 0, "for bred"); if (process.env.BILLEDE) await d.p.screenshot({path:process.env.BILLEDE + "/gr.png", fullPage:true});
+  const s = await d.p.evaluate(() => { const x = (nu, f, q = {}) => ({r:{resultat:nu, periode_slut:"2025-12-31"}, p:{periode_start:"2025-01-01", periode_slut:"2025-12-31", valuta:"DKK", resultat_f:f, ...q}}), g = {felt:"resultat", retning:"under", tal:0}; return [x(-1, 5), x(-1, -5), x(-1, null), x(0, 5), x(null, 5), x(-1, 5, {periode_start:"2025-07-01"}), x(-1, 5, {valuta:"EUR"})].map(y => gStatus(g, y).s); });
+  ok.deepEqual(s, ["ny", "er", "er", "ok", "mangler", "er", "er"]); ok.deepEqual(await d.p.evaluate(() => ["20", "-1.500", "1.234.567,5", "12,5", "2 000", "x", ""].map(gLaes)), [20, -1500, 1234567.5, 12.5, 2000, null, null]);
+  await d.p.click("[data-gslet]"); await d.p.waitForFunction(() => /ingen grænser endnu/.test(document.querySelector("#graenser").textContent)); ok.equal(d.graenser.length, 0);
+});
+
+T("Grænser: siden virker, selv om tabellen ikke findes endnu", {inde:true}, async d => { d.udenGraenser = true; foelg(d, 90000001); await d.gaa("#watchlist"); await d.p.waitForSelector("#morgen *"); ok.equal(await d.p.evaluate(() => document.querySelector("[data-o=graenser]").hidden), true); });
