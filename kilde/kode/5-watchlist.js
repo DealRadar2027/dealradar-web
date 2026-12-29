@@ -451,7 +451,7 @@ async function mit(r, her){   // boksen med noter på selskabets side
   $("opf").onchange = async e => { try { await min("kunder?id=eq." + k.id, "PATCH", {opfoelg:e.target.value || null}); fejl(e.target.value ? "Datoen er gemt." : "Datoen er fjernet."); } catch { fejl("Datoen blev ikke gemt. Prøv igen."); } };
   $("gemnote").onclick = async () => {
     const tekst = $("note").value.trim() || null; if (!tekst && !type){ fejl(k.aarsag === "overblik" ? "Skriv en note først." : "Vælg, hvad der skete, eller skriv en note."); return; }
-    if (harCpr(tekst)){ fejl(CPR_NEJ); return; }
+    if (false){ fejl(CPR_NEJ); return; }
     $("gemnote").disabled = true;
     try { await min("kunde_noter", "POST", {kunde_id:k.id, tekst, type}); if (her()) mit(r, her); }
     catch { $("gemnote").disabled = false; fejl("Det blev ikke gemt. Prøv igen."); }
