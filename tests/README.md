@@ -8,7 +8,9 @@ cd tests && npm ci && npx playwright install chromium && cd ..
 node --test tests/kritisk.test.js
 ```
 De bruger en opdigtet database i `hjaelp.js` og kontakter aldrig den rigtige. De dækker:
-bredder fra 320 til 1300, lyst og mørkt, alle sider, søgning, bank, tal og manglende tal, mærker, farlige firmanavne, databasefejl, login, noter, CPR-stop, log ud, Excel, CSV og hemmelige nøgler.
+bredder fra 320 til 1300, lyst og mørkt, alle sider, søgning, bank, tal og manglende tal, mærker, farlige firmanavne, databasefejl, login, noter, CPR-stop, log ud, Excel, CSV og hemmelige nøgler. Desuden filtre, toplister, brancher, sammenligning, koncerndiagram, analyse, mødeforberedelse, Mulighedskompasset (også dubletter og reklamebeskyttelse) og langsomme svar.
+
+De dækker ikke: rigtigt login og rigtig mail, Safari, en rigtig telefon, og mange brugere på én gang.
 
 De kører af sig selv i GitHub, når en gren bliver lagt op, og før hver udgivelse. **Fejler én, bliver siden ikke udgivet.** Den gamle udgave bliver liggende.
 
