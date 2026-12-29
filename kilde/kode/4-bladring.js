@@ -173,6 +173,7 @@ async function lignende(r, her){   // samme branche og kommune, tættest på i s
       x = [...op.reverse(), ...ned];
     }
     if (her() && x.length) $("lign").innerHTML = `<h3>Lignende selskaber i kommunen</h3><div class="boks"><ul class="lign">${x.map(lignLi).join("")}</ul></div><p class="note">Samme branche og kommune. Beløbet er bruttofortjeneste.</p>`;
+    if (her() && r.periode_slut && (r.brutto > 0 || r.ansatte > 0)) $("lign").insertAdjacentHTML("beforeend", `<p><a class="btn ghost" href="#lignende/${esc(r.cvr_nummer)}">Find lignende i hele landet</a></p>`);
   }catch{}
 }
 
@@ -192,9 +193,9 @@ async function fyldSted(){
 let hopTil = "";   // den del af forsiden, man har valgt i menuen
 function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen virker
   const h = decodeURIComponent(location.hash), cvr = /^#\d{8}$/.test(h) ? h.slice(1) : null;
-  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : /^#mod(\/\d{8}){0,5}$/.test(h) ? "mod" : /^#koncern\/\d{8}$/.test(h) ? "koncern" : FANE.test(h) ? "raadgiver" : h === "#menu" ? "menu" : h === "#om-watchlist" ? "omwatch" : h === "#daekning" ? "daekning" : BRANCHE.test(h) ? "brside" : MOEDE.test(h) ? "moede" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
+  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : /^#mod(\/\d{8}){0,5}$/.test(h) ? "mod" : /^#koncern\/\d{8}$/.test(h) ? "koncern" : FANE.test(h) ? "raadgiver" : h === "#menu" ? "menu" : h === "#om-watchlist" ? "omwatch" : h === "#daekning" ? "daekning" : BRANCHE.test(h) ? "brside" : MOEDE.test(h) ? "moede" : LIGNENDE.test(h) ? "lignside" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
   $("firma").hidden = !cvr; $("oversigt").hidden = $("f").hidden = side !== "soeg";
-  $("forside").hidden = side !== "forside"; $("mod").hidden = side !== "mod"; $("koncern").hidden = side !== "koncern"; if (side !== "koncern") rydKoncern(); $("menu").hidden = side !== "menu"; $("omwatch").hidden = side !== "omwatch"; $("daekning").hidden = side !== "daekning"; $("brside").hidden = side !== "brside"; $("moede").hidden = side !== "moede"; if (side !== "moede") $("moede").innerHTML = ""; $("raadgiver").hidden = side !== "raadgiver"; $("afmeld").hidden = side !== "afmeld";
+  $("forside").hidden = side !== "forside"; $("mod").hidden = side !== "mod"; $("koncern").hidden = side !== "koncern"; if (side !== "koncern") rydKoncern(); $("menu").hidden = side !== "menu"; $("omwatch").hidden = side !== "omwatch"; $("daekning").hidden = side !== "daekning"; $("brside").hidden = side !== "brside"; $("moede").hidden = side !== "moede"; if (side !== "moede") $("moede").innerHTML = ""; $("lignside").hidden = side !== "lignside"; if (side !== "lignside"){ liNr++; $("lignside").innerHTML = ""; } $("raadgiver").hidden = side !== "raadgiver"; $("afmeld").hidden = side !== "afmeld";
   if (side === "afmeld") return;
   for (const a of document.querySelectorAll(".faner a")) if (a.dataset.side === side) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   const fane = side === "raadgiver" ? login() ? h.match(FANE)[1] || "nyt" : "konto" : null;
@@ -223,6 +224,7 @@ function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen v
   else if (side === "daekning"){ visDaekning(); scrollTo(0, 0); }
   else if (side === "brside"){ const igen = brHer; visBranche(h.match(BRANCHE)[1]); if (!igen) scrollTo(0, 0); }
   else if (side === "moede"){ visMoede(h.match(MOEDE)[1]); scrollTo(0, 0); }
+  else if (side === "lignside"){ visLignende(h.match(LIGNENDE)[1]); scrollTo(0, 0); }
   else if (side === "koncern"){ visKoncern(h.split("/")[1]); scrollTo(0, 0); }
   else if (side === "mod"){ visMod(h.split("/").slice(1)); scrollTo(0, 0); }
   else if (side === "forside"){ laesTop(h); const hop = h === "#top"; visTop().then(() => { if (hopTil){ const x = hopTil; hopTil = ""; hopHen(x); } else if (topTop){ scrollTo(0, topTop); topTop = 0; } else if (hop) tilTop(); fokusIgen("forside"); }); scrollTo(0, 0); }

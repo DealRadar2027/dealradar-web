@@ -17,7 +17,7 @@ for (const [bredde, tema] of [[320, "lys"], [390, "moerk"], [768, "lys"], [1300,
   });
 
 T("Alle sider kan åbnes uden fejl", {}, async d => {
-  for (const h of ["", "#lister", "#top/toemrere/dk/res", "#soeg", "#mod/90000001/90000002", "#koncern/90000001", "#om-watchlist", "#daekning", "#branche", "#branche/433200", "#branche/999999", "#moede/90000001", "#menu", "#raadgiver", "#90000001", "#99999999"]){
+  for (const h of ["", "#lister", "#top/toemrere/dk/res", "#soeg", "#mod/90000001/90000002", "#koncern/90000001", "#om-watchlist", "#daekning", "#branche", "#branche/433200", "#branche/999999", "#moede/90000001", "#lignende/90000001", "#lignende/90000004", "#menu", "#raadgiver", "#90000001", "#99999999"]){
     await d.gaa(h); await d.p.waitForTimeout(700); ok.ok((await d.p.evaluate(() => document.body.innerText.length)) > 60, "tom side: " + h);
     // Kører koden slet ikke, melder browseren ikke altid en fejl. Derfor skal hver side også være tegnet af den
     const r = {"#90000001":/Prøve Tømrer ApS/, "#mod/90000001/90000002":/Prøve Tømrer ApS/, "#soeg":/Viser \d/}[h]; if (r) ok.match(await d.p.evaluate(() => document.body.innerText), r, "koden har ikke tegnet " + h); }
@@ -374,3 +374,28 @@ T("Grænser: gem, vis dem der rammer, og slet igen", {inde:true, bredde:320}, as
 });
 
 T("Grænser: siden virker, selv om tabellen ikke findes endnu", {inde:true}, async d => { d.udenGraenser = true; foelg(d, 90000001); await d.gaa("#watchlist"); await d.p.waitForSelector("#morgen *"); ok.equal(await d.p.evaluate(() => document.querySelector("[data-o=graenser]").hidden), true); });
+
+T("Forklaring: vandfaldene går op, og mangler et tal, viser vi det ikke", {bredde:320}, async d => {
+  await d.gaa("#90000001"); await d.p.click("#pf-regnskab"); await d.p.waitForSelector("#helregn table"); const s = await d.p.evaluate(s => {
+    const sum = b => b.trin.reduce((a, x) => a + x[1], 0) + b.rest, r = broResultat(s), l = broLikvid(s), kopi = f => { const k = structuredClone(s); f(k); return k; }, fjern = (k, navn, i) => { const x = Object.values(k.afsnit).flat().find(y => y.navn === navn); x.celler[i] = null; };
+    return {r:[sum(r), r.til - r.fra], l:[sum(l), l.til - l.fra, Math.round(l.rest)], n:l.trin.map(x => x[0]), udenLikvid:broLikvid(kopi(k => fjern(k, "Likvide beholdninger", 1))), skaevt:broResultat(kopi(k => { k.aar[1].dage = 184; })), valuta:broResultat(kopi(k => { k.aar[1].valuta = "EUR"; })),
+      uklart:broBlok(kopi(k => { k.afsnit.resultat.find(x => x.navn === "Personaleomkostninger").celler[0].v = -99e6; }), "indtjening"), eneste:broResultat(kopi(k => fjern(k, "Af- og nedskrivninger", 1)))?.trin.map(x => x[0]).join()}; }, require("./hjaelp.js").REGNSKAB.saet.selskab);
+  ok.equal(s.r[0], s.r[1]); ok.equal(s.l[0], s.l[1]); ok.equal(s.l[2], 0); ok.ok(s.n.includes("Varelager")); ok.equal(s.udenLikvid, null); ok.equal(s.skaevt, null); ok.equal(s.valuta, null); ok.equal(s.uklart, ""); ok.match(s.eneste, /Af- og nedskrivninger \(står kun i det ene år\)/);
+  await d.p.click('#helregn [data-del="analyse"], #helregn [data-d="analyse"]'); await d.p.evaluate(() => document.querySelectorAll(".anl").forEach(x => x.open = true)); await d.p.waitForSelector(".bro"); const t = await d.tekst("#helregn");
+  ok.match(t, /Hvad ændrede resultatet\?/); ok.match(t, /ikke en officiel pengestrømsopgørelse/); ok.equal(await d.p.locator(".bro").count(), 2); ok.ok(await d.p.evaluate(() => [...document.querySelectorAll(".bro li")].every(x => x.querySelector("b").offsetWidth > 5 && x.querySelector("svg").getBoundingClientRect().width > 100)), "søjle eller tal mangler"); ok.match(await d.tekst(".bro"), /Resultat 2024 2\.400 Bruttofortjeneste \+2\.000 Personaleomkostninger −2\.000/); ok.ok(await d.bred() <= 0, "for bred"); if (process.env.BILLEDE) for (const [i, x] of (await d.p.locator(".brob").all()).entries()) await x.screenshot({path:`${process.env.BILLEDE}/br${i}.png`});
+});
+
+for (const bredde of [320, 1300]) T(`Lignende: tæller krav, markerer reklamebeskyttede og holder konkurser ude: ${bredde}`, {bredde}, async d => {
+  await d.gaa("#lignende/90000001"); await d.p.waitForSelector("#liL li"); const c = () => d.p.locator("#liL > li[data-c]").evaluateAll(l => l.map(x => x.dataset.c)), foer = await c();
+  ok.ok(!foer.includes("90000001") && !foer.includes("90000006") && !foer.includes("90000008") && !foer.includes("90000009"), foer.join()); ok.match(await d.tekst('#liL [data-c="90000005"]'), /Reklamebeskyttet/); ok.match(await d.tekst("#liL"), /Ligner på \d af 5/); ok.doesNotMatch(await d.tekst("#liL"), /66\.666|99\.999/);
+  await d.p.selectOption("#liB", "2"); await d.p.waitForSelector('#liL [data-c="90000009"]'); for (const x of ["ansatte", "resultat", "sol", "vaekst"]) await d.p.uncheck(`#liF [value=${x}]`); ok.match(await d.tekst("#liL"), /Ligner på 1 af 1/); await d.p.uncheck("#liF [value=brutto]"); ok.match(await d.tekst("#liI"), /mindst ét krav/); await d.p.check("#liF [value=brutto]");
+  ok.ok(await d.p.locator("#liF input").first().evaluate(x => x.offsetWidth) <= 24); ok.equal(d.udenfor.length, 0); ok.ok(await d.bred() <= 0, "for bred"); if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/li${bredde}.png`, fullPage:true});
+  await d.gaa("#lignende/90000004"); await d.p.waitForFunction(() => /ikke nok tal/.test(document.querySelector("#lignside").textContent));
+});
+
+T("Relationer: ejere, søstre og døtre uden personer og uden dubletter", {inde:true, bredde:320}, async d => {
+  await d.gaa("#koncern/90000001"); await d.p.waitForSelector("#kdRel h3"); let t = await d.tekst("#kdRel"); ok.match(t, /Ejer direkte \(1\) Prøve Afrunding ApS/); ok.match(t, /Datterselskaber \(2\)/);
+  await d.p.click("#relS"); await d.p.waitForFunction(() => /Fælles ejer/.test(document.querySelector("#kdRel").textContent)); t = await d.tekst("#kdRel"); ok.match(t, /Fælles ejer: Prøve Afrunding ApS Prøve Maler ApS Ejerandel 33,33-49,99 %/); ok.doesNotMatch(t, /Prøve Tømrer ApS/); ok.ok(await d.bred() <= 0, "for bred");
+  const s = await d.p.evaluate(() => { const E = (fra, til, type = "ejer") => ({fra, til, type, andel:"100 %"}), N = new Map(["a", "b", "c", "d", "e"].map(x => [x, {id:x, cvr:x, navn:x}]).concat([["p", {id:"p", navn:"P", art:"person"}]])), K = [E("p", "a"), E("a", "b"), E("b", "c"), E("c", "d"), E("a", "e"), E("p", "e"), E("d", "a")], x = relDel(K, N, "c"); return [x.op.map(y => y.n.id + y.led), x.ned.map(y => y.n.id + y.led), relSoestre(K, N, "c", x.op).map(y => y.ejer.n.id + ":" + y.l.map(z => z.n.id))]; });
+  ok.deepEqual(s[0], ["b1", "a2", "d3"]); ok.ok(!s[0].join().includes("p")); ok.deepEqual(s[2], []);
+});

@@ -80,7 +80,7 @@ function hrAnalyse(){
   const s = hr.d.saet[hr.art], a = anTal(s), aaben = i => innerWidth >= 900 || i < 2, dele = ANALYSE.map(x => { const tal = anLinjer(s, a, x.l, true); return tal && {...x, tal, komm:x.kom(a), g:anGraf(s, a.raekke(x.graf), x.grafnavn)}; }).filter(Boolean), hist = s.aar.length > 2 ? anLinjer(s, a, AN_HIST) : "";
   const adv = !s.aar[1] ? "Vi har kun ét år. Derfor er der ingen sammenligning." : !hrLige(s, 0) ? "De to nyeste år kan ikke sammenlignes direkte. De har ikke samme længde eller samme valuta. Derfor er der færre kommentarer." : "";
   return `<p class="note">Kommentarerne bliver skrevet efter faste regler og bygger kun på tallene i regnskabet. Tryk på en linje, og se regnestykket.</p>${adv ? `<p class="note"><b>${adv}</b></p>` : ""}
-    ${dele.map((x, i) => `<details class="anl" id="an-${x.id}" ${aaben(i) ? "open" : ""}><summary>${x.navn}</summary><div class="angr">${x.g}<div>${anKom(x.komm)}${x.tal}</div></div></details>`).join("")}
+    ${dele.map((x, i) => `<details class="anl" id="an-${x.id}" ${aaben(i) ? "open" : ""}><summary>${x.navn}</summary><div class="angr">${x.g}<div>${anKom(x.komm)}${x.tal}</div></div>${broBlok(s, x.id)}</details>`).join("")}
     ${hist ? `<details class="anl" id="an-historik" ${aaben(9) ? "open" : ""}><summary>Historisk udvikling</summary>${anKom(anHistorik(s, a))}${hist}</details>` : ""}
     <p class="note">Mangler et nøgletal, står tallene bag det ikke i regnskabet. Mange mindre virksomheder skal ikke oplyse omsætning og pengestrømme. Analysen er ikke en kreditvurdering.</p>`;
 }

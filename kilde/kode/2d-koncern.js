@@ -53,12 +53,12 @@ async function visKoncern(cvr){
     <div id="kdL"></div>
     <div id="kdD"><div class="kdk"><button type="button" class="ghost" id="kdHel">Vis hele diagrammet</button><button type="button" class="ghost" data-z="-1" aria-label="Gør mindre">−</button><button type="button" class="ghost" data-z="1" aria-label="Gør større">+</button></div>
     <div class="kdramme" id="kdR" tabindex="0" role="group" aria-label="Koncerndiagram. De samme oplysninger står under knappen Ejertræ"><div id="kdA"></div></div></div>
-    <div id="kdV" aria-live="polite"></div><div id="kdNote"></div>
+    <div id="kdV" aria-live="polite"></div><div id="kdNote"></div><section class="boks" id="kdRel" aria-label="Ejere, søstre og døtre" hidden></section>
     <p class="note">Kilde: CVR hos Erhvervsstyrelsen, hentet ${esc(dato(t.toLocaleDateString("sv-SE")))} kl. ${t.toLocaleTimeString("da-DK", {hour:"2-digit", minute:"2-digit"})}. Vi viser registrerede legale ejere med mindst 5 %. En registreret andel kan også omfatte andele, der ejes gennem et andet selskab. <a href="persondata.html">Sådan behandler vi persondata</a></p>`);
   $("kdHel").onclick = () => kdZoom(0); K.querySelector(".kdk").onclick = e => { const z = e.target.dataset.z; if (z) kdZoom(Math.max(.3, Math.min(1.4, kd.z + z * .15))); };
   K.querySelector(".kdvalg").onclick = e => { const t = e.target.dataset?.t; if (!t) return; kd.trae = t === "1"; for (const b of e.currentTarget.children) b.setAttribute("aria-pressed", b.dataset.t === t); kd.vis = null; $("kdV").innerHTML = ""; kdTegn(); };
   $("kdM").onchange = e => { kd.m = e.target.value; kdTegn(); };
-  kdTegn(); $("kdT").focus({preventScroll:true}); kdTalPaa(kd);
+  kdTegn(); relTegn(); $("kdT").focus({preventScroll:true}); kdTalPaa(kd);
 }
 async function kdTalPaa(min){
   try { await kdHentTal(min); if (kd === min && min.her()) kdTegn(); }

@@ -66,9 +66,9 @@ const TOP = {
 };
 
 // Hele regnskabet for tre år, som funktionen "regnskab" svarer. Hele kroner, udgifter med minus. null er en post, der ikke står der
-const REGNSKAB = (() => { const l = (...x) => x.map(([tag, navn, ...v]) => ({navn, niveau:0, celler:v.map(y => y == null ? null : {tag, v:y * 1000})}));
+const REGNSKAB = (() => { const l = (...x) => x.map(([tag, navn, ...v]) => ({navn, niveau:/^(GrossProfitLoss|ProfitLoss.*|Assets|Equity|CurrentAssets|Liabilit.*|ShorttermLiabilities.*)$/.test(tag) ? 1 : 0, celler:v.map(y => y == null ? null : {tag, v:y * 1000})}));
   return {ifrs:false, status:"ok", fejl:[], andreRegler:[], dok:[2025, 2024, 2023].map(y => ({start:y + "-01-01", slut:y + "-12-31", off:(y + 1) + (y === 2024 ? "-06-10" : "-05-01") + "T10:00:00", rettet:false, pdf:null, web:null, mb:1})), saet:{selskab:{art:"selskab", aar:[2025, 2024, 2023].map(y => ({slut:y + "-12-31", start:y + "-01-01", dage:365, valuta:"DKK", tjek:[], offentliggjort:(y + 1) + "-05-01"})), afsnit:{
-    resultat:l(["GrossProfitLoss", "Bruttofortjeneste", 10000, 8000, 7000], ["EmployeeBenefitsExpense", "Personaleomkostninger", -6000, -4000, -4000], ["DepreciationAmortisationExpenseAndImpairmentLossesOfPropertyPlantAndEquipmentAndIntangibleAssetsRecognisedInProfitOrLoss", "Af- og nedskrivninger", -500, -400, -400], ["ProfitLossFromOrdinaryOperatingActivities", "Resultat af primær drift", 3200, 3600, 2600], ["OtherFinanceExpenses", "Andre finansielle omkostninger", -400, -100, -100], ["ProfitLoss", "Årets resultat", 2500, 2400, -100]),
+    resultat:l(["GrossProfitLoss", "Bruttofortjeneste", 10000, 8000, 7000], ["EmployeeBenefitsExpense", "Personaleomkostninger", -6000, -4000, -4000], ["DepreciationAmortisationExpenseAndImpairmentLossesOfPropertyPlantAndEquipmentAndIntangibleAssetsRecognisedInProfitOrLoss", "Af- og nedskrivninger", -500, -400, -400], ["ProfitLossFromOrdinaryOperatingActivities", "Resultat af primær drift", 3200, 3600, 2600], ["OtherFinanceExpenses", "Andre finansielle omkostninger", -400, -100, -100], ["TaxExpense", "Skat af årets resultat", -300, -1100, -800], ["ProfitLoss", "Årets resultat", 2500, 2400, -100]),
     aktiver:l(["PropertyPlantAndEquipment", "Materielle anlægsaktiver", 4000, 4000, 3000], ["Inventories", "Varebeholdninger", 3000, 1500, 1500], ["ShorttermTradeReceivables", "Tilgodehavender fra salg", 2000, 1800, 1500], ["CashAndCashEquivalents", "Likvide beholdninger", 0, 900, 800], ["CurrentAssets", "Omsætningsaktiver i alt", 6000, 5000, 4500], ["Assets", "Aktiver i alt", 14000, 9000, 7500]),
     passiver:l(["ProposedDividendRecognisedInEquity", "Foreslået udbytte", 500, null, null], ["Equity", "Egenkapital i alt", 3000, 2500, 2100], ["LongtermDebtToBanks", "Langfristet bankgæld", 4000, 1000, null], ["ShorttermTradePayables", "Leverandørgæld", 1000, 900, 900], ["ShorttermLiabilitiesOtherThanProvisions", "Kortfristet gæld i alt", 4000, 4500, 4400], ["LiabilitiesOtherThanProvisions", "Gæld i alt", 11000, 6500, 5400]), noter:[], andre:[], pengestroem:[]}}}}; })();
 
@@ -102,6 +102,7 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
     }
     if (v.startsWith("/functions/v1/")){
       if (u.searchParams.has("koncern") && !bruger.startsWith("PROEVE")) return sv(r, 401, {});
+      if (u.searchParams.get("koncern") === "ned") return sv(r, 200, {noder:[["2", "Prøve Afrunding ApS"], ["1", "Prøve Tømrer ApS"], ["9", "Prøve Maler ApS"]].map(([n, navn]) => ({id:"c9000000" + n, cvr:9000000 + n, navn, art:"firma", form:"Anpartsselskab"})), kanter:[["2", "1", "100 %"], ["2", "9", "33,33-49,99 %"]].map(([a, b, andel]) => ({fra:"c9000000" + a, til:"c9000000" + b, type:"ejer", andel, stemmer:andel}))});
       if (u.searchParams.has("koncern")) return sv(r, 200, {valgt:"c90000001", hentet:new Date().toISOString(), status:{op:"ok", ned:"ok", enk:"ok"},
         noder:[["1", "Prøve Tømrer ApS"], ["2", "Prøve Afrunding ApS", 1], ["4", "Prøve Mangler ApS"], ["6", "Prøve Konkurs ApS"]].map(([n, navn, holding]) => ({id:"c9000000" + n, cvr:9000000 + n, navn, art:"firma", form:"Anpartsselskab", holding:!!holding, by:"Silkeborg"})),
         kanter:[["2", "1", "100 %"], ["1", "4", "60 %"], ["1", "6", "100 %"]].map(([a, b, andel]) => ({fra:"c9000000" + a, til:"c9000000" + b, type:"ejer", andel, stemmer:andel, siden:"2020-01-01"}))});
@@ -150,4 +151,4 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
   d.bred = () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   return d;
 }
-module.exports = {poster, browser, aabn, FIRMAER, dag, ROD, dag};
+module.exports = {poster, browser, aabn, FIRMAER, REGNSKAB, ROD, dag};
