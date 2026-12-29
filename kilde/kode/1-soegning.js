@@ -8,7 +8,7 @@ const BELOEB = ["resultat","egenkapital","brutto","omsaetning"];
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte,proces";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","fra","off","syv","tredive","positiv","traek","minResV","gemte"];
+const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","fra","off","syv","tredive","positiv","traek","minResV","bib","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -75,6 +75,7 @@ const HOVED = [["01-03","Landbrug, skovbrug og fiskeri"],["05-09","Råstofindvin
 const FORMER = {ApS:["Anpartsselskab"], AS:["Aktieselskab"], ENK:["Enkeltmandsvirksomhed","Personligt ejet Mindre Virksomhed"], IS:["Interessentskab"], KS:["Kommanditselskab"], PS:["Kommanditaktieselskab/Partnerselskab"], FON:["Fonde og andre selvejende institutioner","Erhvervsdrivende fond"], FOR:["Forening","Frivillig forening","Forening med begrænset ansvar"], AND:["Andelsselskab (-forening)","Andelsselskab (-forening) med begrænset ansvar","Selskab med begrænset ansvar"], OFF:["Primærkommune","Region","Statslig administrativ enhed","Selvstændig offentlig virksomhed eller dattervirksomhed heraf"],
   IVS:["Iværksætterselskab"], UDL:["Anden udenlandsk virksomhed","Filial af udenlandsk anpartsselskab eller selskab","Filial af udenlandsk aktieselskab, kommanditakties","Filial af SE-selskab","Grønlandsk afdeling af udenlandsk selskab eller virksomhed","Fast forretningssted af Europæisk økonomisk Firmag"], KIR:["Folkekirkelige Institutioner"], REST:["Partrederi","SE-selskab","Særlig finansiel virksomhed","Europæisk Økonomisk Firmagruppe","Øvrige virksomhedsformer"]};
 const SPAEND = /^\d\d-\d\d$/, hovedAf = kode => HOVED.find(([k]) => { const c = String(kode || "").slice(0, 2); return c.length === 2 && c >= k.slice(0, 2) && c <= k.slice(3); });
+const bibNavn = k => (brancher || []).find(x => x.branchekode === k)?.branche || "kode " + k;
 const iBranche = (x, b) => SPAEND.test(b) ? x.branchekode.slice(0, 2) >= b.slice(0, 2) && x.branchekode.slice(0, 2) <= b.slice(3) : tal(b) ? x.branchekode.startsWith(b) : har(x.branche, b);
 const SAMLET = {"6421":"Alle holdingselskaber"};   // flere brancher under ét navn
 const brNavn = b => HOVED.find(x => x[0] === b)?.[1] || SAMLET[b] || /^\d{6}$/.test(b) && brancher?.find(x => x.branchekode === b)?.branche || "";
@@ -136,6 +137,7 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   if (f.branche) k.push(["branche", brTekst(f.branche)]);
   if (f.sted) k.push(["sted", `Sted "${f.sted}"`]);
   if (f.omr) k.push(["omr", omrNavn(f.omr)]);
+  if (f.bib && f.branche) k.push(["bib", "Også bibrancher"]);
   if (f.arb && (f.sted || f.omr)) k.push(["arb", "Også med arbejdssted der"]);
   n("minRes","Resultat fra"); n("maxRes","Resultat til"); n("minEbit","Primært resultat fra"); n("minEk","Egenkapital fra"); n("minBal","Balance fra"); n("maxBal","Balance til");
   n("minSol","Soliditetsgrad fra"," %"); n("minBrutto","Bruttofortjeneste fra"); n("maxBrutto","Bruttofortjeneste til");
@@ -205,7 +207,7 @@ function buildQuery(f, udenNye = false){
   }
   const b = rens(f.branche), st = rens(f.sted);
   if (b){
-    if (brancher) p.append("branchekode", liste(brancher.filter(x => iBranche(x, b)).map(x => x.branchekode)));
+    if (brancher){ const kode = brancher.filter(x => iBranche(x, b)).map(x => x.branchekode); if (f.bib && kode.length) p.append("or", `(branchekode.${liste(kode)},bib.ov.{${kode.join(",")}})`); else p.append("branchekode", liste(kode)); }
     else if (SPAEND.test(b)) throw new Error("Listen over brancher mangler. Prøv igen om lidt.");
     else p.append("or", tal(b) ? `(branchekode.like.${b}*)` : `(branche.ilike."*${b}*")`);
   }
@@ -358,7 +360,7 @@ function render(){
   const mq = rows.length ? "" : $("q").value.trim();
   if (/^\d{8}$/.test(mq.replace(/\s/g, ""))) $("info").textContent = `Søger i CVR efter ${mq}…`, visNummer(mq);
   else if (mq) hentForslag(mq).then(l => { if (l.length && !rows.length && $("personer").hidden && $("q").value.trim() === mq) $("info").innerHTML = "Ingen selskaber matcher filtrene. Mente du " + l.slice(0, 3).map(r => `<a href="#${esc(r.cvr)}">${esc(r.navn)}</a>`).join(", ") + "?"; }).catch(() => {});
-  const af = readForm(), ak = af.arb && (af.sted || af.omr) && steder && (af.sted || kommuner) ? arbKommuner(af) : null;
+  const af = readForm(), bibK = af.bib && af.branche && brancher ? new Set(brancher.filter(x => iBranche(x, rens(af.branche))).map(x => x.branchekode)) : null, ak = af.arb && (af.sted || af.omr) && steder && (af.sted || kommuner) ? arbKommuner(af) : null;
   $("tomt").hidden = !!rows.length || !$("tomKrav").children.length;
   $("rows").innerHTML = rows.map(r => {
     const v = r.vaekst;
@@ -372,7 +374,7 @@ function render(){
     const kortHtml = kort.some(x => x[1]) ? `<span class="kort">${kort.map(x => `<span><small>${x[0]}</small><b>${x[1] || '<span class="io">Ikke oplyst</span>'}</b></span>`).join("")}</span>` : "";
     return `<tr>
       <td>${navn} ${rb}${tt}${nyt?.[r.cvr_nummer] ? `<span class="maerke kunde">${nyt[r.cvr_nummer]}</span>` : ""}${paaListe ? listeKnap(r) : ""}${kortHtml}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.form && !/^(Anpartsselskab|Aktieselskab)$/.test(r.form) ? " · " + esc(r.form.replace("Kommanditaktieselskab/Partnerselskab", "Partnerselskab")) : ""}${r.klasse ? " · klasse " + esc(r.klasse) : ""}${kortHtml ? "" : '<span class="kunmobil"> · Regnskabstal ikke oplyst</span>'}</span></td>
-      <td class="sted">${esc(r.branche)}<span class="meta">${esc(sted)}${r.ansatte == null ? "" : `<span class="kunmobil">${sted ? " · " : ""}${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}</span>`}${ak ? `<b class="arbn">${esc(arbTekst(r, ak))}</b>` : ""}</span></td>
+      <td class="sted">${esc(r.branche)}${bibK && !bibK.has(r.branchekode) ? `<b class="arbn">Bibranche: ${esc((r.bib || []).filter(x => bibK.has(x)).map(bibNavn).join(", "))}</b>` : ""}<span class="meta">${esc(sted)}${r.ansatte == null ? "" : `<span class="kunmobil">${sted ? " · " : ""}${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}</span>`}${ak ? `<b class="arbn">${esc(arbTekst(r, ak))}</b>` : ""}</span></td>
       <td class="n">${res}</td><td class="n">${bel(r.egenkapital)}</td><td class="n">${vt}</td>
       <td class="n">${bel(r.brutto)}</td><td class="n">${fmt(r.ansatte)}</td>
       <td class="n">${bel(r.omsaetning)}</td><td class="n">${esc(dato(r.periode_slut))}</td></tr>`;

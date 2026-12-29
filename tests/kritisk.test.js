@@ -164,3 +164,10 @@ T("Nyt i Watchlist: revisor, kapital og ny ejerandel. Ukendte typer vælter ikke
   d.nyheder = [["revisor", null, null], ["kapital", "50000", "400000"], ["datter", null, "Prøve <b>To</b> ApS"], ["noget-nyt", null, null]].map(([type, foer, efter]) => ({cvr:90000001, dato:new Date().toISOString().slice(0, 10), type, foer, efter}));
   await d.gaa("#watchlist/nyt"); await d.p.waitForSelector("#nyt .hn"); const t = await d.tekst("#nyt"); ok.match(t, /Ny revisor/); ok.match(t, /sat op fra 50 t\.DKK til 400 t\.DKK/); ok.match(t, /Ny ejerandel i Prøve <b>To<\/b> ApS/); ok.ok(await d.bred() <= 0, "for bred");
 });
+
+T("Bibrancher: slås til i søgningen og vises på listen og hos virksomheden", {bredde:390}, async d => {
+  await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); const navne = () => d.p.evaluate(() => [...new Set([...document.querySelectorAll('#rows a[href^="#9"]')].map(a => a.hash))]);
+  const saet = async x => { await d.p.evaluate(x => { sted.value = ""; branche.value = "433200"; document.querySelector("#bib").checked = x; document.querySelector("#f").requestSubmit(); }, x); await d.p.waitForTimeout(500); };
+  await saet(false); ok.ok(!(await navne()).includes("#90000009")); await saet(true); ok.ok((await navne()).includes("#90000009")); ok.match(await d.tekst("#rows"), /Bibranche: Tømrer/); ok.match(await d.tekst("#krav"), /Også bibrancher/); ok.ok(await d.p.isVisible("#bibVis")); ok.ok(await d.bred() <= 0, "for bred");
+  await d.gaa("#90000009"); await d.p.waitForSelector("#bibL", {state:"attached"}); await d.p.waitForTimeout(300); ok.match(await d.p.textContent("#bibL"), /Tømrer/);
+});

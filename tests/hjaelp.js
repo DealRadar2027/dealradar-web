@@ -6,7 +6,7 @@ const dag = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 
 const firma = (cvr_nummer, navn, x = {}) => ({cvr_nummer, navn, form:"Anpartsselskab", klasse:"B", branchekode:"433200", branche:"Tømrer- og bygningssnedkervirksomhed", postnr:"8600", bynavn:"Silkeborg", kommune:"SILKEBORG",
   startdato:"2010-01-01", reklamebeskyttet:false, periode_slut:"2025-12-31", omsaetning:null, brutto:5000, brutto_forrige:4000, vaekst:25, resultat:1000, egenkapital:3000, ansatte:12, tjek_tal:false, valuta:null, balance:9000, soliditet:33.3,
-  offentliggjort:"2026-05-01", arb:null, arb_antal:null, ebit:1400, overskud_aar:null, res_vaekst:null, proces:null, proces_siden:null, bank:[], bank_slut:"2025-12-31", ...x});
+  offentliggjort:"2026-05-01", arb:null, arb_antal:null, ebit:1400, overskud_aar:null, res_vaekst:null, bib:null, proces:null, proces_siden:null, bank:[], bank_slut:"2025-12-31", ...x});
 const FIRMAER = [
   firma(90000001, "Prøve Tømrer ApS", {resultat:2500, ebit:3200, overskud_aar:5, res_vaekst:40, bank:["Jyske Bank"]}),
   firma(90000002, "Prøve Afrunding ApS", {resultat:520, egenkapital:612, ansatte:2, ebit:null}),
@@ -16,7 +16,7 @@ const FIRMAER = [
   firma(90000006, "Prøve Konkurs ApS", {proces:"konkurs", proces_siden:"2026-06-01", resultat:-400}),
   firma(90000007, "Prøve <img src=x onerror=window.HUL=1> ApS", {resultat:100}),
   firma(90000008, "Prøve Skjult ApS", {tjek_tal:true, resultat:null, egenkapital:null, brutto:null, brutto_forrige:null, vaekst:null, balance:null, soliditet:null, ebit:null}),   // ligesom i databasen: de tal, vi ikke tror på, bliver holdt tilbage
-  firma(90000009, "Prøve Maler ApS", {branchekode:"433410", branche:"Malerforretninger", postnr:"8000", bynavn:"Aarhus C", kommune:"AARHUS", resultat:300}),
+  firma(90000009, "Prøve Maler ApS", {branchekode:"433410", branche:"Malerforretninger", postnr:"8000", bynavn:"Aarhus C", kommune:"AARHUS", resultat:300, bib:["433200"]}),
 ];
 // Poster til "Værd at se på". Tømreren har mere gæld, mere varelager og højere renter end året før
 const poster = (cvr_nummer, x = {}) => ({cvr_nummer, periode_start:"2025-01-01", periode_slut:"2025-12-31", valuta:"DKK", klasse:"B", brutto:5000, brutto_f:4900, resultat:1000, resultat_f:900, egenkapital:3000, egenkapital_f:2900, balance:9000, balance_f:8900, likvider:500, likvider_f:500,
@@ -55,7 +55,7 @@ const TOP = {
   brancher:[["alle", "Alle brancher", []], ["toemrere", "Tømrere", ["4332"]], ["malere", "Malere", ["43341"]]],
   alle:{dato:dag(0), s:[[90000001, "Prøve Tømrer ApS", "SILKEBORG", 0, 0, null], [90000005, "Prøve Beskyttet ApS", "SILKEBORG", 1, 0, null], [90000002, "Prøve Afrunding ApS", "SILKEBORG", 0, 0, null]], o:{dk:LISTE(), jylland:LISTE(), "r-midtjylland":LISTE(), "k-SILKEBORG":LISTE()}},
   benchmark:{dato:dag(0), g:{d433200:{2025:{sol:[20, 30, 45, 200], afk:[2, 8, 15, 180], bpa:[400, 520, 700, 150], vb:[-5, 4, 18, 190]}}}},
-  koncern:{}, daekning:{traek:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
+  koncern:{}, daekning:{traek:true, bib:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
 };
 
 async function browser(){ return chromium.launch(process.env.HTTPS_PROXY ? {proxy:{server:process.env.HTTPS_PROXY}} : {}); }

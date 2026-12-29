@@ -187,7 +187,7 @@ async function visFirma(cvr, skift = false){
       ${t("Størrelse", stoerAf(r.ansatte)?.[2] || "Ikke oplyst")}
     </div>
     <p class="note">${[r.form && "Selskabsform: " + esc(r.form), r.startdato && "Startet " + esc(dato(r.startdato))].filter(Boolean).join(" · ")}</p>
-    ${r.branchekode ? `<p class="note">Branche: ${hovedAf(r.branchekode) ? esc(hovedAf(r.branchekode)[1]) + " › " : ""}${esc(r.branche || "")} (kode ${esc(r.branchekode)})</p>` : ""}
+    ${r.branchekode ? `<p class="note">Branche: ${hovedAf(r.branchekode) ? esc(hovedAf(r.branchekode)[1]) + " › " : ""}${esc(r.branche || "")} (kode ${esc(r.branchekode)})</p>` : ""}${r.bib?.length ? `<p class="note" id="bibL">Bibrancher: ${esc(r.bib.map(bibNavn).join(" · "))}</p>` : ""}
     <details><summary>Hvad betyder størrelsen?</summary><p class="note">${STOER.map(s => `${s[2]}: ${s[3]}`).join(". ")}. Vi tæller kun de ansatte i selskabet selv, ikke i hele koncernen.</p></details>
     </div>
     <div id="pp-ejere" role="tabpanel" aria-labelledby="pf-ejere" hidden><p class="kdknap"><a class="btn" href="#koncern/${esc(r.cvr_nummer)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v5H8zM2 16h8v5H2zM14 16h8v5h-8zM12 8v4M6 16v-4h12v4"/></svg><span>Koncerndiagram<small>Se, hvem der ejer hvad${login() ? "" : ". Kræver gratis login"}</small></span></a></p><div id="legale"></div><div id="ejere"></div><details id="hlog"><summary>Historik fra CVR</summary><div id="hlogI"></div></details><div id="arbst"></div></div>
@@ -209,6 +209,7 @@ async function visFirma(cvr, skift = false){
   mit(r, her);
   if (!r.periode_slut) visHvorfor(r, her);
   if (pl === "senere") pladsLoefte.then(x => { if (her()){ $("plads").innerHTML = pladsHtml(x); pladsDel(r, x); } }); else pladsDel(r, pl);
+  if (r.bib?.length) listerKlar().then(() => { if (her() && $("bibL")) $("bibL").textContent = "Bibrancher: " + r.bib.map(bibNavn).join(" · "); }).catch(() => {});
   sammenlign(r, soli, her, g); femAar(r, g, hist, her);
   if (skift) await new Promise(j => setTimeout(j, 500));   // den, der bladrer hurtigt, slår ikke ejere op for hvert selskab
   if (!her()) return;
