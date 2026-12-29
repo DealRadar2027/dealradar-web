@@ -175,6 +175,12 @@ T("Nyt i Watchlist: vælg liste, vis kun nye og sæt en opfølgning", {inde:true
   ok.equal(d.kunder.find(k => k.id === 900).opfoelg, "2031-03-04"); ok.equal(d.kunder.find(k => k.id === 901).opfoelg, "2031-01-02");
 });
 
+T("Sammenlign: vælg tal år for år", {bredde:320}, async d => {
+  await d.gaa("#mod/90000002/90000005"); await d.p.waitForSelector("#modA h3"); ok.match(await d.tekst("#modA"), /Årets resultat år for år/); const foer = await d.tekst("#modA");
+  await d.p.click('#modA [data-am="1"]'); const ek = await d.tekst("#modA"); ok.match(ek, /Egenkapital år for år/); ok.notEqual(ek, foer);
+  await d.p.click('#modA [data-am="2"]'); ok.match(await d.tekst("#modA"), /\d %/); ok.ok(await d.bred() <= 0, "for bred");
+});
+
 T("Bibrancher: slås til i søgningen og vises på listen og hos virksomheden", {bredde:390}, async d => {
   await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); const navne = () => d.p.evaluate(() => [...new Set([...document.querySelectorAll('#rows a[href^="#9"]')].map(a => a.hash))]);
   const saet = async x => { await d.p.evaluate(x => { sted.value = ""; branche.value = "433200"; document.querySelector("#bib").checked = x; document.querySelector("#f").requestSubmit(); }, x); await d.p.waitForTimeout(500); };

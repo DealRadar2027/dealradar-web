@@ -51,11 +51,12 @@ async function visMod(par){
   if (d.some(x => omregnet(x.r) || x.h?.valuta && x.h.aar.length)) noter.push("Beløb i en anden valuta er regnet om til kroner og er cirkatal.");
   M.innerHTML = `${top}<div class="modto${to ? "" : " fl"}">${d.map(x => kort(x, true)).join("")}</div>${kortsagt ? `<p class="kortsagt">${kortsagt}</p>` : ""}
     <div class="modr${to ? "" : " fl"}" ${to ? "" : 'tabindex="0" role="region" aria-label="Tallene side om side"'}><table class="modt" style="--n:${d.length}"><thead><tr><td></td>${d.map(x => `<th scope="col">${navn(x.r)}</th>`).join("")}</tr></thead><tbody>${rk}</tbody></table></div>${noter.map(x => `<p class="note">${x}</p>`).join("")}
-    ${d.length < MOD_MAX ? felt("Tilføj en virksomhed mere") : ""}${to ? modAar(A, B) : modFlere(d)}
+    ${d.length < MOD_MAX ? felt("Tilføj en virksomhed mere") : ""}<div id="modA">${modAarVis(d, 0)}</div>
     ${d.length > 1 ? '<div id="modN"><p><button class="btn ghost" type="button" id="modNoegle">Vis alle nøgletal side om side</button></p></div>' : ""}
     <div class="knapper"><button class="btn" type="button" id="modDel">Del</button><a class="ghost" href="#mod">Vælg andre</a></div><p class="note">Tallene kommer fra virksomhedernes nyeste offentlige regnskaber. Det er ikke en kreditvurdering.</p>`;
   if (d.length < MOD_MAX) soeg("", x => { if (!par.includes(String(x.cvr))) location.hash = `#mod/${par.join("/")}/${x.cvr}`; });
   if ($("modNoegle")) $("modNoegle").onclick = () => modNoegle(d, her);
+  $("modA").onclick = e => { const m = e.target.dataset?.am; if (m){ $("modA").innerHTML = modAarVis(d, +m); $("modA").querySelector(`[data-am="${m}"]`)?.focus(); } };
   $("modDel").onclick = async () => { try{ if (navigator.share) await navigator.share({title:d.map(x => x.r.navn).join(", "), url:location.href}); else { await navigator.clipboard.writeText(location.href); $("modDel").textContent = "Linket er kopieret"; } }catch{} };
 }
 // Alle nøgletal fra det nyeste hele regnskab, side om side. Hentes først, når man beder om det
@@ -81,22 +82,28 @@ async function modNoegle(d, her){
     try{ hentFilNed(xlFil([ark]), "sammenligning.xlsx"); e.target.textContent = "Filen er hentet"; }catch(x){ console.error(x); e.target.textContent = "Filen kunne ikke laves. Prøv igen"; }
   };
 }
-function modFlere(d){   // tre til fem: årets resultat år for år, én række pr. virksomhed. Søjlerne passer kun til deres egen række
-  const l = d.map(({r, g, h}) => !h || !harAar(h) || r.tjek_tal || val(r) && !omregnet(r) || !r.periode_slut ? null : new Map(femRaekker(r, g, h).rk.map(x => [x.y, x.v[0]])));
-  const aar = [...new Set(l.flatMap(m => m ? [...m.keys()] : []))].sort((a, b) => b - a).slice(0, 5); if (l.filter(Boolean).length < 2 || aar.length < 2) return "";
-  return `<h3>Årets resultat år for år</h3><div class="modr fl" tabindex="0" role="region" aria-label="Årets resultat år for år"><table class="modt aar"><thead><tr><td></td>${aar.map(y => `<th scope="col">${y}</th>`).join("")}<th scope="col">Udvikling</th></tr></thead><tbody>${d.map((x, i) => { const v = aar.map(y => l[i]?.get(y) ?? null);
-    return `<tr><th scope="row">${esc(x.r.navn || "Ukendt")}</th>${v.map(y => `<td class="${y < 0 ? "neg" : ""}">${esc(y == null ? "–" : kr(y))}</td>`).join("")}${v.some(y => y != null) ? hrSpark(v) : "<td></td>"}</tr>`; }).join("")}</tbody></table></div><p class="note">– betyder, at vi ikke har tallet. Hver række søjler har sin egen højde, så de viser udviklingen og ikke størrelsen.</p>`;
+const AAR_MAAL = [["Årets resultat", kr], ["Egenkapital", kr], ["Soliditetsgrad", v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %"]];   // samme rækkefølge som i femRaekker
+function modAarVis(d, m){
+  const vis = m => d.length === 2 ? modAar(d[0], d[1], m) : d.length > 2 ? modFlere(d, m) : "", kan = AAR_MAAL.map((_, i) => i).filter(i => !(i === 2 && d.some(x => erBank(x.r))) && vis(i));
+  if (!kan.length) return ""; if (!kan.includes(m)) m = kan[0];
+  return `<h3>${AAR_MAAL[m][0]} år for år</h3>${kan.length > 1 ? `<div class="logknap" role="group" aria-label="Vælg tal">${kan.map(i => `<button type="button" data-am="${i}" aria-pressed="${i === m}">${AAR_MAAL[i][0]}</button>`).join("")}</div>` : ""}${vis(m)}`;
 }
-function modAar(A, B){   // årets resultat år for år, når vi har mindst to år for dem begge
-  const l = [A, B].map(({r, g, h}) => !h || !harAar(h) || r.tjek_tal || val(r) && !omregnet(r) || !r.periode_slut ? null : new Map(femRaekker(r, g, h).rk.filter(x => x.v[0] != null).map(x => [x.y, x])));
+function modFlere(d, m = 0){   // tre til fem: ét tal år for år, én række pr. virksomhed. Søjlerne passer kun til deres egen række
+  const l = d.map(({r, g, h}) => !h || !harAar(h) || r.tjek_tal || val(r) && !omregnet(r) || !r.periode_slut ? null : new Map(femRaekker(r, g, h).rk.map(x => [x.y, x.v[m]])));
+  const aar = [...new Set(l.flatMap(m => m ? [...m.keys()] : []))].sort((a, b) => b - a).slice(0, 5); if (l.filter(Boolean).length < 2 || aar.length < 2) return "";
+  return `<div class="modr fl" tabindex="0" role="region" aria-label="${AAR_MAAL[m][0]} år for år"><table class="modt aar"><thead><tr><td></td>${aar.map(y => `<th scope="col">${y}</th>`).join("")}<th scope="col">Udvikling</th></tr></thead><tbody>${d.map((x, i) => { const v = aar.map(y => l[i]?.get(y) ?? null);
+    return `<tr><th scope="row">${esc(x.r.navn || "Ukendt")}</th>${v.map(y => `<td class="${y < 0 ? "neg" : ""}">${esc(y == null ? "–" : AAR_MAAL[m][1](y))}</td>`).join("")}${v.some(y => y != null) ? hrSpark(v) : "<td></td>"}</tr>`; }).join("")}</tbody></table></div><p class="note">– betyder, at vi ikke har tallet. Hver række søjler har sin egen højde, så de viser udviklingen og ikke størrelsen.</p>`;
+}
+function modAar(A, B, m = 0){   // ét tal år for år, når vi har mindst to år for dem begge
+  const l = [A, B].map(({r, g, h}) => !h || !harAar(h) || r.tjek_tal || val(r) && !omregnet(r) || !r.periode_slut ? null : new Map(femRaekker(r, g, h).rk.filter(x => x.v[m] != null).map(x => [x.y, x])));
   if (!l[0] || !l[1]) return "";
   const aar = [...new Set([...l[0].keys(), ...l[1].keys()])].sort().slice(-5); if (aar.filter(y => l[0].has(y) && l[1].has(y)).length < 2) return "";
-  const v = aar.map(y => l.map(m => m.get(y)?.v[0] ?? null)), alle = v.flat().filter(x => x != null), hoej = Math.max(0, ...alle), lav = Math.min(0, ...alle), W = 340, H = 150, w = W / aar.length, b = Math.min(24, w * .36), y = x => 4 + H * (hoej - x) / (hoej - lav || 1);
-  const kr2 = x => x == null ? "Ikke oplyst" : kr(x), navne = [A, B].map(x => x.r.navn || "Ukendt");
+  const v = aar.map(y => l.map(x => x.get(y)?.v[m] ?? null)), alle = v.flat().filter(x => x != null), hoej = Math.max(0, ...alle), lav = Math.min(0, ...alle), W = 340, H = 150, w = W / aar.length, b = Math.min(24, w * .36), y = x => 4 + H * (hoej - x) / (hoej - lav || 1);
+  const kr2 = x => x == null ? "Ikke oplyst" : AAR_MAAL[m][1](x), navne = [A, B].map(x => x.r.navn || "Ukendt");
   const soejle = (x, i, j) => { const a = w * i + w / 2 + (j ? 1 : -b - 1); return x == null ? `<text x="${a + b / 2}" y="${y(0) + (hoej > 0 ? -6 : 14)}" text-anchor="middle">?</text>` : `<rect class="m${j}" x="${a}" y="${Math.min(y(x), y(0))}" width="${b}" height="${Math.max(2, Math.abs(y(x) - y(0)))}" rx="3"/>`; };
   const kort = l.some(m => aar.some(q => m.get(q)?.md && Math.abs(m.get(q).md - 12) > 1));
-  return `<h3>Årets resultat år for år</h3><figure class="modf"><figcaption>${navne.map((n, j) => `<span><i class="m${j}"></i>${esc(n)}</span>`).join("")}</figcaption>
-    <svg viewBox="0 0 ${W} ${H + 28}" role="img" aria-label="Årets resultat for ${esc(navne.join(" og "))}. Tallene står i tabellen under.">${aar.map((q, i) => `<g><title>${esc(`${q}. ${navne[0]}: ${kr2(v[i][0])}. ${navne[1]}: ${kr2(v[i][1])}`)}</title><rect x="${w * i}" width="${w}" height="${H + 28}" fill="transparent"/>${soejle(v[i][0], i, 0)}${soejle(v[i][1], i, 1)}<text x="${w * i + w / 2}" y="${H + 23}" text-anchor="middle">${q}</text></g>`).join("")}<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/></svg></figure>
+  return `<figure class="modf"><figcaption>${navne.map((n, j) => `<span><i class="m${j}"></i>${esc(n)}</span>`).join("")}</figcaption>
+    <svg viewBox="0 0 ${W} ${H + 28}" role="img" aria-label="${AAR_MAAL[m][0]} for ${esc(navne.join(" og "))}. Tallene står i tabellen under.">${aar.map((q, i) => `<g><title>${esc(`${q}. ${navne[0]}: ${kr2(v[i][0])}. ${navne[1]}: ${kr2(v[i][1])}`)}</title><rect x="${w * i}" width="${w}" height="${H + 28}" fill="transparent"/>${soejle(v[i][0], i, 0)}${soejle(v[i][1], i, 1)}<text x="${w * i + w / 2}" y="${H + 23}" text-anchor="middle">${q}</text></g>`).join("")}<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/></svg></figure>
     <table class="modt smal"><thead><tr><th scope="col">År</th>${navne.map(n => `<th scope="col">${esc(n)}</th>`).join("")}</tr></thead><tbody>${aar.map((q, i) => `<tr><th scope="row">${q}</th>${v[i].map((x, j) => `<td class="${x < 0 ? "neg" : ""}">${esc(x == null && q > +[A, B][j].r.periode_slut.slice(0, 4) ? "Ikke kommet endnu" : kr2(x))}</td>`).join("")}</tr>`).reverse().join("")}</tbody></table>${kort ? '<p class="note">Et eller flere af regnskaberne dækker ikke præcis 12 måneder. Se årene på virksomhedens egen side.</p>' : ""}`;
 }
 

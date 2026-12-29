@@ -98,7 +98,7 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
         : [["8600", "Silkeborg", "SILKEBORG"], ["8000", "Aarhus C", "AARHUS"]].map(([postnr, bynavn, kommune]) => ({postnr, bynavn, kommune}));
       const {ialt, ud} = soeg(kilde, u.searchParams); return sv(r, 200, ud, {"content-range":`0-${Math.max(0, ud.length - 1)}/${ialt}`});
     }
-    if (navn === "regnskab_historik") return sv(r, 200, u.searchParams.get("cvr") === "eq.90000002" ? [{cvr:90000002, valuta:null, til:"2025-12-31", aar:[["2024-12-31", 12, 525, 612, 3679, 2514, 0]]}] : []);
+    if (navn === "regnskab_historik") return sv(r, 200, [{cvr:90000002, valuta:null, til:"2025-12-31", aar:[["2024-12-31", 12, 525, 612, 3679, 2514, 0]]}, {cvr:90000005, valuta:null, til:"2025-12-31", aar:[["2024-12-31", 12, 310, 1000, 4000, 1500, 0]]}].filter(x => (u.searchParams.get("cvr") || "").includes(x.cvr)));
     if (navn === "rpc/forslag") return sv(r, 200, []); if (navn === "rpc/regnskab_status") return sv(r, 200, {status:"intet", daekket_fra:"2024-01-01"});
     // Herfra er det brugerens egne data. Uden login er der intet at hente
     if (!bruger.startsWith("PROEVE")) return sv(r, 401, {message:"ingen adgang"});
