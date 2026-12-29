@@ -1,0 +1,3 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});p.on('pageerror',e=>console.log('FEJL',e.message));await p.route(/regnskabskompasset\.dk\/(\?.*)?$/,r=>r.fulfill({path:ROD+'/index.html'}));
+await p.goto('https://regnskabskompasset.dk/#raadgiver');await p.waitForTimeout(1200);console.log(await p.title(),await p.evaluate(()=>document.documentElement.scrollWidth));await p.locator('#salg').screenshot({path:'./adg.png',clip:undefined});await b.close()})()

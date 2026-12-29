@@ -1,0 +1,9 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright');const U='https://regnskabskompasset.dk/',W='./';(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});
+for(const w of[320,390,1240]){const c=await b.newContext({viewport:{width:w,height:844},deviceScaleFactor:2});const p=await c.newPage();p.on('pageerror',e=>console.log('FEJL',e.message));await p.route(/regnskabskompasset\.dk\/(\?.*)?$/,r=>r.fulfill({path:ROD+'/index.html'}));
+let svar=200,msg='';await p.route('**/auth/v1/otp**',r=>{const d=r.request().postData();if(d&&w==390)console.log('create_user',JSON.parse(d).create_user);return r.fulfill({status:svar,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'},contentType:'application/json',body:JSON.stringify({msg})})});
+await p.goto(U);await p.waitForSelector('#tListe li');if(w==390)await p.screenshot({path:W+'op1.png'});await p.click('.faner a:nth-child(3)');await p.waitForTimeout(300);
+console.log(w,await p.evaluate(()=>[document.documentElement.scrollWidth,document.querySelector('.faner .wrap').scrollWidth,document.querySelector('.faner a:nth-child(3)').getBoundingClientRect().right]));
+if(w==390){await p.screenshot({path:W+'op2.png'});for(const[a,m]of[[200,''],[422,'Signups not allowed for otp'],[400,'invalid'],[429,'']]){svar=a;msg=m;await p.fill('#mail','test@example.com');await p.click('#logind button');await p.waitForFunction(()=>!/Sender/.test(document.querySelector('#logindSvar').textContent));console.log(a,await p.innerText('#logindSvar'))}}
+await c.close()}
+const p=await b.newPage({viewport:{width:480,height:620}});await p.setContent(require('fs').readFileSync(PRIVAT+'/supabase/mails/opret.html','utf8'));await p.waitForTimeout(900);await p.screenshot({path:W+'op3.png'});await b.close()})().catch(e=>console.log('STOP',e.message))

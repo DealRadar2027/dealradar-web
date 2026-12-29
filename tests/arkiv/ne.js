@@ -1,0 +1,7 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});await Promise.all(['nede','kort','ok'].map(async t=>{const f=[];try{const p=await(await b.newContext({viewport:{width:1300,height:900},ignoreHTTPSErrors:true})).newPage();p.on('pageerror',e=>f.push(e.message.slice(0,100)));let n=0;
+await p.route(u=>u.hostname=='regnskabskompasset.dk'&&u.pathname=='/',r=>r.fulfill({contentType:'text/html',body:fs.readFileSync(ROD+'/index.html','utf8')}));
+if(t!='ok')await p.route(/rest\/v1\/radar_alle/,r=>(t=='nede'||n++<1)?r.fulfill({status:503,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"code":"PGRST000","message":"Database connection error."}'}):r.continue());
+await p.goto('https://regnskabskompasset.dk/#soeg');await p.waitForTimeout(6000);
+await p.fill('#f [name=sted], #sted','Silkeborg').catch(()=>{});await p.fill('#minBal, [name=minBal]','10000000');await p.fill('#minSol, [name=minSol]','30');n=0;await p.click('#f button[type=submit]');await p.waitForTimeout(9000);
+console.log(t,'|',await p.evaluate(()=>[document.querySelector('#fejl').innerText,document.querySelector('#info').innerText,'tom-boks:'+(document.querySelector('#tomt').offsetHeight>0),'rækker:'+document.querySelectorAll('tbody tr').length].join(' | ')),f)}catch(e){console.log(t,'STOP',e.message.slice(0,200))}}));await b.close()})()

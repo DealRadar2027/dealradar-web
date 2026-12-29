@@ -1,0 +1,5 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});const c=await b.newContext({viewport:{width:390,height:844},isMobile:true});const U='https://dealradar2027.github.io/dealradar-web/';
+await Promise.all(['#19685039','#33576943','#13590400','#35258000','#88216512','persondata.html'].map(async h=>{const p=await c.newPage();p.on('pageerror',e=>console.log('JSFEJL',e.message));await p.goto(U+h,{waitUntil:'domcontentloaded'});
+if(h[0]=='#')await p.waitForFunction(()=>{const t=document.querySelector('#ejere')?.innerText;return t&&!/Henter/.test(t)},{timeout:20000}).catch(()=>{});
+console.log(h,await p.evaluate(()=>[document.documentElement.scrollWidth,[...document.querySelectorAll('#ejere h4')].map(x=>x.textContent+' '+x.nextElementSibling.children.length).join(', ')||document.body.innerText.slice(-190)]))}));await b.close()})().catch(e=>console.log('STOP',e.message))

@@ -1,0 +1,12 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright'),fs=require('fs');const live=process.argv[2]=='live';(async()=>{const b=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY}});
+await Promise.all([320,390,1300].map(async w=>{const f=[],o=[];try{const p=await(await b.newContext({viewport:{width:w,height:844},ignoreHTTPSErrors:true})).newPage();p.on('pageerror',e=>f.push(e.message));if(!live)await p.route(/regnskabskompasset\.dk\/(\?.*)?$/,r=>r.fulfill({contentType:'text/html',body:fs.readFileSync(ROD+'/index.html','utf8')}));
+let sidst='';p.on('request',r=>{if(/radar_alle\?.*limit=/.test(r.url())&&/branchekode|ansatte/.test(r.url()))sidst=decodeURIComponent(r.url())});
+await p.goto('https://regnskabskompasset.dk/#soeg');await p.waitForSelector('#mere:visible',{timeout:15000});await p.click('#mere');await p.click('#brStr summary');
+await p.selectOption('#brGr','41-43');await p.waitForFunction(()=>!brKode.disabled);o.push('koder '+await p.locator('#brKode option').count());await p.selectOption('#stoer','1');
+await p.locator('#brStr').screenshot({path:`bs${w}.png`});await p.click('#ekstra button[type=submit]');await p.waitForTimeout(3500);
+o.push(await p.textContent('#krav'),await p.textContent('#info'),sidst.match(/ansatte=\S*?&ansatte=[^&]*/)?.[0]);
+await p.evaluate(()=>{document.getElementById('ekstra').hidden=false;brStr.open=true});o.push('valg '+await p.evaluate(()=>[brGr.value,stoer.value,branche.value]));
+const kode=await p.locator('#brKode option').nth(3).getAttribute('value');await p.selectOption('#brKode',kode);await p.locator('#f button[type=submit]').first().click();await p.waitForTimeout(3000);o.push(await p.textContent('#krav'),await p.textContent('#info'),await p.evaluate(()=>brKode.value));
+o.push('over '+await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth));await p.fill('#branche','433');await p.locator('#f button[type=submit]').first().click();await p.waitForTimeout(2500);o.push('433: '+await p.textContent('#info')+await p.evaluate(()=>brGr.value));
+await p.goto('https://regnskabskompasset.dk/#24256790');await p.click('#pf-regnskab');await p.waitForTimeout(800);o.push((await p.innerText('#pp-regnskab')).match(/Størrelse\s+\S+|Branche: .*/gi));o.push('over '+await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth))}catch(e){f.push('STOP '+e.message.slice(0,250))}console.log(w,o.join(' ~ '),'FEJL',f)}));await b.close()})()

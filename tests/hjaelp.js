@@ -58,8 +58,8 @@ async function browser(){ return chromium.launch(process.env.HTTPS_PROXY ? {prox
 // inde: logget ind. bruger: hvem. Hver bruger har sit eget lager i den opdigtede database
 async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
   const c = await b.newContext({viewport:{width:bredde, height:900}, ignoreHTTPSErrors:true, acceptDownloads:true, reducedMotion:"reduce"}), p = await c.newPage();
-  const d = {fejl:[], udenfor:[], kald:[], skrevet:[], kunder:[], noter:[], id:1, nede, c, p, U}; p.setDefaultTimeout(9000);
-  p.on("pageerror", e => d.fejl.push(e.message));
+  const d = {fejl:[], csp:[], udenfor:[], kald:[], skrevet:[], kunder:[], noter:[], id:1, nede, c, p, U}; p.setDefaultTimeout(9000);
+  p.on("pageerror", e => d.fejl.push(e.message)); p.on("console", m => { if (/Content Security Policy/.test(m.text())) d.csp.push(m.text().slice(0, 200)); });
   const H = {"access-control-allow-origin":"*", "access-control-allow-headers":"*", "access-control-allow-methods":"*", "access-control-expose-headers":"content-range"};
   const sv = (r, s, j, h = {}) => r.fulfill({status:s, headers:{...H, ...h}, contentType:"application/json", body:JSON.stringify(j)});
   await c.addInitScript(([tema, inde]) => { try { localStorage.hjemAuto = "1"; if (tema) localStorage.tema = tema; if (inde && !sessionStorage.sat){ sessionStorage.sat = 1; localStorage.dealradar_login = JSON.stringify({a:"PROEVE-A", r:"PROEVE-R", u:Date.now() + 36e5, mail:"a@example.com"}); } } catch {} }, [tema, inde]);

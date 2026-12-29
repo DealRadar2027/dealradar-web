@@ -1,0 +1,5 @@
+const ROD=require('path').join(__dirname,'../..'),PRIVAT=process.env.DEALRADAR||ROD+'/../dealradar';
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});const p=await c.newPage();p.on('pageerror',e=>console.log('JSFEJL',e.message));
+const f=await b.newPage();const cvr=await (await f.request.get('http://127.0.0.1:8098/rest/v1/radar_alle?select=cvr_nummer,navn&valuta=eq.EUR&limit=1&cvr_nummer=gt.10009000')).json();console.log(cvr);
+await p.goto('http://127.0.0.1:8098/');await p.waitForTimeout(1500);await p.fill('#q',cvr[0].navn);await p.click('.btn[type=submit]');await p.waitForTimeout(2500);console.log(await p.textContent('#info'),'|',await p.locator('.tt').allTextContents());await p.evaluate(()=>document.querySelector('#oversigt').scrollIntoView());await p.screenshot({path:'val1.png'});
+await p.goto('http://127.0.0.1:8098/#'+cvr[0].cvr_nummer);await p.waitForTimeout(2500);await p.screenshot({path:'val2.png'});await b.close()})().catch(e=>console.log('STOP',e.message))
