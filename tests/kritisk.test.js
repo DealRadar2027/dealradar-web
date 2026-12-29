@@ -93,5 +93,5 @@ T("CSP: siden overtræder ikke sine egne regler, og fremmed kode bliver stoppet"
   await d.c.addInitScript(() => { window.CSP = []; addEventListener("securitypolicyviolation", e => CSP.push(e.violatedDirective + " " + e.blockedURI)); });
   for (const h of ["", "#soeg", "#90000001", "#mod/90000001/90000002", "#daekning"]){ await d.gaa(h); await d.p.waitForTimeout(900); ok.deepEqual(await d.p.evaluate(() => CSP), [], "stoppet på " + h); }
   await d.p.evaluate(() => { const s = document.createElement("script"); s.textContent = "window.HUL = 1"; document.body.append(s); }); await d.p.waitForTimeout(200);
-  ok.equal(await d.p.evaluate(() => window.HUL), undefined); ok.equal(await d.p.evaluate(() => CSP.length), 1);
+  ok.equal(await d.p.evaluate(() => window.HUL), undefined); ok.equal(await d.p.evaluate(() => CSP.length), 1); ok.equal(d.csp.length, 1); d.csp.length = 0;
 });
