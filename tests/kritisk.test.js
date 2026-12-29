@@ -357,6 +357,7 @@ T("Søg med dine egne ord: sætninger bliver til de rigtige filtre", {}, async d
   let x = await L("virksomheder med stigende bankgæld"); ok.match(x.kanIkke.join(), /Bankgæld for sig/);
   x = await L("virksomheder med stigende bankgæld og høj likviditet", {noegle:false, traek:true}); ok.deepEqual(x.f, {}); ok.equal(x.kanIkke.length, 2, "tal, der ikke er klar, må ikke blive søgt på");
   x = await L("tømrere inden for 20 km fra Silkeborg med omsætning over 5 mio"); ok.equal(x.kanIkke.length, 2); ok.deepEqual([x.f.sted, x.f.branche, x.f.minRes], [undefined, "433200", undefined]); ok.deepEqual(x.ukendt, ["silkeborg"]);
+  x = await L("tømrere på Fyn, men ikke i Jylland"); ok.deepEqual([x.f.omr, x.kanIkke.length], ["fyn", 1], "et fravalgt sted må aldrig blive søgt på"); ok.deepEqual((await L("ikke i Silkeborg")).f, {}); ok.equal((await L("dyrlæger på Bornholm")).f.omr, "k-BORNHOLM");
   x = await L("sjove tømrere der ikke vil have lån"); ok.deepEqual(x.ukendt, ["sjove", "ikke", "have", "lån"], "det, vi ikke forstår, bliver sagt højt"); ok.deepEqual((await L("<b>blabla</b>")).f, {});
 });
 for (const bredde of [320, 1300]) T("Søg med dine egne ord: viser, hvad den søger på, og kan rettes " + bredde, {bredde}, async d => {
