@@ -88,6 +88,7 @@ async function visFirma(cvr, skift = false){
   if (skift && $("bladr")){ F.setAttribute("aria-busy", "true"); bevarFokus(() => $("bladr").outerHTML = bladrHtml(bl, cvr, "Henter…")); }
   else F.innerHTML = top + '<p class="kunlyd" role="status">Henter…</p><div class="skitse" aria-hidden="true"><i style="width:min(80%,380px);height:32px"></i><i style="width:60%;height:18px"></i><i style="height:320px"></i><i style="height:180px"></i></div>';
   let r, link, g = {}, likv, hist;
+  hentTop("koncern").catch(() => {});   // startes sammen med resten, så siden ikke skal vente på den bagefter
   try{
     const [a, b, l, h5] = await Promise.all([
       hent({select:"*", cvr_nummer:"eq."+cvr}),
