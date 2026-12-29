@@ -165,6 +165,16 @@ T("Nyt i Watchlist: revisor, kapital og ny ejerandel. Ukendte typer vælter ikke
   await d.gaa("#watchlist/nyt"); await d.p.waitForSelector("#nyt .hn"); const t = await d.tekst("#nyt"); ok.match(t, /Ny revisor/); ok.match(t, /sat op fra 50 t\.DKK til 400 t\.DKK/); ok.match(t, /Ny ejerandel i Prøve <b>To<\/b> ApS/); ok.ok(await d.bred() <= 0, "for bred");
 });
 
+T("Nyt i Watchlist: vælg liste, vis kun nye og sæt en opfølgning", {inde:true, bredde:320}, async d => {
+  const nu = new Date().toISOString().slice(0, 10); [[900, 90000001, ["Prøveliste"], null], [901, 90000002, [], "2031-01-02"]].forEach(([id, cvr, lister, opfoelg]) => d.kunder.push({id, cvr, aarsag:null, opfoelg, lister, oprettet:new Date(0).toISOString()}));
+  d.nyheder = [90000001, 90000002].map(cvr => ({cvr, dato:nu, type:"revisor", foer:null, efter:null}));
+  await d.gaa("#watchlist/nyt"); await d.p.waitForSelector("#nyt .hn"); const antal = () => d.p.locator("#nyt .hn").count(), alle = await antal(); ok.ok(alle >= 2); ok.match(await d.tekst("#nyt"), /Følges op 02\.01\.2031/);
+  ok.equal(await d.p.locator('#nyt [data-op="90000002"]').count(), 0, "en aftalt dato må ikke kunne skiftes ud her");
+  await d.p.selectOption("#nytL", "Prøveliste"); ok.ok(await antal() < alle); ok.ok(!(await d.p.$$eval("#nyt .hn > a", x => x.map(a => a.hash))).includes("#90000002")); ok.ok(await d.p.locator('[data-n="ny"]').count());
+  await d.p.locator('#nyt [data-op="90000001"]').first().click(); await d.p.fill("#nyt .nytop input", "2031-03-04"); ok.ok(await d.bred() <= 0, "for bred"); await d.p.click("#nyt [data-gem]"); await d.p.waitForFunction(() => /Følges op 04\.03\.2031/.test(document.querySelector("#nyt").textContent));
+  ok.equal(d.kunder.find(k => k.id === 900).opfoelg, "2031-03-04"); ok.equal(d.kunder.find(k => k.id === 901).opfoelg, "2031-01-02");
+});
+
 T("Bibrancher: slås til i søgningen og vises på listen og hos virksomheden", {bredde:390}, async d => {
   await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); const navne = () => d.p.evaluate(() => [...new Set([...document.querySelectorAll('#rows a[href^="#9"]')].map(a => a.hash))]);
   const saet = async x => { await d.p.evaluate(x => { sted.value = ""; branche.value = "433200"; document.querySelector("#bib").checked = x; document.querySelector("#f").requestSubmit(); }, x); await d.p.waitForTimeout(500); };

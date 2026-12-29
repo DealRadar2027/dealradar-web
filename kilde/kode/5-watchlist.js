@@ -314,23 +314,35 @@ async function tjekNyt(){   // kun tallet på fanen
   }catch{}
 }
 // Alt i listen står i CVR eller i et regnskab. Det, vi selv har regnet ud, er mærket "Beregnet"
-const NYTVIS = {alt:["Alt", () => true], regnskab:["Regnskaber", x => x.type === "regnskab"], personer:["Ledelse og ejere", x => x.type === "ledelse" || x.type === "ejere"], andet:["Andet", x => !/^(regnskab|ledelse|ejere)$/.test(x.type)]};
+const NYTVIS = {alt:["Alt", () => true], ny:["Nye for dig", x => x.ny], regnskab:["Regnskaber", x => x.type === "regnskab"], personer:["Ledelse og ejere", x => x.type === "ledelse" || x.type === "ejere"], andet:["Andet", x => !/^(regnskab|ledelse|ejere)$/.test(x.type)]};
 let nytVis = "alt";
 function nytTal(x, r){
   if (x.type !== "regnskab" || !r || r.tjek_tal || r.resultat == null || val(r) && !omregnet(r) || r.periode_slut !== x.g?.periode_slut) return "";
   const f = resultatFoer(r, x.g), d = f == null ? null : r.resultat - f;
   return `<p>Årets resultat: <b>${esc(kr(r.resultat))}</b></p>` + (d ? `<p><span class="fb b">Beregnet</span>${esc(kr(Math.abs(d)))} ${d > 0 ? "bedre" : "dårligere"} end året før</p>` : "");
 }
-function tegnNyt(nyt, navne, alle = false){
+// En nyhed kan blive til en opfølgning med det samme. En aftalt dato bliver aldrig skiftet ud
+const nytDato = m => !m ? "" : m.opfoelg ? `<span class="note">Følges op ${esc(dato(m.opfoelg))}</span>` : `<button class="link" type="button" data-op="${esc(m.cvr)}">Følg op</button>`;
+async function gemNytDato(boks, m, d, tegn){
+  const svar = boks.querySelector("[role=status]"); if (!d){ svar.textContent = "Vælg en dato."; return; }
+  try{ await min(`kunder?id=eq.${m.id}&opfoelg=is.null`, "PATCH", {opfoelg:d}); m.opfoelg = d; tegnMine(); tegn(); }catch{ svar.textContent = "Datoen blev ikke gemt. Prøv igen."; }
+}
+function tegnNyt(alt, navne, alle = false){
+  const lister = alleLister(), paa = listeVis && lister.includes(listeVis) ? new Set(mine.filter(x => (x.lister || []).includes(listeVis)).map(x => Number(x.cvr))) : null, nyt = paa ? alt.filter(x => paa.has(Number(x.cvr))) : alt, igen = () => tegnNyt(alt, navne, alle);
   $("nyt").hidden = false; if (!nyt.some(NYTVIS[nytVis][1])) nytVis = "alt";
   const l = nyt.filter(NYTVIS[nytVis][1]), vis = alle ? l : l.slice(0, 8), knap = Object.entries(NYTVIS).filter(([k, [, f]]) => k === "alt" || nyt.some(f));
-  $("nyt").innerHTML = "<h3>Nyt de sidste 30 dage</h3>" + (nyt.length ? `${knap.length > 2 ? `<div class="logknap" role="group" aria-label="Vis">${knap.map(([k, [t]]) => `<button type="button" data-n="${k}" aria-pressed="${k === nytVis}">${t}</button>`).join("")}</div>` : ""}
-    <div class="feed"><ul class="fliste">${vis.map((x, i) => { const r = navne[x.cvr]; return `<li class="hn" data-i="${i}"><a href="#${esc(x.cvr)}">${esc(r?.navn || (x.type === "lukket" && x.foer) || "CVR " + x.cvr)}</a><time>${esc(dato(x.dato))}</time><p>${x.ny ? '<span class="maerke">Ny</span> ' : ""}${esc(NYT[x.type](x))}${r?.reklamebeskyttet ? ' <span class="rb ro">Reklamebeskyttet</span>' : ""}</p>${nytTal(x, r)}${x.type === "regnskab" ? `<p><button class="link" type="button" data-aendr="${esc(x.cvr)}" data-navn="${esc(r?.navn || "CVR " + x.cvr)}">Se, hvad der er ændret</button></p>` : ""}</li>`; }).join("")}</ul><section id="panel" aria-live="polite" aria-label="Valgt virksomhed"></section></div>${vis.length < l.length ? `<p><button class="ghost" type="button" id="nytAlle">Vis alle ${l.length}</button></p>` : ""}`
-    : mine.length ? '<p class="note">Intet nyt lige nu. Her kommer nye regnskaber, nyt navn, ny adresse og ændringer i ledelse og ejere.</p>'
+  $("nyt").innerHTML = "<h3>Nyt de sidste 30 dage</h3>" + (lister.length && alt.length ? `<label class="nytl">Vis listen<select id="nytL"><option value="">Alle mine virksomheder</option>${lister.map(n => `<option ${n === listeVis ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>` : "") + (nyt.length ? `${knap.length > 2 ? `<div class="logknap" role="group" aria-label="Vis">${knap.map(([k, [t]]) => `<button type="button" data-n="${k}" aria-pressed="${k === nytVis}">${t}</button>`).join("")}</div>` : ""}
+    <div class="feed"><ul class="fliste">${vis.map((x, i) => { const r = navne[x.cvr]; return `<li class="hn" data-i="${i}"><a href="#${esc(x.cvr)}">${esc(r?.navn || (x.type === "lukket" && x.foer) || "CVR " + x.cvr)}</a><time>${esc(dato(x.dato))}</time><p>${x.ny ? '<span class="maerke">Ny</span> ' : ""}${esc(NYT[x.type](x))}${r?.reklamebeskyttet ? ' <span class="rb ro">Reklamebeskyttet</span>' : ""}</p>${nytTal(x, r)}<p class="nytk">${x.type === "regnskab" ? `<button class="link" type="button" data-aendr="${esc(x.cvr)}" data-navn="${esc(r?.navn || "CVR " + x.cvr)}">Se, hvad der er ændret</button>` : ""}${nytDato(mine.find(y => Number(y.cvr) === Number(x.cvr)))}</p></li>`; }).join("")}</ul><section id="panel" aria-live="polite" aria-label="Valgt virksomhed"></section></div>${vis.length < l.length ? `<p><button class="ghost" type="button" id="nytAlle">Vis alle ${l.length}</button></p>` : ""}`
+    : paa && alt.length ? '<p class="note">Intet nyt på denne liste de sidste 30 dage.</p>' : mine.length ? '<p class="note">Intet nyt lige nu. Her kommer nye regnskaber, nyt navn, ny adresse og ændringer i ledelse og ejere.</p>'
     : '<div class="boks"><b>Følg din første virksomhed</b><p>Find en virksomhed, og tryk på "Føj til watchlist". Så ser du her, når der er et nyt regnskab eller en ændring i CVR.</p><p><a class="btn" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Find en virksomhed</a></p></div>');
-  if ($("nytAlle")) $("nytAlle").onclick = () => tegnNyt(nyt, navne, true);
+  if ($("nytAlle")) $("nytAlle").onclick = () => tegnNyt(alt, navne, true);
+  if ($("nytL")) $("nytL").onchange = e => { listeVis = e.target.value; tegnMine(); tegnNyt(alt, navne); $("nytL").focus(); };
   $("nyt").onclick = e => {
-    const n = e.target.dataset?.n; if (n){ nytVis = n; tegnNyt(nyt, navne); $("nyt").querySelector(`[data-n=${n}]`)?.focus(); return; }
+    const n = e.target.dataset?.n; if (n){ nytVis = n; tegnNyt(alt, navne); $("nyt").querySelector(`[data-n=${n}]`)?.focus(); return; }
+    const op = e.target.dataset?.op, m = mine.find(x => String(x.cvr) === (op || e.target.dataset?.gem));
+    if (op && m){ const p = e.target.closest("p"); p.outerHTML = `<div class="nytop"><label>Følg op den<input type="date" value="${forslagDato()}"></label><div class="logknap"><button type="button" data-gem="${esc(op)}">Gem datoen</button></div><p class="note" role="status"></p></div>`; $("nyt").querySelector(`[data-gem="${op}"]`)?.closest(".nytop").querySelector("input").focus(); return; }
+    if (e.target.dataset?.gem && m){ const b = e.target.closest(".nytop"); gemNytDato(b, m, b.querySelector("input").value, igen); return; }
+    if (e.target.closest(".nytop")) return;
     const li = e.target.closest(".hn"); if (li && almKlik(e) && bredt.matches && navne[vis[li.dataset.i].cvr]){ e.preventDefault(); visPanel(vis[li.dataset.i], navne, li); }
   };
   const f = vis.findIndex(x => navne[x.cvr]); if (f >= 0 && bredt.matches) visPanel(vis[f], navne, $("nyt").querySelector(`[data-i="${f}"]`));

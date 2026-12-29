@@ -516,3 +516,5 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 .hv .ryk{font-weight:600}.hv .ryk.op{color:var(--up)}.hv .ryk.ny{color:var(--bronze)}
 #mod .modt .modg th{color:var(--ink);font-weight:700;background:var(--felt);padding:8px 12px}#mod .modt thead small{font-weight:400;color:var(--muted)}
 #mod .modr:not(.fl) .noe thead td{width:38%}#mod .modt.noe :is(th,td){hyphens:auto}
+.nytk{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}.nytk .link{min-height:44px}.nytl,.nytop label{display:block;max-width:280px;margin:10px 0}
+.nytk .link,.nytop{position:relative;z-index:1}.hn .nytop{grid-column:1/-1}
