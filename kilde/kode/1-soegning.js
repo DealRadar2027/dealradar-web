@@ -252,7 +252,8 @@ function buildQuery(f, udenNye = false){
 }
 
 async function api(params, extra = {}, kilde = "radar_alle", signal = ctrl?.signal){
-  const spoerg = () => fetch(`${SUPABASE_URL}/rest/v1/${kilde}?${params}`, {headers:{apikey:SUPABASE_KEY, ...extra}, signal});
+  // Falder nettet ud på telefonen, giver fetch en TypeError. Så lader vi, som om databasen var væk, og prøver igen
+  const spoerg = async () => { try { return await fetch(`${SUPABASE_URL}/rest/v1/${kilde}?${params}`, {headers:{apikey:SUPABASE_KEY, ...extra}, signal}); } catch(e){ if (!(e instanceof TypeError) || signal?.aborted) throw e; return new Response("{}", {status:503}); } };
   let r = await spoerg();
   // Databasen er af og til væk i få sekunder, når den bliver opdateret. Prøv selv igen to gange, før vi siger det til brugeren
   for (const ms of [1500, 4000]){ if (r.status < 502 || r.status === 504) break; await new Promise(ok => setTimeout(ok, ms)); if (signal?.aborted) break; r = await spoerg(); }
@@ -264,7 +265,11 @@ async function api(params, extra = {}, kilde = "radar_alle", signal = ctrl?.sign
   return r;
 }
 
+let soegFejl = false, proevSelv = false;   // sidste søgning gik i stå på grund af nettet. Så søger vi selv igen, når nettet eller brugeren er tilbage
+const igenSelv = () => { if (proevSelv && !document.hidden && navigator.onLine !== false && !$("oversigt").hidden) load(true); };
+addEventListener("online", igenSelv); document.addEventListener("visibilitychange", igenSelv);
 async function load(reset){
+  soegFejl = proevSelv = false;
   if (!SUPABASE_KEY.startsWith("sb_publishable_") && !SUPABASE_KEY.startsWith("eyJ")){
     showErr("Siden mangler den offentlige Supabase-nøgle. Indsæt den øverst i index.html (linjen SUPABASE_KEY).");
     $("info").textContent = ""; return;
@@ -286,7 +291,7 @@ async function load(reset){
     if (min !== ctrl) return;   // en nyere søgning er startet
     const p = buildQuery(f);
     p.set("limit", PAGE); p.set("offset", offset);
-    const data = await (await igen(() => api(p))).json();
+    const data = await igen(async () => { const r = await api(p); try { return await r.json(); } catch(e){ if (e.name === "AbortError" || min !== ctrl) throw e; throw new Error("NEDE"); } });   // nettet kan også falde ud midt i svaret
     if (min !== ctrl) return;
     if (reset) total = data.length < PAGE ? data.length : null;   // null = tælles bagefter
     rows = rows.concat(data); offset += data.length;
@@ -296,8 +301,8 @@ async function load(reset){
   }catch(e){
     if (e.name === "AbortError") return;
     if (min !== ctrl) return;
-    if (reset){ total = 0; sidste = true; render(); $("kMedian").textContent = ""; $("tomt").hidden = true; }
-    $("oversigt").classList.remove("venter");     showErr(e.message === "OMR" ? "Vi kunne ikke finde det område, du havde valgt. Derfor viser vi ingen selskaber. Fjern området, eller vælg det igen på Overblik." : /timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : e.message === "NEDE" || e instanceof TypeError ? "Vi kan ikke få fat i vores data lige nu. Dine krav er gemt på siden. Prøv igen om et øjeblik." : "Kunne ikke hente data: " + e.message, e.message !== "OMR");
+    if (reset){ total = 0; sidste = true; soegFejl = true; render(); fcNr++; $("flereCvr").hidden = true; $("kMedian").textContent = ""; $("tomt").hidden = true; }
+    $("oversigt").classList.remove("venter");     showErr(e.message === "OMR" ? "Vi kunne ikke finde det område, du havde valgt. Derfor viser vi ingen selskaber. Fjern området, eller vælg det igen på Overblik." : /timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : (proevSelv = e.message === "NEDE") ? "Vi kan ikke få fat i vores data lige nu. Tjek, om du har net. Dine krav er gemt på siden." : e instanceof TypeError ? "Noget gik galt på siden. Prøv igen." : "Kunne ikke hente data: " + e.message, e.message !== "OMR");
     $("info").textContent = "";
   }
   finally { clearTimeout(venter); }
@@ -358,11 +363,13 @@ const valMaerke = r => val(r) ? `<span class="rb ro" title="${omregnet(r) ? "Omr
 // Resultatet året før. Er regnskabet i en anden valuta, bliver det omregnet med samme kurs som i år
 const resultatFoer = (r, g) => g.resultat_forrige == null || g.periode_slut !== r.periode_slut ? null : !val(r) ? g.resultat_forrige : g.resultat ? r.resultat * g.resultat_forrige / g.resultat : null;
 
-function render(){
+function render(fejl = soegFejl){   // fejl: vi fik intet svar, så vi ved ikke, om nogen passer
   $("oversigt").classList.remove("venter");
   head();
   $("info").textContent = rows.length ? `Viser ${fmt(rows.length)}` + (total === null ? "" : ` af ${fmt(total)}`) : "Ingen selskaber matcher filtrene.";
-  const mq = rows.length ? "" : $("q").value.trim();
+  if (fejl) $("info").textContent = "";
+  $("info").closest(".status").hidden = fejl;
+  const mq = rows.length || fejl ? "" : $("q").value.trim();
   if (/^\d{8}$/.test(mq.replace(/\s/g, ""))) $("info").textContent = `Søger i CVR efter ${mq}…`, visNummer(mq);
   else if (mq) hentForslag(mq).then(l => { if (l.length && !rows.length && $("personer").hidden && $("q").value.trim() === mq) $("info").innerHTML = "Ingen selskaber matcher filtrene. Mente du " + l.slice(0, 3).map(r => `<a href="#${esc(r.cvr)}">${esc(r.navn)}</a>`).join(", ") + "?"; }).catch(() => {});
   const af = readForm(), bibK = af.bib && af.branche && brancher ? new Set(brancher.filter(x => iBranche(x, rens(af.branche))).map(x => x.branchekode)) : null, ak = af.arb && (af.sted || af.omr) && steder && (af.sted || kommuner) ? arbKommuner(af) : null;

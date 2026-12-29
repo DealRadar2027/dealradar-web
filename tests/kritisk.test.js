@@ -57,6 +57,14 @@ T("Når databasen er væk, siger siden det", {nede:true}, async d => {
   await d.gaa("#soeg"); await d.p.waitForFunction(() => /ikke få fat i vores data/.test(document.querySelector("#fejl").textContent), null, {timeout:30000}); ok.equal(await d.p.locator("#rows a").count(), 0);
 });
 
+T("Nettet falder ud: siden prøver selv igen og siger ikke, at ingen passer", {bredde:390}, async d => {
+  await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); let vaek = 2; await d.c.route("**/rest/v1/radar_alle*", r => vaek-- > 0 ? r.abort("connectionreset") : r.fallback());
+  const soeg = async () => { await d.p.fill("#q", "Prøve Tømrer"); await d.p.press("#q", "Enter"); };
+  await soeg(); await d.p.waitForFunction(() => /^Viser 1 af 1/.test(info.textContent), null, {timeout:15000}); ok.equal(await d.tekst("#fejl"), "", "to korte udfald må ikke kunne ses");
+  vaek = 1e9; await soeg(); await d.p.waitForSelector("#soegIgen", {timeout:30000}); await d.p.waitForTimeout(500); const t = await d.tekst("#oversigt"); ok.match(t, /Tjek, om du har net/); ok.doesNotMatch(t, /Ingen selskaber matcher|Hent til Excel/);
+  vaek = 0; await d.p.evaluate(() => dispatchEvent(new Event("online"))); await d.p.waitForFunction(() => /^Viser 1 af 1/.test(info.textContent)); ok.equal(await d.p.locator("#soegIgen").count(), 0); ok.ok(await d.p.isVisible("#info"));
+});
+
 T("Uden login: ingen noter, ingen watchlist og intet koncerndiagram", {}, async d => {
   await d.gaa("#watchlist"); await d.p.waitForTimeout(700); ok.equal(await d.p.isVisible("#mine"), false); ok.equal(await d.p.isVisible("#logind"), true);
   await d.gaa("#90000001"); await d.p.waitForSelector("#ovs"); await d.p.click("#pf-noter"); ok.equal(await d.p.locator("#note").count(), 0);
