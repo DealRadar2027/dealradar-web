@@ -818,7 +818,7 @@ svg.smaa text{font-size:10.5px}
     </details>
     <label class="chk" id="arbVis" hidden><input id="arb" type="checkbox"> Har arbejdssted i byen eller kommunen, også når hovedsædet ligger et andet sted</label>
     <div class="krav" id="krav" role="group" aria-label="Krav, der er slået til"></div>
-    <p class="banknote" id="bankNote" role="status" hidden><b>Listen er kortere, end du måske venter.</b> Det er ikke en fejl. Vi har kun fundet banken i ca. 12 % af årsrapporterne. Resten skriver den som regel ikke. Banken kan være skiftet siden.</p>
+    <p class="banknote" id="bankNote" role="status" hidden><b>Listen er kortere, end du måske venter.</b> Det er ikke en fejl. Vi har kun fundet banken i ca. <span id="bankPct">12</span> % af årsrapporterne. Resten skriver den som regel ikke. Banken kan være skiftet siden.</p>
     <div class="bar">
       <button class="ghost" type="button" id="mere" aria-expanded="false" aria-controls="ekstra">Flere filtre</button>
       <div class="presets" aria-label="Hurtige søgninger">
@@ -1103,6 +1103,8 @@ const kravKnap = ([id, t]) => `<button type="button" class="kravk" data-fjern="$
 function visKrav(f){
   const k = kravDele(f); if (kunNye) k.push(["kunNye", "Kun nyt siden sidst"]);
   $("bankNote").hidden = !$("bank").value;
+  // Andelen bliver talt op hver nat. Kan tallet ikke hentes, står det seneste, vi kender, i side.html
+  if ($("bank").value) hentTop("daekning").then(d => { if (d.bank > 0 && d.bank_laest > 0) $("bankPct").textContent = Math.round(100 * d.bank / d.bank_laest); }).catch(() => {});
   $("krav").innerHTML = k.length ? k.map(kravKnap).join("") + '<button class="btn" type="button" id="nulstil">Nulstil alle</button>' : "";
   $("tomKrav").innerHTML = k.map(kravKnap).join(""); brValg(); $("stedNote").hidden = !stedAuto || f.sted !== stedAuto;
   visGemSoeg(f);
@@ -1361,6 +1363,7 @@ const kr = t => {   // t er i 1.000 kr.
   if (t == null) return "Ikke oplyst";
   return fmt(Math.round(t) || 0) + " t.DKK";   // overalt på siden, også i Excel
 };
+const RUND = "En ændring er regnet på hele kroner og rundet af bagefter. Derfor kan den være 1 fra det, du selv får, når du trækker tallene fra hinanden.";
 const pct = v => v == null ? "Ikke oplyst" : `${v > 0 ? "+" : ""}${fmt(v)} %`;
 const Q = o => new URLSearchParams(o);
 const hent = async (o, kilde) => (await igen(() => api(Q(o), {}, kilde, null))).json();
@@ -1918,6 +1921,7 @@ function hrNoter(){
   if (hr.del === "noter" && s.afsnit.noter.some(hrAnt)) u.push('Antal ansatte er her gennemsnittet fra regnskabet. Øverst på siden står det nyeste tal fra CVR, og det kan være et andet.');
   if (hr.del === "andre") u.push(`Poster, der ikke har en fast plads i vores opstilling. De står med fortegnet fra datafilen, og nogle har det engelske navn derfra.`);
   if (hr.del === "noegle") { u.push("Tryk på et nøgletal for at se regnestykket. Tallene er ikke en kreditvurdering."); const mgl = HR_NOEGLE.filter(x => s.aar.slice(0, hrAar || s.aar.length).every((_, j) => hrN(s, x, j) == null)).map(x => x[0]); if (mgl.length) u.push("Kan ikke regnes ud, fordi tal mangler: " + mgl.join(", ") + "."); }
+  if (hr.del !== "noegle") u.push(RUND);
   u.push('– betyder "Ikke oplyst". 0 betyder, at selskabet har oplyst nul. Tal fra Erhvervsstyrelsen.');
   return u.map(x => `<p class="note">${x}</p>`).join("");
 }
@@ -3116,7 +3120,7 @@ async function visAendret(cvr, navn){
       <h3>Fra regnskabet</h3><table class="aet"><thead><tr><th scope="col">${esc(hrVa(a))}</th><th scope="col">${esc(y(b))}</th><th scope="col">${esc(y(a))}</th><th scope="col">Ændring</th></tr></thead><tbody>${rk.map(({r, nu, foer}) => `<tr><th scope="row">${esc(r.navn)}</th><td>${foer == null ? "–" : vis(foer, r)}</td><td>${nu == null ? "–" : vis(nu, r)}</td><td><b>${nu == null || foer == null ? "–" : (nu > foer ? "+" : "") + vis(nu - foer, r)}</b></td></tr>`).join("")}</tbody></table>
       ${ng.length ? `<h3>Beregnet af os</h3><table class="aet"><tbody>${ng.map(([n, p, q]) => `<tr><th scope="row">${n[0]}</th><td>${hrNt(n, q)}</td><td>${hrNt(n, p)}</td><td><b>${(p > q ? "+" : "") + hrP1((p - q) * 100)} point</b></td></tr>`).join("")}</tbody></table>` : ""}
       ${rt.length ? `<h3>Tal for ${esc(y(b))}, der er ændret bagefter</h3><ul>${rt.map(r => `<li>${esc(r.navn)}: før ${vis(r.celler[1].v, r)}, nu ${vis(r.celler[1].rettet, r)}</li>`).join("")}</ul>` : ""}
-      <p class="note">– betyder "Ikke oplyst". Omkostninger står med minus. En ændring i regnskabet viser ikke i sig selv, om virksomheden har brug for finansiering. Det er ikke en kreditvurdering.</p>
+      <p class="note">${RUND}</p><p class="note">– betyder "Ikke oplyst". Omkostninger står med minus. En ændring i regnskabet viser ikke i sig selv, om virksomheden har brug for finansiering. Det er ikke en kreditvurdering.</p>
       <p><a class="btn hrb" href="#${esc(cvr)}">Åbn virksomheden</a></p>`);
   }catch{ if (her()) hrVindue(`${top}<p>Regnskabet kunne ikke hentes lige nu. Prøv igen om lidt.</p>`); }
 }

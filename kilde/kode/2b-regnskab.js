@@ -93,6 +93,7 @@ function hrNoter(){
   if (hr.del === "noter" && s.afsnit.noter.some(hrAnt)) u.push('Antal ansatte er her gennemsnittet fra regnskabet. Øverst på siden står det nyeste tal fra CVR, og det kan være et andet.');
   if (hr.del === "andre") u.push(`Poster, der ikke har en fast plads i vores opstilling. De står med fortegnet fra datafilen, og nogle har det engelske navn derfra.`);
   if (hr.del === "noegle") { u.push("Tryk på et nøgletal for at se regnestykket. Tallene er ikke en kreditvurdering."); const mgl = HR_NOEGLE.filter(x => s.aar.slice(0, hrAar || s.aar.length).every((_, j) => hrN(s, x, j) == null)).map(x => x[0]); if (mgl.length) u.push("Kan ikke regnes ud, fordi tal mangler: " + mgl.join(", ") + "."); }
+  if (hr.del !== "noegle") u.push(RUND);
   u.push('– betyder "Ikke oplyst". 0 betyder, at selskabet har oplyst nul. Tal fra Erhvervsstyrelsen.');
   return u.map(x => `<p class="note">${x}</p>`).join("");
 }

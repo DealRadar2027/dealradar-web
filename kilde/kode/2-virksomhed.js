@@ -10,6 +10,7 @@ const kr = t => {   // t er i 1.000 kr.
   if (t == null) return "Ikke oplyst";
   return fmt(Math.round(t) || 0) + " t.DKK";   // overalt på siden, også i Excel
 };
+const RUND = "En ændring er regnet på hele kroner og rundet af bagefter. Derfor kan den være 1 fra det, du selv får, når du trækker tallene fra hinanden.";
 const pct = v => v == null ? "Ikke oplyst" : `${v > 0 ? "+" : ""}${fmt(v)} %`;
 const Q = o => new URLSearchParams(o);
 const hent = async (o, kilde) => (await igen(() => api(Q(o), {}, kilde, null))).json();

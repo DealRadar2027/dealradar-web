@@ -30,7 +30,7 @@ T("Søgning: krav bliver sendt rigtigt og giver de rigtige virksomheder", {}, as
 
 T("Bank: listen og forklaringen", {}, async d => {
   await soeg(d); ok.equal(await d.p.isVisible("#bankNote"), false); await d.p.selectOption("#bank", "Jyske Bank"); await d.p.waitForTimeout(900);
-  ok.equal(await d.p.isVisible("#bankNote"), true); ok.equal(await d.p.locator("#rows tr").count(), 1);
+  ok.equal(await d.p.isVisible("#bankNote"), true); ok.equal(await d.tekst("#bankPct"), "20", "andelen skal følge de tal, der bliver talt op om natten"); ok.equal(await d.p.locator("#rows tr").count(), 1);
   await d.p.click("#nulstil"); await d.p.waitForTimeout(500); ok.equal(await d.p.isVisible("#bankNote"), false);
 });
 

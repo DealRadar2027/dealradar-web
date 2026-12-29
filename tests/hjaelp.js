@@ -50,7 +50,7 @@ const t = (n, l) => ({n, t:l}), LISTE = () => ({res:t(3, [[0, 2500], [1, 900], [
 const TOP = {
   brancher:[["alle", "Alle brancher", []], ["toemrere", "Tømrere", ["4332"]], ["malere", "Malere", ["43341"]]],
   alle:{dato:dag(0), s:[[90000001, "Prøve Tømrer ApS", "SILKEBORG", 0, 0, null], [90000005, "Prøve Beskyttet ApS", "SILKEBORG", 1, 0, null], [90000002, "Prøve Afrunding ApS", "SILKEBORG", 0, 0, null]], o:{dk:LISTE(), jylland:LISTE(), "r-midtjylland":LISTE(), "k-SILKEBORG":LISTE()}},
-  koncern:{}, daekning:{dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
+  koncern:{}, daekning:{dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
 };
 
 async function browser(){ return chromium.launch(process.env.HTTPS_PROXY ? {proxy:{server:process.env.HTTPS_PROXY}} : {}); }

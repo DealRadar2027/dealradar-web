@@ -160,6 +160,8 @@ const kravKnap = ([id, t]) => `<button type="button" class="kravk" data-fjern="$
 function visKrav(f){
   const k = kravDele(f); if (kunNye) k.push(["kunNye", "Kun nyt siden sidst"]);
   $("bankNote").hidden = !$("bank").value;
+  // Andelen bliver talt op hver nat. Kan tallet ikke hentes, står det seneste, vi kender, i side.html
+  if ($("bank").value) hentTop("daekning").then(d => { if (d.bank > 0 && d.bank_laest > 0) $("bankPct").textContent = Math.round(100 * d.bank / d.bank_laest); }).catch(() => {});
   $("krav").innerHTML = k.length ? k.map(kravKnap).join("") + '<button class="btn" type="button" id="nulstil">Nulstil alle</button>' : "";
   $("tomKrav").innerHTML = k.map(kravKnap).join(""); brValg(); $("stedNote").hidden = !stedAuto || f.sted !== stedAuto;
   visGemSoeg(f);

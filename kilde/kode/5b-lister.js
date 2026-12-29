@@ -20,7 +20,7 @@ async function visAendret(cvr, navn){
       <h3>Fra regnskabet</h3><table class="aet"><thead><tr><th scope="col">${esc(hrVa(a))}</th><th scope="col">${esc(y(b))}</th><th scope="col">${esc(y(a))}</th><th scope="col">Ændring</th></tr></thead><tbody>${rk.map(({r, nu, foer}) => `<tr><th scope="row">${esc(r.navn)}</th><td>${foer == null ? "–" : vis(foer, r)}</td><td>${nu == null ? "–" : vis(nu, r)}</td><td><b>${nu == null || foer == null ? "–" : (nu > foer ? "+" : "") + vis(nu - foer, r)}</b></td></tr>`).join("")}</tbody></table>
       ${ng.length ? `<h3>Beregnet af os</h3><table class="aet"><tbody>${ng.map(([n, p, q]) => `<tr><th scope="row">${n[0]}</th><td>${hrNt(n, q)}</td><td>${hrNt(n, p)}</td><td><b>${(p > q ? "+" : "") + hrP1((p - q) * 100)} point</b></td></tr>`).join("")}</tbody></table>` : ""}
       ${rt.length ? `<h3>Tal for ${esc(y(b))}, der er ændret bagefter</h3><ul>${rt.map(r => `<li>${esc(r.navn)}: før ${vis(r.celler[1].v, r)}, nu ${vis(r.celler[1].rettet, r)}</li>`).join("")}</ul>` : ""}
-      <p class="note">– betyder "Ikke oplyst". Omkostninger står med minus. En ændring i regnskabet viser ikke i sig selv, om virksomheden har brug for finansiering. Det er ikke en kreditvurdering.</p>
+      <p class="note">${RUND}</p><p class="note">– betyder "Ikke oplyst". Omkostninger står med minus. En ændring i regnskabet viser ikke i sig selv, om virksomheden har brug for finansiering. Det er ikke en kreditvurdering.</p>
       <p><a class="btn hrb" href="#${esc(cvr)}">Åbn virksomheden</a></p>`);
   }catch{ if (her()) hrVindue(`${top}<p>Regnskabet kunne ikke hentes lige nu. Prøv igen om lidt.</p>`); }
 }
