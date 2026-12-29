@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-Mu3M0ozQoB9tTKFayCfyH1JGRkPRj51Gz8yIrW1KWYY=' 'sha256-Fq4j1Ivfpf5PjxYw6BG02YbRFlaURM1HHtNHfqRtduY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-Mu3M0ozQoB9tTKFayCfyH1JGRkPRj51Gz8yIrW1KWYY=' 'sha256-OFgtwNZudpFzAEtcOiPGCJ6WDbrpQdsLtLULjEJhNEg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -543,6 +543,9 @@ svg.smaa text{font-size:10.5px}
 .kdpct b{white-space:nowrap}.kdtk small,.kdtk b,.kdtk i{overflow-wrap:anywhere}.kdtk>span{flex:1}
 .kravboks label>small.hj{color:var(--muted)}
 .banknote{max-width:720px;margin:0 0 14px;padding:12px 16px;border-left:4px solid var(--champ);border-radius:var(--r2);background:var(--champlys);color:var(--ink);font-size:15px}.banknote[hidden]{display:none}
+.sig{display:grid;gap:8px;margin:8px 0}.sig details{border:1px solid var(--line);border-left:3px solid var(--bronze);border-radius:var(--r2);background:var(--panel)}
+.sig summary{min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:600;cursor:pointer}.sig ul{margin:0;padding:0 14px 12px 32px}.sig li{margin:4px 0}#sig h4{margin:16px 0 0;font-size:16px}
+.minliste .sigm{font-size:14px;color:var(--muted)}.minliste .sigm b{color:var(--bronze);font-weight:600}
 </style>
 </head>
 <body>
@@ -2911,7 +2914,7 @@ $("opgaver").addEventListener("click", async e => {
 });
 let mine = [], mineVis = "alle";
 const omDage = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("sv-SE"); };
-const MINE = {alle:["Alle", () => true], nyt:["Nyt regnskab", x => x.nyt], uden:["Ikke kontaktet", x => !x.status && mine.some(y => y.status)], moede:["Møde booket", x => x.status === "moede"], kunde:["Kunder", x => x.status === "kunde"]};
+const MINE = {alle:["Alle", () => true], nyt:["Nyt regnskab", x => x.nyt], sig:["Værd at se på", x => x.sig?.length], uden:["Ikke kontaktet", x => !x.status && mine.some(y => y.status)], moede:["Møde booket", x => x.status === "moede"], kunde:["Kunder", x => x.status === "kunde"]};
 // Nyt om de gemte virksomheder: nye regnskaber og ændringer i CVR de sidste 30 dage
 const SET = "dealradar_set";   // hvad man allerede har set, i denne browser
 const NYT = {navn:x => `Nyt navn: ${x.efter}. Før: ${x.foer}`, adresse:x => `Flyttet til ${x.efter}`, branche:x => `Ny branche: ${x.efter}`, form:x => `Ny selskabsform: ${x.efter}`,
@@ -2980,8 +2983,8 @@ async function visMine(){
     const navne = {};
     for (let i = 0; i < k.length; i += 100)
       for (const x of await hent({select:"*", cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`})) navne[x.cvr_nummer] = x;
-    const {nyt, regnskab:nye} = await hentNyt(k.map(x => x.cvr));
-    mine = k.map(x => ({...x, r:navne[x.cvr], nyt:nye[x.cvr], status:x.kunde_noter.find(n => n.type)?.type, note:x.kunde_noter.find(n => n.tekst)}))
+    const [{nyt, regnskab:nye}, poster] = await Promise.all([hentNyt(k.map(x => x.cvr)), hentPoster(k.map(x => x.cvr))]);
+    mine = k.map(x => ({...x, r:navne[x.cvr], nyt:nye[x.cvr], sig:signaler(navne[x.cvr], poster[x.cvr], x.aarsag), status:x.kunde_noter.find(n => n.type)?.type, note:x.kunde_noter.find(n => n.tekst)}))
       .sort((a, b) => (a.opfoelg || "9999").localeCompare(b.opfoelg || "9999"));   // dem, der skal følges op på, først
     tegnMine(); tegnNyt(nyt, navne); visOpgaver(klarSoeg);
     localStorage.setItem(SET, JSON.stringify(nyt.map(x => x.id))); nytAntal = 0; visLogin();
@@ -3005,6 +3008,7 @@ function tegnMine(){
       <span class="meta">${x.r ? esc([x.r.branche, [x.r.postnr, x.r.bynavn].filter(Boolean).join(" ")].filter(Boolean).join(" · ")) : "Ikke længere aktiv i CVR"}${x.aarsag ? "<br>" + esc(AARSAG[x.aarsag]) : ""}</span>
       ${x.r?.periode_slut && !x.r.tjek_tal && !(val(x.r) && !omregnet(x.r)) ? `<span class="tl"><span>Årets resultat <b>${esc(kr(x.r.resultat))}</b></span><span>Egenkapital <b>${esc(kr(x.r.egenkapital))}</b></span></span>` : ""}
       ${x.status || x.opfoelg || x.nyt ? `<p>${logMaerke(x.status)} ${opfMaerke(x.opfoelg)} ${x.nyt ? `<span class="maerke">Nyt regnskab ${esc(dato(x.nyt))}</span>` : ""}</p>` : ""}
+      ${x.sig?.length ? `<p class="sigm"><b>Værd at se på:</b> ${x.sig.map(s => esc(s.navn)).join(" · ")}</p>` : ""}
       ${x.lister?.length ? `<p>${x.lister.map(n => `<span class="maerke">${esc(n)}</span>`).join(" ")}</p>` : ""}
       ${x.note ? `<p>${esc(x.note.tekst.length > 140 ? x.note.tekst.slice(0, 140) + "…" : x.note.tekst)}</p>` : ""}</li>`).join("") : "<li>Ingen virksomheder her lige nu.</li>";
 }
@@ -3054,6 +3058,7 @@ async function mit(r, her){   // boksen med noter på selskabets side
     ${k.aarsag === "overblik" ? `<p class="note" style="margin:8px 0 0">Virksomheden har sagt nej tak til reklame. Kender I allerede hinanden, så vælg det her. Så kan du også notere kontakt og møder.</p>
     <label style="margin-top:8px">Forhold til virksomheden<select id="grund">${Object.entries(AARSAG).map(([v, t]) => `<option value="${v}" ${v === k.aarsag ? "selected" : ""}>${t}</option>`).join("")}</select></label>`
     : `<p style="margin:14px 0 0">Hvad skete der?</p><div class="logknap" id="type" role="group" aria-label="Hvad skete der?">${Object.entries(LOG).map(([v, t]) => `<button type="button" data-t="${v}" aria-pressed="false">${t}</button>`).join("")}</div>`}
+    <div id="sig"></div>
     ${k.aarsag === "overblik" ? "" : `<details class="ark"><summary>Forbered mødet</summary><p class="note">Tryk på et spørgsmål. Så kommer det ned i noten, og du kan skrive svaret.</p><div class="spm" id="spm">${spoergsmaal(r).map(x => `<button type="button">${esc(x)}</button>`).join("")}</div></details>`}
     <label style="display:block;margin-top:12px">Note<textarea id="note" maxlength="4000"></textarea></label><p class="note" style="margin:4px 0 0">Skriv kun om virksomheden, ikke om personer. Ingen CPR-numre, helbred, privat økonomi eller andet følsomt eller fortroligt.</p>
     <button class="btn" type="button" id="gemnote">Gem</button><p class="svar" role="status"></p>
@@ -3062,6 +3067,7 @@ async function mit(r, her){   // boksen med noter på selskabets side
     ${k.kunde_noter.map(n => `<div class="note1"><small>${esc(new Date(n.oprettet).toLocaleString("da-DK", {dateStyle:"medium", timeStyle:"short"}))}</small>${logMaerke(n.type)}${n.type && n.tekst ? "\n" : ""}<span class="nt">${esc(n.tekst || "")}</span><br>${n.tekst ? `<button class="link" type="button" data-ret="${n.id}">Ret</button> ` : ""}<button class="link" type="button" data-slet="${n.id}">Slet</button></div>`).join("")}
     <button class="link" type="button" id="af">Fjern fra min liste</button></div>`;
   visListeFelt(k);
+  hentPoster([cvr]).then(x => { const l = signaler(r, x[cvr], k.aarsag); if (her() && $("sig") && l) $("sig").innerHTML = "<h4>Værd at se på</h4>" + (l.length ? sigHtml(l, r) : '<p class="note">Vi fandt ingen store ændringer i det nyeste regnskab.</p>'); });
   if ($("spm")) $("spm").onclick = e => {
     if (e.target.tagName !== "BUTTON") return;
     const n = $("note"), ny = (n.value.trim() ? n.value.trimEnd() + "\n\n" : "") + e.target.textContent + "\n";
@@ -3234,6 +3240,50 @@ async function tilWGem(f){
     wKlar = null; tilWSvar(`<b>${fmt(nye.length)} ny${nye.length === 1 ? "" : "e"} på din watchlist.</b> ${alle.length - nye.length ? fmt(alle.length - nye.length) + " var der i forvejen. " : ""}${navn ? `De er på listen “${esc(navn)}”. ` : ""}<a href="#watchlist/virksomheder">Se min watchlist</a>`); hentPaaListe();
   }catch{ hentPaaListe(); if (!login()) return tilWSvar('Dit login er udløbet. <a href="#raadgiver">Log ind igen</a>, og prøv en gang til.'); $("tilWgo") && ($("tilWgo").disabled = false); sig(gemt ? `${fmt(gemt)} blev gemt, og så gik det galt. Prøv igen, så kommer resten med.` : "Listen blev ikke gemt. Prøv igen om lidt."); }
 }
+
+/* "Værd at se på": regler, der finder ændringer i to regnskaber i træk. Kun i Watchlist, når man er logget ind.
+   Det er fakta med en forklaring, ikke en vurdering af, om virksomheden er god eller dårlig. P er en række fra radar_poster (1.000, regnskabets valuta). */
+const SIGNALER = [
+  {id:"pres", navn:"Flere tal peger ned", f:P => {
+    const l = [];
+    if (P.resultat < 0 && P.resultat_f < 0) l.push(`Underskud to år i træk: ${P.kr(P.resultat_f)} og ${P.kr(P.resultat)}`);
+    if (P.egenkapital < 0) l.push(`Egenkapitalen er negativ: ${P.kr(P.egenkapital)}`);
+    if (P.omsaetningsaktiver != null && P.kortfristet_gaeld > 0 && P.omsaetningsaktiver < .8 * P.kortfristet_gaeld) l.push(`Den kortfristede gæld er større end omsætningsaktiverne: ${P.kr(P.kortfristet_gaeld)} mod ${P.kr(P.omsaetningsaktiver)}`);
+    if (P.brutto_f > 0 && P.brutto != null && P.brutto < .8 * P.brutto_f) l.push(`Bruttofortjenesten er faldet fra ${P.kr(P.brutto_f)} til ${P.kr(P.brutto)}`);
+    return l.length > 1 && l; }},
+  {id:"likvid", navn:"Mange likvide penge", f:P => P.likvider >= 1000 && P.balance > 0 && P.likvider >= .25 * P.balance && P.likvider > (P.kortfristet_gaeld ?? Infinity) &&
+    [`Likvide beholdninger er ${P.kr(P.likvider)}. Det er ${Math.round(100 * P.likvider / P.balance)} % af balancen og mere end den kortfristede gæld`]},
+  {id:"gaeld", navn:"Gælden er steget", f:P => { const a = P.balance_f - P.egenkapital_f, b = P.balance - P.egenkapital; return P.har("balance", "egenkapital") && steget(a, b, .25, 500) &&
+    [`Gæld og hensættelser er steget fra ${P.kr(a)} til ${P.kr(b)}`, ...(P.har("bankgaeld") && P.bankgaeld > P.bankgaeld_f ? [`Heraf gæld til kreditinstitutter: fra ${P.kr(P.bankgaeld_f)} til ${P.kr(P.bankgaeld)}`] : [])]; }},
+  {id:"bundet", navn:"Flere penge er bundet", f:P => { const n = ["varelager", "debitorer"].filter(k => P.har(k)); if (!n.length) return false;
+    const a = n.reduce((s, k) => s + P[k + "_f"], 0), b = n.reduce((s, k) => s + P[k], 0), v = P.brutto_f > 0 ? P.brutto / P.brutto_f - 1 : 0;
+    return steget(a, b, .25, 500) && b / a - 1 > v + .1 && [`${n.length > 1 ? "Varelager og penge til gode fra salg" : n[0] === "varelager" ? "Varelageret" : "Penge til gode fra salg"} er steget fra ${P.kr(a)} til ${P.kr(b)}`]; }},
+  {id:"renter", navn:"Højere finansielle udgifter", f:P => P.har("renter") && steget(P.renter_f, P.renter, .5, 100) && [`Finansielle omkostninger er steget fra ${P.kr(P.renter_f)} til ${P.kr(P.renter)}`]},
+  {id:"invest", navn:"Har investeret i anlæg", f:P => P.har("anlaeg") && steget(P.anlaeg_f, P.anlaeg, .25, 500) && [`Materielle anlæg er steget fra ${P.kr(P.anlaeg_f)} til ${P.kr(P.anlaeg)}`]},
+  {id:"slid", navn:"Anlæggene bliver mindre værd", f:P => P.har("anlaeg") && P.afskrivninger >= 250 && P.anlaeg_f >= 1000 && P.anlaeg < .8 * P.anlaeg_f &&
+    [`Materielle anlæg er faldet fra ${P.kr(P.anlaeg_f)} til ${P.kr(P.anlaeg)}. Der er af- og nedskrevet ${P.kr(P.afskrivninger)}. Det kan også være salg`]},
+  {id:"vaekst", navn:"Vækst, men færre likvide penge", f:P => P.brutto_f >= 1000 && P.brutto >= 1.1 * P.brutto_f && P.har("likvider") && P.likvider_f >= 500 && P.likvider < .75 * P.likvider_f &&
+    [`Bruttofortjenesten er steget ${Math.round(100 * (P.brutto / P.brutto_f - 1))} %`, `Likvide beholdninger er faldet fra ${P.kr(P.likvider_f)} til ${P.kr(P.likvider)}`]},
+];
+const steget = (a, b, andel, mindst) => a > 0 && b - a >= mindst && b >= (1 + andel) * a;
+const DAG = 864e5;
+// r er rækken fra radar_alle. Giver [] uden noget at vise og null, når tallene ikke kan bruges
+function signaler(r, p, aarsag){
+  if (!r || !p || r.reklamebeskyttet && (!aarsag || aarsag === "overblik") || r.tjek_tal || !p.nye_poster || p.periode_slut !== r.periode_slut || erBank(r) || /^65/.test(r.branchekode || "") || r.proces) return null;
+  // Et kort eller langt regnskabsår kan ikke sammenlignes med året før
+  const dage = p.periode_start ? (Date.parse(p.periode_slut) - Date.parse(p.periode_start)) / DAG + 1 : 0; if (dage < 350 || dage > 380) return null;
+  const mon = /^[A-Z]{3}$/.test(p.valuta || "") && p.valuta !== "DKK" ? p.valuta : ""; if (mon || p.valuta === "?") return null;   // beløb i anden valuta er ikke regnet om her
+  const P = {...p, kr:v => kr(v), har:(...k) => k.every(x => p[x] != null && p[x + "_f"] != null)};
+  return SIGNALER.map(s => ({id:s.id, navn:s.navn, hvorfor:s.f(P)})).filter(s => s.hvorfor);
+}
+let harPoster = null;   // null = ikke prøvet, false = visningen findes ikke, så siden ser ud som før
+async function hentPoster(cvr){
+  const ud = {}; if (harPoster === false) return ud;
+  try { for (let i = 0; i < cvr.length; i += 100) for (const x of await min(`radar_poster?select=*&cvr_nummer=in.(${cvr.slice(i, i + 100).join(",")})`)) ud[x.cvr_nummer] = x; harPoster = true; }
+  catch(e){ if (/^40[0134]$/.test(e.message)) harPoster = false; }
+  return ud;
+}
+const sigHtml = (l, r) => `<div class="sig">${l.map(s => `<details><summary>${esc(s.navn)}</summary><ul>${s.hvorfor.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`).join("")}</div><p class="note">Fundet ved at sammenligne regnskabet til ${esc(dato(r.periode_slut))} med året før. Det er ikke en vurdering af virksomheden.</p>`;
 /* ---------- Gemte søgninger ---------- */
 const kravUden = f => Object.fromEntries(Object.entries(f).filter(([k, v]) => v && k !== "gemte"));   // "Kun mine gemte" ligger i browseren
 const fuldForm = k => Object.fromEntries(FIELDS.map(id => [id, k[id] ?? ($(id).type === "checkbox" ? false : "")]));

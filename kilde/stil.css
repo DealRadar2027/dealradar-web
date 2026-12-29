@@ -505,3 +505,6 @@ svg.smaa text{font-size:10.5px}
 .kdpct b{white-space:nowrap}.kdtk small,.kdtk b,.kdtk i{overflow-wrap:anywhere}.kdtk>span{flex:1}
 .kravboks label>small.hj{color:var(--muted)}
 .banknote{max-width:720px;margin:0 0 14px;padding:12px 16px;border-left:4px solid var(--champ);border-radius:var(--r2);background:var(--champlys);color:var(--ink);font-size:15px}.banknote[hidden]{display:none}
+.sig{display:grid;gap:8px;margin:8px 0}.sig details{border:1px solid var(--line);border-left:3px solid var(--bronze);border-radius:var(--r2);background:var(--panel)}
+.sig summary{min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:600;cursor:pointer}.sig ul{margin:0;padding:0 14px 12px 32px}.sig li{margin:4px 0}#sig h4{margin:16px 0 0;font-size:16px}
+.minliste .sigm{font-size:14px;color:var(--muted)}.minliste .sigm b{color:var(--bronze);font-weight:600}

@@ -1,7 +1,7 @@
 // De kritiske tests. De kører automatisk, før en ny udgave kommer på hjemmesiden. Fejler én, bliver den gamle udgave liggende.
 // Kør selv: node --test tests/kritisk.test.js
 const {test, before, after} = require("node:test"), ok = require("node:assert/strict"), fs = require("fs"), path = require("path");
-const {browser, aabn, ROD} = require("./hjaelp.js");
+const {browser, aabn, ROD, poster, FIRMAER} = require("./hjaelp.js");
 let b; before(async () => { b = await browser(); }); after(() => b.close());
 // Åbner siden, kører testen og lukker igen. Ingen test må give JavaScript-fejl eller kontakte andre servere
 const T = (navn, valg, f) => test(navn, {timeout:60000}, async () => { const d = await aabn(b, valg); try { await f(d); ok.deepEqual(d.fejl, [], "JavaScript-fejl på siden"); ok.deepEqual(d.csp, [], "Siden overtræder sine egne regler (CSP)"); ok.deepEqual(d.udenfor, [], "Siden kontaktede en fremmed server"); } finally { await d.c.close(); } });
@@ -94,4 +94,33 @@ T("CSP: siden overtræder ikke sine egne regler, og fremmed kode bliver stoppet"
   for (const h of ["", "#soeg", "#90000001", "#mod/90000001/90000002", "#daekning"]){ await d.gaa(h); await d.p.waitForTimeout(900); ok.deepEqual(await d.p.evaluate(() => CSP), [], "stoppet på " + h); }
   await d.p.evaluate(() => { const s = document.createElement("script"); s.textContent = "window.HUL = 1"; document.body.append(s); }); await d.p.waitForTimeout(200);
   ok.equal(await d.p.evaluate(() => window.HUL), undefined); ok.equal(await d.p.evaluate(() => CSP.length), 1); ok.equal(d.csp.length, 1); d.csp.length = 0;
+});
+
+T("Værd at se på: reglerne", {}, async d => {
+  await d.gaa(""); await d.p.waitForSelector("#tListe a"); const r = FIRMAER[0];
+  const s = (x, y = {}, grund) => d.p.evaluate(([r, p, g]) => { const l = signaler(r, p, g); return l && l.map(s => s.id); }, [{...r, ...y}, poster(90000001, x), grund]);
+  ok.deepEqual(await s({}), [], "uden store ændringer er der intet");
+  ok.deepEqual(await s({resultat:-10, resultat_f:-20, egenkapital:-5, egenkapital_f:-2}), ["pres"]); ok.deepEqual(await s({resultat:-10, resultat_f:-20}), [], "ét dårligt tal er ikke nok");
+  ok.deepEqual(await s({likvider:3500, likvider_f:3500}), ["likvid"]); ok.deepEqual(await s({balance:14000}), ["gaeld"]); ok.deepEqual(await s({varelager:3000}), ["bundet"]);
+  ok.deepEqual(await s({renter:400}), ["renter"]); ok.deepEqual(await s({anlaeg:4000}), ["invest"]); ok.deepEqual(await s({anlaeg:1000, afskrivninger:600}), ["slid"]); ok.deepEqual(await s({brutto:6000, likvider:200}), ["vaekst"]);
+  // Manglende tal er ikke nul, og der må aldrig komme et signal ud af dem
+  for (const f of ["balance_f", "egenkapital_f"]) ok.deepEqual(await s({balance:14000, [f]:null}), [], f + " mangler"); ok.deepEqual(await s({varelager:3000, varelager_f:null, debitorer_f:null}), []); ok.deepEqual(await s({likvider:3500, likvider_f:null, kortfristet_gaeld:null}), []);
+  ok.deepEqual(await s({resultat:-10, resultat_f:null, egenkapital:-5, egenkapital_f:-2}), []);
+  // Her må der ikke vises noget
+  ok.equal(await s({balance:14000}, {reklamebeskyttet:true}), null); ok.equal(await s({balance:14000}, {reklamebeskyttet:true}, "overblik"), null); ok.deepEqual(await s({balance:14000}, {reklamebeskyttet:true}, "kunde"), ["gaeld"]);
+  for (const y of [{tjek_tal:true}, {proces:"konkurs"}, {branchekode:"641900"}, {branchekode:"651200"}, {periode_slut:"2024-12-31"}]) ok.equal(await s({balance:14000}, y), null, JSON.stringify(y));
+  for (const x of [{periode_start:"2025-07-01"}, {valuta:"EUR"}, {valuta:"?"}, {nye_poster:false}]) ok.equal(await s({balance:14000, ...x}), null, JSON.stringify(x));
+});
+
+T("Værd at se på: vises i Watchlist med tal og forklaring, også på mobil", {inde:true, bredde:390}, async d => {
+  for (const [i, c] of [90000001, 90000002, 90000005].entries()) d.kunder.push({id:900 + i, cvr:c, aarsag:c === 90000005 ? "overblik" : null, opfoelg:null, lister:[], oprettet:new Date().toISOString()});
+  await d.gaa("#watchlist/virksomheder"); await d.p.waitForSelector("#mineListe .sigm"); ok.equal(await d.p.locator("#mineListe .sigm").count(), 1); ok.match(await d.tekst("#mineListe .sigm"), /Gælden er steget · Flere penge er bundet · Højere finansielle udgifter/);
+  await d.p.click("#mineFilter [data-v=sig]"); ok.equal(await d.p.locator("#mineListe li").count(), 1); ok.ok(await d.bred() <= 0, "for bred");
+  await d.gaa("#90000001"); await d.p.waitForSelector("#gem:not([disabled])"); await d.p.click("#pf-noter"); await d.p.waitForSelector("#sig summary"); await d.p.click("#sig summary >> nth=0"); ok.match(await d.tekst("#sig"), /6\.000 t\.DKK til 11\.000 t\.DKK/); ok.match(await d.tekst("#sig"), /ikke en vurdering/); ok.ok(await d.bred() <= 0, "for bred");
+  await d.gaa("#90000005"); await d.p.waitForSelector("#gem:not([disabled])"); await d.p.click("#pf-noter"); await d.p.waitForSelector("#mit textarea"); await d.p.waitForTimeout(500); ok.equal(await d.p.locator("#sig summary").count(), 0, "reklamebeskyttede må ikke få forslag");
+});
+
+T("Værd at se på: siden virker, selv om databasen ikke har visningen", {inde:true}, async d => {
+  d.udenPoster = true; d.kunder.push({id:900, cvr:90000001, aarsag:null, opfoelg:null, lister:[], oprettet:new Date().toISOString()});
+  await d.gaa("#watchlist/virksomheder"); await d.p.waitForSelector("#mineListe a"); ok.equal(await d.p.locator("#mineListe .sigm").count(), 0); ok.match(await d.tekst("#mineInfo"), /1 virksomhed/);
 });

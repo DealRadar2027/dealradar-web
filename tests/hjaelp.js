@@ -18,6 +18,10 @@ const FIRMAER = [
   firma(90000008, "Prøve Skjult ApS", {tjek_tal:true, resultat:null, egenkapital:null, brutto:null, brutto_forrige:null, vaekst:null, balance:null, soliditet:null, ebit:null}),   // ligesom i databasen: de tal, vi ikke tror på, bliver holdt tilbage
   firma(90000009, "Prøve Maler ApS", {branchekode:"433410", branche:"Malerforretninger", postnr:"8000", bynavn:"Aarhus C", kommune:"AARHUS", resultat:300}),
 ];
+// Poster til "Værd at se på". Tømreren har mere gæld, mere varelager og højere renter end året før
+const poster = (cvr_nummer, x = {}) => ({cvr_nummer, periode_start:"2025-01-01", periode_slut:"2025-12-31", valuta:"DKK", klasse:"B", brutto:5000, brutto_f:4900, resultat:1000, resultat_f:900, egenkapital:3000, egenkapital_f:2900, balance:9000, balance_f:8900, likvider:500, likvider_f:500,
+  omsaetningsaktiver:4000, kortfristet_gaeld:3000, afskrivninger:200, afskrivninger_f:200, renter:100, renter_f:100, anlaeg:2000, anlaeg_f:2000, varelager:1000, varelager_f:1000, debitorer:1000, debitorer_f:1000, leverandoerer:500, leverandoerer_f:500, bankgaeld:1000, bankgaeld_f:1000, realkredit:null, realkredit_f:null, nye_poster:true, ...x});
+const POSTER = [poster(90000001, {balance:14000, bankgaeld:4000, varelager:3000, renter:400}), poster(90000002), poster(90000005, {balance:14000}), poster(90000006, {balance:14000})];
 const RAA = {90000008:{resultat:66666, egenkapital:77777, brutto:88888, balance:99999}};   // de rå tal står stadig i "radar", og siden må ikke vise dem
 const radar = r0 => { const r = {...r0, ...RAA[r0.cvr_nummer]}; return  ({cvr_nummer:r.cvr_nummer, navn:r.navn, klasse:r.klasse, periode_slut:r.periode_slut, offentliggjort:r.offentliggjort, omsaetning:r.omsaetning, brutto:r.brutto, brutto_forrige:r.brutto_forrige, vaekst:r.vaekst,
   ebit:r.ebit, resultat:r.resultat, resultat_forrige:r.cvr_nummer === 90000002 ? 525 : r.resultat == null ? null : r.resultat - 100, egenkapital:r.egenkapital, balance:r.balance, likvider:null, ansatte:r.ansatte, ansatte_forrige:r.ansatte, link:null}); };
@@ -87,7 +91,7 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
       return sv(r, 404, {});
     }
     const navn = v.replace("/rest/v1/", "");
-    if (["radar_alle", "radar", "radar_brancher", "radar_steder"].includes(navn) || navn.startsWith("radar_")){
+    if (navn !== "radar_poster" && (["radar_alle", "radar", "radar_brancher", "radar_steder"].includes(navn) || navn.startsWith("radar_"))){
       const kilde = navn === "radar_alle" ? FIRMAER : navn === "radar" ? FIRMAER.filter(f => f.periode_slut).map(radar) : navn === "radar_likviditet" ? [] : /branche/.test(navn) ? [["433200", FIRMAER[0].branche], ["433410", "Malerforretninger"]].map(([branchekode, branche]) => ({branchekode, branche}))
         : [["8600", "Silkeborg", "SILKEBORG"], ["8000", "Aarhus C", "AARHUS"]].map(([postnr, bynavn, kommune]) => ({postnr, bynavn, kommune}));
       const {ialt, ud} = soeg(kilde, u.searchParams); return sv(r, 200, ud, {"content-range":`0-${Math.max(0, ud.length - 1)}/${ialt}`});
@@ -97,6 +101,7 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
     // Herfra er det brugerens egne data. Uden login er der intet at hente
     if (!bruger.startsWith("PROEVE")) return sv(r, 401, {message:"ingen adgang"});
     if (m !== "GET") d.skrevet.push([m, navn, krop()]);
+    if (navn === "radar_poster"){ if (d.udenPoster) return sv(r, 404, {code:"PGRST205"}); return sv(r, 200, POSTER.filter(x => (u.searchParams.get("cvr_nummer") || "").includes(x.cvr_nummer))); }
     if (navn === "kunder"){
       if (m === "POST"){ const nye = [krop()].flat().map(k => ({id:d.id++, aarsag:null, opfoelg:null, lister:[], ...k, oprettet:new Date().toISOString()})); d.kunder.push(...nye); return sv(r, 201, nye); }
       if (m === "PATCH"){ d.kunder.filter(k => "eq." + k.id === u.searchParams.get("id")).forEach(k => Object.assign(k, krop())); return sv(r, 200, []); }
@@ -115,4 +120,4 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
   d.bred = () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   return d;
 }
-module.exports = {browser, aabn, FIRMAER, ROD, dag};
+module.exports = {poster, browser, aabn, FIRMAER, ROD, dag};
