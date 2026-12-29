@@ -53,8 +53,9 @@ async function visMod(par){
     <div class="modr${to ? "" : " fl"}" ${to ? "" : 'tabindex="0" role="region" aria-label="Tallene side om side"'}><table class="modt" style="--n:${d.length}"><thead><tr><td></td>${d.map(x => `<th scope="col">${navn(x.r)}</th>`).join("")}</tr></thead><tbody>${rk}</tbody></table></div>${noter.map(x => `<p class="note">${x}</p>`).join("")}
     ${d.length < MOD_MAX ? felt("Tilføj en virksomhed mere") : ""}<div id="modA">${modAarVis(d, 0)}</div>
     ${d.length > 1 ? '<div id="modN"><p><button class="btn ghost" type="button" id="modNoegle">Vis alle nøgletal side om side</button></p></div>' : ""}
-    <div class="knapper"><button class="btn" type="button" id="modDel">Del</button><a class="ghost" href="#mod">Vælg andre</a></div><p class="note">Tallene kommer fra virksomhedernes nyeste offentlige regnskaber. Det er ikke en kreditvurdering.</p>`;
+    ${to ? '<section id="modF"></section>' : ""}<div class="knapper"><button class="btn" type="button" id="modDel">Del</button><a class="ghost" href="#mod">Vælg andre</a></div><p class="note">Tallene kommer fra virksomhedernes nyeste offentlige regnskaber. Det er ikke en kreditvurdering.</p>`;
   if (d.length < MOD_MAX) soeg("", x => { if (!par.includes(String(x.cvr))) location.hash = `#mod/${par.join("/")}/${x.cvr}`; });
+  forbStart(d, her);
   if ($("modNoegle")) $("modNoegle").onclick = () => modNoegle(d, her);
   $("modA").onclick = e => { const m = e.target.dataset?.am; if (m){ $("modA").innerHTML = modAarVis(d, +m); $("modA").querySelector(`[data-am="${m}"]`)?.focus(); } };
   $("modDel").onclick = async () => { try{ if (navigator.share) await navigator.share({title:d.map(x => x.r.navn).join(", "), url:location.href}); else { await navigator.clipboard.writeText(location.href); $("modDel").textContent = "Linket er kopieret"; } }catch{} };

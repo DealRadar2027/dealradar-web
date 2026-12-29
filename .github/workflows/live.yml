@@ -1,0 +1,21 @@
+name: Prøve af den rigtige side
+# Søger og åbner sider på hjemmesiden med rigtige data. Læser kun. Kører hver dag (vagt.yml) og efter hver udgivelse (sider.yml)
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Hent browseren
+        working-directory: tests
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps --only-shell chromium
+      - name: Prøv siden. Fejler noget, prøves der én gang til
+        run: node tests/live.js "https://regnskabskompasset.dk/?v=$GITHUB_SHA" || (sleep 45 && node tests/live.js "https://regnskabskompasset.dk/?w=$GITHUB_SHA")

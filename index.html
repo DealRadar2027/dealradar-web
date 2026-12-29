@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-XW2QOMTf/sHvXfGP+UG0dKtIblJ1Ti2B/BJ7Y7gKY2o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-iDiKO0HgSvED3li1rb5vdL8HffKhBxzltRhUXeTJu1U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -569,6 +569,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 @media(min-width:1200px){.kompas{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .brfind{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}.brfind button{width:100%;height:100%;min-height:60px;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:2px;align-content:center;cursor:pointer;font:inherit}.brfind button:hover{border-color:var(--bronze)}.brfind span{color:var(--muted);font-size:14px}#brside .boks{margin-top:18px;padding-top:16px;padding-bottom:16px}#brside h2{overflow-wrap:anywhere;hyphens:auto}#brside select{max-width:100%}
 #brside .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));display:grid;gap:12px;max-width:640px}#brside .grid label{min-width:0}#brside .grid select{width:100%;min-width:0}
+#modF{margin:26px 0}.forb{list-style:none;padding:0;margin:14px 0;max-width:620px}.forb li{padding:0;margin:0}.forb li>a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;overflow-wrap:anywhere}.forb small{display:block;color:var(--muted)}.fpil{display:block;margin:8px 0;padding:8px 0 8px 14px;border-left:2px solid var(--champ);font-size:15px}
 </style>
 </head>
 <body>
@@ -2216,6 +2217,7 @@ async function visKoncern(cvr){
   kd = {cvr, valgt:d.valgt, noder:new Map(d.noder.map(x => [x.id, x])), kanter:d.kanter, status:d.status, hentet:new Date(d.hentet), udfoldet:new Set(), vis:null, z:0, her, trae:innerWidth < 900, m:"resultat", tal:new Map()};
   const n = kd.noder.get(kd.valgt), t = kd.hentet;
   saet(`<p class="kdu">${esc(n.navn)} · ${t.toLocaleDateString("da-DK", {day:"numeric", month:"long", year:"numeric"})}</p>
+    <p><a href="#mod/${esc(cvr)}">Hænger den sammen med en anden virksomhed?</a></p>
     <div class="logknap kdvalg" role="group" aria-label="Vis som"><button type="button" data-t="1" aria-pressed="${kd.trae}">Ejertræ</button><button type="button" data-t="0" aria-pressed="${!kd.trae}">Diagram</button></div>
     <p class="kdvm"><label for="kdM">Tal på kortene</label><select id="kdM">${KDM.map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select><span class="note" id="kdMs" role="status"></span></p>
     <div id="kdL"></div>
@@ -2506,8 +2508,9 @@ async function visMod(par){
     <div class="modr${to ? "" : " fl"}" ${to ? "" : 'tabindex="0" role="region" aria-label="Tallene side om side"'}><table class="modt" style="--n:${d.length}"><thead><tr><td></td>${d.map(x => `<th scope="col">${navn(x.r)}</th>`).join("")}</tr></thead><tbody>${rk}</tbody></table></div>${noter.map(x => `<p class="note">${x}</p>`).join("")}
     ${d.length < MOD_MAX ? felt("Tilføj en virksomhed mere") : ""}<div id="modA">${modAarVis(d, 0)}</div>
     ${d.length > 1 ? '<div id="modN"><p><button class="btn ghost" type="button" id="modNoegle">Vis alle nøgletal side om side</button></p></div>' : ""}
-    <div class="knapper"><button class="btn" type="button" id="modDel">Del</button><a class="ghost" href="#mod">Vælg andre</a></div><p class="note">Tallene kommer fra virksomhedernes nyeste offentlige regnskaber. Det er ikke en kreditvurdering.</p>`;
+    ${to ? '<section id="modF"></section>' : ""}<div class="knapper"><button class="btn" type="button" id="modDel">Del</button><a class="ghost" href="#mod">Vælg andre</a></div><p class="note">Tallene kommer fra virksomhedernes nyeste offentlige regnskaber. Det er ikke en kreditvurdering.</p>`;
   if (d.length < MOD_MAX) soeg("", x => { if (!par.includes(String(x.cvr))) location.hash = `#mod/${par.join("/")}/${x.cvr}`; });
+  forbStart(d, her);
   if ($("modNoegle")) $("modNoegle").onclick = () => modNoegle(d, her);
   $("modA").onclick = e => { const m = e.target.dataset?.am; if (m){ $("modA").innerHTML = modAarVis(d, +m); $("modA").querySelector(`[data-am="${m}"]`)?.focus(); } };
   $("modDel").onclick = async () => { try{ if (navigator.share) await navigator.share({title:d.map(x => x.r.navn).join(", "), url:location.href}); else { await navigator.clipboard.writeText(location.href); $("modDel").textContent = "Linket er kopieret"; } }catch{} };
@@ -2757,6 +2760,53 @@ $("brside").addEventListener("click", e => {
   const b = e.target.closest("[data-bf]"), kode = location.hash.match(BRANCHE)?.[1]; if (!b || !kode) return;
   nyt = null; kunNye = false; writeForm({branche:kode, omr:$("bsBy")?.checked ? hjemO() : "", ...(b.dataset.bf ? {[b.dataset.bf]:b.dataset.v} : {})}); sort = {col:"resultat", dir:"desc"}; brValg(); listeHentet = false; listeTop = 0; topTop = scrollY; location.hash = "#soeg";
 });
+/* ---------- Hænger to virksomheder sammen? Kun efter login. Bruger de samme ejerdata som koncerndiagrammet ----------
+   Kun selskaber. Personer er med vilje ikke med: i svaret kan en person ikke genkendes fra det ene selskab til det andet. */
+function findForbindelse(grafer, a, b){
+  const noder = new Map(), kanter = new Map(), A = "c" + a, B = "c" + b;
+  for (const g of grafer){
+    for (const n of g.noder) if (n.cvr) noder.set("c" + n.cvr, {...noder.get("c" + n.cvr), ...n});
+    for (const k of g.kanter) kanter.set(k.fra + ">" + k.til, k);
+  }
+  const nabo = new Map();
+  for (const k of kanter.values()) if (noder.has(k.fra) && noder.has(k.til) && k.fra !== k.til)
+    for (const [x, y, ned] of [[k.fra, k.til, true], [k.til, k.fra, false]]) (nabo.get(x) || nabo.set(x, []).get(x)).push({til:y, ned, k});
+  // Korteste vej. Er to lige korte, vinder den, der går op til en fælles ejer
+  const fra = new Map([[A, null]]);
+  for (let led = [A]; led.length && !fra.has(B);){
+    const ny = [];
+    for (const x of led) for (const s of (nabo.get(x) || []).sort((p, q) => p.ned - q.ned)) if (!fra.has(s.til)){ fra.set(s.til, {fra:x, ...s}); ny.push(s.til); }
+    led = ny;
+  }
+  if (!fra.has(B) || A === B) return null;
+  const trin = []; for (let x = B; fra.get(x); x = fra.get(x).fra) trin.unshift(fra.get(x));
+  const m = trin.map(t => t.ned ? "n" : "o").join(""), vej = [noder.get(A), ...trin.map(t => noder.get(t.til))], top = vej[m.lastIndexOf("o") + 1];
+  const art = /^n+$/.test(m) ? "ejer" : /^o+$/.test(m) ? "ejes" : /^o+n+$/.test(m) ? "faelles" : /^n+o+$/.test(m) ? "sammen" : "andet";
+  return {art, trin, vej, top, bund:vej[m.indexOf("o")]};
+}
+const forbTekst = (f, a, b) => {
+  const del = f.trin.every(t => /^100/.test(t.k.andel || "")) ? "hele" : "en del af", gennem = f.trin.length > 1 ? " gennem andre selskaber" : "";
+  return {ejer:`${a} ejer ${del} ${b}${gennem}.`, ejes:`${b} ejer ${del} ${a}${gennem}.`, faelles:`De har en fælles ejer: ${f.top.navn || "CVR " + f.top.cvr}.`,
+    sammen:`De ejer begge en del af ${f.bund?.navn || "det samme selskab"}.`, andet:"De hænger sammen gennem flere selskaber."}[f.art];
+};
+function forbVis(f, svar, a, b){
+  const helt = svar.every(g => g.status?.op === "ok"), forbehold = "<p class=\"note\">Vi ser på selskaber, der ejer hinanden: alle led op og to led ned, hvor andelen er mindst 5 %. Vi ser ikke på personer. To virksomheder kan altså godt have den samme person bag sig, uden at det står her. Kilde: CVR.</p>";
+  if (!f) return `<p><b>Vi fandt ingen forbindelse gennem selskaber.</b>${helt ? "" : " Vi kunne ikke se hele vejen op, så der kan være en, vi ikke har fundet."}</p>${forbehold}`;
+  const kort = n => `<a href="#${esc(n.cvr)}">${esc(n.navn || "CVR " + n.cvr)}</a>${n.lukket ? ' <span class="rb tt">Lukket</span>' : ""}<small>${esc(kdArt(n))}</small>`;
+  return `<p><b>${esc(forbTekst(f, a, b))}</b></p><ol class="forb"><li>${kort(f.vej[0])}</li>${f.trin.map((t, i) => `<li><span class="fpil">${t.ned ? "↓ ejer" : "↑ ejes af"} · ${esc(kdLinje(t.k))}</span>${kort(f.vej[i + 1])}</li>`).join("")}</ol>${forbehold}`;
+}
+function forbStart(d, her){
+  const F = $("modF"); if (!F) return;
+  const top = "<h3>Hænger de sammen?</h3>", [a, b] = d.map(x => x.r), n = r => r.navn || "CVR " + r.cvr_nummer;
+  if (!login()){ F.innerHTML = `${top}<p>Log ind for at se, om de har en fælles ejer. Det er gratis.</p><p><a class="btn ghost" href="#raadgiver">Log ind eller opret dig</a></p>`; F.querySelector("a").onclick = () => localStorage.setItem(RETUR, JSON.stringify({h:location.hash, t:Date.now(), f:readForm(), sort})); return; }
+  F.innerHTML = `${top}<p>Se, om den ene ejer den anden, eller om de har en fælles ejer.</p><p><button class="btn ghost" type="button">Find forbindelsen</button></p>`;
+  F.querySelector("button").onclick = async () => {
+    F.innerHTML = top + '<p class="note" role="status">Leder i ejerforhold fra CVR…</p>';
+    let svar; try { svar = await Promise.all([a, b].map(r => hentKoncern({cvr:r.cvr_nummer}))); if (svar.some(x => !x.noder)) throw 0; }
+    catch { if (her() && $("modF") === F) F.innerHTML = login() ? `${top}<div class="err" role="alert">Vi kan ikke få fat i CVR lige nu. Prøv igen om lidt.</div>` : `${top}<p>Dit login er udløbet. Log ind igen.</p>`; return; }
+    if (her() && $("modF") === F && login()) F.innerHTML = top + forbVis(findForbindelse(svar, a.cvr_nummer, b.cvr_nummer), svar, n(a), n(b));
+  };
+}
 /* ---------- Bladring mellem selskaber på en liste ---------- */
 // Listen ligger i browserens historik ved netop det besøg (history.state). Den kommer aldrig i adressen, så et delt link røber intet
 let nyListe = null;
@@ -3009,9 +3059,9 @@ async function auth(sti, body, extra = {}){
 }
 const RETUR = "dealradar_retur", EJER = "dealradar_ejer";
 // Hvor man var, da man gik til login. Virker også, når linket i mailen åbner en ny fane. Gælder et døgn
-const retur = () => { const r = laes(RETUR); return r && Date.now() - r.t < 864e5 && /^#(soeg$|\d{8}$|(top|lister|koncern|moede)\/)/.test(r.h) ? r : null; };
+const retur = () => { const r = laes(RETUR); return r && Date.now() - r.t < 864e5 && /^#(soeg$|\d{8}$|(top|lister|koncern|moede|mod)\/)/.test(r.h) ? r : null; };
 function huskRetur(h){
-  if (/^#(soeg$|\d{8}$|(top|lister|koncern|moede)\/)/.test(h)) localStorage.setItem(RETUR, JSON.stringify({h, t:Date.now(), f:readForm(), sort}));
+  if (/^#(soeg$|\d{8}$|(top|lister|koncern|moede|mod)\/)/.test(h)) localStorage.setItem(RETUR, JSON.stringify({h, t:Date.now(), f:readForm(), sort}));
   else if (h !== null) localStorage.removeItem(RETUR);
 }
 function tilbage(){   // giver adressen at gå til, og sætter søgningen, som den var

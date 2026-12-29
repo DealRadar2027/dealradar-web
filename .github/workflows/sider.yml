@@ -37,3 +37,8 @@ jobs:
           path: _site
       - id: ud
         uses: actions/deploy-pages@v4
+
+  # Siden er ude nu. Fejler prøven, bliver kørslen rød, og GitHub sender en mail
+  efterproeve:
+    needs: byg
+    uses: ./.github/workflows/live.yml

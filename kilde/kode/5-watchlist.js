@@ -15,9 +15,9 @@ async function auth(sti, body, extra = {}){
 }
 const RETUR = "dealradar_retur", EJER = "dealradar_ejer";
 // Hvor man var, da man gik til login. Virker også, når linket i mailen åbner en ny fane. Gælder et døgn
-const retur = () => { const r = laes(RETUR); return r && Date.now() - r.t < 864e5 && /^#(soeg$|\d{8}$|(top|lister|koncern|moede)\/)/.test(r.h) ? r : null; };
+const retur = () => { const r = laes(RETUR); return r && Date.now() - r.t < 864e5 && /^#(soeg$|\d{8}$|(top|lister|koncern|moede|mod)\/)/.test(r.h) ? r : null; };
 function huskRetur(h){
-  if (/^#(soeg$|\d{8}$|(top|lister|koncern|moede)\/)/.test(h)) localStorage.setItem(RETUR, JSON.stringify({h, t:Date.now(), f:readForm(), sort}));
+  if (/^#(soeg$|\d{8}$|(top|lister|koncern|moede|mod)\/)/.test(h)) localStorage.setItem(RETUR, JSON.stringify({h, t:Date.now(), f:readForm(), sort}));
   else if (h !== null) localStorage.removeItem(RETUR);
 }
 function tilbage(){   // giver adressen at gå til, og sætter søgningen, som den var

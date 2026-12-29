@@ -194,6 +194,18 @@ T("Sammenlign: vælg tal år for år", {bredde:320}, async d => {
   await d.p.click('#modA [data-am="2"]'); ok.match(await d.tekst("#modA"), /\d %/); ok.ok(await d.bred() <= 0, "for bred");
 });
 
+T("Forbindelse: hænger to virksomheder sammen? Kun efter login", {bredde:320}, async d => {
+  await d.gaa("#mod/90000001/90000002"); await d.p.waitForSelector("#modF a"); ok.match(await d.tekst("#modF"), /Log ind/); ok.equal(d.kald.filter(x => /koncern=1/.test(x)).length, 0);
+});
+T("Forbindelse: ejer, fælles ejer og ingen forbindelse", {inde:true, bredde:320}, async d => {
+  const find = async h => { await d.gaa(h); await d.p.waitForSelector("#modF button"); await d.p.click("#modF button"); await d.p.waitForSelector("#modF b"); return d.tekst("#modF"); };
+  ok.match(await find("#mod/90000001/90000002"), /Prøve Afrunding ApS ejer hele Prøve Tømrer ApS\./);
+  const t = await find("#mod/90000004/90000006"); ok.match(t, /fælles ejer: Prøve Tømrer ApS/); ok.match(t, /ejes af · Ejerandel 60 %/); ok.match(t, /Vi ser ikke på personer/); ok.equal(await d.p.locator(".forb > li").count(), 3);
+  ok.ok(await d.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); if (process.env.BILLEDE) await d.p.locator("#modF").screenshot({path:process.env.BILLEDE + "/forb.png"});
+  ok.match(await find("#mod/90000002/90000004"), /ejer en del af Prøve Mangler ApS gennem andre selskaber/);
+  ok.match(await find("#mod/90000001/90000009"), /ingen forbindelse gennem selskaber/);
+});
+
 T("Bibrancher: slås til i søgningen og vises på listen og hos virksomheden", {bredde:390}, async d => {
   await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); const navne = () => d.p.evaluate(() => [...new Set([...document.querySelectorAll('#rows a[href^="#9"]')].map(a => a.hash))]);
   const saet = async x => { await d.p.evaluate(x => { sted.value = ""; branche.value = "433200"; document.querySelector("#bib").checked = x; document.querySelector("#f").requestSubmit(); }, x); await d.p.waitForTimeout(500); };

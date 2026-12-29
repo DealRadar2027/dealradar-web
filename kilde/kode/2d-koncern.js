@@ -47,6 +47,7 @@ async function visKoncern(cvr){
   kd = {cvr, valgt:d.valgt, noder:new Map(d.noder.map(x => [x.id, x])), kanter:d.kanter, status:d.status, hentet:new Date(d.hentet), udfoldet:new Set(), vis:null, z:0, her, trae:innerWidth < 900, m:"resultat", tal:new Map()};
   const n = kd.noder.get(kd.valgt), t = kd.hentet;
   saet(`<p class="kdu">${esc(n.navn)} · ${t.toLocaleDateString("da-DK", {day:"numeric", month:"long", year:"numeric"})}</p>
+    <p><a href="#mod/${esc(cvr)}">Hænger den sammen med en anden virksomhed?</a></p>
     <div class="logknap kdvalg" role="group" aria-label="Vis som"><button type="button" data-t="1" aria-pressed="${kd.trae}">Ejertræ</button><button type="button" data-t="0" aria-pressed="${!kd.trae}">Diagram</button></div>
     <p class="kdvm"><label for="kdM">Tal på kortene</label><select id="kdM">${KDM.map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select><span class="note" id="kdMs" role="status"></span></p>
     <div id="kdL"></div>
