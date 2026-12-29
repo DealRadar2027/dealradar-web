@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-Mu3M0ozQoB9tTKFayCfyH1JGRkPRj51Gz8yIrW1KWYY=' 'sha256-PhBOr3CXe1idCI2kHHVtlSdVVeCNbVKGUp5IozXq9zA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-Mu3M0ozQoB9tTKFayCfyH1JGRkPRj51Gz8yIrW1KWYY=' 'sha256-b/8EPgINzyAyCOLN4ugjaR1gv/4t9y6jUENQgLcOl9Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -1976,8 +1976,8 @@ function hrNoter(){
   return u.map(x => `<p class="note">${x}</p>`).join("");
 }
 function hrRapporter(){
-  const l = hr.d.dok;
-  return `<div class="hrd">${l.map((x, i) => `<div><b>Årsrapport ${esc(x.slut.slice(0, 4))}${x.rettet ? ' <span class="rb ro">Rettet</span>' : ""}<small>${x.start ? esc(dato(x.start)) + " til " : "Slut "}${esc(dato(x.slut))}. Offentliggjort ${esc(dato(x.off.slice(0, 10)))}</small></b>${x.web || x.pdf ? `<button type="button" class="ghost" data-l="${i}">Læs rapporten</button>` : ""}${x.pdf ? `<a href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a>` : ""}</div>`).join("")}</div>
+  const l = hr.d.dok, z = $("helregn").dataset.rb ? 0 : hrTilZip().length;
+  return `${z > 1 ? `<p><button type="button" class="ghost" id="hrZ">Hent de ${z} nyeste i én fil</button></p>` : ""}<div class="hrd">${l.map((x, i) => `<div><b>Årsrapport ${esc(x.slut.slice(0, 4))}${x.rettet ? ' <span class="rb ro">Rettet</span>' : ""}<small>${x.start ? esc(dato(x.start)) + " til " : "Slut "}${esc(dato(x.slut))}. Offentliggjort ${esc(dato(x.off.slice(0, 10)))}</small></b>${x.web || x.pdf ? `<button type="button" class="ghost" data-l="${i}">Læs rapporten</button>` : ""}${x.pdf ? `<a href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a>` : ""}</div>`).join("")}</div>
     <p class="note">Det er de originale rapporter, som selskabet selv har sendt til Erhvervsstyrelsen.${l.some(x => !x.pdf) ? " De nyeste rapporter findes kun som webrapport og ikke som PDF." : ""}</p>`;
 }
 function tegnRegnskab(fokus){
@@ -2041,6 +2041,7 @@ async function hrLaes(x, ja){
 $("firma").addEventListener("click", e => {
   if (!e.target.closest("#helregn")) return; const b = e.target.closest("button"), t = e.target.closest("tbody tr")?.querySelector("button"), k = b || t; if (!k) return;
   if (k.id === "hrX") return hrExcel(k);
+  if (k.id === "hrZ") return hrZip(k);
   if (k.id === "hrByt"){ hr.art = hr.art === "koncern" ? "selskab" : "koncern"; tegnRegnskab("#hrByt"); }
   else if (k.dataset.d){ hr.del = k.dataset.d; hr.q = ""; tegnRegnskab(`[data-d="${k.dataset.d}"]`); }
   else if (k.dataset.r) hrPost(hr.d.saet[hr.art].afsnit[hr.del][k.dataset.r]); else if (k.dataset.n) hrRegnestykke(HR_NOEGLE[k.dataset.n]); else if (k.dataset.l) hrLaes(hr.d.dok[k.dataset.l]);
@@ -2060,17 +2061,17 @@ addEventListener("hashchange", () => { if ($("hrV").open) $("hrV").close(); });
 const XL = {fed:1, tal:2, pct:3, fedtal:4, een:5, hoved:6};
 const xlKol = i => (i > 25 ? String.fromCharCode(64 + Math.floor(i / 26)) : "") + String.fromCharCode(65 + i % 26);
 const xlEsc = t => String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "").replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]);
-function xlZip(filer){   // en zip uden pakning. Det er alt, hvad Excel kræver
+function xlZip(filer, art = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"){   // en zip uden pakning. Det er alt, hvad Excel kræver
   const tab = xlZip.t ??= Uint32Array.from({length:256}, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n; });
   const dele = [], reg = []; let pos = 0;
   const hoved = (sig, felter) => { const b = new DataView(new ArrayBuffer(felter.reduce((a, x) => a + x[0], 4))); let p = 4; b.setUint32(0, sig, true); for (const [n, v] of felter){ n === 2 ? b.setUint16(p, v, true) : b.setUint32(p, v, true); p += n; } return new Uint8Array(b.buffer); };
   for (const [navn, tekst] of filer){
-    const n = new TextEncoder().encode(navn), d = new TextEncoder().encode(tekst); let c = -1; for (const x of d) c = tab[(c ^ x) & 255] ^ c >>> 8; c = (c ^ -1) >>> 0;
+    const n = new TextEncoder().encode(navn), d = typeof tekst === "string" ? new TextEncoder().encode(tekst) : tekst; let c = -1; for (const x of d) c = tab[(c ^ x) & 255] ^ c >>> 8; c = (c ^ -1) >>> 0;
     const faelles = [[2, 20], [2, 2048], [2, 0], [2, 0], [2, 33], [4, c], [4, d.length], [4, d.length], [2, n.length], [2, 0]];
     dele.push(hoved(0x04034b50, faelles), n, d); reg.push(hoved(0x02014b50, [[2, 20], ...faelles, [2, 0], [2, 0], [2, 0], [4, 0], [4, pos]]), n); pos += 30 + n.length + d.length;
   }
   const str = reg.reduce((a, x) => a + x.length, 0);
-  return new Blob([...dele, ...reg, hoved(0x06054b50, [[2, 0], [2, 0], [2, filer.length], [2, filer.length], [4, str], [4, pos], [2, 0]])], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  return new Blob([...dele, ...reg, hoved(0x06054b50, [[2, 0], [2, 0], [2, filer.length], [2, filer.length], [4, str], [4, pos], [2, 0]])], {type:art});
 }
 function xlFil(ark){
   const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', M = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", P = "http://schemas.openxmlformats.org/package/2006/";
@@ -2104,6 +2105,23 @@ function hrArk(s, d, navn, cvr){
     [], ["En tom celle betyder, at tallet ikke er oplyst. 0 betyder, at selskabet har oplyst nul."], ["Omkostninger står med minus. Nøgletallene er formler, så du kan se, hvor de kommer fra."], ["Tallene er ikke en kreditvurdering."], ...(skaev.length ? [[f(`Tjek tallene for ${skaev.join(", ")}. En sum i datafilen stemmer ikke med delene. Vi har ikke rettet noget.`, XL.fed)]] : []),
     [], [f("Regnskab", XL.fed), f("Offentliggjort", XL.fed)], ...aar.map(a => [`${a.start || ""} til ${a.slut}${a.kunSammenligning ? " (fra regnskabet året efter)" : ""}`, a.offentliggjort || ""])];
   return [{navn:"Om filen", br:[58, 58], rk:info}, ...ark.slice(0, 1), {navn:"Nøgletal", fast:3, br:[44, ...aar.map(() => 17), 80], rk}, ...ark.slice(1), ...(ret.length ? [{navn:"Rettede tal", br:[18, 52, 14, 20, 26], rk:[["Del", "Post", "Regnskab", "Tal dengang", "Ændret til året efter"].map(x => f(x, XL.hoved)), ...ret]}] : [])];
+}
+// De nyeste årsrapporter i én zip-fil. Serveren giver højst 12 rapporter i minuttet, så vi tager fem, én ad gangen
+const RAP_ANTAL = 5, RAP_MB = 25;
+const hrTilZip = () => hr.d.dok.filter(x => x.pdf || x.web && !(x.mb > RAP_MB)).slice(0, RAP_ANTAL);
+async function hrZip(knap){
+  const A = $("helregn"), l = hrTilZip(), navn = `${filNavn(A.dataset.navn)}-${A.dataset.cvr}`; if (A.dataset.rb || knap.disabled) return;
+  const filer = [], brugt = new Set(); let mangler = 0; knap.disabled = true;
+  for (const [i, x] of l.entries()){
+    knap.textContent = `Henter ${i + 1} af ${l.length}…`;
+    try{
+      const r = await fetch(hrDok(x.pdf || x.web), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(90000)}); if (!r.ok) throw new Error(r.status);
+      let n = `${navn}-aarsrapport-${x.slut}`; while (brugt.has(n)) n += "-tidligere"; brugt.add(n);
+      filer.push([n + (x.pdf ? ".pdf" : ".xhtml"), new Uint8Array(await r.arrayBuffer())]);
+    }catch(e){ console.error(e); mangler++; }
+  }
+  if (filer.length) hentFilNed(xlZip(filer, "application/zip"), `${navn}-aarsrapporter.zip`);
+  if (knap.isConnected){ knap.disabled = false; knap.textContent = !filer.length ? "Rapporterne kunne ikke hentes. Prøv igen om lidt" : mangler ? `Filen er hentet. ${mangler} rapport${mangler > 1 ? "er" : ""} mangler` : "Filen er hentet"; }
 }
 function hrExcel(knap){
   const A = $("helregn"); if (A.dataset.rb) return;   // reklamebeskyttede må ikke med i filer

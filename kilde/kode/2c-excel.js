@@ -3,17 +3,17 @@
 const XL = {fed:1, tal:2, pct:3, fedtal:4, een:5, hoved:6};
 const xlKol = i => (i > 25 ? String.fromCharCode(64 + Math.floor(i / 26)) : "") + String.fromCharCode(65 + i % 26);
 const xlEsc = t => String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "").replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]);
-function xlZip(filer){   // en zip uden pakning. Det er alt, hvad Excel kræver
+function xlZip(filer, art = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"){   // en zip uden pakning. Det er alt, hvad Excel kræver
   const tab = xlZip.t ??= Uint32Array.from({length:256}, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n; });
   const dele = [], reg = []; let pos = 0;
   const hoved = (sig, felter) => { const b = new DataView(new ArrayBuffer(felter.reduce((a, x) => a + x[0], 4))); let p = 4; b.setUint32(0, sig, true); for (const [n, v] of felter){ n === 2 ? b.setUint16(p, v, true) : b.setUint32(p, v, true); p += n; } return new Uint8Array(b.buffer); };
   for (const [navn, tekst] of filer){
-    const n = new TextEncoder().encode(navn), d = new TextEncoder().encode(tekst); let c = -1; for (const x of d) c = tab[(c ^ x) & 255] ^ c >>> 8; c = (c ^ -1) >>> 0;
+    const n = new TextEncoder().encode(navn), d = typeof tekst === "string" ? new TextEncoder().encode(tekst) : tekst; let c = -1; for (const x of d) c = tab[(c ^ x) & 255] ^ c >>> 8; c = (c ^ -1) >>> 0;
     const faelles = [[2, 20], [2, 2048], [2, 0], [2, 0], [2, 33], [4, c], [4, d.length], [4, d.length], [2, n.length], [2, 0]];
     dele.push(hoved(0x04034b50, faelles), n, d); reg.push(hoved(0x02014b50, [[2, 20], ...faelles, [2, 0], [2, 0], [2, 0], [4, 0], [4, pos]]), n); pos += 30 + n.length + d.length;
   }
   const str = reg.reduce((a, x) => a + x.length, 0);
-  return new Blob([...dele, ...reg, hoved(0x06054b50, [[2, 0], [2, 0], [2, filer.length], [2, filer.length], [4, str], [4, pos], [2, 0]])], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  return new Blob([...dele, ...reg, hoved(0x06054b50, [[2, 0], [2, 0], [2, filer.length], [2, filer.length], [4, str], [4, pos], [2, 0]])], {type:art});
 }
 function xlFil(ark){
   const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', M = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", P = "http://schemas.openxmlformats.org/package/2006/";
@@ -47,6 +47,23 @@ function hrArk(s, d, navn, cvr){
     [], ["En tom celle betyder, at tallet ikke er oplyst. 0 betyder, at selskabet har oplyst nul."], ["Omkostninger står med minus. Nøgletallene er formler, så du kan se, hvor de kommer fra."], ["Tallene er ikke en kreditvurdering."], ...(skaev.length ? [[f(`Tjek tallene for ${skaev.join(", ")}. En sum i datafilen stemmer ikke med delene. Vi har ikke rettet noget.`, XL.fed)]] : []),
     [], [f("Regnskab", XL.fed), f("Offentliggjort", XL.fed)], ...aar.map(a => [`${a.start || ""} til ${a.slut}${a.kunSammenligning ? " (fra regnskabet året efter)" : ""}`, a.offentliggjort || ""])];
   return [{navn:"Om filen", br:[58, 58], rk:info}, ...ark.slice(0, 1), {navn:"Nøgletal", fast:3, br:[44, ...aar.map(() => 17), 80], rk}, ...ark.slice(1), ...(ret.length ? [{navn:"Rettede tal", br:[18, 52, 14, 20, 26], rk:[["Del", "Post", "Regnskab", "Tal dengang", "Ændret til året efter"].map(x => f(x, XL.hoved)), ...ret]}] : [])];
+}
+// De nyeste årsrapporter i én zip-fil. Serveren giver højst 12 rapporter i minuttet, så vi tager fem, én ad gangen
+const RAP_ANTAL = 5, RAP_MB = 25;
+const hrTilZip = () => hr.d.dok.filter(x => x.pdf || x.web && !(x.mb > RAP_MB)).slice(0, RAP_ANTAL);
+async function hrZip(knap){
+  const A = $("helregn"), l = hrTilZip(), navn = `${filNavn(A.dataset.navn)}-${A.dataset.cvr}`; if (A.dataset.rb || knap.disabled) return;
+  const filer = [], brugt = new Set(); let mangler = 0; knap.disabled = true;
+  for (const [i, x] of l.entries()){
+    knap.textContent = `Henter ${i + 1} af ${l.length}…`;
+    try{
+      const r = await fetch(hrDok(x.pdf || x.web), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(90000)}); if (!r.ok) throw new Error(r.status);
+      let n = `${navn}-aarsrapport-${x.slut}`; while (brugt.has(n)) n += "-tidligere"; brugt.add(n);
+      filer.push([n + (x.pdf ? ".pdf" : ".xhtml"), new Uint8Array(await r.arrayBuffer())]);
+    }catch(e){ console.error(e); mangler++; }
+  }
+  if (filer.length) hentFilNed(xlZip(filer, "application/zip"), `${navn}-aarsrapporter.zip`);
+  if (knap.isConnected){ knap.disabled = false; knap.textContent = !filer.length ? "Rapporterne kunne ikke hentes. Prøv igen om lidt" : mangler ? `Filen er hentet. ${mangler} rapport${mangler > 1 ? "er" : ""} mangler` : "Filen er hentet"; }
 }
 function hrExcel(knap){
   const A = $("helregn"); if (A.dataset.rb) return;   // reklamebeskyttede må ikke med i filer
