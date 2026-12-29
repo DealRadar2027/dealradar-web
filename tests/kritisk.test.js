@@ -203,3 +203,10 @@ T("Mulighedskompasset: fakta og spørgsmål hver for sig, skjul, opfølgning og 
   await d.p.click('#kompas [data-op="90000001"]'); await d.p.fill("#kompas .nytop input", "2031-03-04"); await d.p.click("#kompas [data-gem]"); await d.p.waitForFunction(() => /Følges op 04\.03\.2031/.test(kompas.textContent)); ok.equal(d.kunder.find(k => k.id === 900).opfoelg, "2031-03-04"); ok.ok(await d.bred() <= 0, "for bred");
   await d.p.evaluate(() => lukLogin()); ok.equal(await d.p.evaluate(() => kompas.textContent), "", "listen skal væk, når man logger ud");
 });
+
+T("Filtre: likviditetsgrad, afkastningsgrad, vækst i gæld og anlæg", {bredde:390}, async d => {
+  await d.gaa("#soeg"); await d.p.click("#mere"); await d.p.click("#noegleVis summary"); const navne = () => d.p.evaluate(() => [...new Set([...document.querySelectorAll('#rows a[href^="#9"]')].map(a => Number(a.hash.slice(1))))]);
+  for (const [id, v, kol] of [["minLikv", "150", "likv"], ["minAfk", "30", "afk"], ["minGaeldV", "25", "gaeld_vaekst"], ["minAnlV", "0", "anlaeg_vaekst"]]){
+    await krav(d, "#" + id, v).then(k => ok.ok(k.some(x => x.includes(`${kol}=gte.${v}`)), kol + " blev ikke sendt")); ok.deepEqual(await navne(), [90000001], id); ok.match(await d.tekst("#krav"), new RegExp("fra " + v + " %")); await d.p.fill("#" + id, ""); }
+  await krav(d, "#minLikv", "151"); ok.deepEqual(await navne(), []); ok.ok(await d.bred() <= 0, "for bred");
+});

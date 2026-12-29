@@ -114,6 +114,7 @@ const MED_MINDST = 20;
 const BENCH = [
   ["sol", "Soliditetsgrad", (r, soli) => soli, v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %", "egenkapital i procent af balancen"],
   ["afk", "Afkastningsgrad", r => r.ebit != null && r.balance > 0 ? 100 * r.ebit / r.balance : null, v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %", "primært resultat i procent af balancen ved årets slutning"],
+  ["lik", "Likviditetsgrad", r => r.likv, v => fmt(Math.round(v)) + " %", "omsætningsaktiver i procent af den kortfristede gæld"],
   ["bpa", "Bruttofortjeneste pr. ansat", (r, soli, g) => r.brutto != null && g?.ansatte >= 1 ? r.brutto / g.ansatte : null, v => kr(v), "bruttofortjeneste delt med ansatte i regnskabet"],
   ["vb", "Vækst i bruttofortjeneste", r => r.vaekst, v => fmt(Math.round(v)) + " %", "ændring fra året før"],
 ];

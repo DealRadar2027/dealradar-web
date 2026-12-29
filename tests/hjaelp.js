@@ -6,9 +6,9 @@ const dag = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 
 const firma = (cvr_nummer, navn, x = {}) => ({cvr_nummer, navn, form:"Anpartsselskab", klasse:"B", branchekode:"433200", branche:"Tømrer- og bygningssnedkervirksomhed", postnr:"8600", bynavn:"Silkeborg", kommune:"SILKEBORG",
   startdato:"2010-01-01", reklamebeskyttet:false, periode_slut:"2025-12-31", omsaetning:null, brutto:5000, brutto_forrige:4000, vaekst:25, resultat:1000, egenkapital:3000, ansatte:12, tjek_tal:false, valuta:null, balance:9000, soliditet:33.3,
-  offentliggjort:"2026-05-01", arb:null, arb_antal:null, ebit:1400, overskud_aar:null, res_vaekst:null, bib:null, proces:null, proces_siden:null, bank:[], bank_slut:"2025-12-31", ...x});
+  offentliggjort:"2026-05-01", arb:null, arb_antal:null, ebit:1400, overskud_aar:null, res_vaekst:null, bib:null, likv:null, afk:null, gaeld_vaekst:null, anlaeg_vaekst:null, proces:null, proces_siden:null, bank:[], bank_slut:"2025-12-31", ...x});
 const FIRMAER = [
-  firma(90000001, "Prøve Tømrer ApS", {resultat:2500, ebit:3200, overskud_aar:5, res_vaekst:40, bank:["Jyske Bank"]}),
+  firma(90000001, "Prøve Tømrer ApS", {resultat:2500, ebit:3200, overskud_aar:5, res_vaekst:40, likv:150, afk:36, gaeld_vaekst:83, anlaeg_vaekst:0, bank:["Jyske Bank"]}),
   firma(90000002, "Prøve Afrunding ApS", {resultat:520, egenkapital:612, ansatte:2, ebit:null}),
   firma(90000003, "Prøve Nul ApS", {resultat:0, egenkapital:0, ansatte:0, ebit:0}),
   firma(90000004, "Prøve Mangler ApS", {resultat:null, egenkapital:null, ansatte:null, brutto:null, vaekst:null, balance:null, soliditet:null, ebit:null, periode_slut:null, offentliggjort:null}),
@@ -56,7 +56,7 @@ const TOP = {
   alle:{dato:dag(0), s:[[90000001, "Prøve Tømrer ApS", "SILKEBORG", 0, 0, null], [90000005, "Prøve Beskyttet ApS", "SILKEBORG", 1, 0, null], [90000002, "Prøve Afrunding ApS", "SILKEBORG", 0, 0, null]], o:{dk:LISTE(), jylland:LISTE(), "r-midtjylland":LISTE(), "k-SILKEBORG":LISTE()}},
   benchmark:{dato:dag(0), g:{d433200:{2025:{sol:[20, 30, 45, 200], afk:[2, 8, 15, 180], bpa:[400, 520, 700, 150], vb:[-5, 4, 18, 190]}}}},
   arkiv:[dag(-15), dag(-8), dag(-2)], ["arkiv/" + dag(-8) + "-alle"]:{dato:dag(-8), o:{dk:{res:[90000005, 90000001]}, "k-SILKEBORG":{res:[90000005, 90000001]}}},
-  koncern:{}, daekning:{traek:true, bib:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
+  koncern:{}, daekning:{noegle:true, traek:true, bib:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
 };
 
 async function browser(){ return chromium.launch(process.env.HTTPS_PROXY ? {proxy:{server:process.env.HTTPS_PROXY}} : {}); }

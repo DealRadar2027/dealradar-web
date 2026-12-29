@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-Mu3M0ozQoB9tTKFayCfyH1JGRkPRj51Gz8yIrW1KWYY=' 'sha256-a4pAoWFaKTGNUg/CEyHddtuFhr2sHFWpPv6Vq+bDpOg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-Mu3M0ozQoB9tTKFayCfyH1JGRkPRj51Gz8yIrW1KWYY=' 'sha256-rkNoeKnrm5l0YH/ewWGu8czJ5QAuRGFWE/e7USnjDBs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -857,6 +857,9 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
         <label class="chk"><input id="positiv" type="checkbox"> Kun overskud</label>
         <div id="traekVis" hidden><div class="grid"><label>Overskud flere år i træk<select id="traek"><option value="">Alle</option><option value="2">Mindst 2 år</option><option value="3">Mindst 3 år</option><option value="4">Mindst 4 år</option><option value="5">Mindst 5 år</option></select></label><label>Vækst i årets resultat fra · %<input id="minResV" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
         <p class="note">Kun virksomheder, hvor årene kan sammenlignes, er med. Banker, forsikring og holdingselskaber er ikke med. Vækst kræver et overskud på mindst 100 t.DKK året før.</p></div>
+        <details id="noegleVis" hidden><summary>Nøgletal, gæld og investering</summary>
+          <div class="grid"><label>Likviditetsgrad fra · %<input id="minLikv" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Afkastningsgrad fra · %<input id="minAfk" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Vækst i gæld fra · %<input id="minGaeldV" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Vækst i materielle anlæg fra · %<input id="minAnlV" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
+          <p class="note">Likviditetsgrad er omsætningsaktiver delt med kortfristet gæld. Afkastningsgrad er resultat af primær drift delt med alle aktiver. Vækst er fra året før og kræver mindst 500 t.DKK at vokse fra. Mangler et tal, kommer virksomheden ikke med.</p></details>
         <details><summary>Flere regnskabstal</summary>
           <div class="grid"><label>Bruttofortjeneste fra · t.DKK<input id="minBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBruttoH" aria-live="polite"></small></label><label>Bruttofortjeneste til · t.DKK<input id="maxBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBruttoH" aria-live="polite"></small></label><label>Vækst i bruttofortjeneste fra · %<input id="minVaekst" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
         </details>
@@ -979,7 +982,7 @@ const BELOEB = ["resultat","egenkapital","brutto","omsaetning"];
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte,proces";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","fra","off","syv","tredive","positiv","traek","minResV","bib","gemte"];
+const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","fra","off","syv","tredive","positiv","traek","minResV","minLikv","minAfk","minGaeldV","minAnlV","bib","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -1125,6 +1128,7 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   if (f.tredive) k.push(["tredive", "Nyt regnskab de sidste 30 dage"]);
   if (f.positiv) k.push(["positiv", "Kun overskud"]);
   if (f.traek) k.push(["traek", `Overskud mindst ${f.traek} år i træk`]); n("minResV","Vækst i årets resultat fra"," %");
+  n("minLikv","Likviditetsgrad fra"," %"); n("minAfk","Afkastningsgrad fra"," %"); n("minGaeldV","Vækst i gæld fra"," %"); n("minAnlV","Vækst i anlæg fra"," %");
   if (f.regnskab) k.push(["regnskab", "Kun med regnskab"]);
   if (f.skjul) k.push(["skjul", "Reklamebeskyttede skjult"]);
   if (f.gemte) k.push(["gemte", "Kun mine gemte"]);
@@ -1211,6 +1215,7 @@ function buildQuery(f, udenNye = false){
   if (f.tredive) p.append("offentliggjort","gte."+dageSiden(30));
   if (f.positiv) p.append("resultat","gt.0");
   num("traek","overskud_aar","gte"); num("minResV","res_vaekst","gte");
+  num("minLikv","likv","gte"); num("minAfk","afk","gte"); num("minGaeldV","gaeld_vaekst","gte"); num("minAnlV","anlaeg_vaekst","gte");
   if (f.regnskab) p.append("periode_slut","not.is.null");
   if (f.skjul) p.append("reklamebeskyttet","is.false");
   if (f.gemte) p.append("cvr_nummer", `in.(${[...new Set([...gemte(), ...(paaListe || [])])].join(",") || 0})`);
@@ -2423,6 +2428,7 @@ const MED_MINDST = 20;
 const BENCH = [
   ["sol", "Soliditetsgrad", (r, soli) => soli, v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %", "egenkapital i procent af balancen"],
   ["afk", "Afkastningsgrad", r => r.ebit != null && r.balance > 0 ? 100 * r.ebit / r.balance : null, v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %", "primært resultat i procent af balancen ved årets slutning"],
+  ["lik", "Likviditetsgrad", r => r.likv, v => fmt(Math.round(v)) + " %", "omsætningsaktiver i procent af den kortfristede gæld"],
   ["bpa", "Bruttofortjeneste pr. ansat", (r, soli, g) => r.brutto != null && g?.ansatte >= 1 ? r.brutto / g.ansatte : null, v => kr(v), "bruttofortjeneste delt med ansatte i regnskabet"],
   ["vb", "Vækst i bruttofortjeneste", r => r.vaekst, v => fmt(Math.round(v)) + " %", "ændring fra året før"],
 ];
@@ -3876,7 +3882,7 @@ function mereTekst(){
   $("mere").textContent = ($("ekstra").hidden ? "Flere filtre" : "Færre filtre") + (n ? ` (${n})` : "");
 }
 // Kravene til tal står fremme på computeren og er foldet sammen på telefonen. Listen følger med, når et krav bliver ændret
-hentTop("daekning").then(d => { if (d.traek) $("traekVis").hidden = false; if (d.bib) $("bibVis").hidden = false; }).catch(() => {});   // felterne vises først, når databasen har tallene
+hentTop("daekning").then(d => { if (d.traek) $("traekVis").hidden = false; if (d.bib) $("bibVis").hidden = false; if (d.noegle) $("noegleVis").hidden = false; }).catch(() => {});   // felterne vises først, når databasen har tallene
 $("ebitVis").hidden = !EBIT_KLAR; $("kravBoks").open = matchMedia("(min-width:760px)").matches;
 $("kravBoks").addEventListener("change", () => { nyt = null; kunNye = false; setTimeout(() => load(true)); });   // efter at feltet har skrevet tallet pænt
 $("sorter").addEventListener("change", e => { const [col, dir] = e.target.value.split("."); sort = {col, dir}; load(true); });
@@ -4562,6 +4568,7 @@ const HVNU = {   // det, virksomheden selv har. Vises ved siden af kravet
   sted:r => [r.postnr, r.bynavn].filter(Boolean).join(" ") || "ikke oplyst", omr:r => r.kommune ? penKommune(r.kommune) : "ikke oplyst",
   minBrutto:HVTAL("brutto"), maxBrutto:HVTAL("brutto"), minRes:HVTAL("resultat"), maxRes:HVTAL("resultat"), positiv:HVTAL("resultat"), minEk:HVTAL("egenkapital"), minBal:HVTAL("balance"), maxBal:HVTAL("balance"), minEbit:HVTAL("ebit"),
   minSol:r => HVPROC(r.soliditet), minVaekst:r => HVPROC(r.vaekst), minResV:r => r.res_vaekst == null ? "årene kan ikke sammenlignes" : HVPROC(r.res_vaekst), traek:r => r.overskud_aar == null ? "årene kan ikke sammenlignes" : `${r.overskud_aar} år, som vi kan se`,
+  minLikv:r => HVPROC(r.likv), minAfk:r => HVPROC(r.afk), minGaeldV:r => r.gaeld_vaekst == null ? "årene kan ikke sammenlignes" : HVPROC(r.gaeld_vaekst), minAnlV:r => r.anlaeg_vaekst == null ? "årene kan ikke sammenlignes" : HVPROC(r.anlaeg_vaekst),
   minAns:r => r.ansatte == null ? "ikke oplyst" : fmt(r.ansatte), maxAns:r => r.ansatte == null ? "ikke oplyst" : fmt(r.ansatte), bank:r => r.bank?.length ? r.bank.join(", ") : "ingen bank fundet i årsrapporten",
   fraAar:r => r.startdato ? dato(r.startdato) : "ikke oplyst", tilAar:r => r.startdato ? dato(r.startdato) : "ikke oplyst", klasse:r => r.klasse || "ikke oplyst", fra:r => r.periode_slut ? dato(r.periode_slut) : "intet regnskab",
   off:r => r.offentliggjort ? dato(r.offentliggjort) : "intet regnskab", syv:r => r.offentliggjort ? dato(r.offentliggjort) : "intet regnskab", tredive:r => r.offentliggjort ? dato(r.offentliggjort) : "intet regnskab",
