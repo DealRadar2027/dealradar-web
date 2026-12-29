@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-d+cpar6k7SI7M/zo2vHOKzkihVbx2kOObAHqFw2knk8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-S+k+gQo4JW24DA2iNXbSIFgpWGc8yGuiA+EAi4yxy5Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -3673,7 +3673,7 @@ async function mit(r, her){   // boksen med noter på selskabets side
     ${k.kunde_noter.map(n => `<div class="note1"><small>${esc(new Date(n.oprettet).toLocaleString("da-DK", {dateStyle:"medium", timeStyle:"short"}))}</small>${logMaerke(n.type)}${n.type && n.tekst ? "\n" : ""}<span class="nt">${esc(n.tekst || "")}</span><br>${n.tekst ? `<button class="link" type="button" data-ret="${n.id}">Ret</button> ` : ""}<button class="link" type="button" data-slet="${n.id}">Slet</button></div>`).join("")}
     <button class="link" type="button" id="af">Fjern fra min liste</button></div>`;
   visListeFelt(k);
-  hentPoster([cvr]).then(x => { const l = signaler(r, x[cvr], k.aarsag); if (her() && $("sig") && l) $("sig").innerHTML = "<h4>Værd at se på</h4>" + (l.length ? sigHtml(l, r) : '<p class="note">Vi fandt ingen store ændringer i det nyeste regnskab.</p>'); });
+  hentPoster([cvr]).then(x => { const l = signaler(r, x[cvr], k.aarsag); if (her() && $("sig") && l) $("sig").innerHTML = "<h4>Værd at se på</h4>" + (l.length ? sigHtml(l, r) : '<p class="note">Vi fandt ingen store ændringer i det nyeste regnskab.</p>') + `<p><a href="#moede/${esc(cvr)}">Brug det i Mødeforberedelse</a></p>`; });
   if ($("spm")) $("spm").onclick = e => {
     if (e.target.tagName !== "BUTTON") return;
     const n = $("note"), ny = (n.value.trim() ? n.value.trimEnd() + "\n\n" : "") + e.target.textContent + "\n";
@@ -3969,7 +3969,7 @@ function tegnKompas(){
   if (kompasEmne !== "alle" && !n(kompasEmne)) kompasEmne = "alle";
   const vis = med.map(y => ({...y, emner:y.emner.filter(e => kompasEmne === "alle" || e.id === kompasEmne)})).filter(y => y.emner.length);
   const nej = paa.filter(x => x.r?.reklamebeskyttet && (!x.aarsag || x.aarsag === "overblik")).length, uden = paa.filter(x => x.sig == null).length - nej;
-  K.innerHTML = `<p class="intro">Her er ændringer hos de virksomheder, du følger. Tallene er fakta fra regnskaber og CVR. Spørgsmålene er vores forslag.</p>
+  K.innerHTML = `<p class="intro">Her er ændringer hos de virksomheder, du følger. Tallene er fakta fra regnskaber og CVR. Spørgsmålene er vores forslag.</p><details class="konto"><summary>Sådan hænger det sammen</summary><ul><li><b>I dag</b> viser, hvad der er nyt siden sidst.</li><li><b>Mine virksomheder</b> viser alle større ændringer hos dem, du følger. De samme ændringer står som “Værd at se på” hos den enkelte virksomhed.</li><li><b>Opdag nye virksomheder</b> leder efter de samme ændringer hos dem, du ikke følger endnu.</li><li><b>Mine grænser</b> er dine egne regler.</li><li><b>Mødeforberedelse</b> samler det hele for én virksomhed.</li></ul><p>Alle steder bruger de samme regler.</p></details>
     ${lister.length ? `<label class="nytl">Vis listen<select id="kompasL"><option value="">Alle mine virksomheder</option>${lister.map(l => `<option ${l === listeVis ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>` : ""}
     <div class="logknap" role="group" aria-label="Vælg emne"><button type="button" data-ke="alle" aria-pressed="${kompasEmne === "alle"}">Alle (${med.length})</button>${Object.entries(EMNER).filter(([id]) => n(id)).map(([id, e]) => `<button type="button" data-ke="${id}" aria-pressed="${kompasEmne === id}">${e.navn} (${n(id)})</button>`).join("")}</div>
     ${vis.length ? `<ul class="kompas">${vis.map(({x, emner}) => `<li data-c="${esc(x.cvr)}"><h3><a href="#${esc(x.cvr)}">${esc(x.r.navn || "CVR " + x.cvr)}</a></h3>
@@ -4007,7 +4007,7 @@ function moSpoergsmaal(r, g, soli, likv, emner, nyt){
     if (likv != null && likv < 100 && !erBank(r)) u.push({fakta:`Likviditetsgraden er ${fmt(Math.round(likv))} %. Den kortfristede gæld er altså større end omsætningsaktiverne`, spm:"Er der perioder, hvor pengene er stramme?"});
   }
   if (!r.tjek_tal && soli != null && soli < 20 && !erBank(r)) u.push({fakta:`Soliditetsgraden er ${soli.toLocaleString("da-DK", {maximumFractionDigits:1})} %`, spm:"Hvad er jeres mål for egenkapitalen?"});
-  if (!har("ansatte") && g.ansatte_forrige > 0 && g.ansatte >= 1.2 * g.ansatte_forrige && g.ansatte - g.ansatte_forrige >= 2) u.push({fakta:`Der er ${fmt(g.ansatte)} ansatte mod ${fmt(g.ansatte_forrige)} året før`, spm:"Hvordan går det med at følge med, og hvad kræver den næste vækst?"});
+  if (!har("ansatte") && g.ansatte_forrige > 0 && steget(g.ansatte_forrige, g.ansatte, REGLER.emner.ansatte.andel, REGLER.emner.ansatte.mindst)) u.push({fakta:`Der er ${fmt(g.ansatte)} ansatte mod ${fmt(g.ansatte_forrige)} året før`, spm:"Hvordan går det med at følge med, og hvad kræver den næste vækst?"});
   for (const [type, spm] of [["ledelse", "Hvad betyder ændringen for den retning, I vil?"], ["ejere", "Hvad betyder den nye ejerkreds for planerne?"]]){ const n = nyt.find(x => x.type === type); if (n) u.push({fakta:`${dato(n.dato)}: ${NYT[type](n)}`, spm}); }
   return u;
 }
@@ -4025,7 +4025,7 @@ async function visMoede(cvr){
   let r, g, likv, hist, k, p, nyt;
   try{
     const q = {select:"*", cvr_nummer:"eq." + cvr}, [a, b, l, h, ku, po, ny, B] = await Promise.all([hent(q), hent(q, "radar").catch(() => []), hent(q, "radar_likviditet").catch(() => []), hent({select:"valuta,aar", cvr:"eq." + cvr}, "regnskab_historik").catch(() => []),
-      min(`kunder?select=id,aarsag,opfoelg&cvr=eq.${cvr}`).catch(() => []), hentPoster([Number(cvr)]), min(`nyheder?select=cvr,dato,type,foer,efter&cvr=eq.${cvr}&dato=gte.${omDage(-365)}&order=dato.desc&limit=30`).catch(() => []), hentTop("benchmark").catch(() => null)]);
+      min(`kunder?select=id,aarsag,opfoelg,lister&cvr=eq.${cvr}`).catch(() => []), hentPoster([Number(cvr)]), min(`nyheder?select=cvr,dato,type,foer,efter&cvr=eq.${cvr}&dato=gte.${omDage(-365)}&order=dato.desc&limit=30`).catch(() => []), hentTop("benchmark").catch(() => null), hentGraenser()]);
     r = a[0] || await hentFirma(cvr); g = b[0] || {}; likv = l.find(x => x.periode_slut === g.periode_slut)?.likviditetsgrad; hist = h[0]; k = ku[0]; p = po[cvr]; nyt = ny.filter(x => NYT[x.type] && Number(x.cvr) === Number(cvr)); kompasB ??= B;
   }catch(e){ if (nr !== moNr) return; if (!login()) return visMoede(cvr); M.innerHTML = top + `<p role="alert">${e === 404 ? "Vi kan ikke finde virksomheden." : "Oplysningerne kunne ikke hentes lige nu."}</p>${e === 404 ? "" : '<p><button class="btn" type="button" id="moIgen">Prøv igen</button></p>'}`; if ($("moIgen")) $("moIgen").onclick = () => visMoede(cvr); return; }
   if (!her()) return;
@@ -4033,7 +4033,8 @@ async function visMoede(cvr){
   const skjult = r.tjek_tal || val(r), kb = v => v == null && skjult && !omregnet(r) ? "Skjult" : kr(v), andel = (a, b) => a == null || !(b > 0) || r.tjek_tal ? null : 100 * a / b, bal = r.balance ?? g.balance;
   const soli = andel(r.egenkapital, bal), pr = v => v == null ? "Ikke oplyst" : v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %", lukket = r.reklamebeskyttet && (!k?.aarsag || k.aarsag === "overblik");
   const x = {cvr:Number(cvr), r, p, aarsag:k?.aarsag, sig:signaler(r, p, k?.aarsag)}, emner = lukket || r.proces ? [] : Object.entries(EMNER).filter(([id]) => !["cvr", "folk", "regnskab"].includes(id)).map(([id, e]) => ({id, fakta:e.regel ? e.regel(x) : (x.sig || []).filter(s => e.sig.includes(s.id)).flatMap(s => s.hvorfor)})).filter(e => e.fakta.length);
-  const spm = lukket || r.proces ? [] : moSpoergsmaal(r, g, soli, likv, emner, nyt), bg = r.periode_slut && !r.tjek_tal && !erBank(r) && benchGruppe(r, kompasB), bl = bg ? BENCH.map(y => [y, y[2](r, soli, g), bg.t[y[0]]]).filter(([, v, q]) => v != null && q) : [];
+  const spm = lukket || r.proces ? [] : moSpoergsmaal(r, g, soli, likv, emner, nyt); if (k && !lukket && !r.proces) for (const y of gRamt({cvr, r, p, lister:k.lister})) spm.push({fakta:`Din egen grænse: ${gTekst(y.g)}. Nu er tallet ${gTal(y.nu, y.g.felt)}`, spm:"Er det stadig sådan i dag?"});
+  const bg = r.periode_slut && !r.tjek_tal && !erBank(r) && benchGruppe(r, kompasB), bl = bg ? BENCH.map(y => [y, y[2](r, soli, g), bg.t[y[0]]]).filter(([, v, q]) => v != null && q) : [];
   const f = resultatFoer(r, g), nej = '<p>Virksomheden har sagt nej tak til reklame. Derfor viser vi kun fakta her. Kender I allerede hinanden, så vælg det under Noter.</p>';
   M.innerHTML = `${top}<p class="kdu">${esc(r.navn || "Ukendt")}</p><p class="intro">Her er det, vi ved om virksomheden. Fakta og vores forslag står hver for sig.</p>
     <div class="logknap"><button class="btn" type="button" id="moNote">Skriv en note</button><a class="btn ghost" href="#koncern/${esc(cvr)}">Koncerndiagram</a></div>

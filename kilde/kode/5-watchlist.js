@@ -460,7 +460,7 @@ async function mit(r, her){   // boksen med noter på selskabets side
     ${k.kunde_noter.map(n => `<div class="note1"><small>${esc(new Date(n.oprettet).toLocaleString("da-DK", {dateStyle:"medium", timeStyle:"short"}))}</small>${logMaerke(n.type)}${n.type && n.tekst ? "\n" : ""}<span class="nt">${esc(n.tekst || "")}</span><br>${n.tekst ? `<button class="link" type="button" data-ret="${n.id}">Ret</button> ` : ""}<button class="link" type="button" data-slet="${n.id}">Slet</button></div>`).join("")}
     <button class="link" type="button" id="af">Fjern fra min liste</button></div>`;
   visListeFelt(k);
-  hentPoster([cvr]).then(x => { const l = signaler(r, x[cvr], k.aarsag); if (her() && $("sig") && l) $("sig").innerHTML = "<h4>Værd at se på</h4>" + (l.length ? sigHtml(l, r) : '<p class="note">Vi fandt ingen store ændringer i det nyeste regnskab.</p>'); });
+  hentPoster([cvr]).then(x => { const l = signaler(r, x[cvr], k.aarsag); if (her() && $("sig") && l) $("sig").innerHTML = "<h4>Værd at se på</h4>" + (l.length ? sigHtml(l, r) : '<p class="note">Vi fandt ingen store ændringer i det nyeste regnskab.</p>') + `<p><a href="#moede/${esc(cvr)}">Brug det i Mødeforberedelse</a></p>`; });
   if ($("spm")) $("spm").onclick = e => {
     if (e.target.tagName !== "BUTTON") return;
     const n = $("note"), ny = (n.value.trim() ? n.value.trimEnd() + "\n\n" : "") + e.target.textContent + "\n";

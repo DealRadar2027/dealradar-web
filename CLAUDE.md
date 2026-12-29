@@ -19,15 +19,30 @@ Kommunikér på dansk, kort og uden fagudtryk.
 | `3-sammenlign`, `4-bladring` | Sammenligning, adresser (`#…`), bladring |
 | `5-watchlist`, `5b-lister`, `5c-hele-listen`, `6-gemte-soegninger` | Login, watchlist, noter, lister |
 | `7g-hvorfor` | "Mangler der en virksomhed på listen?" |
+| `5i-morgen` | Morgenoverblik, regnskabskalender og egne grænser |
+| `5e-kompas`, `5g-opdag`, `5f-moede` | Muligheder, Opdag og Mødeforberedelse |
+| `5c2-regler` | Reglerne for en større ændring. Grænserne står i `kilde/regler.json` |
+| `2e-analyse`, `2f-bro`, `2g-relationer` | Analyse, forklaring af resultat og likviditet, søsterselskaber |
+| `3c-forbindelse`, `3d-lignende` | Hænger de sammen, lignende virksomheder |
 | `5d-signaler` | "Værd at se på": reglerne for ændringer i regnskabet |
 | `7-overblik` og `7b`–`7f` | Forside, toplister, widgets, felter og menu |
 | `8-hurtig`, `8b-ny-udgave`, `9-start` | Hurtig søgning, besked om ny udgave, start |
 
-Adresser: `#soeg`, `#12345678`, `#top/…`, `#lister/…`, `#mod/…`, `#koncern/…`, `#watchlist/…`, `#raadgiver`, `#om-watchlist`, `#daekning`, `#menu`.
+Adresser: `#soeg`, `#12345678`, `#top/…`, `#lister/…`, `#mod/…`, `#koncern/…`, `#lignende/…`, `#moede/…`, `#watchlist/…`, `#raadgiver`, `#om-watchlist`, `#daekning`, `#menu`.
+
+## Udgivelse
+1. Lav en gren fra `origin/main`, og læg den op i GitHub.
+2. Vent på, at `test` og `maa-udgives` er bestået for præcis den udgave.
+3. Læg den samme udgave på `main` med et almindeligt push. Aldrig force, og aldrig en udgave, der ikke er testet.
+4. "Byg hjemmesiden" kører selv og slutter med en prøve af den rigtige side.
+
+`main` kan være låst med en regel i GitHub. Så bliver et push uden beståede tests afvist. Omgå den ikke. Ret fejlen.
+
+`kilde/regler.json` og `tests/regler_proever.json` findes også i `dealradar`. Ret dem begge steder i samme ombæring. "Tjek" i `dealradar` sammenligner dem hver uge.
 
 ## Data
 Siden læser `radar_alle`, `radar`, `radar_likviditet`, `regnskab_historik`, `forslag`, `regnskab_status`, to funktioner (`clever-api`, `regnskab`) og filerne i `toplister/`.
-Brugerens egne data kræver login: `kunder`, `kunde_noter`, `soegninger`, `profiler`, `foelg`, `opgaver`, `nyheder`.
+Brugerens egne data kræver login: `kunder`, `kunde_noter`, `soegninger`, `profiler`, `foelg`, `opgaver`, `nyheder`, `graenser`.
 Nøglen i filen er den offentlige. Adgangen styres i databasen.
 
 ## Designsystem
