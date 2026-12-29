@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-PquTboZQYsGuX12h8BSe7+zWx3FFak8woCezNfu246U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-5u5F/zHLZzstVLh+JhPR2kIB7c4EeFjueLIW1UrFbiQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -764,6 +764,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
         <p class="intro" id="mineInfo"></p>
         <div id="listeValg" hidden></div>
         <div class="logknap" id="mineFilter" role="group" aria-label="Vis" hidden></div>
+        <details class="konto" id="listeTal" hidden><summary>Min liste i tal</summary><div id="listeTalI"></div></details>
         <ul class="minliste" id="mineListe"></ul>
         <details class="konto" id="imp"><summary>Tilføj mange på én gang</summary>
           <p>Indsæt CVR-numre, eller vælg en fil fra Excel. Du ser navnene, før noget bliver gemt.</p>
@@ -3125,7 +3126,8 @@ function visSenest(){
 }
 function lukLogin(){   // private data må ikke blive stående på siden, når login er væk eller udløbet
   localStorage.removeItem(LOGIN); localStorage.removeItem(SENEST); nytAntal = 0; mine = []; opgaver = []; kompasNyt = []; wKlar = null; visLogin();
-  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest", "kompas", "opdag"]) $(id).textContent = "";
+  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest", "kompas", "opdag", "listeTalI"]) $(id).textContent = ""; $("listeTal").hidden = true;
+  if ($("modF")) $("modF").innerHTML = '<h3>Hænger de sammen?</h3><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se svaret.</p>';
   if ($("moede").innerHTML) $("moede").innerHTML = '<h2>Mødeforberedelse</h2><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se siden.</p>';
   $("kForm").reset(); $("nkMail").value = ""; if (kd){ rydKoncern(); $("koncern").innerHTML = '<h2>Koncerndiagram</h2><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se diagrammet.</p>'; }
   if ($("mit")?.innerHTML) $("mit").innerHTML = '<h3>Min liste og noter</h3><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se dine noter.</p>';
@@ -3446,7 +3448,7 @@ async function visMine(){
   }catch{ if (login()) $("mineInfo").textContent = "Listen kunne ikke hentes. Prøv igen om lidt."; }
 }
 function tegnMine(){
-  tegnListeValg(); const paa = listeVis ? mine.filter(x => (x.lister || []).includes(listeVis)) : mine, vis = paa.filter(MINE[mineVis][1]);
+  tegnListeValg(); const paa = listeVis ? mine.filter(x => (x.lister || []).includes(listeVis)) : mine; tegnListeTal(paa); const vis = paa.filter(MINE[mineVis][1]);
   $("mineInfo").textContent = mine.length ? `${fmt(mine.length)} virksomhed${mine.length === 1 ? "" : "er"}. Kun du kan se listen og dine noter.` : "Listen er tom. Find en virksomhed, og tryk på \"Føj til watchlist\".";
   $("mineFilter").hidden = $("mineTal").hidden = !mine.length;
   const siden = omDage(-30), log = mine.flatMap(x => x.kunde_noter.filter(n => n.type && n.oprettet >= siden));
@@ -3969,6 +3971,25 @@ function visOmraade(o){
   $("kompas").hidden = o !== "mine"; $("opdag").hidden = o === "mine"; if (o !== "mine") tegnOpdag(); else if (opNyGemt){ opNyGemt = false; visMine(); }
 }
 $("kOmr").addEventListener("click", e => { const o = e.target.closest("[data-o]")?.dataset.o; if (o) visOmraade(o); });
+/* ---------- "Min liste i tal": hvordan ser virksomhederne på listen ud samlet? Kun tal, der allerede er hentet ----------
+   Midten er den midterste virksomhed og ikke et gennemsnit, for én stor virksomhed kan trække et gennemsnit skævt.
+   Der bliver aldrig lagt beløb sammen: et moderselskab og dets datter ville tælle dobbelt. */
+const LTMIN = 3;   // færre end tre siger ikke noget samlet
+const midten = l => { const s = l.filter(v => v != null && Number.isFinite(v)).sort((a, b) => a - b), n = s.length; return n ? {n, v:n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2} : {n:0, v:null}; };
+function listeTal(l){
+  const r = l.map(x => x.r).filter(Boolean), tal = r.filter(x => x.periode_slut && !x.tjek_tal && !(val(x) && !omregnet(x))), har = k => tal.filter(x => x[k] != null);
+  const brancher = new Map(); for (const x of r) if (x.branche) brancher.set(x.branche, (brancher.get(x.branche) || 0) + 1);
+  return {alle:l.length, tal:tal.length, res:midten(tal.map(x => x.resultat)), sol:midten(tal.filter(x => !erBank(x)).map(x => x.soliditet)), ans:midten(r.map(x => x.ansatte)),
+    under:[har("resultat").filter(x => x.resultat < 0).length, har("resultat").length], negativ:[har("egenkapital").filter(x => x.egenkapital < 0).length, har("egenkapital").length],
+    brancher:[...brancher].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "da")).slice(0, 3)};
+}
+function tegnListeTal(l){
+  const D = $("listeTal"), t = listeTal(l); D.hidden = t.tal < LTMIN; if (D.hidden) return;
+  const li = (navn, v, n) => n >= LTMIN ? `<li><span>${navn}<small>Regnet på ${fmt(n)} virksomheder</small></span><span class="n">${esc(v)}</span></li>` : "", af = ([a, n]) => `${fmt(a)} af ${fmt(n)}`;
+  $("listeTalI").innerHTML = `<ul class="lign">${li("Årets resultat, midten", kr(Math.round(t.res.v)), t.res.n)}${li("Soliditetsgrad, midten", (t.sol.v ?? 0).toLocaleString("da-DK", {maximumFractionDigits:1}) + " %", t.sol.n)}${li("Ansatte, midten", (t.ans.v ?? 0).toLocaleString("da-DK", {maximumFractionDigits:1}), t.ans.n)}${li("Med underskud", af(t.under), t.under[1])}${li("Med negativ egenkapital", af(t.negativ), t.negativ[1])}</ul>
+    ${t.brancher.length ? `<p><b>Flest i:</b> ${t.brancher.map(([b, n]) => `${esc(b)} (${fmt(n)})`).join(", ")}</p>` : ""}
+    <p class="note">Midten betyder, at halvdelen ligger over og halvdelen under. ${t.alle > t.tal ? `${fmt(t.alle - t.tal)} ${t.alle - t.tal === 1 ? "virksomhed" : "virksomheder"} på listen har ikke tal, vi kan bruge. ` : ""}Regnskaberne kan slutte på forskellige tidspunkter. Det er ikke en vurdering af virksomhederne.</p>`;
+}
 /* ---------- Gemte søgninger ---------- */
 const kravUden = f => Object.fromEntries(Object.entries(f).filter(([k, v]) => v && k !== "gemte"));   // "Kun mine gemte" ligger i browseren
 const fuldForm = k => Object.fromEntries(FIELDS.map(id => [id, k[id] ?? ($(id).type === "checkbox" ? false : "")]));

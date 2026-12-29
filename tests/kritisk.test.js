@@ -204,6 +204,7 @@ T("Forbindelse: ejer, fælles ejer og ingen forbindelse", {inde:true, bredde:320
   ok.ok(await d.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); if (process.env.BILLEDE) await d.p.locator("#modF").screenshot({path:process.env.BILLEDE + "/forb.png"});
   ok.match(await find("#mod/90000002/90000004"), /ejer en del af Prøve Mangler ApS gennem andre selskaber/);
   ok.match(await find("#mod/90000001/90000009"), /ingen forbindelse gennem selskaber/);
+  await d.p.evaluate(() => lukLogin()); ok.match(await d.tekst("#modF"), /Du er logget ud/);
 });
 
 T("Næste regnskab: et skøn ud fra tidligere datoer, og ingen gæt", {bredde:320}, async d => {
@@ -215,6 +216,13 @@ T("Næste regnskab: et skøn ud fra tidligere datoer, og ingen gæt", {bredde:32
   ok.equal((await n([a(2025, "2026-11-01"), ...tre])).max, 122, "den første udgave tæller"); ok.equal((await n(tre, "2027-07-01")).forbi, true); ok.equal((await n(tre)).forbi, false);
   ok.equal((await n([["2023-03-01", "2024-02-29", "2024-06-01"], ["2022-03-01", "2023-02-28", "2023-06-01"], ["2021-03-01", "2022-02-28", "2022-06-01"]])).slut, "2025-02-28", "skudår");
   await d.gaa("#90000006"); await d.p.click("#pf-regnskab"); ok.equal(await d.p.locator("#helregn[data-pr]").count(), 1, "under konkurs vises intet skøn");
+});
+T("Min liste i tal: midten, og manglende tal er ikke nul", {inde:true, bredde:320}, async d => {
+  const paa = (...n) => d.kunder.splice(0, 99, ...n.map((x, i) => ({id:900 + i, cvr:90000000 + x, aarsag:"overblik", opfoelg:null, lister:x === 4 ? [] : ["A"], oprettet:"2026-12-01T00:00:00Z"})));
+  paa(1, 2); await d.gaa("#watchlist/virksomheder"); await d.p.waitForSelector("#mineListe > li"); ok.equal(await d.p.isVisible("#listeTal"), false, "to er for lidt");
+  paa(1, 2, 3, 6, 4, 8); await d.gaa(""); await d.p.reload(); await d.gaa("#watchlist/virksomheder"); await d.p.waitForSelector("#listeTal:not([hidden])"); await d.p.click("#listeTal summary"); const t = await d.tekst("#listeTal"); if (process.env.BILLEDE) await d.p.locator("#listeTal").screenshot({path:process.env.BILLEDE + "/lt.png"});
+  ok.match(t, /Årets resultat, midten *Regnet på 4 virksomheder 260 t\.DKK/, "midten af -400, 0, 520 og 2.500"); ok.match(t, /Med underskud *Regnet på 4 virksomheder 1 af 4/); ok.match(t, /2 virksomheder på listen har ikke tal/); ok.ok(await d.bred() <= 0);
+  await d.p.evaluate(() => lukLogin()); ok.equal(await d.p.evaluate(() => listeTalI.textContent), "", "tallene skal væk, når man logger ud");
 });
 T("Bibrancher: slås til i søgningen og vises på listen og hos virksomheden", {bredde:390}, async d => {
   await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); const navne = () => d.p.evaluate(() => [...new Set([...document.querySelectorAll('#rows a[href^="#9"]')].map(a => a.hash))]);
