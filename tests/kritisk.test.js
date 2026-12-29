@@ -135,9 +135,26 @@ T("Filtre: overskud i træk, vækst i resultatet og nyt regnskab de sidste 30 da
 
 T("Mangler der en virksomhed? Siden viser de krav, der holder den ude", {bredde:390}, async d => {
   await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); await d.p.evaluate(() => { minRes.value = "1.000"; minAns.value = "5"; document.querySelector("#f").requestSubmit(); }); await d.p.waitForTimeout(500);
-  const spoerg = async c => { await d.p.evaluate(() => { hvorfor.open = true; hvSvar.innerHTML = ""; }); await d.p.fill("#hvQ", c); await d.p.press("#hvQ", "Enter"); await d.p.waitForFunction(() => /ikke med|på listen|aktiv|8 cifre/.test(hvSvar.textContent)); return d.tekst("#hvSvar"); };
+  const spoerg = async c => { await d.p.evaluate(() => { hvMangler.open = true; hvSvar.innerHTML = ""; }); await d.p.fill("#hvQ", c); await d.p.press("#hvQ", "Enter"); await d.p.waitForFunction(() => /ikke med|på listen|aktiv|8 cifre/.test(hvSvar.textContent)); return d.tekst("#hvSvar"); };
   let t = await spoerg("90000002"); ok.match(t, /2 krav/); ok.match(t, /Resultat fra 1\.000 t\.DKK Virksomheden: 520 t\.DKK/); ok.match(t, /Ansatte fra 5 Virksomheden: 2/); ok.ok(await d.bred() <= 0, "for bred");
   ok.match(await spoerg("90000004"), /ikke oplyst/); ok.match(await spoerg("90000001"), /passer til alle dine krav/); ok.match(await spoerg("99999999"), /ikke aktiv i CVR/); ok.match(await spoerg("Prøve"), /8 cifre/);
   t = await spoerg("90000008"); ok.match(t, /skjult/); ok.doesNotMatch(t, /66\.?666/, "rå tal må ikke vises"); await spoerg("90000007"); ok.equal(await d.p.evaluate(() => window.HUL), undefined);
   await spoerg("90000002"); await d.p.click("#hvSvar [data-fjern=minRes]"); await d.p.waitForTimeout(400); ok.equal(await d.p.inputValue("#minRes"), "");
+});
+
+T("Sammenligning med branchen: fire nøgletal, og manglende tal bliver udeladt", {bredde:390}, async d => {
+  await d.gaa("#90000001"); await d.p.waitForSelector("#sammen .bench"); let t = await d.tekst("#sammen .bench");
+  ok.match(t, /Soliditetsgrad 33,3 % Ligger over midten/); ok.match(t, /Afkastningsgrad 35,6 % Ligger i den øverste fjerdedel/); ok.match(t, /Bruttofortjeneste pr\. ansat 417 t\.DKK Ligger under midten/); ok.equal(await d.p.locator("#sammen .bench li").count(), 4); ok.ok(await d.bred() <= 0, "for bred");
+  await d.gaa("#90000002"); await d.p.waitForSelector("#sammen .bench"); ok.doesNotMatch(await d.tekst("#sammen .bench"), /Afkastningsgrad/, "EBIT er ikke oplyst");
+  for (const c of [90000004, 90000008]){ await d.gaa("#" + c); await d.p.waitForSelector("#pf-overblik"); await d.p.waitForTimeout(400); ok.equal(await d.p.locator("#sammen .bench").count(), 0); }
+});
+
+test("Hvert id findes kun ét sted i filen", () => {
+  const s = fs.readFileSync(path.join(ROD, "index.html"), "utf8"), i = s.lastIndexOf("<script>"), ider = x => [...x.matchAll(/\sid="([\w-]+)"/g)].map(m => m[1]), fast = ider(s.slice(0, i)), kode = new Set(ider(s.slice(i))); ok.ok(fast.length > 100);
+  ok.deepEqual(fast.filter((x, i) => fast.indexOf(x) !== i || kode.has(x)), []);
+});
+
+T("Min konto: ja tak til mails bliver gemt, og svaret kan ses", {inde:true, bredde:390}, async d => {
+  await d.gaa("#watchlist/konto"); await d.p.waitForSelector("#kNyhed"); await d.p.check("#kNyhed"); await d.p.locator("#konto button[type=submit]").click(); await d.p.waitForFunction(() => /Gemt/.test(document.querySelector("#kontoSvar").textContent));
+  ok.match(await d.tekst("#kontoSvar"), /nye funktioner/); ok.equal(d.skrevet.find(x => x[1] === "profiler")[2].nyhedsbrev, true); ok.ok(await d.p.isVisible("#kontoSvar"));
 });

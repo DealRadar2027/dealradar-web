@@ -162,7 +162,7 @@ async function visFirma(cvr, skift = false){
     ${r.periode_slut ? "" : '<div class="boks" id="hvorfor" role="status"><p>Vi undersøger, hvorfor tallene mangler…</p></div>'}
     <div id="sammen"></div><div id="bran" style="min-height:1px"></div><div id="lign"></div></div>
     <div id="pp-regnskab" role="tabpanel" aria-labelledby="pf-regnskab" hidden>
-    <h3 id="regnskab" tabindex="-1">${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
+    <h3 id="regnH" tabindex="-1">${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
     ${r.periode_slut ? "" : "<p>Vi har ikke et regnskab med tal for virksomheden.</p>"}
     ${r.periode_slut ? `<p class="note">Offentliggjort: ${esc(dato((g.periode_slut === r.periode_slut && g.offentliggjort || r.offentliggjort || "").slice(0, 10))) || "Ikke oplyst"}</p>` : ""}
     <div class="tal">
@@ -195,7 +195,7 @@ async function visFirma(cvr, skift = false){
   if (!skift) pFane = vej ? "ejere" : "overblik";
   visPf(pFane); if (!skift) taelTal(F.querySelector(".stort b"), 700);
   if (bl) $("bladrSig").textContent = `${r.navn}, ${bladrTekst(bl, cvr)} på listen`;
-  if ($("alletal")) $("alletal").onclick = () => { visPf("regnskab"); $("pFaner").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); $("regnskab").focus({preventScroll:true}); };
+  if ($("alletal")) $("alletal").onclick = () => { visPf("regnskab"); $("pFaner").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); $("regnH").focus({preventScroll:true}); };
   $("tilEjere").onclick = () => { visPf("ejere"); const m = $("legaleT") || $("legale"); $("pFaner").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); m.focus({preventScroll:true}); };
   if (vej){ const h = F.querySelector("h2"); h.tabIndex = -1; h.focus({preventScroll:true}); }
   if (!login()) $("gem").onclick = () => { skiftGemt(r.cvr_nummer); $("gem").textContent = gemTekst(); };
@@ -209,7 +209,7 @@ async function visFirma(cvr, skift = false){
   mit(r, her);
   if (!r.periode_slut) visHvorfor(r, her);
   if (pl === "senere") pladsLoefte.then(x => { if (her()){ $("plads").innerHTML = pladsHtml(x); pladsDel(r, x); } }); else pladsDel(r, pl);
-  sammenlign(r, soli, her); femAar(r, g, hist, her);
+  sammenlign(r, soli, her, g); femAar(r, g, hist, her);
   if (skift) await new Promise(j => setTimeout(j, 500));   // den, der bladrer hurtigt, slår ikke ejere op for hvert selskab
   if (!her()) return;
   ejere(r, her); arbejdssteder(r, her);

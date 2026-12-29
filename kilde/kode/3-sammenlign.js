@@ -78,15 +78,34 @@ function modAar(A, B){   // årets resultat år for år, når vi har mindst to �
 // Hvilket nummer er virksomheden i sin branche? Bruger de samme tal som toplisterne
 // Branchens midterste soliditetsgrad. Bliver regnet ud hver nat i "dealradar" (toplister.py, medianer)
 const MED_MINDST = 20;
-async function sammenlign(r, soli, her){
+// [felt i filen, navn, selskabets eget tal, hvordan det skrives, hvordan det er regnet]
+const BENCH = [
+  ["sol", "Soliditetsgrad", (r, soli) => soli, v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %", "egenkapital i procent af balancen"],
+  ["afk", "Afkastningsgrad", r => r.ebit != null && r.balance > 0 ? 100 * r.ebit / r.balance : null, v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %", "primært resultat i procent af balancen ved årets slutning"],
+  ["bpa", "Bruttofortjeneste pr. ansat", (r, soli, g) => r.brutto != null && g?.ansatte >= 1 ? r.brutto / g.ansatte : null, v => kr(v), "bruttofortjeneste delt med ansatte i regnskabet"],
+  ["vb", "Vækst i bruttofortjeneste", r => r.vaekst, v => fmt(Math.round(v)) + " %", "ændring fra året før"],
+];
+function benchRaekke([, navn, tag, skriv], v, [q1, m, q3, n]){
+  const bred = Math.max(q3 - q1, Math.abs(m) * .1, 1), a = q1 - 1.2 * bred, b = q3 + 1.2 * bred, x = t => Math.max(1.5, Math.min(98.5, 100 * (t - a) / (b - a))).toFixed(1);
+  const hvor = v > q3 ? "i den øverste fjerdedel" : v < q1 ? "i den nederste fjerdedel" : skriv(v) === skriv(m) ? "lige i midten" : v > m ? "over midten" : "under midten";
+  return `<li><span class="bnavn">${navn}</span><b>${esc(skriv(v))}</b><div class="bb" aria-hidden="true"><i style="left:${x(q1)}%;width:${(x(q3) - x(q1)).toFixed(1)}%"></i><s style="left:${x(m)}%"></s><u style="left:${x(v)}%"></u></div><small>Ligger ${hvor}. Midten er ${esc(skriv(m))}, og halvdelen ligger mellem ${esc(skriv(q1))} og ${esc(skriv(q3))}. ${fmt(n)} selskaber.</small></li>`;
+}
+async function sammenlign(r, soli, her, g2){
   if (!r.periode_slut || soli == null || r.tjek_tal) return;
   const vis = h => { if (her() && $("sammen")) $("sammen").innerHTML = `<div class="boks">${h}</div>`; }, p1 = v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %";
   if (erBank(r)) return vis("<p>Banker og sparekasser bliver ikke sammenlignet med andre brancher på soliditetsgrad. Resten af pengene i en bank er mest kundernes penge og lån.</p>");
   const kode = r.branchekode || ""; if (kode.length !== 6) return;
   try{
-    const d = (await hentTop("medianer")).g, aar = r.periode_slut.slice(0, 4);
+    const aar = r.periode_slut.slice(0, 4);
     const g = r.klasse === "IFRS" ? "k" : kode.startsWith("642") || /holding/i.test(r.navn || "") ? "h" : "d";
-    const n = [6, 4, 2].find(n => d[g + kode.slice(0, n)]?.[aar]?.[1] >= MED_MINDST);
+    // De fire nøgletal. Er filen ikke lavet endnu, viser vi kun soliditetsgraden som før
+    const B = await hentTop("benchmark").catch(() => null), trin = B && [6, 4, 2].find(n => B.g[g + kode.slice(0, n)]?.[aar]?.sol);
+    if (trin){
+      const t = B.g[g + kode.slice(0, trin)][aar], l = BENCH.map(x => [x, x[2](r, soli, g2), t[x[0]]]).filter(([, v, q]) => v != null && q);
+      if (l.length) return vis(`<h3 class="bover">Sammenlignet med branchen</h3><ul class="bench">${l.map(x => benchRaekke(...x)).join("")}</ul><p class="note"><span class="bforkl"><u></u> selskabet <s></s> midten <i></i> den midterste halvdel</span></p>
+        <details><summary>Hvem sammenligner vi med?</summary><p class="note">Gruppen er ${{k:"regnskaber for hele koncernen", h:"holdingselskaber", d:"almindelige selskaber, ikke holdingselskaber eller koncerner"}[g]}, ${trin === 6 ? `i branchen "${esc(r.branche)}"` : `i brancher, der ligner. Deres branchekode begynder med ${kode.slice(0, trin)}, fordi der er for få i præcis samme branche`}. Regnskaberne slutter i ${aar}. Selskabet selv er talt med, og hvert tal kræver mindst ${MED_MINDST} selskaber.</p><p class="note">${l.map(([x]) => `${x[1]}: ${x[4]}`).join(". ")}. Det er ikke en kreditvurdering.</p></details>`);
+    }
+    const d = (await hentTop("medianer")).g, n = [6, 4, 2].find(n => d[g + kode.slice(0, n)]?.[aar]?.[1] >= MED_MINDST);
     const type = {k:"regnskaber for hele koncernen", h:"holdingselskaber", d:"almindelige selskaber, ikke holdingselskaber eller koncerner"}[g];
     if (!n) return vis(`<p>Der er for få regnskaber fra ${aar} i samme branche til en rimelig sammenligning. Vi kræver mindst ${MED_MINDST}.</p>`);
     const [m, antal] = d[g + kode.slice(0, n)][aar], x = Math.round(soli * 10) / 10;

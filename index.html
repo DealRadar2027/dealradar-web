@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-Mu3M0ozQoB9tTKFayCfyH1JGRkPRj51Gz8yIrW1KWYY=' 'sha256-EFnA/Rrq1y/rVwSlsWXUp4pLlIsuGrSzdWihPC+h1VI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-Mu3M0ozQoB9tTKFayCfyH1JGRkPRj51Gz8yIrW1KWYY=' 'sha256-6qpUUWXZFjzjVS6+L1jpvZGX+x7STMpAnp2VAJ4z9mc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -547,6 +547,10 @@ svg.smaa text{font-size:10.5px}
 .sig summary{min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:600;cursor:pointer}.sig ul{margin:0;padding:0 14px 12px 32px}.sig li{margin:4px 0}#sig h4{margin:16px 0 0;font-size:16px}
 .minliste .sigm{font-size:14px;color:var(--muted)}.minliste .sigm b{color:var(--bronze);font-weight:600}
 form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}.hvl li{border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;background:var(--panel);display:grid;gap:2px;justify-items:start;overflow-wrap:anywhere}.hvl span{color:var(--muted)}
+.bench{list-style:none;margin:0;padding:0;display:grid;gap:16px}.bench li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}.bench .bb,.bench small{grid-column:1/-1}.bench small{color:var(--muted);font-size:14px}
+.bb{position:relative;height:22px}.bb::before{content:"";position:absolute;inset:9px 0;background:var(--line);border-radius:4px}.bb i,.bforkl i{background:var(--champ);border-radius:4px}.bb i{position:absolute;top:6px;height:10px}.bb s,.bforkl s{background:var(--muted);width:2px}.bb s{position:absolute;top:3px;height:16px;margin-left:-1px}
+.bb u,.bforkl u{width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--panel);box-sizing:border-box}.bb u{position:absolute;top:4px;margin-left:-7px}.bforkl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.bforkl *{display:inline-block}.bforkl s{height:14px;margin-left:10px}.bforkl i{width:22px;height:10px;margin-left:10px}
+.bb s{background:#101F35}.boks .bover{margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -766,9 +770,9 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
         <label>Arbejdsgiver eller firma<input id="kFirma" maxlength="80" autocomplete="organization"></label>
         <label>Jeg er<select id="kRolle"><option value="">Vælg</option><option value="raadgiver">Rådgiver</option><option value="revisor">Revisor eller bogholder</option><option value="ejer">Ejer af en virksomhed</option><option value="ansat">Ansat i en virksomhed</option><option value="andet">Andet</option></select></label>
         <label class="ja" id="kUgeLinje" hidden><input id="kUge" type="checkbox"> <span><b>Ja tak, send mig én mail om ugen, når der er nyt om mine virksomheder.</b> Dine noter kommer aldrig med i mailen.</span></label>
-        <label class="ja"><input id="kNyt" type="checkbox"> <span><b>Ja tak, send mig en mail, når der kommer nye funktioner i Regnskabskompasset.</b> Du kan altid sige nej igen her under Min konto.</span></label>
+        <label class="ja"><input id="kNyhed" type="checkbox"> <span><b>Ja tak, send mig en mail, når der kommer nye funktioner i Regnskabskompasset.</b> Du kan altid sige nej igen her under Min konto.</span></label>
         <button class="btn" type="submit">Gem</button>
-        <p id="kSvar" role="status"></p>
+        <p id="kontoSvar" role="status"></p>
       </form>
       <p class="note"><button class="link" type="button" id="sletMig">Slet min bruger</button></p>
     </details>
@@ -897,7 +901,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
   </div>
   <div class="more"><button class="ghost" type="button" id="flere" hidden>Vis 100 mere</button></div>
   <div class="personer" id="flereCvr" hidden></div>
-  <details id="hvorfor"><summary>Mangler der en virksomhed på listen?</summary>
+  <details id="hvMangler"><summary>Mangler der en virksomhed på listen?</summary>
     <form id="hvForm" class="hv"><label>Skriv navnet eller CVR-nummeret<input id="hvQ" type="search" maxlength="80"></label></form>
     <div id="hvSvar" role="status"></div>
   </details>
@@ -1531,7 +1535,7 @@ async function visFirma(cvr, skift = false){
     ${r.periode_slut ? "" : '<div class="boks" id="hvorfor" role="status"><p>Vi undersøger, hvorfor tallene mangler…</p></div>'}
     <div id="sammen"></div><div id="bran" style="min-height:1px"></div><div id="lign"></div></div>
     <div id="pp-regnskab" role="tabpanel" aria-labelledby="pf-regnskab" hidden>
-    <h3 id="regnskab" tabindex="-1">${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
+    <h3 id="regnH" tabindex="-1">${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
     ${r.periode_slut ? "" : "<p>Vi har ikke et regnskab med tal for virksomheden.</p>"}
     ${r.periode_slut ? `<p class="note">Offentliggjort: ${esc(dato((g.periode_slut === r.periode_slut && g.offentliggjort || r.offentliggjort || "").slice(0, 10))) || "Ikke oplyst"}</p>` : ""}
     <div class="tal">
@@ -1564,7 +1568,7 @@ async function visFirma(cvr, skift = false){
   if (!skift) pFane = vej ? "ejere" : "overblik";
   visPf(pFane); if (!skift) taelTal(F.querySelector(".stort b"), 700);
   if (bl) $("bladrSig").textContent = `${r.navn}, ${bladrTekst(bl, cvr)} på listen`;
-  if ($("alletal")) $("alletal").onclick = () => { visPf("regnskab"); $("pFaner").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); $("regnskab").focus({preventScroll:true}); };
+  if ($("alletal")) $("alletal").onclick = () => { visPf("regnskab"); $("pFaner").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); $("regnH").focus({preventScroll:true}); };
   $("tilEjere").onclick = () => { visPf("ejere"); const m = $("legaleT") || $("legale"); $("pFaner").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); m.focus({preventScroll:true}); };
   if (vej){ const h = F.querySelector("h2"); h.tabIndex = -1; h.focus({preventScroll:true}); }
   if (!login()) $("gem").onclick = () => { skiftGemt(r.cvr_nummer); $("gem").textContent = gemTekst(); };
@@ -1578,7 +1582,7 @@ async function visFirma(cvr, skift = false){
   mit(r, her);
   if (!r.periode_slut) visHvorfor(r, her);
   if (pl === "senere") pladsLoefte.then(x => { if (her()){ $("plads").innerHTML = pladsHtml(x); pladsDel(r, x); } }); else pladsDel(r, pl);
-  sammenlign(r, soli, her); femAar(r, g, hist, her);
+  sammenlign(r, soli, her, g); femAar(r, g, hist, her);
   if (skift) await new Promise(j => setTimeout(j, 500));   // den, der bladrer hurtigt, slår ikke ejere op for hvert selskab
   if (!her()) return;
   ejere(r, her); arbejdssteder(r, her);
@@ -2322,15 +2326,34 @@ function modAar(A, B){   // årets resultat år for år, når vi har mindst to �
 // Hvilket nummer er virksomheden i sin branche? Bruger de samme tal som toplisterne
 // Branchens midterste soliditetsgrad. Bliver regnet ud hver nat i "dealradar" (toplister.py, medianer)
 const MED_MINDST = 20;
-async function sammenlign(r, soli, her){
+// [felt i filen, navn, selskabets eget tal, hvordan det skrives, hvordan det er regnet]
+const BENCH = [
+  ["sol", "Soliditetsgrad", (r, soli) => soli, v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %", "egenkapital i procent af balancen"],
+  ["afk", "Afkastningsgrad", r => r.ebit != null && r.balance > 0 ? 100 * r.ebit / r.balance : null, v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %", "primært resultat i procent af balancen ved årets slutning"],
+  ["bpa", "Bruttofortjeneste pr. ansat", (r, soli, g) => r.brutto != null && g?.ansatte >= 1 ? r.brutto / g.ansatte : null, v => kr(v), "bruttofortjeneste delt med ansatte i regnskabet"],
+  ["vb", "Vækst i bruttofortjeneste", r => r.vaekst, v => fmt(Math.round(v)) + " %", "ændring fra året før"],
+];
+function benchRaekke([, navn, tag, skriv], v, [q1, m, q3, n]){
+  const bred = Math.max(q3 - q1, Math.abs(m) * .1, 1), a = q1 - 1.2 * bred, b = q3 + 1.2 * bred, x = t => Math.max(1.5, Math.min(98.5, 100 * (t - a) / (b - a))).toFixed(1);
+  const hvor = v > q3 ? "i den øverste fjerdedel" : v < q1 ? "i den nederste fjerdedel" : skriv(v) === skriv(m) ? "lige i midten" : v > m ? "over midten" : "under midten";
+  return `<li><span class="bnavn">${navn}</span><b>${esc(skriv(v))}</b><div class="bb" aria-hidden="true"><i style="left:${x(q1)}%;width:${(x(q3) - x(q1)).toFixed(1)}%"></i><s style="left:${x(m)}%"></s><u style="left:${x(v)}%"></u></div><small>Ligger ${hvor}. Midten er ${esc(skriv(m))}, og halvdelen ligger mellem ${esc(skriv(q1))} og ${esc(skriv(q3))}. ${fmt(n)} selskaber.</small></li>`;
+}
+async function sammenlign(r, soli, her, g2){
   if (!r.periode_slut || soli == null || r.tjek_tal) return;
   const vis = h => { if (her() && $("sammen")) $("sammen").innerHTML = `<div class="boks">${h}</div>`; }, p1 = v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %";
   if (erBank(r)) return vis("<p>Banker og sparekasser bliver ikke sammenlignet med andre brancher på soliditetsgrad. Resten af pengene i en bank er mest kundernes penge og lån.</p>");
   const kode = r.branchekode || ""; if (kode.length !== 6) return;
   try{
-    const d = (await hentTop("medianer")).g, aar = r.periode_slut.slice(0, 4);
+    const aar = r.periode_slut.slice(0, 4);
     const g = r.klasse === "IFRS" ? "k" : kode.startsWith("642") || /holding/i.test(r.navn || "") ? "h" : "d";
-    const n = [6, 4, 2].find(n => d[g + kode.slice(0, n)]?.[aar]?.[1] >= MED_MINDST);
+    // De fire nøgletal. Er filen ikke lavet endnu, viser vi kun soliditetsgraden som før
+    const B = await hentTop("benchmark").catch(() => null), trin = B && [6, 4, 2].find(n => B.g[g + kode.slice(0, n)]?.[aar]?.sol);
+    if (trin){
+      const t = B.g[g + kode.slice(0, trin)][aar], l = BENCH.map(x => [x, x[2](r, soli, g2), t[x[0]]]).filter(([, v, q]) => v != null && q);
+      if (l.length) return vis(`<h3 class="bover">Sammenlignet med branchen</h3><ul class="bench">${l.map(x => benchRaekke(...x)).join("")}</ul><p class="note"><span class="bforkl"><u></u> selskabet <s></s> midten <i></i> den midterste halvdel</span></p>
+        <details><summary>Hvem sammenligner vi med?</summary><p class="note">Gruppen er ${{k:"regnskaber for hele koncernen", h:"holdingselskaber", d:"almindelige selskaber, ikke holdingselskaber eller koncerner"}[g]}, ${trin === 6 ? `i branchen "${esc(r.branche)}"` : `i brancher, der ligner. Deres branchekode begynder med ${kode.slice(0, trin)}, fordi der er for få i præcis samme branche`}. Regnskaberne slutter i ${aar}. Selskabet selv er talt med, og hvert tal kræver mindst ${MED_MINDST} selskaber.</p><p class="note">${l.map(([x]) => `${x[1]}: ${x[4]}`).join(". ")}. Det er ikke en kreditvurdering.</p></details>`);
+    }
+    const d = (await hentTop("medianer")).g, n = [6, 4, 2].find(n => d[g + kode.slice(0, n)]?.[aar]?.[1] >= MED_MINDST);
     const type = {k:"regnskaber for hele koncernen", h:"holdingselskaber", d:"almindelige selskaber, ikke holdingselskaber eller koncerner"}[g];
     if (!n) return vis(`<p>Der er for få regnskaber fra ${aar} i samme branche til en rimelig sammenligning. Vi kræver mindst ${MED_MINDST}.</p>`);
     const [m, antal] = d[g + kode.slice(0, n)][aar], x = Math.round(soli * 10) / 10;
@@ -2819,25 +2842,25 @@ async function visKonto(){   // vises først, når tabellen "profiler" findes i 
     try{ l = await min(felter + ",ugemail"); }catch{ uge = false; l = await min(felter); }
     const k = l[0] || {};
     if (login()?.mail !== hvem) return;
-    $("kNavn").value = k.navn || ""; $("kFirma").value = k.arbejdsgiver || ""; $("kRolle").value = k.rolle || ""; $("kNyt").checked = !!k.nyhedsbrev; $("kUge").checked = !!k.ugemail; $("kUgeLinje").hidden = !uge;
-    $("kSvar").textContent = ""; $("konto").open = !l.length; $("konto").hidden = false;   // åben, til man har gemt første gang
+    $("kNavn").value = k.navn || ""; $("kFirma").value = k.arbejdsgiver || ""; $("kRolle").value = k.rolle || ""; $("kNyhed").checked = !!k.nyhedsbrev; $("kUge").checked = !!k.ugemail; $("kUgeLinje").hidden = !uge;
+    $("kontoSvar").textContent = ""; $("konto").open = !l.length; $("konto").hidden = false;   // åben, til man har gemt første gang
   }catch{ $("konto").hidden = true; }
 }
 $("kForm").onsubmit = async e => {
   e.preventDefault();
   const knap = e.target.querySelector("button"), tekst = id => $(id).value.trim() || null;
-  knap.disabled = true; $("kSvar").textContent = "Gemmer…";
+  knap.disabled = true; $("kontoSvar").textContent = "Gemmer…";
   try{
-    await min("profiler?on_conflict=bruger", "POST", {navn:tekst("kNavn"), arbejdsgiver:tekst("kFirma"), rolle:$("kRolle").value || null, nyhedsbrev:$("kNyt").checked, ...($("kUgeLinje").hidden ? {} : {ugemail:$("kUge").checked})}, "resolution=merge-duplicates,return=representation");
-    const ja = [$("kUge").checked && "nyt om dine virksomheder", $("kNyt").checked && "nye funktioner"].filter(Boolean);
-    $("kSvar").textContent = "Gemt. " + (ja.length ? "Du får mail om " + ja.join(" og ") + "." : "Du får ingen mails.");
-  }catch{ $("kSvar").textContent = "Det blev ikke gemt. Prøv igen om lidt."; }
+    await min("profiler?on_conflict=bruger", "POST", {navn:tekst("kNavn"), arbejdsgiver:tekst("kFirma"), rolle:$("kRolle").value || null, nyhedsbrev:$("kNyhed").checked, ...($("kUgeLinje").hidden ? {} : {ugemail:$("kUge").checked})}, "resolution=merge-duplicates,return=representation");
+    const ja = [$("kUge").checked && "nyt om dine virksomheder", $("kNyhed").checked && "nye funktioner"].filter(Boolean);
+    $("kontoSvar").textContent = "Gemt. " + (ja.length ? "Du får mail om " + ja.join(" og ") + "." : "Du får ingen mails.");
+  }catch{ $("kontoSvar").textContent = "Det blev ikke gemt. Prøv igen om lidt."; }
   knap.disabled = false;
 };
 $("sletMig").onclick = async () => {
   if (!confirm("Vil du slette din bruger? Dine gemte virksomheder, noter og søgninger bliver også slettet. Det kan ikke fortrydes.")) return;
   try{ await min("rpc/slet_mig", "POST", {}); lukLogin(); glem(); alert("Din bruger er slettet."); history.replaceState(null, "", location.pathname); location.reload(); }
-  catch{ $("kSvar").textContent = "Brugeren blev ikke slettet. Prøv igen, eller skriv til kontakt@regnskabskompasset.dk."; }
+  catch{ $("kontoSvar").textContent = "Brugeren blev ikke slettet. Prøv igen, eller skriv til kontakt@regnskabskompasset.dk."; }
 };
 /* Følg nye regnskaber: højst én opgave pr. virksomhed og regnskabsår. Reglerne ligger i Supabase (17_opgaver.sql) */
 let foelger = null, opgaver = [];   // foelger er null, til tabellen findes

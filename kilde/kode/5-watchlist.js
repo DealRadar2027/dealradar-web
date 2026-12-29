@@ -181,25 +181,25 @@ async function visKonto(){   // vises først, når tabellen "profiler" findes i 
     try{ l = await min(felter + ",ugemail"); }catch{ uge = false; l = await min(felter); }
     const k = l[0] || {};
     if (login()?.mail !== hvem) return;
-    $("kNavn").value = k.navn || ""; $("kFirma").value = k.arbejdsgiver || ""; $("kRolle").value = k.rolle || ""; $("kNyt").checked = !!k.nyhedsbrev; $("kUge").checked = !!k.ugemail; $("kUgeLinje").hidden = !uge;
-    $("kSvar").textContent = ""; $("konto").open = !l.length; $("konto").hidden = false;   // åben, til man har gemt første gang
+    $("kNavn").value = k.navn || ""; $("kFirma").value = k.arbejdsgiver || ""; $("kRolle").value = k.rolle || ""; $("kNyhed").checked = !!k.nyhedsbrev; $("kUge").checked = !!k.ugemail; $("kUgeLinje").hidden = !uge;
+    $("kontoSvar").textContent = ""; $("konto").open = !l.length; $("konto").hidden = false;   // åben, til man har gemt første gang
   }catch{ $("konto").hidden = true; }
 }
 $("kForm").onsubmit = async e => {
   e.preventDefault();
   const knap = e.target.querySelector("button"), tekst = id => $(id).value.trim() || null;
-  knap.disabled = true; $("kSvar").textContent = "Gemmer…";
+  knap.disabled = true; $("kontoSvar").textContent = "Gemmer…";
   try{
-    await min("profiler?on_conflict=bruger", "POST", {navn:tekst("kNavn"), arbejdsgiver:tekst("kFirma"), rolle:$("kRolle").value || null, nyhedsbrev:$("kNyt").checked, ...($("kUgeLinje").hidden ? {} : {ugemail:$("kUge").checked})}, "resolution=merge-duplicates,return=representation");
-    const ja = [$("kUge").checked && "nyt om dine virksomheder", $("kNyt").checked && "nye funktioner"].filter(Boolean);
-    $("kSvar").textContent = "Gemt. " + (ja.length ? "Du får mail om " + ja.join(" og ") + "." : "Du får ingen mails.");
-  }catch{ $("kSvar").textContent = "Det blev ikke gemt. Prøv igen om lidt."; }
+    await min("profiler?on_conflict=bruger", "POST", {navn:tekst("kNavn"), arbejdsgiver:tekst("kFirma"), rolle:$("kRolle").value || null, nyhedsbrev:$("kNyhed").checked, ...($("kUgeLinje").hidden ? {} : {ugemail:$("kUge").checked})}, "resolution=merge-duplicates,return=representation");
+    const ja = [$("kUge").checked && "nyt om dine virksomheder", $("kNyhed").checked && "nye funktioner"].filter(Boolean);
+    $("kontoSvar").textContent = "Gemt. " + (ja.length ? "Du får mail om " + ja.join(" og ") + "." : "Du får ingen mails.");
+  }catch{ $("kontoSvar").textContent = "Det blev ikke gemt. Prøv igen om lidt."; }
   knap.disabled = false;
 };
 $("sletMig").onclick = async () => {
   if (!confirm("Vil du slette din bruger? Dine gemte virksomheder, noter og søgninger bliver også slettet. Det kan ikke fortrydes.")) return;
   try{ await min("rpc/slet_mig", "POST", {}); lukLogin(); glem(); alert("Din bruger er slettet."); history.replaceState(null, "", location.pathname); location.reload(); }
-  catch{ $("kSvar").textContent = "Brugeren blev ikke slettet. Prøv igen, eller skriv til kontakt@regnskabskompasset.dk."; }
+  catch{ $("kontoSvar").textContent = "Brugeren blev ikke slettet. Prøv igen, eller skriv til kontakt@regnskabskompasset.dk."; }
 };
 /* Følg nye regnskaber: højst én opgave pr. virksomhed og regnskabsår. Reglerne ligger i Supabase (17_opgaver.sql) */
 let foelger = null, opgaver = [];   // foelger er null, til tabellen findes

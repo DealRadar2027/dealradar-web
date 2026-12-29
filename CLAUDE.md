@@ -18,6 +18,7 @@ Kommunikér på dansk, kort og uden fagudtryk.
 | `2-virksomhed`, `2b-regnskab`, `2c-excel`, `2d-koncern` | Virksomhedens side, hele regnskabet, Excel, koncerndiagram |
 | `3-sammenlign`, `4-bladring` | Sammenligning, adresser (`#…`), bladring |
 | `5-watchlist`, `5b-lister`, `5c-hele-listen`, `6-gemte-soegninger` | Login, watchlist, noter, lister |
+| `7g-hvorfor` | "Mangler der en virksomhed på listen?" |
 | `5d-signaler` | "Værd at se på": reglerne for ændringer i regnskabet |
 | `7-overblik` og `7b`–`7f` | Forside, toplister, widgets, felter og menu |
 | `8-hurtig`, `8b-ny-udgave`, `9-start` | Hurtig søgning, besked om ny udgave, start |

@@ -256,9 +256,9 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
         <label>Arbejdsgiver eller firma<input id="kFirma" maxlength="80" autocomplete="organization"></label>
         <label>Jeg er<select id="kRolle"><option value="">Vælg</option><option value="raadgiver">Rådgiver</option><option value="revisor">Revisor eller bogholder</option><option value="ejer">Ejer af en virksomhed</option><option value="ansat">Ansat i en virksomhed</option><option value="andet">Andet</option></select></label>
         <label class="ja" id="kUgeLinje" hidden><input id="kUge" type="checkbox"> <span><b>Ja tak, send mig én mail om ugen, når der er nyt om mine virksomheder.</b> Dine noter kommer aldrig med i mailen.</span></label>
-        <label class="ja"><input id="kNyt" type="checkbox"> <span><b>Ja tak, send mig en mail, når der kommer nye funktioner i Regnskabskompasset.</b> Du kan altid sige nej igen her under Min konto.</span></label>
+        <label class="ja"><input id="kNyhed" type="checkbox"> <span><b>Ja tak, send mig en mail, når der kommer nye funktioner i Regnskabskompasset.</b> Du kan altid sige nej igen her under Min konto.</span></label>
         <button class="btn" type="submit">Gem</button>
-        <p id="kSvar" role="status"></p>
+        <p id="kontoSvar" role="status"></p>
       </form>
       <p class="note"><button class="link" type="button" id="sletMig">Slet min bruger</button></p>
     </details>
@@ -387,7 +387,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
   </div>
   <div class="more"><button class="ghost" type="button" id="flere" hidden>Vis 100 mere</button></div>
   <div class="personer" id="flereCvr" hidden></div>
-  <details id="hvorfor"><summary>Mangler der en virksomhed på listen?</summary>
+  <details id="hvMangler"><summary>Mangler der en virksomhed på listen?</summary>
     <form id="hvForm" class="hv"><label>Skriv navnet eller CVR-nummeret<input id="hvQ" type="search" maxlength="80"></label></form>
     <div id="hvSvar" role="status"></div>
   </details>

@@ -54,6 +54,7 @@ const t = (n, l) => ({n, t:l}), LISTE = () => ({res:t(3, [[0, 2500], [1, 900], [
 const TOP = {
   brancher:[["alle", "Alle brancher", []], ["toemrere", "Tømrere", ["4332"]], ["malere", "Malere", ["43341"]]],
   alle:{dato:dag(0), s:[[90000001, "Prøve Tømrer ApS", "SILKEBORG", 0, 0, null], [90000005, "Prøve Beskyttet ApS", "SILKEBORG", 1, 0, null], [90000002, "Prøve Afrunding ApS", "SILKEBORG", 0, 0, null]], o:{dk:LISTE(), jylland:LISTE(), "r-midtjylland":LISTE(), "k-SILKEBORG":LISTE()}},
+  benchmark:{dato:dag(0), g:{d433200:{2025:{sol:[20, 30, 45, 200], afk:[2, 8, 15, 180], bpa:[400, 520, 700, 150], vb:[-5, 4, 18, 190]}}}},
   koncern:{}, daekning:{traek:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
 };
 
@@ -102,6 +103,7 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
     if (!bruger.startsWith("PROEVE")) return sv(r, 401, {message:"ingen adgang"});
     if (m !== "GET") d.skrevet.push([m, navn, krop()]);
     if (navn === "radar_poster"){ if (d.udenPoster) return sv(r, 404, {code:"PGRST205"}); return sv(r, 200, POSTER.filter(x => (u.searchParams.get("cvr_nummer") || "").includes(x.cvr_nummer))); }
+    if (navn === "profiler") return sv(r, m === "POST" ? 201 : 200, m === "POST" ? [krop()] : []);
     if (navn === "kunder"){
       if (m === "POST"){ const nye = [krop()].flat().map(k => ({id:d.id++, aarsag:null, opfoelg:null, lister:[], ...k, oprettet:new Date().toISOString()})); d.kunder.push(...nye); return sv(r, 201, nye); }
       if (m === "PATCH"){ d.kunder.filter(k => "eq." + k.id === u.searchParams.get("id")).forEach(k => Object.assign(k, krop())); return sv(r, 200, []); }
