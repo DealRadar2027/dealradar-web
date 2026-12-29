@@ -1,6 +1,6 @@
 /* ---------- Hele regnskabet: alle offentliggjorte poster, år for år ---------- */
 // Hentes først, når fanen Regnskab bliver åbnet. Svarer funktionen "regnskab" ikke, ser fanen ud som før
-const HR_URL = `${SUPABASE_URL}/functions/v1/regnskab`, HR_DEL = [["resultat", "Resultat"], ["aktiver", "Aktiver"], ["passiver", "Passiver"], ["pengestroem", "Pengestrømme"], ["noegle", "Nøgletal"], ["noter", "Tal fra noter"], ["andre", "Andre poster"], ["dok", "Årsrapporter"]];
+const HR_URL = `${SUPABASE_URL}/functions/v1/regnskab`, HR_DEL = [["resultat", "Resultat"], ["aktiver", "Aktiver"], ["passiver", "Passiver"], ["pengestroem", "Pengestrømme"], ["noegle", "Nøgletal"], ["analyse", "Analyse"], ["noter", "Tal fra noter"], ["andre", "Andre poster"], ["dok", "Årsrapporter"]];
 let hr = null, hrEnh = 1000, hrAar = innerWidth < 640 ? 3 : 5;
 const hrTal = (v, e = hrEnh) => (v / e).toLocaleString("da-DK", {maximumFractionDigits:0}).replace(/^-0$/, "0").replace("-", "−");
 const hrValuta = s => "t." + s.aar[0].valuta;   // tusinde, fx t.DKK
@@ -32,12 +32,14 @@ const HR_LAAN = ["LongtermMortgageDebt", "LongtermDebtToBanks", "LongtermDebtToO
 const HR_NOEGLE = [["Soliditetsgrad", "p", "Egenkapital delt med aktiver i alt", "Equity", "Assets", "A/B", "Styrke"], ["Likviditetsgrad", "p", "Omsætningsaktiver delt med kortfristet gæld", "CurrentAssets", HR_KG, "A/B", "Styrke"],
   ["Arbejdskapital", "k", "Omsætningsaktiver minus kortfristet gæld", "CurrentAssets", HR_KG, "A-B", "Styrke"], ["Gæld i forhold til egenkapital", "x", "Gæld i alt delt med egenkapital", "LiabilitiesOtherThanProvisions Liabilities", "Equity", "A/B", "Styrke"],
   ["Likviditet uden varelager", "p", "Omsætningsaktiver uden varebeholdninger, delt med kortfristet gæld", {navn:"Omsætningsaktiver uden varer", plus:["CurrentAssets"], minus:[HR_LAGER]}, HR_KG, "A/B", "Styrke"],
+  ["Nettoarbejdskapital", "k", "Varebeholdninger plus tilgodehavender fra salg minus leverandørgæld. Viser, hvor mange penge der er bundet i den daglige drift", {navn:"Nettoarbejdskapital", plus:[HR_LAGER, "ShorttermTradeReceivables CurrentTradeReceivables"], minus:["ShorttermTradePayables TradeAndOtherCurrentPayablesToTradeSuppliers"]}, "", "A", "Styrke"],
   ["Rentebærende gæld", "k", "Gæld til banker, realkredit, andre långivere og leasing. Kun poster, der står for sig selv i regnskabet. Lån mellem selskaber i samme koncern er ikke med", HR_RENTE, "", "A", "Styrke"],
   ["Nettorentebærende gæld", "k", "Rentebærende gæld minus likvide beholdninger. Et minus betyder flere penge end lån", HR_NETTO, "", "A", "Styrke"],
   ["Rentedækning", "x", "Resultat af primær drift delt med finansielle omkostninger. Renter til tilknyttede virksomheder er ikke med, når de står for sig selv", HR_DRIFT, "OtherFinanceExpenses FinanceCosts", "-A/B", "Styrke"],
   ["Bruttomargin", "p", "Bruttofortjeneste delt med nettoomsætning", HR_BRUTTO, HR_OMS, "A/B", "Indtjening"], ["Overskudsgrad", "p", "Resultat af primær drift delt med nettoomsætning", HR_DRIFT, HR_OMS, "A/B", "Indtjening"],
   ["Resultatgrad", "p", "Årets resultat delt med nettoomsætning", "ProfitLoss", HR_OMS, "A/B", "Indtjening"],
   ["Afkastningsgrad", "p", "Resultat af primær drift delt med aktiver i alt ved årets slutning", HR_DRIFT, "Assets", "A/B", "Indtjening"], ["Egenkapitalens forrentning", "p", "Årets resultat delt med egenkapital ved årets slutning", "ProfitLoss", "Equity", "A/B", "Indtjening"],
+  ["Udbytteandel", "p", "Foreslået udbytte for året delt med årets resultat", "ProposedDividendRecognisedInEquity ProposedDividend", "ProfitLoss", "A/B", "Indtjening"],
   ["EBITDA", "k", "Resultat af primær drift plus af- og nedskrivninger. Vi har selv regnet det ud", HR_DRIFT, HR_AFSKR, "A-B", "Indtjening"],
   ["EBITDA-margin", "p", "EBITDA delt med nettoomsætning", {navn:"EBITDA", noegle:["EBITDA"]}, HR_OMS, "A/B", "Indtjening"],
   ["Nettogæld i forhold til EBITDA", "x", "Nettorentebærende gæld delt med EBITDA. Viser, hvor mange års EBITDA gælden svarer til", HR_NETTO, {navn:"EBITDA", noegle:["EBITDA"]}, "A/B", "Indtjening"],
@@ -82,7 +84,7 @@ async function hentRegnskab(){
     const d = await x.json(); if (!her()) return;
     if (!d.dok.length){ A.innerHTML = ""; return; }
     for (const s of Object.values(d.saet)) for (const x of s.afsnit.andre || []) x.navn = HR_DANSK[x.celler.find(Boolean)?.tag] || x.navn;
-    hr = {d, art:hrArt(d), del:Object.keys(d.saet).length ? "resultat" : "dok", q:"", nul:false, i:null};
+    hr = {d, bank:!!A.dataset.bank, art:hrArt(d), del:Object.keys(d.saet).length ? "resultat" : "dok", q:"", nul:false, i:null};
     tegnRegnskab();
   }catch{
     if (!her()) return;
@@ -130,13 +132,13 @@ function hrRapporter(){
 }
 function tegnRegnskab(fokus){
   const A = $("helregn"), {d} = hr, s = d.saet[hr.art]; if (!A) return;
-  const dele = HR_DEL.filter(([k]) => k === "dok" || s && (k === "noegle" || s.afsnit[k]?.length));
+  const dele = HR_DEL.filter(([k]) => k === "dok" || s && (k === "noegle" || k === "analyse" && !hr.bank || s.afsnit[k]?.length));
   if (!dele.some(x => x[0] === hr.del)) hr.del = dele[0][0];
   A.innerHTML = `<h3>${s ? "Hele regnskabet" : "Årsrapporter"}</h3>
     ${s ? "" : `<p>${d.status === "ifrs" ? "Virksomheden bruger de internationale regnskabsregler. Vi kan ikke vise alle dens poster endnu, men du kan læse rapporterne her." : d.status === "uden_tal" ? "Regnskaberne findes ikke som datafil. Du kan læse rapporterne her." : "Vi kunne ikke læse tallene i datafilerne. Du kan læse rapporterne her."}</p>`}
     ${dele.length > 1 ? `<div class="hrf" role="group" aria-label="Del af regnskabet">${dele.map(([k, t]) => `<button type="button" data-d="${k}" aria-pressed="${k === hr.del}">${t}</button>`).join("")}</div>` : ""}
     ${hr.del !== "dok" && Object.keys(d.saet).length > 1 ? `<p class="hrk">${hr.art === "koncern" ? "Du ser <b>hele koncernen</b>, altså selskabet og dets datterselskaber." : "Du ser <b>kun selskabet selv</b>. Der er også tal for hele koncernen."} <button type="button" class="link" id="hrByt">${hr.art === "koncern" ? "Vis kun selskabet" : "Vis hele koncernen"}</button></p>` : ""}
-    ${hr.del === "dok" ? hrRapporter() : `<div class="hrv">${hr.del === "noegle" ? "" : `<input type="search" id="hrQ" value="${esc(hr.q)}" placeholder="Find en post" aria-label="Find en post">`}
+    ${hr.del === "dok" ? hrRapporter() : hr.del === "analyse" ? hrAnalyse() : `<div class="hrv">${hr.del === "noegle" ? "" : `<input type="search" id="hrQ" value="${esc(hr.q)}" placeholder="Find en post" aria-label="Find en post">`}
       <select id="hrA" aria-label="Antal år">${[[3, "3 år"], [5, "5 år"], [0, `Alle ${s.aar.length} år`]].filter(([n]) => n ? s.aar.length >= n || n === 3 : s.aar.length > 5).map(([n, t]) => `<option value="${n}" ${n === hrAar ? "selected" : ""}>${t}</option>`).join("")}</select>
       ${hr.del === "noegle" ? "" : `<label><input type="checkbox" id="hrN" ${hr.nul ? "checked" : ""}>Skjul nuller</label>`}</div><div id="hrT">${hrTabel()}</div>${A.dataset.rb ? '<p class="note">Virksomheden er reklamebeskyttet. Derfor kan regnskabet ikke hentes som fil.</p>' : '<p><button type="button" class="ghost" id="hrX">Hent til Excel</button></p>'}${hrNoter()}`}`;
   if (fokus) A.querySelector(fokus)?.focus({preventScroll:true});
@@ -192,7 +194,7 @@ $("firma").addEventListener("click", e => {
   if (k.id === "hrZ") return hrZip(k);
   if (k.id === "hrByt"){ hr.art = hr.art === "koncern" ? "selskab" : "koncern"; tegnRegnskab("#hrByt"); }
   else if (k.dataset.d){ hr.del = k.dataset.d; hr.q = ""; tegnRegnskab(`[data-d="${k.dataset.d}"]`); }
-  else if (k.dataset.r) hrPost(hr.d.saet[hr.art].afsnit[hr.del][k.dataset.r]); else if (k.dataset.n) hrRegnestykke(HR_NOEGLE[k.dataset.n]); else if (k.dataset.l) hrLaes(hr.d.dok[k.dataset.l]);
+  else if (k.dataset.ap) hrPost(hrFind(hr.d.saet[hr.art], k.dataset.ap)); else if (k.dataset.r) hrPost(hr.d.saet[hr.art].afsnit[hr.del][k.dataset.r]); else if (k.dataset.n) hrRegnestykke(HR_NOEGLE[k.dataset.n]); else if (k.dataset.l) hrLaes(hr.d.dok[k.dataset.l]);
 });
 $("firma").addEventListener("keydown", e => { if (e.target.closest("#helregn") && /^Arrow(Left|Right)$/.test(e.key)) e.stopPropagation(); });
 $("firma").addEventListener("input", e => { if (e.target.id === "hrQ"){ hr.q = e.target.value; $("hrT").innerHTML = hrTabel(); } });

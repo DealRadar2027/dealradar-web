@@ -15,9 +15,9 @@ async function auth(sti, body, extra = {}){
 }
 const RETUR = "dealradar_retur", EJER = "dealradar_ejer";
 // Hvor man var, da man gik til login. Virker også, når linket i mailen åbner en ny fane. Gælder et døgn
-const retur = () => { const r = laes(RETUR); return r && Date.now() - r.t < 864e5 && /^#(soeg$|\d{8}$|(top|lister|koncern)\/)/.test(r.h) ? r : null; };
+const retur = () => { const r = laes(RETUR); return r && Date.now() - r.t < 864e5 && /^#(soeg$|\d{8}$|(top|lister|koncern|moede)\/)/.test(r.h) ? r : null; };
 function huskRetur(h){
-  if (/^#(soeg$|\d{8}$|(top|lister|koncern)\/)/.test(h)) localStorage.setItem(RETUR, JSON.stringify({h, t:Date.now(), f:readForm(), sort}));
+  if (/^#(soeg$|\d{8}$|(top|lister|koncern|moede)\/)/.test(h)) localStorage.setItem(RETUR, JSON.stringify({h, t:Date.now(), f:readForm(), sort}));
   else if (h !== null) localStorage.removeItem(RETUR);
 }
 function tilbage(){   // giver adressen at gå til, og sætter søgningen, som den var
@@ -63,6 +63,7 @@ function visSenest(){
 function lukLogin(){   // private data må ikke blive stående på siden, når login er væk eller udløbet
   localStorage.removeItem(LOGIN); localStorage.removeItem(SENEST); nytAntal = 0; mine = []; opgaver = []; kompasNyt = []; wKlar = null; visLogin();
   for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest", "kompas"]) $(id).textContent = "";
+  if ($("moede").innerHTML) $("moede").innerHTML = '<h2>Mødeforberedelse</h2><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se siden.</p>';
   $("kForm").reset(); $("nkMail").value = ""; if (kd){ rydKoncern(); $("koncern").innerHTML = '<h2>Koncerndiagram</h2><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se diagrammet.</p>'; }
   if ($("mit")?.innerHTML) $("mit").innerHTML = '<h3>Min liste og noter</h3><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se dine noter.</p>';
 }
@@ -450,7 +451,7 @@ async function mit(r, her){   // boksen med noter på selskabets side
     <label style="margin-top:8px">Forhold til virksomheden<select id="grund">${Object.entries(AARSAG).map(([v, t]) => `<option value="${v}" ${v === k.aarsag ? "selected" : ""}>${t}</option>`).join("")}</select></label>`
     : `<p style="margin:14px 0 0">Hvad skete der?</p><div class="logknap" id="type" role="group" aria-label="Hvad skete der?">${Object.entries(LOG).map(([v, t]) => `<button type="button" data-t="${v}" aria-pressed="false">${t}</button>`).join("")}</div>`}
     <div id="sig"></div>
-    ${k.aarsag === "overblik" ? "" : `<details class="ark"><summary>Forbered mødet</summary><p class="note">Tryk på et spørgsmål. Så kommer det ned i noten, og du kan skrive svaret.</p><div class="spm" id="spm">${spoergsmaal(r).map(x => `<button type="button">${esc(x)}</button>`).join("")}</div></details>`}
+    ${k.aarsag === "overblik" ? "" : `<p style="margin:14px 0 0"><a class="domw" href="#moede/${esc(cvr)}">Åbn mødeforberedelsen</a></p><details class="ark"><summary>Spørgsmål til noten</summary><p class="note">Tryk på et spørgsmål. Så kommer det ned i noten, og du kan skrive svaret.</p><div class="spm" id="spm">${spoergsmaal(r).map(x => `<button type="button">${esc(x)}</button>`).join("")}</div></details>`}
     <label style="display:block;margin-top:12px">Note<textarea id="note" maxlength="4000"></textarea></label><p class="note" style="margin:4px 0 0">Skriv kun om virksomheden, ikke om personer. Ingen CPR-numre, helbred, privat økonomi eller andet følsomt eller fortroligt.</p>
     <button class="btn" type="button" id="gemnote">Gem</button><p class="svar" role="status"></p>
     <label style="margin:6px 0 14px;max-width:260px">Følg op den<input id="opf" type="date" value="${esc(k.opfoelg || "")}"></label>

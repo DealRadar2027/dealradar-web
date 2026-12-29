@@ -17,7 +17,7 @@ for (const [bredde, tema] of [[320, "lys"], [390, "moerk"], [768, "lys"], [1300,
   });
 
 T("Alle sider kan åbnes uden fejl", {}, async d => {
-  for (const h of ["", "#lister", "#top/toemrere/dk/res", "#soeg", "#mod/90000001/90000002", "#koncern/90000001", "#om-watchlist", "#daekning", "#branche", "#branche/433200", "#branche/999999", "#menu", "#raadgiver", "#90000001", "#99999999"]){
+  for (const h of ["", "#lister", "#top/toemrere/dk/res", "#soeg", "#mod/90000001/90000002", "#koncern/90000001", "#om-watchlist", "#daekning", "#branche", "#branche/433200", "#branche/999999", "#moede/90000001", "#menu", "#raadgiver", "#90000001", "#99999999"]){
     await d.gaa(h); await d.p.waitForTimeout(700); ok.ok((await d.p.evaluate(() => document.body.innerText.length)) > 60, "tom side: " + h);
     // Kører koden slet ikke, melder browseren ikke altid en fejl. Derfor skal hver side også være tegnet af den
     const r = {"#90000001":/Prøve Tømrer ApS/, "#mod/90000001/90000002":/Prøve Tømrer ApS/, "#soeg":/Viser \d/}[h]; if (r) ok.match(await d.p.evaluate(() => document.body.innerText), r, "koden har ikke tegnet " + h); }
@@ -227,3 +227,27 @@ for (const bredde of [390, 1300]) T(`Koncern: tal på kortene, aldrig lagt samme
   await d.p.locator('#koncern [data-id="c90000002"]:visible').first().click(); ok.match(await d.tekst("#kdV"), /Balancesum.*Selskabets eget regnskab/);
   ok.ok(await d.bred() <= 0); await d.p.selectOption("#kdM", "resultat"); if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/kt${bredde}.png`, fullPage:true});
 });
+
+const dagen = require("./hjaelp.js").dag;
+for (const bredde of [390, 1300]) T(`Analyse: regnestykker, manglende tal og de to slags gæld (${bredde})`, {bredde, tema:bredde === 390 ? "moerk" : undefined}, async d => {
+  await d.gaa("#90000001"); await d.p.click("#pf-regnskab"); await d.p.click("[data-d=analyse]"); await d.p.waitForSelector("#an-gaeld");
+  await d.p.evaluate(() => document.querySelectorAll(".anl").forEach(x => x.open = true)); const t = id => d.tekst("#an-" + id);
+  ok.match(await t("indtjening"), /steget, men resultatet af driften er faldet.*Løn udgør 60,0 % af bruttofortjenesten mod 50,0 %.*EBITDA 3\.700 4\.000/);
+  const g = await t("gaeld"); ok.match(g, /4\.000 t\.DKK er lån.*36,4 % af al gæld.*8,0 gange.*Gæld i alt 11\.000 6\.500 Rentebærende gæld 4\.000 1\.000 Nettorentebærende gæld 4\.000 100 Nettogæld i forhold til EBITDA 1,1 0,0/);
+  ok.match(await t("arbejdskapital"), /1\.600 t\.DKK mere i den daglige drift.*Varelageret er vokset 100,0 %.*Nettoarbejdskapital 4\.000 2\.400/);
+  ok.match(await t("kapital"), /Udbytteandel 20,0 % –/, "sidste års udbytte er ikke 0"); ok.match(await t("likviditet"), /Likvide beholdninger 0 900/, "et rigtigt 0 er 0");
+  ok.ok(!/Vækst i omsætning|Overskudsgrad/.test(await d.tekst("#helregn")), "uden omsætning kommer de nøgletal ikke med"); ok.match(await t("historik"), /overskud i 2 af 3 år/);
+  await d.p.click('#an-gaeld button:text-is("Rentebærende gæld")'); ok.match(await d.tekst("#hrV"), /Langfristet bankgæld 4\.000/); await d.p.click("[data-luk]"); ok.ok(await d.bred() <= 0);
+  if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/ana${bredde}.png`, fullPage:true});
+});
+for (const bredde of [320, 1300]) T(`Mødeforberedelse: alt samlet, og hvert spørgsmål har en oplysning bag sig (${bredde})`, {inde:true, bredde}, async d => {
+  d.nyheder = [{cvr:90000001, dato:dagen(-9), type:"ledelse", foer:null, efter:null}, {cvr:90000005, dato:dagen(-9), type:"ejere", foer:null, efter:null}];
+  await d.gaa("#90000001"); await d.p.click('.ovl a[href^="#moede"]'); await d.p.waitForSelector("#moAn li"); const t = await d.tekst("#moede");
+  for (const x of [/Seneste regnskab, til 31\.12\.2025/, /Jyske Bank/, /Mulige anledninger/, /Årets resultat er steget fra 2\.400/, /Sammenlignet med branchen/, /CVR oplyser ingen/]) ok.match(t, x);
+  const n = await d.p.locator(".mospm li").count(); ok.ok(n >= 3); ok.equal(await d.p.locator(".mospm small").count(), n); ok.match(t, /Fordi: .*ledelse/i); ok.ok(await d.bred() <= 0);
+  if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/moe${bredde}.png`, fullPage:true});
+  await d.p.click("#moNote"); await d.p.waitForSelector("#pf-noter[aria-selected=true]");
+  await d.gaa("#moede/90000005"); await d.p.waitForSelector("#mo-anl"); ok.match(await d.tekst("#mo-anl"), /nej tak til reklame/); ok.equal(await d.p.locator(".mospm").count(), 0);
+  await d.gaa("#moede/90000004"); await d.p.waitForSelector("#mo-tal"); ok.match(await d.tekst("#mo-tal"), /ikke et regnskab/);
+});
+T("Mødeforberedelse: kræver login", {}, async d => { await d.gaa("#moede/90000001"); ok.match(await d.tekst("#moede"), /Log ind/); ok.equal(d.kald.filter(x => /kunder|radar_poster|nyheder/.test(x)).length, 0); });

@@ -155,7 +155,7 @@ async function visFirma(cvr, skift = false){
       <div class="tre"><div><small>Egenkapital</small><b class="${r.egenkapital < 0 ? "neg" : ""}">${esc(aar ? kb(r.egenkapital) : "Ikke oplyst")}</b></div><div><small>Soliditetsgrad</small><b class="${soli < 0 ? "neg" : ""}">${esc(grad(soli))}</b></div><div><small>${r.klasse === "IFRS" ? "Ansatte i selve selskabet" : "Ansatte"}</small><b>${r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte)}</b></div></div>
       <div class="regnk">${aar ? '<button type="button" class="btn" id="alletal">Se hele regnskabet</button>' : ""}<button type="button" class="ghost" id="histKnap" hidden>▶ Se det som en historie</button></div>
       <p class="note" id="bagved" hidden></p>
-      <div class="ovl"><a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button><a href="#koncern/${esc(r.cvr_nummer)}">Koncerndiagram</a>${rapport}</div></section>
+      <div class="ovl"><a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button><a href="#koncern/${esc(r.cvr_nummer)}">Koncerndiagram</a><a href="#moede/${esc(r.cvr_nummer)}">Mødeforberedelse</a>${rapport}</div></section>
       <section id="plads" aria-label="Placering"${pl === "senere" ? ' class="vent"' : ""}>${pladsHtml(pl)}</section></div>
     ${bl?.l.length > 1 ? '<p class="note hint"><span class="stryg">Stryg til siden på tallene for at skifte virksomhed.</span><span class="taster">Du kan også skifte med piletasterne ← og →</span></p>' : ""}
     <div class="sjov"><section id="uret" hidden></section><section id="maaler" hidden></section></div>
@@ -170,7 +170,7 @@ async function visFirma(cvr, skift = false){
       ${r.periode_slut ? t("Årets resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "")
         + (erBank(r) ? t("Balance", kb(r.balance)) : t("Vækst i bruttofortj.", pct(r.vaekst), fv(r.vaekst)) + t("Bruttofortjeneste", kb(r.brutto)) + t("Omsætning", kb(r.omsaetning))) : ""}
     </div>
-    ${r.periode_slut ? `<div id="helregn" data-cvr="${esc(r.cvr_nummer)}" data-slut="${esc(r.periode_slut || "")}" data-navn="${esc(r.navn || "Ukendt")}" data-rb="${r.reklamebeskyttet === false ? "" : 1}"></div>
+    ${r.periode_slut ? `<div id="helregn" data-cvr="${esc(r.cvr_nummer)}" data-slut="${esc(r.periode_slut || "")}" data-navn="${esc(r.navn || "Ukendt")}"${erBank(r) || /^65/.test(r.branchekode || "") ? ' data-bank="1"' : ""} data-rb="${r.reklamebeskyttet === false ? "" : 1}"></div>
     <h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
     <div id="femaar"></div>
@@ -193,7 +193,7 @@ async function visFirma(cvr, skift = false){
     </div>
     <div id="pp-ejere" role="tabpanel" aria-labelledby="pf-ejere" hidden><p class="kdknap"><a class="btn" href="#koncern/${esc(r.cvr_nummer)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v5H8zM2 16h8v5H2zM14 16h8v5h-8zM12 8v4M6 16v-4h12v4"/></svg><span>Koncerndiagram<small>Se, hvem der ejer hvad${login() ? "" : ". Kræver gratis login"}</small></span></a></p><div id="legale"></div><div id="ejere"></div><details id="hlog"><summary>Historik fra CVR</summary><div id="hlogI"></div></details><div id="arbst"></div></div>
     <div id="pp-noter" role="tabpanel" aria-labelledby="pf-noter" hidden>${login() ? "" : '<h3>Følg virksomheden</h3><p>Med en gratis konto får du besked, når der er et nyt regnskab eller en ændring i CVR. Du kan også skrive dine egne noter.</p><p><a class="btn" href="#raadgiver" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Log ind eller opret dig</a></p>'}<div id="mit"></div></div>`);
-  if (!skift) pFane = vej ? "ejere" : "overblik";
+  if (!skift) pFane = pNaeste || (vej ? "ejere" : "overblik"); pNaeste = null;
   visPf(pFane); if (!skift) taelTal(F.querySelector(".stort b"), 700);
   if (bl) $("bladrSig").textContent = `${r.navn}, ${bladrTekst(bl, cvr)} på listen`;
   if ($("alletal")) $("alletal").onclick = () => { visPf("regnskab"); $("pFaner").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); $("regnH").focus({preventScroll:true}); };

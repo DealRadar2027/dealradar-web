@@ -59,6 +59,13 @@ const TOP = {
   koncern:{}, daekning:{noegle:true, traek:true, bib:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
 };
 
+// Hele regnskabet for tre år, som funktionen "regnskab" svarer. Hele kroner, udgifter med minus. null er en post, der ikke står der
+const REGNSKAB = (() => { const l = (...x) => x.map(([tag, navn, ...v]) => ({navn, niveau:0, celler:v.map(y => y == null ? null : {tag, v:y * 1000})}));
+  return {ifrs:false, status:"ok", fejl:[], andreRegler:[], dok:[2025, 2024, 2023].map(y => ({slut:y + "-12-31", pdf:null, web:null, mb:1})), saet:{selskab:{art:"selskab", aar:[2025, 2024, 2023].map(y => ({slut:y + "-12-31", start:y + "-01-01", dage:365, valuta:"DKK", tjek:[], offentliggjort:(y + 1) + "-05-01"})), afsnit:{
+    resultat:l(["GrossProfitLoss", "Bruttofortjeneste", 10000, 8000, 7000], ["EmployeeBenefitsExpense", "Personaleomkostninger", -6000, -4000, -4000], ["DepreciationAmortisationExpenseAndImpairmentLossesOfPropertyPlantAndEquipmentAndIntangibleAssetsRecognisedInProfitOrLoss", "Af- og nedskrivninger", -500, -400, -400], ["ProfitLossFromOrdinaryOperatingActivities", "Resultat af primær drift", 3200, 3600, 2600], ["OtherFinanceExpenses", "Andre finansielle omkostninger", -400, -100, -100], ["ProfitLoss", "Årets resultat", 2500, 2400, -100]),
+    aktiver:l(["PropertyPlantAndEquipment", "Materielle anlægsaktiver", 4000, 4000, 3000], ["Inventories", "Varebeholdninger", 3000, 1500, 1500], ["ShorttermTradeReceivables", "Tilgodehavender fra salg", 2000, 1800, 1500], ["CashAndCashEquivalents", "Likvide beholdninger", 0, 900, 800], ["CurrentAssets", "Omsætningsaktiver i alt", 6000, 5000, 4500], ["Assets", "Aktiver i alt", 14000, 9000, 7500]),
+    passiver:l(["ProposedDividendRecognisedInEquity", "Foreslået udbytte", 500, null, null], ["Equity", "Egenkapital i alt", 3000, 2500, 2100], ["LongtermDebtToBanks", "Langfristet bankgæld", 4000, 1000, null], ["ShorttermTradePayables", "Leverandørgæld", 1000, 900, 900], ["ShorttermLiabilitiesOtherThanProvisions", "Kortfristet gæld i alt", 4000, 4500, 4400], ["LiabilitiesOtherThanProvisions", "Gæld i alt", 11000, 6500, 5400]), noter:[], andre:[], pengestroem:[]}}}}; })();
+
 async function browser(){ return chromium.launch(process.env.HTTPS_PROXY ? {proxy:{server:process.env.HTTPS_PROXY}} : {}); }
 
 // inde: logget ind. bruger: hvem. Hver bruger har sit eget lager i den opdigtede database
@@ -93,6 +100,7 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
         noder:[["1", "Prøve Tømrer ApS"], ["2", "Prøve Afrunding ApS", 1], ["4", "Prøve Mangler ApS"], ["6", "Prøve Konkurs ApS"]].map(([n, navn, holding]) => ({id:"c9000000" + n, cvr:9000000 + n, navn, art:"firma", form:"Anpartsselskab", holding:!!holding, by:"Silkeborg"})),
         kanter:[["2", "1", "100 %"], ["1", "4", "60 %"], ["1", "6", "100 %"]].map(([a, b, andel]) => ({fra:"c9000000" + a, til:"c9000000" + b, type:"ejer", andel, stemmer:andel, siden:"2020-01-01"}))});
       if (v.endsWith("/clever-api")) return sv(r, 200, {ejere:[], direktion:[], bestyrelse:[], stiftere:[], ansvarlige:[], personer:[], firmaer:[]});
+      if (v.endsWith("/regnskab") && u.searchParams.get("cvr") === "90000001") return sv(r, 200, REGNSKAB);
       return sv(r, 404, {});
     }
     const navn = v.replace("/rest/v1/", "");

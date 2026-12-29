@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-MSxUqMoh9kHjlSCv40zYrZn6K/c9xLJ6gpTfvnu1b8I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-qXcEBS8E1ds2qmfHWkk++mnHNxRuURuOxpXnddDQrdw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -422,6 +422,10 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 #helregn .hrt th:first-child{position:sticky;left:0;z-index:1;text-align:left;white-space:normal;min-width:220px;background:inherit;color:var(--ink);font-size:15px}#helregn .hrt thead th{position:sticky;top:0;z-index:2;background:#192D46;color:#fff;font-weight:600;font-size:14px}#helregn .hrt thead th:first-child{z-index:3;background:#192D46;color:#fff}.hrt thead small{display:block;font-weight:400;font-size:12.5px;color:#C6CFDA}
 .hrt tbody button{min-height:32px;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.hrt tbody tr{cursor:pointer}.hrt tbody tr:hover{background:var(--felt)!important}#helregn .hrt .n1>*{font-weight:600}#helregn .hrt .n2{background:var(--felt)}#helregn .hrt .n2>*{font-weight:700}#helregn .hrt tbody tr:last-child>*{border-bottom:0}
 .hrt rect,.hrg rect{fill:var(--m1)}.hrt rect.m,.hrg rect.m{fill:var(--red)}.hrt line,.hrg line{stroke:var(--kant)}.hrt svg{display:block;margin-left:auto}.hrg{width:100%;margin:6px 0 10px;overflow:visible}.hrg text{font-size:14px;fill:var(--muted)}.hrg .t{fill:var(--ink);font-weight:600;font-size:13px}.hra{color:var(--gul)}
+.anl{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin:12px 0;padding:0 16px}.anl>summary{min-height:52px;display:flex;align-items:center;font-size:18px;font-weight:600;color:var(--ink);cursor:pointer}.anl>summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--bronze)}.anl[open]>summary::after{content:"−"}.anl[open]{padding-bottom:16px}
+.mogrid{display:grid;gap:14px;margin-top:16px}.mo{min-width:0;padding-bottom:12px}.mo ul:not([class]){padding-left:20px;display:grid;gap:6px;line-height:1.5;margin:6px 0 10px}.mospm{padding-left:22px;display:grid;gap:12px}.mospm small{display:block;color:var(--muted);font-size:14px;line-height:1.45}.motab{overflow-x:auto}@media(min-width:900px){.mogrid{display:block;columns:2;column-gap:14px}.mo{break-inside:avoid;margin-bottom:14px}}
+@media(max-width:640px){#helregn .anl .hrt th:first-child{min-width:104px;max-width:118px}#helregn .anl .hrt th,#helregn .anl .hrt td{padding:7px 6px;font-size:13.5px}}
+.angr{display:grid;gap:8px 28px}.angraf{margin:0;min-width:0}.angraf figcaption{font-size:14px;color:var(--muted)}.ankom{margin:4px 0 14px;padding-left:20px;display:grid;gap:6px;line-height:1.5}.angr>div{min-width:0}@media(min-width:900px){.angr{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}.angr>div:only-child{grid-column:1/-1}}
 .hrd{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin:10px 0}.hrd>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 14px;border-bottom:1px solid var(--line)}.hrd>div:last-child{border:0}.hrd b{flex:1 1 210px;font-weight:600;font-variant-numeric:tabular-nums}.hrd b.r{flex:none}.hrd small{display:block;font-weight:400;font-size:14px;color:var(--muted)}.hrd .ghost{min-height:44px;font-size:15px}.hrd a{color:var(--bronze);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
 #hrV{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(620px,calc(100vw - 24px));max-height:90vh;max-height:90svh;padding:18px;overflow:auto}#hrV::backdrop{background:#0009}#hrV h2{font-size:24px;line-height:1.2;margin:8px 0 4px;overflow-wrap:anywhere}#hrV .luk{float:right;min-height:44px;margin-left:10px}#hrV.stor{width:min(1100px,calc(100vw - 16px));height:94vh;height:94svh;max-height:none;flex-direction:column;padding:12px}#hrV.stor[open]{display:flex}#hrV.stor .luk{position:absolute;right:12px;top:12px}
 #hrV .hrz{display:flex;gap:8px;margin:6px 0 10px}#hrV .hrz button{width:48px;min-height:44px;font-size:20px}.hrr{flex:1;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px}.hrr iframe{border:0;transform-origin:0 0;display:block}.pdf{flex:1;border:1px solid var(--line);border-radius:8px;margin-top:14px}.hrb{display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none}
@@ -935,6 +939,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 <main class="wrap" id="omwatch" hidden></main>
 <main class="wrap" id="daekning" hidden></main>
 <main class="wrap" id="brside" hidden></main>
+<main class="wrap" id="moede" hidden></main>
 <main class="wrap" id="menu" hidden>
   <h2>Menu</h2>
   <div class="drkort"><b>Watchlist</b><p id="menuTekst"></p><a class="btn" id="menuLogin" href="#watchlist"></a> <a class="domw" href="#om-watchlist">Se, hvad den kan</a></div>
@@ -1552,7 +1557,7 @@ async function visFirma(cvr, skift = false){
       <div class="tre"><div><small>Egenkapital</small><b class="${r.egenkapital < 0 ? "neg" : ""}">${esc(aar ? kb(r.egenkapital) : "Ikke oplyst")}</b></div><div><small>Soliditetsgrad</small><b class="${soli < 0 ? "neg" : ""}">${esc(grad(soli))}</b></div><div><small>${r.klasse === "IFRS" ? "Ansatte i selve selskabet" : "Ansatte"}</small><b>${r.ansatte == null ? "Ikke oplyst" : fmt(r.ansatte)}</b></div></div>
       <div class="regnk">${aar ? '<button type="button" class="btn" id="alletal">Se hele regnskabet</button>' : ""}<button type="button" class="ghost" id="histKnap" hidden>▶ Se det som en historie</button></div>
       <p class="note" id="bagved" hidden></p>
-      <div class="ovl"><a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button><a href="#koncern/${esc(r.cvr_nummer)}">Koncerndiagram</a>${rapport}</div></section>
+      <div class="ovl"><a href="#mod/${esc(r.cvr_nummer)}">Sammenlign med en anden</a><button type="button" id="tilEjere">Se legale ejere</button><a href="#koncern/${esc(r.cvr_nummer)}">Koncerndiagram</a><a href="#moede/${esc(r.cvr_nummer)}">Mødeforberedelse</a>${rapport}</div></section>
       <section id="plads" aria-label="Placering"${pl === "senere" ? ' class="vent"' : ""}>${pladsHtml(pl)}</section></div>
     ${bl?.l.length > 1 ? '<p class="note hint"><span class="stryg">Stryg til siden på tallene for at skifte virksomhed.</span><span class="taster">Du kan også skifte med piletasterne ← og →</span></p>' : ""}
     <div class="sjov"><section id="uret" hidden></section><section id="maaler" hidden></section></div>
@@ -1567,7 +1572,7 @@ async function visFirma(cvr, skift = false){
       ${r.periode_slut ? t("Årets resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "")
         + (erBank(r) ? t("Balance", kb(r.balance)) : t("Vækst i bruttofortj.", pct(r.vaekst), fv(r.vaekst)) + t("Bruttofortjeneste", kb(r.brutto)) + t("Omsætning", kb(r.omsaetning))) : ""}
     </div>
-    ${r.periode_slut ? `<div id="helregn" data-cvr="${esc(r.cvr_nummer)}" data-slut="${esc(r.periode_slut || "")}" data-navn="${esc(r.navn || "Ukendt")}" data-rb="${r.reklamebeskyttet === false ? "" : 1}"></div>
+    ${r.periode_slut ? `<div id="helregn" data-cvr="${esc(r.cvr_nummer)}" data-slut="${esc(r.periode_slut || "")}" data-navn="${esc(r.navn || "Ukendt")}"${erBank(r) || /^65/.test(r.branchekode || "") ? ' data-bank="1"' : ""} data-rb="${r.reklamebeskyttet === false ? "" : 1}"></div>
     <h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
     <div id="femaar"></div>
@@ -1590,7 +1595,7 @@ async function visFirma(cvr, skift = false){
     </div>
     <div id="pp-ejere" role="tabpanel" aria-labelledby="pf-ejere" hidden><p class="kdknap"><a class="btn" href="#koncern/${esc(r.cvr_nummer)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v5H8zM2 16h8v5H2zM14 16h8v5h-8zM12 8v4M6 16v-4h12v4"/></svg><span>Koncerndiagram<small>Se, hvem der ejer hvad${login() ? "" : ". Kræver gratis login"}</small></span></a></p><div id="legale"></div><div id="ejere"></div><details id="hlog"><summary>Historik fra CVR</summary><div id="hlogI"></div></details><div id="arbst"></div></div>
     <div id="pp-noter" role="tabpanel" aria-labelledby="pf-noter" hidden>${login() ? "" : '<h3>Følg virksomheden</h3><p>Med en gratis konto får du besked, når der er et nyt regnskab eller en ændring i CVR. Du kan også skrive dine egne noter.</p><p><a class="btn" href="#raadgiver" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Log ind eller opret dig</a></p>'}<div id="mit"></div></div>`);
-  if (!skift) pFane = vej ? "ejere" : "overblik";
+  if (!skift) pFane = pNaeste || (vej ? "ejere" : "overblik"); pNaeste = null;
   visPf(pFane); if (!skift) taelTal(F.querySelector(".stort b"), 700);
   if (bl) $("bladrSig").textContent = `${r.navn}, ${bladrTekst(bl, cvr)} på listen`;
   if ($("alletal")) $("alletal").onclick = () => { visPf("regnskab"); $("pFaner").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); $("regnH").focus({preventScroll:true}); };
@@ -1874,7 +1879,7 @@ $("firma").addEventListener("click", async e => {
 
 /* ---------- Hele regnskabet: alle offentliggjorte poster, år for år ---------- */
 // Hentes først, når fanen Regnskab bliver åbnet. Svarer funktionen "regnskab" ikke, ser fanen ud som før
-const HR_URL = `${SUPABASE_URL}/functions/v1/regnskab`, HR_DEL = [["resultat", "Resultat"], ["aktiver", "Aktiver"], ["passiver", "Passiver"], ["pengestroem", "Pengestrømme"], ["noegle", "Nøgletal"], ["noter", "Tal fra noter"], ["andre", "Andre poster"], ["dok", "Årsrapporter"]];
+const HR_URL = `${SUPABASE_URL}/functions/v1/regnskab`, HR_DEL = [["resultat", "Resultat"], ["aktiver", "Aktiver"], ["passiver", "Passiver"], ["pengestroem", "Pengestrømme"], ["noegle", "Nøgletal"], ["analyse", "Analyse"], ["noter", "Tal fra noter"], ["andre", "Andre poster"], ["dok", "Årsrapporter"]];
 let hr = null, hrEnh = 1000, hrAar = innerWidth < 640 ? 3 : 5;
 const hrTal = (v, e = hrEnh) => (v / e).toLocaleString("da-DK", {maximumFractionDigits:0}).replace(/^-0$/, "0").replace("-", "−");
 const hrValuta = s => "t." + s.aar[0].valuta;   // tusinde, fx t.DKK
@@ -1906,12 +1911,14 @@ const HR_LAAN = ["LongtermMortgageDebt", "LongtermDebtToBanks", "LongtermDebtToO
 const HR_NOEGLE = [["Soliditetsgrad", "p", "Egenkapital delt med aktiver i alt", "Equity", "Assets", "A/B", "Styrke"], ["Likviditetsgrad", "p", "Omsætningsaktiver delt med kortfristet gæld", "CurrentAssets", HR_KG, "A/B", "Styrke"],
   ["Arbejdskapital", "k", "Omsætningsaktiver minus kortfristet gæld", "CurrentAssets", HR_KG, "A-B", "Styrke"], ["Gæld i forhold til egenkapital", "x", "Gæld i alt delt med egenkapital", "LiabilitiesOtherThanProvisions Liabilities", "Equity", "A/B", "Styrke"],
   ["Likviditet uden varelager", "p", "Omsætningsaktiver uden varebeholdninger, delt med kortfristet gæld", {navn:"Omsætningsaktiver uden varer", plus:["CurrentAssets"], minus:[HR_LAGER]}, HR_KG, "A/B", "Styrke"],
+  ["Nettoarbejdskapital", "k", "Varebeholdninger plus tilgodehavender fra salg minus leverandørgæld. Viser, hvor mange penge der er bundet i den daglige drift", {navn:"Nettoarbejdskapital", plus:[HR_LAGER, "ShorttermTradeReceivables CurrentTradeReceivables"], minus:["ShorttermTradePayables TradeAndOtherCurrentPayablesToTradeSuppliers"]}, "", "A", "Styrke"],
   ["Rentebærende gæld", "k", "Gæld til banker, realkredit, andre långivere og leasing. Kun poster, der står for sig selv i regnskabet. Lån mellem selskaber i samme koncern er ikke med", HR_RENTE, "", "A", "Styrke"],
   ["Nettorentebærende gæld", "k", "Rentebærende gæld minus likvide beholdninger. Et minus betyder flere penge end lån", HR_NETTO, "", "A", "Styrke"],
   ["Rentedækning", "x", "Resultat af primær drift delt med finansielle omkostninger. Renter til tilknyttede virksomheder er ikke med, når de står for sig selv", HR_DRIFT, "OtherFinanceExpenses FinanceCosts", "-A/B", "Styrke"],
   ["Bruttomargin", "p", "Bruttofortjeneste delt med nettoomsætning", HR_BRUTTO, HR_OMS, "A/B", "Indtjening"], ["Overskudsgrad", "p", "Resultat af primær drift delt med nettoomsætning", HR_DRIFT, HR_OMS, "A/B", "Indtjening"],
   ["Resultatgrad", "p", "Årets resultat delt med nettoomsætning", "ProfitLoss", HR_OMS, "A/B", "Indtjening"],
   ["Afkastningsgrad", "p", "Resultat af primær drift delt med aktiver i alt ved årets slutning", HR_DRIFT, "Assets", "A/B", "Indtjening"], ["Egenkapitalens forrentning", "p", "Årets resultat delt med egenkapital ved årets slutning", "ProfitLoss", "Equity", "A/B", "Indtjening"],
+  ["Udbytteandel", "p", "Foreslået udbytte for året delt med årets resultat", "ProposedDividendRecognisedInEquity ProposedDividend", "ProfitLoss", "A/B", "Indtjening"],
   ["EBITDA", "k", "Resultat af primær drift plus af- og nedskrivninger. Vi har selv regnet det ud", HR_DRIFT, HR_AFSKR, "A-B", "Indtjening"],
   ["EBITDA-margin", "p", "EBITDA delt med nettoomsætning", {navn:"EBITDA", noegle:["EBITDA"]}, HR_OMS, "A/B", "Indtjening"],
   ["Nettogæld i forhold til EBITDA", "x", "Nettorentebærende gæld delt med EBITDA. Viser, hvor mange års EBITDA gælden svarer til", HR_NETTO, {navn:"EBITDA", noegle:["EBITDA"]}, "A/B", "Indtjening"],
@@ -1956,7 +1963,7 @@ async function hentRegnskab(){
     const d = await x.json(); if (!her()) return;
     if (!d.dok.length){ A.innerHTML = ""; return; }
     for (const s of Object.values(d.saet)) for (const x of s.afsnit.andre || []) x.navn = HR_DANSK[x.celler.find(Boolean)?.tag] || x.navn;
-    hr = {d, art:hrArt(d), del:Object.keys(d.saet).length ? "resultat" : "dok", q:"", nul:false, i:null};
+    hr = {d, bank:!!A.dataset.bank, art:hrArt(d), del:Object.keys(d.saet).length ? "resultat" : "dok", q:"", nul:false, i:null};
     tegnRegnskab();
   }catch{
     if (!her()) return;
@@ -2004,13 +2011,13 @@ function hrRapporter(){
 }
 function tegnRegnskab(fokus){
   const A = $("helregn"), {d} = hr, s = d.saet[hr.art]; if (!A) return;
-  const dele = HR_DEL.filter(([k]) => k === "dok" || s && (k === "noegle" || s.afsnit[k]?.length));
+  const dele = HR_DEL.filter(([k]) => k === "dok" || s && (k === "noegle" || k === "analyse" && !hr.bank || s.afsnit[k]?.length));
   if (!dele.some(x => x[0] === hr.del)) hr.del = dele[0][0];
   A.innerHTML = `<h3>${s ? "Hele regnskabet" : "Årsrapporter"}</h3>
     ${s ? "" : `<p>${d.status === "ifrs" ? "Virksomheden bruger de internationale regnskabsregler. Vi kan ikke vise alle dens poster endnu, men du kan læse rapporterne her." : d.status === "uden_tal" ? "Regnskaberne findes ikke som datafil. Du kan læse rapporterne her." : "Vi kunne ikke læse tallene i datafilerne. Du kan læse rapporterne her."}</p>`}
     ${dele.length > 1 ? `<div class="hrf" role="group" aria-label="Del af regnskabet">${dele.map(([k, t]) => `<button type="button" data-d="${k}" aria-pressed="${k === hr.del}">${t}</button>`).join("")}</div>` : ""}
     ${hr.del !== "dok" && Object.keys(d.saet).length > 1 ? `<p class="hrk">${hr.art === "koncern" ? "Du ser <b>hele koncernen</b>, altså selskabet og dets datterselskaber." : "Du ser <b>kun selskabet selv</b>. Der er også tal for hele koncernen."} <button type="button" class="link" id="hrByt">${hr.art === "koncern" ? "Vis kun selskabet" : "Vis hele koncernen"}</button></p>` : ""}
-    ${hr.del === "dok" ? hrRapporter() : `<div class="hrv">${hr.del === "noegle" ? "" : `<input type="search" id="hrQ" value="${esc(hr.q)}" placeholder="Find en post" aria-label="Find en post">`}
+    ${hr.del === "dok" ? hrRapporter() : hr.del === "analyse" ? hrAnalyse() : `<div class="hrv">${hr.del === "noegle" ? "" : `<input type="search" id="hrQ" value="${esc(hr.q)}" placeholder="Find en post" aria-label="Find en post">`}
       <select id="hrA" aria-label="Antal år">${[[3, "3 år"], [5, "5 år"], [0, `Alle ${s.aar.length} år`]].filter(([n]) => n ? s.aar.length >= n || n === 3 : s.aar.length > 5).map(([n, t]) => `<option value="${n}" ${n === hrAar ? "selected" : ""}>${t}</option>`).join("")}</select>
       ${hr.del === "noegle" ? "" : `<label><input type="checkbox" id="hrN" ${hr.nul ? "checked" : ""}>Skjul nuller</label>`}</div><div id="hrT">${hrTabel()}</div>${A.dataset.rb ? '<p class="note">Virksomheden er reklamebeskyttet. Derfor kan regnskabet ikke hentes som fil.</p>' : '<p><button type="button" class="ghost" id="hrX">Hent til Excel</button></p>'}${hrNoter()}`}`;
   if (fokus) A.querySelector(fokus)?.focus({preventScroll:true});
@@ -2066,7 +2073,7 @@ $("firma").addEventListener("click", e => {
   if (k.id === "hrZ") return hrZip(k);
   if (k.id === "hrByt"){ hr.art = hr.art === "koncern" ? "selskab" : "koncern"; tegnRegnskab("#hrByt"); }
   else if (k.dataset.d){ hr.del = k.dataset.d; hr.q = ""; tegnRegnskab(`[data-d="${k.dataset.d}"]`); }
-  else if (k.dataset.r) hrPost(hr.d.saet[hr.art].afsnit[hr.del][k.dataset.r]); else if (k.dataset.n) hrRegnestykke(HR_NOEGLE[k.dataset.n]); else if (k.dataset.l) hrLaes(hr.d.dok[k.dataset.l]);
+  else if (k.dataset.ap) hrPost(hrFind(hr.d.saet[hr.art], k.dataset.ap)); else if (k.dataset.r) hrPost(hr.d.saet[hr.art].afsnit[hr.del][k.dataset.r]); else if (k.dataset.n) hrRegnestykke(HR_NOEGLE[k.dataset.n]); else if (k.dataset.l) hrLaes(hr.d.dok[k.dataset.l]);
 });
 $("firma").addEventListener("keydown", e => { if (e.target.closest("#helregn") && /^Arrow(Left|Right)$/.test(e.key)) e.stopPropagation(); });
 $("firma").addEventListener("input", e => { if (e.target.id === "hrQ"){ hr.q = e.target.value; $("hrT").innerHTML = hrTabel(); } });
@@ -2347,6 +2354,92 @@ async function kdVaelg(id, stille){
     try { const d = await hentKoncern(n.ref); if (!gaelder()) return; const x = d.poster.filter(y => !min.kanter.some(k => k.fra === id && k.til === "c" + y.cvr)); b.remove();
       $("kdPL").innerHTML = x.length ? `<h4>Øvrige ejerposter (${fmt(x.length)})</h4><p class="note">De ligger uden for diagrammet.</p><ul class="kdp">${x.map(y => `<li><a href="#${esc(y.cvr)}">${esc(y.navn)}</a>${y.reklamebeskyttet ? ' <span class="rb ro">Reklamebeskyttet</span>' : ""}<small>${esc(kdLinje(y))}</small></li>`).join("")}</ul>` : "<p>CVR viser ingen andre ejerposter på mindst 5 %.</p>";
     } catch(f){ b.disabled = false; fejl(f); } };
+}
+/* ---------- Regnskabsanalyse: otte emner med graf, nøgletal og faste regler for kommentarerne ----------
+   Bruger det regnskab, der allerede er hentet på fanen. Regnestykkerne er de samme som under Nøgletal.
+   En kommentar kommer kun, når alle dens tal findes. Gæld i alt og rentebærende gæld er to forskellige tal og har hver sin linje. */
+const AN_DEB = "ShorttermTradeReceivables CurrentTradeReceivables", AN_LEV = "ShorttermTradePayables TradeAndOtherCurrentPayablesToTradeSuppliers", AN_LOEN = "EmployeeBenefitsExpense";
+const AN_GAELD = "LiabilitiesOtherThanProvisions Liabilities", AN_KAPEX = "PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", AN_CFO = "CashFlowsFromUsedInOperatingActivities", AN_UDB = "ProposedDividendRecognisedInEquity ProposedDividend";
+// post: [navn, navne i datafilen] eller et nøgletal ved navn. graf: det, søjlerne viser
+const ANALYSE = [
+  {id:"indtjening", navn:"Indtjening", graf:HR_DRIFT, grafnavn:"Resultat af primær drift", l:[["Resultat af primær drift (EBIT)", HR_DRIFT], "EBITDA", ["Årets resultat", "ProfitLoss"], "Overskudsgrad", "Afkastningsgrad", "Egenkapitalens forrentning", "Personaleomkostninger af bruttofortjenesten"],
+    kom:a => { const [d, d1] = a.to(HR_DRIFT), [b, b1] = a.to(HR_BRUTTO), [r, r1] = a.to("ProfitLoss"), [l, l1] = a.toN("Personaleomkostninger af bruttofortjenesten"), u = [];
+      if (r1 != null) u.push(r1 < 0 && r >= 0 ? `Årets resultat er gået fra ${a.kr(r1)} til ${a.kr(r)}, altså fra underskud til overskud.` : r1 >= 0 && r < 0 ? `Årets resultat er gået fra ${a.kr(r1)} til ${a.kr(r)}, altså fra overskud til underskud.` : `Årets resultat er ${a.vej(r1, r)}.`);
+      if (d1 != null && b1 != null && b > b1 && d < d1) u.push("Bruttofortjenesten er steget, men resultatet af driften er faldet. Løn, afskrivninger eller andre omkostninger er altså vokset mere.");
+      if (l1 != null && Math.abs(l - l1) >= .05) u.push(`Løn udgør ${a.pct(l)} af bruttofortjenesten mod ${a.pct(l1)} året før.`);
+      return u; }},
+  {id:"vaekst", navn:"Vækst", graf:HR_BRUTTO, grafnavn:"Bruttofortjeneste", l:["Vækst i omsætning", "Vækst i bruttofortjeneste", "Vækst i aktiver", "Vækst i egenkapital", ["Ansatte", "AverageNumberOfEmployees NumberOfEmployees", 1]],
+    kom:a => { const [b, b1] = a.to(HR_BRUTTO), [n, n1] = a.to("AverageNumberOfEmployees NumberOfEmployees"), u = [], r = a.raekke(HR_BRUTTO); let k = 0; while (k + 1 < r.length && a.lige(k) && r[k] != null && r[k + 1] != null && r[k] > r[k + 1]) k++;
+      if (b1 != null) u.push(`Bruttofortjenesten er ${a.vej(b1, b)}.${k > 1 ? ` Den er steget ${k} år i træk.` : ""}`);
+      if (n1 != null && n !== n1) u.push(`Der er ${fmt(Math.round(n))} ansatte mod ${fmt(Math.round(n1))} året før.`);
+      return u; }},
+  {id:"kapital", navn:"Kapitalstruktur", graf:"Equity", grafnavn:"Egenkapital", l:[["Egenkapital", "Equity"], ["Aktiver i alt", "Assets"], "Soliditetsgrad", "Gæld i forhold til egenkapital", ["Foreslået udbytte", AN_UDB], "Udbytteandel"],
+    kom:a => { const [e, e1] = a.to("Equity"), [s, s1] = a.toN("Soliditetsgrad"), r = a.v("ProfitLoss"), ud = a.v(AN_UDB), u = [];
+      if (e < 0) u.push("Egenkapitalen er negativ. Virksomheden skylder altså mere, end den ejer.");
+      if (e1 != null) u.push(`Egenkapitalen er ${a.vej(e1, e)}.${r != null ? ` Årets resultat var ${a.kr(r)}.` : ""}`);
+      if (s1 != null) u.push(`Soliditetsgraden er ${a.pct(s)} mod ${a.pct(s1)} året før.`);
+      if (ud > 0) u.push(`Der er foreslået ${a.kr(ud)} i udbytte${r > 0 ? `. Det er ${a.pct(ud / r)} af årets resultat` : ""}.`);
+      return u; }},
+  {id:"likviditet", navn:"Likviditet", graf:HR_LIKVID, grafnavn:"Likvide beholdninger", l:[["Likvide beholdninger", HR_LIKVID], "Likviditetsgrad", "Likviditet uden varelager", "Arbejdskapital", ["Pengestrømme fra driften", AN_CFO]],
+    kom:a => { const [l, l1] = a.to(HR_LIKVID), o = a.v("CurrentAssets"), k = a.v(HR_KG), c = a.v(AN_CFO), r = a.v("ProfitLoss"), u = [];
+      if (l1 != null) u.push(`Likvide beholdninger er ${a.vej(l1, l)}.`);
+      if (o != null && k > 0) u.push(o < k ? `Den kortfristede gæld på ${a.kr(k)} er større end omsætningsaktiverne på ${a.kr(o)}.` : `Omsætningsaktiverne på ${a.kr(o)} er større end den kortfristede gæld på ${a.kr(k)}.`);
+      if (c != null && r != null && c < 0 && r > 0) u.push(`Der er overskud, men driften har brugt ${a.kr(-c)} i penge.`);
+      return u; }},
+  {id:"gaeld", navn:"Gæld og finansiering", graf:AN_GAELD, grafnavn:"Gæld i alt", l:[["Gæld i alt", AN_GAELD], "Rentebærende gæld", "Nettorentebærende gæld", "Nettogæld i forhold til EBITDA", "Rentedækning", ["Finansielle omkostninger", "OtherFinanceExpenses FinanceCosts"]],
+    kom:a => { const [g, g1] = a.to(AN_GAELD), b = a.n("Rentebærende gæld"), n = a.n("Nettorentebærende gæld"), d = a.n("Rentedækning"), u = [];
+      if (g1 != null) u.push(`Gælden i alt er ${a.vej(g1, g)}.`);
+      if (g > 0) u.push(b == null ? "Regnskabet viser ikke, hvor meget af gælden der er lån med renter. Derfor regner vi ikke nettogæld ud." : b === 0 ? "Regnskabet viser ingen lån hos banker, realkredit eller leasing." : `${a.kr(b)} er lån hos banker, realkredit eller andre långivere. Det er ${a.pct(b / g)} af al gæld.`);
+      if (b > 0 && n < 0) u.push("De likvide beholdninger er større end lånene.");
+      if (d != null) u.push(d < 1 ? "Resultatet af driften dækker ikke årets finansielle omkostninger." : `Resultatet af driften dækker de finansielle omkostninger ${hrP1(d)} gange.`);
+      return u; }},
+  {id:"arbejdskapital", navn:"Arbejdskapital", graf:"Nettoarbejdskapital", grafnavn:"Nettoarbejdskapital", l:["Nettoarbejdskapital", ["Varebeholdninger", HR_LAGER], ["Tilgodehavender fra salg", AN_DEB], ["Leverandørgæld", AN_LEV], "Tid før kunderne betaler", "Tid, varer ligger på lager", "Tid før leverandører får penge"],
+    kom:a => { const [n, n1] = a.toN("Nettoarbejdskapital"), [t, t1] = a.to(AN_DEB), [v, v1] = a.to(HR_LAGER), [b, b1] = a.to(HR_BRUTTO), u = [], vb = b1 > 0 ? b / b1 - 1 : null;
+      if (n1 != null) u.push(n > n1 ? `Der er bundet ${a.kr(n - n1)} mere i den daglige drift end året før.` : n < n1 ? `Der er bundet ${a.kr(n1 - n)} mindre i den daglige drift end året før.` : "Der er bundet lige så meget i den daglige drift som året før.");
+      if (t1 > 0 && vb != null && t / t1 - 1 > vb + .1) u.push(`Tilgodehavender fra salg er vokset ${a.pct(t / t1 - 1)}. Bruttofortjenesten er ${vb >= 0 ? `vokset ${a.pct(vb)}` : `faldet ${a.pct(-vb)}`}.`);
+      if (v1 > 0 && vb != null && v / v1 - 1 > vb + .1) u.push(`Varelageret er vokset ${a.pct(v / v1 - 1)}. Bruttofortjenesten er ${vb >= 0 ? `vokset ${a.pct(vb)}` : `faldet ${a.pct(-vb)}`}.`);
+      return u; }},
+  {id:"invest", navn:"Investeringer", graf:"PropertyPlantAndEquipment", grafnavn:"Materielle anlægsaktiver", l:[["Materielle anlægsaktiver", "PropertyPlantAndEquipment"], ["Immaterielle anlægsaktiver", "IntangibleAssets IntangibleAssetsAndGoodwill"], "Ændring i materielle anlæg", ["Køb af materielle anlæg", AN_KAPEX], ["Af- og nedskrivninger", HR_AFSKR]],
+    kom:a => { const [p, p1] = a.to("PropertyPlantAndEquipment"), af = a.v(HR_AFSKR), k = a.v(AN_KAPEX), u = [];
+      if (p1 != null && (p || p1)) u.push(`Materielle anlæg er ${a.vej(p1, p)}.${af ? ` Der er af- og nedskrevet ${a.kr(Math.abs(af))} i året.` : ""}`);
+      if (k) u.push(`Der er købt materielle anlæg for ${a.kr(Math.abs(k))}.`); else if (p1 != null && p > p1) u.push("Regnskabet viser ikke, hvor meget der er købt for.");
+      return u; }},
+];
+const AN_HIST = [["Bruttofortjeneste", HR_BRUTTO], ["Resultat af primær drift", HR_DRIFT], ["Årets resultat", "ProfitLoss"], ["Egenkapital", "Equity"], ["Aktiver i alt", "Assets"], ["Ansatte", "AverageNumberOfEmployees NumberOfEmployees", 1]];
+const anN = navn => HR_NOEGLE.find(x => x[0] === navn);
+// Alt, en regel må bruge. to og toN giver [i år, året før], og året før er tomt, når de to år ikke kan sammenlignes
+function anTal(s){
+  const lige = i => hrLige(s, i), v = (t, i = 0) => hrG(s, t, i) ?? null, n = (navn, i = 0) => hrN(s, anN(navn), i), pct = x => hrP1(100 * x) + " %", kb = x => hrTal(x) + " " + hrValuta(s);
+  const to = t => { const a = v(t), b = v(t, 1); return [a, a != null && lige(0) ? b : null]; }, toN = navn => { const a = n(navn), b = s.aar[1] ? n(navn, 1) : null; return [a, a != null && lige(0) ? b : null]; };
+  const vej = (f, nu) => { if (hrTal(f) === hrTal(nu)) return `uændret på ${kb(nu)}`; const p = f > 0 && nu > 0 ? Math.abs(nu / f - 1) : null; return `${nu > f ? "steget" : "faldet"} fra ${kb(f)} til ${kb(nu)}${p != null && p >= .005 && p < 10 ? ` (${pct(p)})` : ""}`; };
+  const raekke = t => s.aar.map((_, i) => typeof t === "string" && anN(t) ? n(t, i) : v(t, i));
+  return {v, n, to, toN, lige, pct, kr:kb, vej, raekke};
+}
+const anTom = l => l.every(x => x == null);
+function anGraf(s, tal, navn, antal){   // stopper ved et år i en anden valuta
+  const slut = antal ? -1 : s.aar.findIndex(a => a.valuta !== s.aar[0].valuta), n = Math.min(5, slut < 0 ? s.aar.length : slut), v = tal.slice(0, n), aar = s.aar.slice(0, n).map(a => a.slut.slice(0, 4)); if (n < 2 || v.filter(x => x != null).length < 2) return "";
+  return `<figure class="angraf"><figcaption>${esc(navn)}${antal ? "" : ", " + esc(hrValuta(s))}</figcaption><svg class="hrg" viewBox="0 0 420 200" role="img" aria-label="${esc(navn + ": " + v.map((x, i) => aar[i] + " " + (x == null ? "ikke oplyst" : hrTal(x))).join(", "))}">${hrSoejler(v, 420, 134, y => hrTal(y), aar)}</svg></figure>`;
+}
+function anLinjer(s, a, l, to){
+  const aar = s.aar.slice(0, to ? 2 : Math.min(innerWidth < 640 ? 5 : 10, s.aar.length)), va = i => s.aar[i].valuta !== s.aar[0].valuta;
+  const rk = l.map(x => { const nk = typeof x === "string", n = nk && anN(x), t = a.raekke(nk ? x : x[1]).slice(0, aar.length); if (anTom(t)) return "";
+    const post = nk ? null : hrFind(s, x[1]), skriv = (v, i) => v == null ? "–" : nk ? hrNt(n, v) : hrTal(v, x[2] ? 1 : hrEnh), knap = nk ? `data-n="${HR_NOEGLE.indexOf(n)}"` : post ? `data-ap="${esc(x[1])}"` : "disabled";
+    return `<tr><th scope="row"><button type="button" ${knap}>${esc(nk ? x : x[0])}</button></th>${t.map((v, i) => `<td class="${v < 0 ? "neg" : ""}">${skriv(v, i)}${v != null && va(i) && !x[2] && !(nk && n[1] !== "k") ? " " + esc(s.aar[i].valuta) : ""}</td>`).join("")}</tr>`; }).join("");
+  return rk && `<div class="hrt" tabindex="0" role="region" aria-label="Tal"><table><thead><tr><th scope="col">${esc(hrValuta(s))}</th>${aar.map(y => `<th scope="col">${esc(y.slut.endsWith("-12-31") ? y.slut.slice(0, 4) : dato(y.slut))}</th>`).join("")}</tr></thead><tbody>${rk}</tbody></table></div>`;
+}
+const anKom = l => l.length ? `<ul class="ankom">${l.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+function anHistorik(s, a){
+  const r = a.raekke("ProfitLoss").slice(0, 10), k = r.findIndex(x => x == null), l = k < 0 ? r : r.slice(0, k), u = [];
+  if (l.length > 2 && !hrBland(s)){ const plus = l.filter(x => x > 0).length, top = l.indexOf(Math.max(...l)); u.push(plus === l.length ? `Der er overskud i alle ${l.length} år.` : plus ? `Der er overskud i ${plus} af ${l.length} år.` : `Der er ikke overskud i nogen af de ${l.length} år.`); if (plus && s.aar.slice(0, l.length).every(y => y.valuta === s.aar[0].valuta)) u.push(`Det højeste resultat er ${a.kr(l[top])} i ${s.aar[top].slut.slice(0, 4)}.`); }
+  return u;
+}
+function hrAnalyse(){
+  const s = hr.d.saet[hr.art], a = anTal(s), aaben = i => innerWidth >= 900 || i < 2, dele = ANALYSE.map(x => { const tal = anLinjer(s, a, x.l, true); return tal && {...x, tal, komm:x.kom(a), g:anGraf(s, a.raekke(x.graf), x.grafnavn)}; }).filter(Boolean), hist = s.aar.length > 2 ? anLinjer(s, a, AN_HIST) : "";
+  const adv = !s.aar[1] ? "Vi har kun ét år. Derfor er der ingen sammenligning." : !hrLige(s, 0) ? "De to nyeste år kan ikke sammenlignes direkte. De har ikke samme længde eller samme valuta. Derfor er der færre kommentarer." : "";
+  return `<p class="note">Kommentarerne bliver skrevet efter faste regler og bygger kun på tallene i regnskabet. Tryk på en linje, og se regnestykket.</p>${adv ? `<p class="note"><b>${adv}</b></p>` : ""}
+    ${dele.map((x, i) => `<details class="anl" id="an-${x.id}" ${aaben(i) ? "open" : ""}><summary>${x.navn}</summary><div class="angr">${x.g}<div>${anKom(x.komm)}${x.tal}</div></div></details>`).join("")}
+    ${hist ? `<details class="anl" id="an-historik" ${aaben(9) ? "open" : ""}><summary>Historisk udvikling</summary>${anKom(anHistorik(s, a))}${hist}</details>` : ""}
+    <p class="note">Mangler et nøgletal, står tallene bag det ikke i regnskabet. Mange mindre virksomheder skal ikke oplyse omsætning og pengestrømme. Analysen er ikke en kreditvurdering.</p>`;
 }
 /* ---------- To til fem virksomheder side om side ---------- */
 let modNr = 0; const MOD_MAX = 5;
@@ -2814,9 +2907,9 @@ async function fyldSted(){
 let hopTil = "";   // den del af forsiden, man har valgt i menuen
 function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen virker
   const h = decodeURIComponent(location.hash), cvr = /^#\d{8}$/.test(h) ? h.slice(1) : null;
-  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : /^#mod(\/\d{8}){0,5}$/.test(h) ? "mod" : /^#koncern\/\d{8}$/.test(h) ? "koncern" : FANE.test(h) ? "raadgiver" : h === "#menu" ? "menu" : h === "#om-watchlist" ? "omwatch" : h === "#daekning" ? "daekning" : BRANCHE.test(h) ? "brside" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
+  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : /^#mod(\/\d{8}){0,5}$/.test(h) ? "mod" : /^#koncern\/\d{8}$/.test(h) ? "koncern" : FANE.test(h) ? "raadgiver" : h === "#menu" ? "menu" : h === "#om-watchlist" ? "omwatch" : h === "#daekning" ? "daekning" : BRANCHE.test(h) ? "brside" : MOEDE.test(h) ? "moede" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
   $("firma").hidden = !cvr; $("oversigt").hidden = $("f").hidden = side !== "soeg";
-  $("forside").hidden = side !== "forside"; $("mod").hidden = side !== "mod"; $("koncern").hidden = side !== "koncern"; if (side !== "koncern") rydKoncern(); $("menu").hidden = side !== "menu"; $("omwatch").hidden = side !== "omwatch"; $("daekning").hidden = side !== "daekning"; $("brside").hidden = side !== "brside"; $("raadgiver").hidden = side !== "raadgiver"; $("afmeld").hidden = side !== "afmeld";
+  $("forside").hidden = side !== "forside"; $("mod").hidden = side !== "mod"; $("koncern").hidden = side !== "koncern"; if (side !== "koncern") rydKoncern(); $("menu").hidden = side !== "menu"; $("omwatch").hidden = side !== "omwatch"; $("daekning").hidden = side !== "daekning"; $("brside").hidden = side !== "brside"; $("moede").hidden = side !== "moede"; if (side !== "moede") $("moede").innerHTML = ""; $("raadgiver").hidden = side !== "raadgiver"; $("afmeld").hidden = side !== "afmeld";
   if (side === "afmeld") return;
   for (const a of document.querySelectorAll(".faner a")) if (a.dataset.side === side) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   const fane = side === "raadgiver" ? login() ? h.match(FANE)[1] || "nyt" : "konto" : null;
@@ -2844,6 +2937,7 @@ function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen v
   else if (side === "omwatch"){ $("navW").setAttribute("aria-current", "page"); visOmWatch(); scrollTo(0, 0); }
   else if (side === "daekning"){ visDaekning(); scrollTo(0, 0); }
   else if (side === "brside"){ const igen = brHer; visBranche(h.match(BRANCHE)[1]); if (!igen) scrollTo(0, 0); }
+  else if (side === "moede"){ visMoede(h.match(MOEDE)[1]); scrollTo(0, 0); }
   else if (side === "koncern"){ visKoncern(h.split("/")[1]); scrollTo(0, 0); }
   else if (side === "mod"){ visMod(h.split("/").slice(1)); scrollTo(0, 0); }
   else if (side === "forside"){ laesTop(h); const hop = h === "#top"; visTop().then(() => { if (hopTil){ const x = hopTil; hopTil = ""; hopHen(x); } else if (topTop){ scrollTo(0, topTop); topTop = 0; } else if (hop) tilTop(); fokusIgen("forside"); }); scrollTo(0, 0); }
@@ -2871,9 +2965,9 @@ async function auth(sti, body, extra = {}){
 }
 const RETUR = "dealradar_retur", EJER = "dealradar_ejer";
 // Hvor man var, da man gik til login. Virker også, når linket i mailen åbner en ny fane. Gælder et døgn
-const retur = () => { const r = laes(RETUR); return r && Date.now() - r.t < 864e5 && /^#(soeg$|\d{8}$|(top|lister|koncern)\/)/.test(r.h) ? r : null; };
+const retur = () => { const r = laes(RETUR); return r && Date.now() - r.t < 864e5 && /^#(soeg$|\d{8}$|(top|lister|koncern|moede)\/)/.test(r.h) ? r : null; };
 function huskRetur(h){
-  if (/^#(soeg$|\d{8}$|(top|lister|koncern)\/)/.test(h)) localStorage.setItem(RETUR, JSON.stringify({h, t:Date.now(), f:readForm(), sort}));
+  if (/^#(soeg$|\d{8}$|(top|lister|koncern|moede)\/)/.test(h)) localStorage.setItem(RETUR, JSON.stringify({h, t:Date.now(), f:readForm(), sort}));
   else if (h !== null) localStorage.removeItem(RETUR);
 }
 function tilbage(){   // giver adressen at gå til, og sætter søgningen, som den var
@@ -2919,6 +3013,7 @@ function visSenest(){
 function lukLogin(){   // private data må ikke blive stående på siden, når login er væk eller udløbet
   localStorage.removeItem(LOGIN); localStorage.removeItem(SENEST); nytAntal = 0; mine = []; opgaver = []; kompasNyt = []; wKlar = null; visLogin();
   for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest", "kompas"]) $(id).textContent = "";
+  if ($("moede").innerHTML) $("moede").innerHTML = '<h2>Mødeforberedelse</h2><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se siden.</p>';
   $("kForm").reset(); $("nkMail").value = ""; if (kd){ rydKoncern(); $("koncern").innerHTML = '<h2>Koncerndiagram</h2><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se diagrammet.</p>'; }
   if ($("mit")?.innerHTML) $("mit").innerHTML = '<h3>Min liste og noter</h3><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se dine noter.</p>';
 }
@@ -3306,7 +3401,7 @@ async function mit(r, her){   // boksen med noter på selskabets side
     <label style="margin-top:8px">Forhold til virksomheden<select id="grund">${Object.entries(AARSAG).map(([v, t]) => `<option value="${v}" ${v === k.aarsag ? "selected" : ""}>${t}</option>`).join("")}</select></label>`
     : `<p style="margin:14px 0 0">Hvad skete der?</p><div class="logknap" id="type" role="group" aria-label="Hvad skete der?">${Object.entries(LOG).map(([v, t]) => `<button type="button" data-t="${v}" aria-pressed="false">${t}</button>`).join("")}</div>`}
     <div id="sig"></div>
-    ${k.aarsag === "overblik" ? "" : `<details class="ark"><summary>Forbered mødet</summary><p class="note">Tryk på et spørgsmål. Så kommer det ned i noten, og du kan skrive svaret.</p><div class="spm" id="spm">${spoergsmaal(r).map(x => `<button type="button">${esc(x)}</button>`).join("")}</div></details>`}
+    ${k.aarsag === "overblik" ? "" : `<p style="margin:14px 0 0"><a class="domw" href="#moede/${esc(cvr)}">Åbn mødeforberedelsen</a></p><details class="ark"><summary>Spørgsmål til noten</summary><p class="note">Tryk på et spørgsmål. Så kommer det ned i noten, og du kan skrive svaret.</p><div class="spm" id="spm">${spoergsmaal(r).map(x => `<button type="button">${esc(x)}</button>`).join("")}</div></details>`}
     <label style="display:block;margin-top:12px">Note<textarea id="note" maxlength="4000"></textarea></label><p class="note" style="margin:4px 0 0">Skriv kun om virksomheden, ikke om personer. Ingen CPR-numre, helbred, privat økonomi eller andet følsomt eller fortroligt.</p>
     <button class="btn" type="button" id="gemnote">Gem</button><p class="svar" role="status"></p>
     <label style="margin:6px 0 14px;max-width:260px">Følg op den<input id="opf" type="date" value="${esc(k.opfoelg || "")}"></label>
@@ -3595,6 +3690,77 @@ $("kompas").addEventListener("click", e => {
   else if (d.op) nytOpAaben(b, $("kompas"));
   else if (d.gem && x){ const o = b.closest(".nytop"); gemNytDato(o, x, o.querySelector("input").value, tegnKompas); }
 });
+/* ---------- Mødeforberedelse (#moede/12345678): én side med det, vi ved om virksomheden. Kun efter login ----------
+   Alt er faste regler og de samme tal som på resten af siden. Et spørgsmål kommer kun med, når der er en oplysning bag det, og den står lige over.
+   Reklamebeskyttede får kun fakta, medmindre brugeren selv har valgt, at de kender hinanden. Intet bliver gemt. */
+const MOEDE = /^#moede\/(\d{8})$/;
+let moNr = 0, pNaeste = null;   // pNaeste: den fane, virksomhedens side skal åbne på
+const moKort = (id, t, h) => `<section class="boks mo" id="mo-${id}"><h3>${t}</h3>${h}</section>`;
+const moVent = '<p class="note" role="status">Henter…</p>', moFejl = '<p>Kunne ikke hentes lige nu. Prøv igen om lidt.</p>';
+const moTal = l => `<div class="tal">${l.map(([a, b, neg]) => `<div><small>${a}</small><b class="${neg ? "neg" : ""}">${esc(b)}</b></div>`).join("")}</div>`;
+// [{fakta, spm}] ud fra det nyeste regnskab. Emnerne er dem fra Mulighedskompasset
+function moSpoergsmaal(r, g, soli, likv, emner, nyt){
+  const u = emner.map(e => ({fakta:e.fakta[0], spm:EMNER[e.id].spm})), f = resultatFoer(r, g), har = id => emner.some(e => e.id === id), nu = r.resultat;
+  if (!r.tjek_tal && !har("pres")){
+    if (nu < 0 && nu != null) u.push({fakta:`Årets resultat er ${kr(nu)}`, spm:"Hvad var årsagen, og hvad er planen?"});
+    else if (nu != null && f > 0 && nu < .9 * f) u.push({fakta:`Årets resultat er faldet fra ${kr(f)} til ${kr(nu)}`, spm:"Hvad har ændret sig?"});
+    if (likv != null && likv < 100 && !erBank(r)) u.push({fakta:`Likviditetsgraden er ${fmt(Math.round(likv))} %. Den kortfristede gæld er altså større end omsætningsaktiverne`, spm:"Er der perioder, hvor pengene er stramme?"});
+  }
+  if (!r.tjek_tal && soli != null && soli < 20 && !erBank(r)) u.push({fakta:`Soliditetsgraden er ${soli.toLocaleString("da-DK", {maximumFractionDigits:1})} %`, spm:"Hvad er jeres mål for egenkapitalen?"});
+  if (g.ansatte_forrige > 0 && g.ansatte >= 1.2 * g.ansatte_forrige && g.ansatte - g.ansatte_forrige >= 2) u.push({fakta:`Der er ${fmt(g.ansatte)} ansatte mod ${fmt(g.ansatte_forrige)} året før`, spm:"Hvordan går det med at følge med, og hvad kræver den næste vækst?"});
+  for (const [type, spm] of [["ledelse", "Hvad betyder ændringen for den retning, I vil?"], ["ejere", "Hvad betyder den nye ejerkreds for planerne?"]]){ const n = nyt.find(x => x.type === type); if (n) u.push({fakta:`${dato(n.dato)}: ${NYT[type](n)}`, spm}); }
+  return u;
+}
+function moAar(r, g, hist){
+  if (!r.periode_slut || r.tjek_tal || val(r) && !omregnet(r) || !hist || !harAar(hist)) return "";
+  const {rk} = femRaekker(r, g, hist), l = rk.filter(x => x.v.some(v => v != null)); if (l.length < 2) return "";
+  const c = v => `<td class="${v < 0 ? "neg" : ""}">${esc(v == null ? "Ikke oplyst" : fmt(Math.round(v)))}</td>`, kort = l.filter(x => x.md && Math.abs(x.md - 12) > 1);
+  return `<div class="motab"><table><thead><tr><th scope="col">t.DKK</th><th scope="col">Resultat</th><th scope="col">Egenkapital</th><th scope="col">Soliditet</th></tr></thead><tbody>${[...l].reverse().map(x => `<tr><th scope="row">${x.y}</th>${c(x.v[0])}${c(x.v[1])}<td class="${x.v[2] < 0 ? "neg" : ""}">${x.v[2] == null ? "Ikke oplyst" : fmt(Math.round(x.v[2])) + " %"}</td></tr>`).join("")}</tbody></table></div>${kort.length ? `<p class="note">${kort.map(x => `Regnskabet for ${x.y} dækker ${x.md} måneder`).join(". ")}.</p>` : ""}${new Set(l.map(x => x.k)).size > 1 ? '<p class="note">Nogle år dækker hele koncernen, og andre kun selskabet selv.</p>' : ""}`;
+}
+async function visMoede(cvr){
+  const M = $("moede"), nr = ++moNr, her = () => nr === moNr && location.hash === "#moede/" + cvr && !!login(), top = `<p><a class="tilbage" href="#${cvr}">← Til virksomheden</a></p><h2 id="moT" tabindex="-1">Mødeforberedelse</h2>`;
+  document.title = "Mødeforberedelse · Regnskabskompasset";
+  if (!login()){ localStorage.setItem(RETUR, JSON.stringify({h:"#moede/" + cvr, t:Date.now(), f:readForm(), sort})); M.innerHTML = top + '<p>Log ind for at samle oplysningerne til dit møde. Det er gratis.</p><p><a class="btn" href="#raadgiver">Log ind eller opret dig</a></p>'; return; }
+  M.innerHTML = top + moVent;
+  let r, g, likv, hist, k, p, nyt;
+  try{
+    const q = {select:"*", cvr_nummer:"eq." + cvr}, [a, b, l, h, ku, po, ny, B] = await Promise.all([hent(q), hent(q, "radar").catch(() => []), hent(q, "radar_likviditet").catch(() => []), hent({select:"valuta,aar", cvr:"eq." + cvr}, "regnskab_historik").catch(() => []),
+      min(`kunder?select=id,aarsag,opfoelg&cvr=eq.${cvr}`).catch(() => []), hentPoster([Number(cvr)]), min(`nyheder?select=cvr,dato,type,foer,efter&cvr=eq.${cvr}&dato=gte.${omDage(-365)}&order=dato.desc&limit=30`).catch(() => []), hentTop("benchmark").catch(() => null)]);
+    r = a[0] || await hentFirma(cvr); g = b[0] || {}; likv = l.find(x => x.periode_slut === g.periode_slut)?.likviditetsgrad; hist = h[0]; k = ku[0]; p = po[cvr]; nyt = ny.filter(x => NYT[x.type] && Number(x.cvr) === Number(cvr)); kompasB ??= B;
+  }catch(e){ if (nr !== moNr) return; if (!login()) return visMoede(cvr); M.innerHTML = top + `<p role="alert">${e === 404 ? "Vi kan ikke finde virksomheden." : "Oplysningerne kunne ikke hentes lige nu."}</p>${e === 404 ? "" : '<p><button class="btn" type="button" id="moIgen">Prøv igen</button></p>'}`; if ($("moIgen")) $("moIgen").onclick = () => visMoede(cvr); return; }
+  if (!her()) return;
+  if (r.periode_slut && g.periode_slut !== r.periode_slut) g = {...g, resultat_forrige:null, ansatte_forrige:null};
+  const skjult = r.tjek_tal || val(r), kb = v => v == null && skjult && !omregnet(r) ? "Skjult" : kr(v), andel = (a, b) => a == null || !(b > 0) || r.tjek_tal ? null : 100 * a / b, bal = r.balance ?? g.balance;
+  const soli = andel(r.egenkapital, bal), pr = v => v == null ? "Ikke oplyst" : v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %", lukket = r.reklamebeskyttet && (!k?.aarsag || k.aarsag === "overblik");
+  const x = {cvr:Number(cvr), r, p, aarsag:k?.aarsag, sig:signaler(r, p, k?.aarsag)}, emner = lukket || r.proces ? [] : Object.entries(EMNER).filter(([id]) => id !== "cvr").map(([id, e]) => ({id, fakta:e.regel ? e.regel(x) : (x.sig || []).filter(s => e.sig.includes(s.id)).flatMap(s => s.hvorfor)})).filter(e => e.fakta.length);
+  const spm = lukket || r.proces ? [] : moSpoergsmaal(r, g, soli, likv, emner, nyt), bg = r.periode_slut && !r.tjek_tal && !erBank(r) && benchGruppe(r, kompasB), bl = bg ? BENCH.map(y => [y, y[2](r, soli, g), bg.t[y[0]]]).filter(([, v, q]) => v != null && q) : [];
+  const f = resultatFoer(r, g), nej = '<p>Virksomheden har sagt nej tak til reklame. Derfor viser vi kun fakta her. Kender I allerede hinanden, så vælg det under Noter.</p>';
+  M.innerHTML = `${top}<p class="kdu">${esc(r.navn || "Ukendt")}</p><p class="intro">Her er det, vi ved om virksomheden. Fakta og vores forslag står hver for sig.</p>
+    <div class="logknap"><button class="btn" type="button" id="moNote">Skriv en note</button><a class="btn ghost" href="#koncern/${esc(cvr)}">Koncerndiagram</a></div>
+    <div class="mogrid">
+    ${moKort("stam", "Virksomheden", `<ul class="kdp">${[["Branche", r.branche], ["Sted", [r.postnr, r.bynavn].filter(Boolean).join(" ")], ["Selskabsform", r.form], ["Startet", dato(r.startdato)], ["CVR", cvr], [r.klasse === "IFRS" ? "Ansatte i selve selskabet" : "Ansatte", r.ansatte == null ? "" : fmt(r.ansatte)]].map(([a, b]) => `<li><small>${a}</small>${esc(b || "Ikke oplyst")}</li>`).join("")}</ul>${r.reklamebeskyttet ? '<p><span class="rb ro">Reklamebeskyttet</span></p>' : ""}${PROCES[r.proces] ? `<p>${procesMaerke(r)} Kilde: CVR.</p>` : ""}${k ? `<p class="note">På din watchlist${k.opfoelg ? `. Følg op ${esc(dato(k.opfoelg))}` : ""}</p>` : ""}`)}
+    ${moKort("ejere", "Ejere og ledelse", moVent)}
+    ${moKort("tal", r.periode_slut ? `Seneste regnskab, til ${esc(dato(r.periode_slut))}` : "Seneste regnskab", r.periode_slut ? moTal([["Årets resultat", kb(r.resultat), r.resultat < 0], ["Året før", f == null ? "Ikke oplyst" : kr(f), f < 0], ["Egenkapital", kb(r.egenkapital), r.egenkapital < 0], ["Balancesum", kb(bal)], ...(erBank(r) ? [] : [["Bruttofortjeneste", kb(r.brutto)], ["EBIT", kb(r.ebit), r.ebit < 0]])]) + (r.klasse === "IFRS" ? '<p class="note">Tallene dækker hele koncernen.</p>' : "") : "<p>Vi har ikke et regnskab med tal.</p>")}
+    ${moKort("noegle", "Nøgletal", r.periode_slut ? moTal([["Soliditetsgrad", r.tjek_tal ? "Skjult" : pr(soli), soli < 0], ...(erBank(r) ? [] : [["Likviditetsgrad", r.tjek_tal ? "Skjult" : pr(likv ?? null)], ["Overskudsgrad", r.tjek_tal ? "Skjult" : pr(andel(r.ebit, r.omsaetning))], ["Afkastningsgrad", r.tjek_tal ? "Skjult" : pr(andel(r.ebit, bal))]])]) + '<p class="note">Flere nøgletal og regnestykkerne finder du under Regnskab.</p>' : "<p>Ikke oplyst</p>")}
+    ${(h => h && moKort("aar", "Udviklingen år for år", h))(moAar(r, g, hist))}
+    ${moKort("bank", "Bankforbindelse", r.bank?.length ? `<p><b>${esc(r.bank.join(" og "))}</b></p><p class="note">Står i årsrapporten for ${esc((r.bank_slut || "").slice(0, 4))}. Den kan være skiftet siden.</p>` : '<p>Ikke oplyst</p><p class="note">De fleste virksomheder skriver ikke deres bank i årsrapporten.</p>')}
+    ${bl.length ? moKort("branche", "Sammenlignet med branchen", `<ul class="bench">${bl.map(y => benchRaekke(...y)).join("")}</ul>`) : ""}
+    ${moKort("aendr", "Væsentlige ændringer", `<b class="kmrk">Fakta</b>${nyt.length ? `<ul>${nyt.slice(0, 8).map(n => `<li>${esc(dato(n.dato))}: ${esc(NYT[n.type](n))}</li>`).join("")}</ul>` : ""}<div id="moAn">${r.periode_slut && !erBank(r) && !r.tjek_tal ? moVent : nyt.length ? "" : "<p>Vi har ikke fundet nogen.</p>"}</div>`)}
+    ${moKort("anl", "Mulige anledninger til en snak", lukket ? nej : emner.length ? emner.map(e => `<div class="kemne"><h4>${EMNER[e.id].navn}</h4><b class="kmrk">Fakta</b><ul>${e.fakta.map(y => `<li>${esc(y)}</li>`).join("")}</ul></div>`).join("") + '<p class="note">En ændring i regnskabet viser ikke, at virksomheden mangler noget.</p>' : `<p>${r.proces ? "Virksomheden er under lukning eller rekonstruktion. Derfor viser vi ingen." : "Vi fandt ingen store ændringer i det nyeste regnskab."}</p>`)}
+    ${moKort("spm", "Forslag til spørgsmål", lukket ? '<p class="note">Vises kun, når I kender hinanden.</p>' : spm.length ? `<ol class="mospm">${spm.map(y => `<li><b>${esc(y.spm)}</b><small>Fordi: ${esc(y.fakta)}</small></li>`).join("")}</ol><p class="note">Spørgsmålene er vores forslag. De bliver valgt efter faste regler ud fra oplysningen under hvert af dem.</p>` : "<p>Der er ikke noget i tallene, der giver et særligt spørgsmål.</p>")}
+    </div><p class="note">Kilder: CVR og offentliggjorte regnskaber hos Erhvervsstyrelsen. Det er ikke en kreditvurdering.</p>`;
+  $("moNote").onclick = () => { pNaeste = "noter"; location.hash = "#" + cvr; };
+  $("moT").focus({preventScroll:true});
+  fetch(`${SUPABASE_URL}/functions/v1/clever-api?cvr=${cvr}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)}).then(s => s.status === 404 ? {} : s.ok ? s.json() : Promise.reject()).then(d => {
+    if (!her()) return; const n = (t, l, f2) => l?.length ? `<h4>${t}</h4><ul class="kdp">${l.map(y => `<li>${y.cvr ? `<a href="#${esc(y.cvr)}">${esc(y.navn)}</a>` : esc(y.navn)}<small>${esc(f2(y))}</small></li>`).join("")}</ul>` : "";
+    $("mo-ejere").innerHTML = "<h3>Ejere og ledelse</h3>" + ((n("Legale ejere", d.ejere, y => `Kapital ${oplyst(y.andel)} · stemmer ${oplyst(y.stemmer)}`) + GRUPPER.filter(([y]) => y !== "stiftere").map(([y, t]) => n(t, d[y], z => z.rolle || "")).join("")) || "<p>CVR oplyser ingen.</p>") + '<p class="note">Hentet fra CVR lige nu. Bliver ikke gemt.</p>';
+  }).catch(() => { if (her()) $("mo-ejere").innerHTML = "<h3>Ejere og ledelse</h3>" + moFejl; });
+  if (r.periode_slut && !erBank(r) && !r.tjek_tal) fetch(`${HR_URL}?cvr=${cvr}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(40000)}).then(s => s.ok ? s.json() : Promise.reject()).then(d => {
+    if (!her()) return; const s = d.saet[hrArt(d)], A = $("moAn"); if (!s){ A.innerHTML = nyt.length ? "" : "<p>Regnskabet findes ikke som datafil.</p>"; return; }
+    const a = anTal(s), l = hrLige(s, 0) ? ANALYSE.flatMap(y => y.kom(a).slice(0, y.id === "indtjening" ? 2 : 1)) : [];
+    A.innerHTML = l.length ? `<ul>${l.map(y => `<li>${esc(y)}</li>`).join("")}</ul><p class="note">Regnskab til ${esc(dato(s.aar[0].slut))} mod året før.</p>` : nyt.length ? "" : "<p>De to nyeste regnskaber kan ikke sammenlignes.</p>";
+  }).catch(() => { if (her()) $("moAn").innerHTML = '<p class="note">Regnskabets poster kunne ikke hentes lige nu.</p>'; });
+}
 /* ---------- Gemte søgninger ---------- */
 const kravUden = f => Object.fromEntries(Object.entries(f).filter(([k, v]) => v && k !== "gemte"));   // "Kun mine gemte" ligger i browseren
 const fuldForm = k => Object.fromEntries(FIELDS.map(id => [id, k[id] ?? ($(id).type === "checkbox" ? false : "")]));
