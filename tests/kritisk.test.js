@@ -217,3 +217,13 @@ T("Branchesiden: typiske tal, vælg branche og find dem, der skiller sig ud", {b
   const n = d.kald.length; await d.p.click('[data-bf="minAfk"]'); await d.p.waitForSelector("#rows a"); ok.ok(d.kald.slice(n).some(x => x.includes("afk=gte.15") && x.includes("433200")), "kravene blev ikke sendt"); ok.equal(await d.p.inputValue("#minAfk"), "15"); ok.equal(await d.p.locator("#rows tr").count(), 1);
   await d.gaa("#90000001"); await d.p.waitForSelector('#sammen a[href="#branche/433200"]');
 });
+
+for (const bredde of [390, 1300]) T(`Koncern: tal på kortene, aldrig lagt sammen, og manglende tal er ikke nul (${bredde})`, {inde:true, bredde}, async d => {
+  await d.gaa("#koncern/90000001"); await d.p.waitForSelector(".kdm:visible");
+  if (bredde === 1300){ const h = await d.p.$$eval("#kdA .kdn", l => l.filter(x => x.scrollHeight > x.clientHeight + 2).map(x => x.innerText)); ok.deepEqual(h, [], "teksten kan være på kortet"); }
+  const t = await d.tekst("#koncern"); ok.match(t, /Årets resultat 2025 2\.500 t\.DKK/); ok.match(t, /Regnskab Ikke oplyst/); ok.ok(!/2\.620|3\.020/.test(t), "ingen sum");
+  await d.p.selectOption("#kdM", "egenkapital"); ok.match(await d.tekst("#koncern"), /Egenkapital 2025 612 t\.DKK/);
+  await d.p.selectOption("#kdM", ""); ok.equal(await d.p.locator("#koncern .kdm:visible").count(), 0);
+  await d.p.locator('#koncern [data-id="c90000002"]:visible').first().click(); ok.match(await d.tekst("#kdV"), /Balancesum.*Selskabets eget regnskab/);
+  ok.ok(await d.bred() <= 0); await d.p.selectOption("#kdM", "resultat"); if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/kt${bredde}.png`, fullPage:true});
+});
