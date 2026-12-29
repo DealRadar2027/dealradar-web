@@ -180,7 +180,7 @@ let frisk = null;   // det selskab på listen, som får fokus igen, når man kom
 function fokusIgen(id){ const c = frisk; frisk = null; const nu = document.activeElement; if (c && (!nu || nu === document.body || $("firma").contains(nu))) $(id).querySelector(`a[href="#${c}"]`)?.focus({preventScroll:true}); }
 let sidstVist = null;   // den side, man kom fra
 let listeHentet = false, listeTop = 0, topTop = 0, fra = "#", nedTil = false;   // nedTil: gå direkte til resultaterne på telefon
-const FANE = /^#(?:raadgiver|watchlist)(?:\/(nyt|virksomheder|opfoelgning|soegninger|konto))?$/;
+const FANE = /^#(?:raadgiver|watchlist)(?:\/(nyt|virksomheder|muligheder|opfoelgning|soegninger|konto))?$/;
 // Søgesiden starter i ens egen kommune, når vi kender den, og der ikke er valgt noget. Retter man selv feltet, blander vi os ikke
 let stedAuto = "", stedHjem = "";
 async function fyldSted(){

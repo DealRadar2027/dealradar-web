@@ -520,3 +520,6 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 .nytk .link,.nytop{position:relative;z-index:1}.hn .nytop{grid-column:1/-1}
 #modA .logknap{margin:8px 0 14px}
 #plads.vent{min-height:260px}
+.kompas{list-style:none;margin:14px 0;padding:0;display:grid;gap:12px}.kompas>li{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--skygge);overflow-wrap:anywhere;min-width:0}.kompas h3{margin:0;font-size:18px}.kompas h3 a{color:var(--ink);display:inline-flex;align-items:center;min-height:44px}.kompas .note{margin:0}
+.kemne{border-left:3px solid var(--bronze);margin:14px 0;padding:2px 0 2px 14px}.kemne h4{margin:0 0 6px;font-size:16px}.kemne ul{margin:2px 0 8px;padding-left:18px}.kemne p{margin:2px 0}.kmrk{font-size:13px;color:var(--muted)}.kemne .link{min-height:44px}.kompas .nytk a{display:inline-flex;align-items:center;min-height:44px}.kfind{display:inline-flex;align-items:center;min-height:46px;text-decoration:none}
+@media(min-width:1200px){.kompas{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}

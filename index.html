@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-Mu3M0ozQoB9tTKFayCfyH1JGRkPRj51Gz8yIrW1KWYY=' 'sha256-4P8eDcH/dv2Vhtm/l4S9O5zrIMwQwzWDAh3JXoTRltw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-Mu3M0ozQoB9tTKFayCfyH1JGRkPRj51Gz8yIrW1KWYY=' 'sha256-a4pAoWFaKTGNUg/CEyHddtuFhr2sHFWpPv6Vq+bDpOg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -559,6 +559,9 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 .nytk .link,.nytop{position:relative;z-index:1}.hn .nytop{grid-column:1/-1}
 #modA .logknap{margin:8px 0 14px}
 #plads.vent{min-height:260px}
+.kompas{list-style:none;margin:14px 0;padding:0;display:grid;gap:12px}.kompas>li{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--skygge);overflow-wrap:anywhere;min-width:0}.kompas h3{margin:0;font-size:18px}.kompas h3 a{color:var(--ink);display:inline-flex;align-items:center;min-height:44px}.kompas .note{margin:0}
+.kemne{border-left:3px solid var(--bronze);margin:14px 0;padding:2px 0 2px 14px}.kemne h4{margin:0 0 6px;font-size:16px}.kemne ul{margin:2px 0 8px;padding-left:18px}.kemne p{margin:2px 0}.kmrk{font-size:13px;color:var(--muted)}.kemne .link{min-height:44px}.kompas .nytk a{display:inline-flex;align-items:center;min-height:44px}.kfind{display:inline-flex;align-items:center;min-height:46px;text-decoration:none}
+@media(min-width:1200px){.kompas{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 </style>
 </head>
 <body>
@@ -745,7 +748,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 <main class="wrap" id="raadgiver" hidden>
   <div class="dr" id="wMaerke"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24 24 5A19 19 0 0 1 43 24Z" fill="#D8C3A0" fill-opacity=".28"/><g fill="none" stroke="#D8C3A0" stroke-width="3" stroke-linecap="round"><path d="M31.3 6.5A19 19 0 1 0 41.5 16.7"/><path d="M24 14.5A9.5 9.5 0 1 0 33.5 24" stroke-opacity=".6"/><path d="M24 24 35 13"/></g><circle cx="24" cy="24" r="3" fill="#D8C3A0"/><circle cx="37" cy="11" r="4.5" fill="#fff"/></svg><div><b>Watch<i>list</i></b><span>En del af Regnskabskompasset</span></div></div>
   <section id="mine" class="arb" hidden>
-    <nav class="wnav" id="wNav" aria-label="Watchlist"><a href="#watchlist/nyt" data-f="nyt"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/><path d="m12 12 6-6"/></svg><span>Nyt</span></a><a href="#watchlist/virksomheder" data-f="virksomheder"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Virksomheder</span></a><a href="#watchlist/opfoelgning" data-f="opfoelgning"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>Opfølgning</span></a><a href="#watchlist/soegninger" data-f="soegninger"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Søgninger</span></a><a href="#watchlist/konto" data-f="konto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span>Min konto</span></a></nav>
+    <nav class="wnav" id="wNav" aria-label="Watchlist"><a href="#watchlist/nyt" data-f="nyt"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/><path d="m12 12 6-6"/></svg><span>Nyt</span></a><a href="#watchlist/virksomheder" data-f="virksomheder"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Virksomheder</span></a><a href="#watchlist/muligheder" data-f="muligheder"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.500 8.500-2 5-5 2 2-5z"/></svg><span>Muligheder</span></a><a href="#watchlist/opfoelgning" data-f="opfoelgning"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>Opfølgning</span></a><a href="#watchlist/soegninger" data-f="soegninger"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Søgninger</span></a><a href="#watchlist/konto" data-f="konto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span>Min konto</span></a></nav>
     <div class="wind">
       <h2 id="wTitel" tabindex="-1">Watchlist</h2>
       <div data-fane="nyt"><div id="mineTal" hidden></div><div id="nyt" hidden></div><div id="senest" hidden></div></div>
@@ -764,6 +767,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
         </details>
         <p><a class="btn" id="findflere" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Find virksomheder</a></p>
       </div>
+      <div data-fane="muligheder" hidden><div id="kompas"></div></div>
       <div data-fane="opfoelgning" hidden><div id="opfDatoer"></div><div id="opgaver" hidden></div></div>
       <div data-fane="soegninger" hidden>
         <p class="intro">Gem en søgning, så kan du se, hvad der er nyt i den.</p>
@@ -2427,6 +2431,11 @@ function benchRaekke([, navn, tag, skriv], v, [q1, m, q3, n]){
   const hvor = v > q3 ? "i den øverste fjerdedel" : v < q1 ? "i den nederste fjerdedel" : skriv(v) === skriv(m) ? "lige i midten" : v > m ? "over midten" : "under midten";
   return `<li><span class="bnavn">${navn}</span><b>${esc(skriv(v))}</b><div class="bb" aria-hidden="true"><i style="left:${x(q1)}%;width:${(x(q3) - x(q1)).toFixed(1)}%"></i><s style="left:${x(m)}%"></s><u style="left:${x(v)}%"></u></div><small>Ligger ${hvor}. Midten er ${esc(skriv(m))}, og halvdelen ligger mellem ${esc(skriv(q1))} og ${esc(skriv(q3))}. ${fmt(n)} selskaber.</small></li>`;
 }
+function benchGruppe(r, B){   // {g, trin, t} for den mindste branchegruppe med nok selskaber, eller null
+  const kode = r.branchekode || "", aar = (r.periode_slut || "").slice(0, 4); if (kode.length !== 6 || !B) return null;
+  const g = r.klasse === "IFRS" ? "k" : kode.startsWith("642") || /holding/i.test(r.navn || "") ? "h" : "d", trin = [6, 4, 2].find(n => B.g[g + kode.slice(0, n)]?.[aar]?.sol);
+  return trin ? {g, trin, t:B.g[g + kode.slice(0, trin)][aar]} : null;
+}
 async function sammenlign(r, soli, her, g2){
   if (!r.periode_slut || soli == null || r.tjek_tal) return;
   const vis = h => { if (her() && $("sammen")) $("sammen").innerHTML = `<div class="boks">${h}</div>`; }, p1 = v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %";
@@ -2436,9 +2445,9 @@ async function sammenlign(r, soli, her, g2){
     const aar = r.periode_slut.slice(0, 4);
     const g = r.klasse === "IFRS" ? "k" : kode.startsWith("642") || /holding/i.test(r.navn || "") ? "h" : "d";
     // De fire nøgletal. Er filen ikke lavet endnu, viser vi kun soliditetsgraden som før
-    const B = await hentTop("benchmark").catch(() => null), trin = B && [6, 4, 2].find(n => B.g[g + kode.slice(0, n)]?.[aar]?.sol);
-    if (trin){
-      const t = B.g[g + kode.slice(0, trin)][aar], l = BENCH.map(x => [x, x[2](r, soli, g2), t[x[0]]]).filter(([, v, q]) => v != null && q);
+    const B = await hentTop("benchmark").catch(() => null), bg = benchGruppe(r, B);
+    if (bg){
+      const {trin, t} = bg, l = BENCH.map(x => [x, x[2](r, soli, g2), t[x[0]]]).filter(([, v, q]) => v != null && q);
       if (l.length) return vis(`<h3 class="bover">Sammenlignet med branchen</h3><ul class="bench">${l.map(x => benchRaekke(...x)).join("")}</ul><p class="note"><span class="bforkl"><u></u> selskabet <s></s> midten <i></i> den midterste halvdel</span></p>
         <details><summary>Hvem sammenligner vi med?</summary><p class="note">Gruppen er ${{k:"regnskaber for hele koncernen", h:"holdingselskaber", d:"almindelige selskaber, ikke holdingselskaber eller koncerner"}[g]}, ${trin === 6 ? `i branchen "${esc(r.branche)}"` : `i brancher, der ligner. Deres branchekode begynder med ${kode.slice(0, trin)}, fordi der er for få i præcis samme branche`}. Regnskaberne slutter i ${aar}. Selskabet selv er talt med, og hvert tal kræver mindst ${MED_MINDST} selskaber.</p><p class="note">${l.map(([x]) => `${x[1]}: ${x[4]}`).join(". ")}. Det er ikke en kreditvurdering.</p></details>`);
     }
@@ -2697,7 +2706,7 @@ let frisk = null;   // det selskab på listen, som får fokus igen, når man kom
 function fokusIgen(id){ const c = frisk; frisk = null; const nu = document.activeElement; if (c && (!nu || nu === document.body || $("firma").contains(nu))) $(id).querySelector(`a[href="#${c}"]`)?.focus({preventScroll:true}); }
 let sidstVist = null;   // den side, man kom fra
 let listeHentet = false, listeTop = 0, topTop = 0, fra = "#", nedTil = false;   // nedTil: gå direkte til resultaterne på telefon
-const FANE = /^#(?:raadgiver|watchlist)(?:\/(nyt|virksomheder|opfoelgning|soegninger|konto))?$/;
+const FANE = /^#(?:raadgiver|watchlist)(?:\/(nyt|virksomheder|muligheder|opfoelgning|soegninger|konto))?$/;
 // Søgesiden starter i ens egen kommune, når vi kender den, og der ikke er valgt noget. Retter man selv feltet, blander vi os ikke
 let stedAuto = "", stedHjem = "";
 async function fyldSted(){
@@ -2777,7 +2786,7 @@ function tilbage(){   // giver adressen at gå til, og sætter søgningen, som d
 }
 // Rydder det, den forrige bruger har efterladt i browseren
 const SENEST = "dealradar_senest";   // de seneste virksomheder, man har set på. Kun i denne browser
-const glem = () => { for (const n of [RETUR, EJER, SET, SENEST, "dealradar3"]) localStorage.removeItem(n); };
+const glem = () => { for (const n of [RETUR, EJER, SET, SENEST, KSKJUL, "dealradar3"]) localStorage.removeItem(n); };
 const nytLogin = j => { const id = j.user?.id, foer = laes(EJER); if (foer && foer !== id){ glem(); writeForm({}); } gemLogin(j); localStorage.setItem(EJER, JSON.stringify(id)); };
 const gemLogin = j => localStorage.setItem(LOGIN, JSON.stringify({a:j.access_token, r:j.refresh_token, u:Date.now() + j.expires_in * 1000, mail:j.user?.email || ""}));
 const skriveFelt = x => x.matches?.("textarea,input:not([type=checkbox]):not([type=date])");
@@ -2799,7 +2808,7 @@ function visOpfAntal(){
   saet($("wNav").querySelector("[data-f=opfoelgning]"), "beforeend", n, "at følge op på");
   const ialt = login() ? nytAntal + n : 0; saet($("bundW"), "beforeend", ialt, "at se på"); saet($("navW"), "afterbegin", ialt, "at se på");   // nyt og opfølgning under ét
 }
-const FANER = {nyt:"Min watchlist", virksomheder:"Mine virksomheder", opfoelgning:"Opfølgning", soegninger:"Mine søgninger", konto:"Min konto"};
+const FANER = {nyt:"Min watchlist", virksomheder:"Mine virksomheder", muligheder:"Mulighedskompasset", opfoelgning:"Opfølgning", soegninger:"Mine søgninger", konto:"Min konto"};
 function visFane(f){
   $("wTitel").textContent = FANER[f]; document.title = FANER[f] + " · Regnskabskompasset";
   for (const x of $("mine").querySelectorAll("[data-fane]")) x.hidden = x.dataset.fane !== f;
@@ -2811,8 +2820,8 @@ function visSenest(){
   $("senest").innerHTML = `<h3>Senest besøgt</h3><ul class="dliste">${l.map(x => `<li><a href="#${esc(x.c)}">${esc(x.n)}</a></li>`).join("")}</ul>`;
 }
 function lukLogin(){   // private data må ikke blive stående på siden, når login er væk eller udløbet
-  localStorage.removeItem(LOGIN); localStorage.removeItem(SENEST); nytAntal = 0; mine = []; opgaver = []; wKlar = null; visLogin();
-  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest"]) $(id).textContent = "";
+  localStorage.removeItem(LOGIN); localStorage.removeItem(SENEST); nytAntal = 0; mine = []; opgaver = []; kompasNyt = []; wKlar = null; visLogin();
+  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest", "kompas"]) $(id).textContent = "";
   $("kForm").reset(); $("nkMail").value = ""; if (kd){ rydKoncern(); $("koncern").innerHTML = '<h2>Koncerndiagram</h2><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se diagrammet.</p>'; }
   if ($("mit")?.innerHTML) $("mit").innerHTML = '<h3>Min liste og noter</h3><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se dine noter.</p>';
 }
@@ -3073,6 +3082,10 @@ function nytTal(x, r){
 }
 // En nyhed kan blive til en opfølgning med det samme. En aftalt dato bliver aldrig skiftet ud
 const nytDato = m => !m ? "" : m.opfoelg ? `<span class="note">Følges op ${esc(dato(m.opfoelg))}</span>` : `<button class="link" type="button" data-op="${esc(m.cvr)}">Følg op</button>`;
+function nytOpAaben(knap, rod){   // knappen "Følg op" bliver til et felt med en dato
+  const op = knap.dataset.op; knap.closest("p").outerHTML = `<div class="nytop"><label>Følg op den<input type="date" value="${forslagDato()}"></label><div class="logknap"><button type="button" data-gem="${esc(op)}">Gem datoen</button></div><p class="note" role="status"></p></div>`;
+  rod.querySelector(`[data-gem="${op}"]`)?.closest(".nytop").querySelector("input").focus();
+}
 async function gemNytDato(boks, m, d, tegn){
   const svar = boks.querySelector("[role=status]"); if (!d){ svar.textContent = "Vælg en dato."; return; }
   try{ await min(`kunder?id=eq.${m.id}&opfoelg=is.null`, "PATCH", {opfoelg:d}); m.opfoelg = d; tegnMine(); tegn(); }catch{ svar.textContent = "Datoen blev ikke gemt. Prøv igen."; }
@@ -3090,7 +3103,7 @@ function tegnNyt(alt, navne, alle = false){
   $("nyt").onclick = e => {
     const n = e.target.dataset?.n; if (n){ nytVis = n; tegnNyt(alt, navne); $("nyt").querySelector(`[data-n=${n}]`)?.focus(); return; }
     const op = e.target.dataset?.op, m = mine.find(x => String(x.cvr) === (op || e.target.dataset?.gem));
-    if (op && m){ const p = e.target.closest("p"); p.outerHTML = `<div class="nytop"><label>Følg op den<input type="date" value="${forslagDato()}"></label><div class="logknap"><button type="button" data-gem="${esc(op)}">Gem datoen</button></div><p class="note" role="status"></p></div>`; $("nyt").querySelector(`[data-gem="${op}"]`)?.closest(".nytop").querySelector("input").focus(); return; }
+    if (op && m){ nytOpAaben(e.target, $("nyt")); return; }
     if (e.target.dataset?.gem && m){ const b = e.target.closest(".nytop"); gemNytDato(b, m, b.querySelector("input").value, igen); return; }
     if (e.target.closest(".nytop")) return;
     const li = e.target.closest(".hn"); if (li && almKlik(e) && bredt.matches && navne[vis[li.dataset.i].cvr]){ e.preventDefault(); visPanel(vis[li.dataset.i], navne, li); }
@@ -3120,9 +3133,10 @@ async function visMine(){
     for (let i = 0; i < k.length; i += 100)
       for (const x of await hent({select:"*", cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`})) navne[x.cvr_nummer] = x;
     const [{nyt, regnskab:nye}, poster] = await Promise.all([hentNyt(k.map(x => x.cvr)), hentPoster(k.map(x => x.cvr))]);
-    mine = k.map(x => ({...x, r:navne[x.cvr], nyt:nye[x.cvr], sig:signaler(navne[x.cvr], poster[x.cvr], x.aarsag), status:x.kunde_noter.find(n => n.type)?.type, note:x.kunde_noter.find(n => n.tekst)}))
+    mine = k.map(x => ({...x, r:navne[x.cvr], nyt:nye[x.cvr], p:poster[x.cvr], sig:signaler(navne[x.cvr], poster[x.cvr], x.aarsag), status:x.kunde_noter.find(n => n.type)?.type, note:x.kunde_noter.find(n => n.tekst)}))
       .sort((a, b) => (a.opfoelg || "9999").localeCompare(b.opfoelg || "9999"));   // dem, der skal følges op på, først
-    tegnMine(); tegnNyt(nyt, navne); visOpgaver(klarSoeg);
+    kompasNyt = nyt; tegnMine(); tegnNyt(nyt, navne); tegnKompas(); visOpgaver(klarSoeg);
+    if (!kompasB) hentTop("benchmark").then(b => { kompasB = b; if (login() && mine.length && !$("kompas").querySelector(".nytop")) tegnKompas(); }).catch(() => {});
     localStorage.setItem(SET, JSON.stringify(nyt.map(x => x.id))); nytAntal = 0; visLogin();
   }catch{ if (login()) $("mineInfo").textContent = "Listen kunne ikke hentes. Prøv igen om lidt."; }
 }
@@ -3420,6 +3434,70 @@ async function hentPoster(cvr){
   return ud;
 }
 const sigHtml = (l, r) => `<div class="sig">${l.map(s => `<details><summary>${esc(s.navn)}</summary><ul>${s.hvorfor.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`).join("")}</div><p class="note">Fundet ved at sammenligne regnskabet til ${esc(dato(r.periode_slut))} med året før. Det er ikke en vurdering af virksomheden.</p>`;
+/* Mulighedskompasset: samler ændringer fra regnskaber, CVR og branchen for de virksomheder, man selv følger.
+   Fakta og vores forslag står hver for sig. Der er ingen samlet score, og rækkefølgen er kun nyeste først.
+   Virksomheder med reklamebeskyttelse er kun med, når man selv har valgt, at man kender dem. */
+const KSKJUL = "dealradar_kompas";   // det, man har skjult. Kun i denne browser og kun for netop det regnskab
+const EMNER = {
+  invest:{navn:"Investering", sig:["invest", "slid"], spm:"Er der planer om flere investeringer, og hvordan bliver de betalt?"},
+  drift:{navn:"Penge bundet i driften", sig:["bundet", "vaekst"], spm:"Hvor hurtigt betaler kunderne, og passer lageret til salget?"},
+  gaeld:{navn:"Gæld og renter", sig:["gaeld", "renter"], spm:"Hvad er gælden brugt til, og er vilkårene set efter for nylig?"},
+  likvid:{navn:"Mange likvide penge", sig:["likvid"], spm:"Er der en plan for pengene, for eksempel investering, afdrag eller udbytte?"},
+  frem:{navn:"Fremgang", regel:kFrem, spm:"Hvad ligger bag fremgangen, og hvad kræver det at fortsætte?"},
+  pres:{navn:"Flere tal peger ned", sig:["pres"], spm:"Hvad er årsagen, og hvad er planen for det næste år?"},
+  branche:{navn:"Skiller sig ud i branchen", regel:kBranche, spm:"Er der en god grund til forskellen, for eksempel en anden måde at drive forretning på?"},
+  cvr:{navn:"Ændringer i CVR", regel:kCvr, spm:"Hvad betyder ændringen for virksomheden?"},
+};
+let kompasEmne = "alle", kompasSkjulte = false, kompasNyt = [], kompasB = null;
+function kFrem(x){
+  const p = x.p; if (!p || !x.sig) return []; const l = [];
+  if (p.brutto_f >= 1000 && p.brutto >= 1.2 * p.brutto_f && p.brutto - p.brutto_f >= 500) l.push(`Bruttofortjenesten er steget fra ${kr(p.brutto_f)} til ${kr(p.brutto)}`);
+  if (p.resultat_f > 0 && p.resultat >= 1.25 * p.resultat_f && p.resultat - p.resultat_f >= 500) l.push(`Årets resultat er steget fra ${kr(p.resultat_f)} til ${kr(p.resultat)}`);
+  if (p.resultat_f < 0 && p.resultat >= 100) l.push(`Fra underskud på ${kr(-p.resultat_f)} til overskud på ${kr(p.resultat)}`);
+  return l;
+}
+function kBranche(x){   // under eller over den midterste halvdel af branchen. Tallene er de samme som på virksomhedens egen side
+  if (!x.sig || !x.r || x.r.soliditet == null) return [];
+  const b = benchGruppe(x.r, kompasB); if (!b) return [];
+  return ["sol", "afk"].flatMap(k => { const y = BENCH.find(z => z[0] === k), v = y[2](x.r, x.r.soliditet), q = b.t[k];
+    return v == null || !q || v >= q[0] && v <= q[2] ? [] : [`${y[1]} er ${y[3](v)}. Halvdelen af branchen ligger mellem ${y[3](q[0])} og ${y[3](q[2])}`]; });
+}
+function kCvr(x){ return x.r?.reklamebeskyttet && (!x.aarsag || x.aarsag === "overblik") ? [] : kompasNyt.filter(n => Number(n.cvr) === Number(x.cvr) && ["kapital", "datter", "branche", "form", "adresse", "revisor"].includes(n.type)).map(n => `${dato(n.dato)}: ${NYT[n.type](n)}`); }
+const kNoegle = (x, e) => [x.cvr, e, e === "cvr" ? kompasNyt.filter(n => Number(n.cvr) === Number(x.cvr)).map(n => n.dato).sort().at(-1) : x.r?.periode_slut].join("|");
+// [{x, emner:[{id, fakta}]}] for de virksomheder, der har noget at vise
+function kompasLav(l){
+  const skjult = laes(KSKJUL) || {};
+  return l.filter(x => x.r && !x.r.proces).map(x => ({x, emner:Object.entries(EMNER).map(([id, e]) => ({id, fakta:e.regel ? e.regel(x) : (x.sig || []).filter(s => e.sig.includes(s.id)).flatMap(s => s.hvorfor), skjult:!!skjult[kNoegle(x, id)]})).filter(e => e.fakta.length)}))
+    .filter(y => y.emner.length).sort((a, b) => (b.x.r.periode_slut || "").localeCompare(a.x.r.periode_slut || "") || (a.x.r.navn || "").localeCompare(b.x.r.navn || "", "da"));
+}
+function tegnKompas(){
+  const K = $("kompas"), paa = listeVis ? mine.filter(x => (x.lister || []).includes(listeVis)) : mine, alt = kompasLav(paa), lister = alleLister();
+  if (!mine.length){ K.innerHTML = '<div class="boks"><b>Kompasset følger dine virksomheder</b><p>Føj virksomheder til din watchlist. Så finder vi ændringer, der kan være værd at tale om.</p><p><a class="btn kfind" href="#soeg">Find virksomheder</a></p></div>'; return; }
+  const med = alt.map(y => ({...y, emner:y.emner.filter(e => e.skjult === kompasSkjulte)})).filter(y => y.emner.length), n = id => med.filter(y => y.emner.some(e => e.id === id)).length, gemt = alt.reduce((s, y) => s + y.emner.filter(e => e.skjult).length, 0);
+  if (kompasEmne !== "alle" && !n(kompasEmne)) kompasEmne = "alle";
+  const vis = med.map(y => ({...y, emner:y.emner.filter(e => kompasEmne === "alle" || e.id === kompasEmne)})).filter(y => y.emner.length);
+  const nej = paa.filter(x => x.r?.reklamebeskyttet && (!x.aarsag || x.aarsag === "overblik")).length, uden = paa.filter(x => x.sig == null).length - nej;
+  K.innerHTML = `<p class="intro">Her er ændringer hos de virksomheder, du følger. Tallene er fakta fra regnskaber og CVR. Spørgsmålene er vores forslag.</p>
+    ${lister.length ? `<label class="nytl">Vis listen<select id="kompasL"><option value="">Alle mine virksomheder</option>${lister.map(l => `<option ${l === listeVis ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>` : ""}
+    <div class="logknap" role="group" aria-label="Vælg emne"><button type="button" data-ke="alle" aria-pressed="${kompasEmne === "alle"}">Alle (${med.length})</button>${Object.entries(EMNER).filter(([id]) => n(id)).map(([id, e]) => `<button type="button" data-ke="${id}" aria-pressed="${kompasEmne === id}">${e.navn} (${n(id)})</button>`).join("")}</div>
+    ${vis.length ? `<ul class="kompas">${vis.map(({x, emner}) => `<li data-c="${esc(x.cvr)}"><h3><a href="#${esc(x.cvr)}">${esc(x.r.navn || "CVR " + x.cvr)}</a></h3>
+      <p class="note">${esc([x.r.branche, x.r.bynavn].filter(Boolean).join(" · "))}${x.r.periode_slut ? `<br>Regnskab til ${esc(dato(x.r.periode_slut))}` : ""}</p>${x.r.reklamebeskyttet ? `<p><span class="rb ro">Reklamebeskyttet</span>${x.aarsag ? ` <span class="note">${esc(AARSAG[x.aarsag])}</span>` : ""}</p>` : ""}
+      ${emner.map(e => `<div class="kemne"><h4>${EMNER[e.id].navn}</h4><b class="kmrk">Fakta</b><ul>${e.fakta.map(f => `<li>${esc(f)}</li>`).join("")}</ul><b class="kmrk">Du kan spørge om</b><p>${EMNER[e.id].spm}</p><button class="link" type="button" data-ks="${e.id}">${e.skjult ? "Vis igen" : "Skjul dette"}</button></div>`).join("")}
+      <p class="nytk">${nytDato(x)} <a href="#mod/${esc(x.cvr)}">Sammenlign</a></p></li>`).join("")}</ul>` : `<p>${kompasSkjulte ? "Du har ikke skjult noget her." : "Ingen store ændringer lige nu. Kompasset bliver opdateret, når der kommer nye regnskaber."}</p>`}
+    ${gemt || kompasSkjulte ? `<p><button class="ghost" type="button" id="kompasS">${kompasSkjulte ? "Tilbage til listen" : `Vis skjulte (${gemt})`}</button></p>` : ""}
+    <details class="konto"><summary>Sådan virker det</summary><p>Vi sammenligner det nyeste regnskab med året før. En ændring skal være stor nok, før den kommer med. De nyeste regnskaber står øverst. Der er ingen score.</p>
+      <p>En ændring i et regnskab viser ikke, at virksomheden mangler noget. Det er ikke en kreditvurdering.</p>
+      ${uden > 0 ? `<p>${fmt(uden)} af dine virksomheder har ikke to regnskaber, vi kan sammenligne.</p>` : ""}${nej ? `<p>${fmt(nej)} er reklamebeskyttet og kun gemt til overblik. De er ikke med her.</p>` : ""}</details>`;
+}
+$("kompas").addEventListener("change", e => { if (e.target.id === "kompasL"){ listeVis = e.target.value; tegnMine(); tegnKompas(); $("kompasL")?.focus(); } });
+$("kompas").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset, x = mine.find(y => String(y.cvr) === b.closest("[data-c]")?.dataset.c);
+  if (d.ke){ kompasEmne = d.ke; tegnKompas(); $("kompas").querySelector(`[data-ke=${kompasEmne}]`)?.focus(); }
+  else if (b.id === "kompasS"){ kompasSkjulte = !kompasSkjulte; kompasEmne = "alle"; tegnKompas(); $("kompasS")?.focus(); }
+  else if (d.ks && x){ const s = laes(KSKJUL) || {}, k = kNoegle(x, d.ks); if (s[k]) delete s[k]; else s[k] = 1; localStorage.setItem(KSKJUL, JSON.stringify(s)); tegnKompas(); $("kompas").querySelector("[data-ke=alle]").focus(); }
+  else if (d.op) nytOpAaben(b, $("kompas"));
+  else if (d.gem && x){ const o = b.closest(".nytop"); gemNytDato(o, x, o.querySelector("input").value, tegnKompas); }
+});
 /* ---------- Gemte søgninger ---------- */
 const kravUden = f => Object.fromEntries(Object.entries(f).filter(([k, v]) => v && k !== "gemte"));   // "Kun mine gemte" ligger i browseren
 const fuldForm = k => Object.fromEntries(FIELDS.map(id => [id, k[id] ?? ($(id).type === "checkbox" ? false : "")]));
@@ -4521,7 +4599,7 @@ $("hvSvar").addEventListener("click", e => { if (e.target.closest("[data-fjern]"
   const handlinger = () => {
     const c = /^#(\d{8})$/.exec(location.hash)?.[1], navn = c && $("fi").querySelector("h2")?.textContent, inde = !!login();
     return [...(c && $("pFaner") ? [["Sammenlign " + navn + " med en anden", "Handling", til("#mod/" + c)], ["Se regnskabet", "Handling", () => { visPf("regnskab", true); }], ["Se ejere og ledelse", "Handling", () => { visPf("ejere", true); }]] : []),
-      ...(inde ? [["Watchlist", "Gå til", til("#watchlist")], ["Mine virksomheder", "Gå til", til("#watchlist/virksomheder")], ["Opfølgning", "Gå til", til("#watchlist/opfoelgning")], ["Mine søgninger", "Gå til", til("#watchlist/soegninger")]] : []),
+      ...(inde ? [["Watchlist", "Gå til", til("#watchlist")], ["Mine virksomheder", "Gå til", til("#watchlist/virksomheder")], ["Mulighedskompasset", "Gå til", til("#watchlist/muligheder")], ["Opfølgning", "Gå til", til("#watchlist/opfoelgning")], ["Mine søgninger", "Gå til", til("#watchlist/soegninger")]] : []),
       ["Overblik", "Gå til", til("#")], ["Find virksomhed", "Gå til", til("#soeg")], ["Toplister", "Gå til", til("#lister")], ["Sammenlign virksomheder", "Gå til", til("#mod")], ["Om Watchlist", "Gå til", til("#om-watchlist")], ["Så meget er med", "Gå til", til("#daekning")], [inde ? "Min konto" : "Log ind", "Gå til", til(inde ? "#watchlist/konto" : "#raadgiver")],
       document.documentElement.dataset.tema === "moerk" ? ["Skift til lys", "Udseende", () => saetTema("lys")] : ["Skift til mørk", "Udseende", () => saetTema("moerk")]].map(([t, s, f]) => ({t, s, f}));
   };

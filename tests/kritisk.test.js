@@ -191,3 +191,15 @@ T("Bibrancher: slås til i søgningen og vises på listen og hos virksomheden", 
 T("Toplisten viser, hvem der er rykket siden sidste uge", {bredde:390}, async d => {
   await d.gaa("#lister"); await d.p.waitForSelector("#tListe .ryk", {state:"attached"}); const l = await d.p.$$eval("#tListe > li", x => x.map(y => y.querySelector(".ryk")?.textContent || "")); ok.ok(l.some(x => /▲ Rykket 1 plads op siden/.test(x)), l.join("|")); ok.ok(l.some(x => /▼ Rykket 1 plads ned/.test(x))); ok.ok(l.some(x => /Ny blandt/.test(x))); ok.ok(await d.bred() <= 0, "for bred");
 });
+
+T("Mulighedskompasset: fakta og spørgsmål hver for sig, skjul, opfølgning og reklamebeskyttelse", {inde:true, bredde:320}, async d => {
+  for (const [i, c] of [90000001, 90000002, 90000005].entries()) d.kunder.push({id:900 + i, cvr:c, aarsag:c === 90000005 ? "overblik" : null, opfoelg:null, lister:i ? [] : ["Prøveliste"], oprettet:new Date(0).toISOString()});
+  d.nyheder = [90000002, 90000005].map(cvr => ({cvr, dato:new Date().toISOString().slice(0, 10), type:"kapital", foer:"50000", efter:"400000"}));
+  await d.gaa("#watchlist/muligheder"); await d.p.waitForSelector(".kemne"); let t = await d.tekst("#kompas");
+  ok.match(t, /Gæld og renter/); ok.match(t, /6\.000 t\.DKK til 11\.000 t\.DKK/); ok.match(t, /Penge bundet i driften/); ok.match(t, /sat op fra 50 t\.DKK til 400 t\.DKK/); ok.match(t, /Skiller sig ud i branchen/); ok.ok(await d.bred() <= 0, "for bred");
+  ok.equal(await d.p.locator('.kompas [data-c="90000005"]').count(), 0, "reklamebeskyttede uden relation må ikke være med"); ok.match(await d.p.evaluate(() => kompas.textContent), /1 er reklamebeskyttet/); ok.match(await d.p.evaluate(() => kompas.textContent), /ikke en kreditvurdering/);
+  await d.p.click("[data-ke=gaeld]"); ok.equal(await d.p.locator(".kompas > li").count(), 1); await d.p.click("[data-ks=gaeld]"); ok.doesNotMatch(await d.tekst("#kompas"), /6\.000 t\.DKK til/); await d.p.click("#kompasS"); ok.match(await d.tekst("#kompas"), /6\.000 t\.DKK til/); await d.p.click("[data-ks=gaeld]"); await d.p.click("#kompasS");
+  await d.p.selectOption("#kompasL", "Prøveliste"); ok.equal(await d.p.locator(".kompas > li").count(), 1);
+  await d.p.click('#kompas [data-op="90000001"]'); await d.p.fill("#kompas .nytop input", "2031-03-04"); await d.p.click("#kompas [data-gem]"); await d.p.waitForFunction(() => /Følges op 04\.03\.2031/.test(kompas.textContent)); ok.equal(d.kunder.find(k => k.id === 900).opfoelg, "2031-03-04"); ok.ok(await d.bred() <= 0, "for bred");
+  await d.p.evaluate(() => lukLogin()); ok.equal(await d.p.evaluate(() => kompas.textContent), "", "listen skal væk, når man logger ud");
+});

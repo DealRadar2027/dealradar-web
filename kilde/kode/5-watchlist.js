@@ -27,7 +27,7 @@ function tilbage(){   // giver adressen at gå til, og sætter søgningen, som d
 }
 // Rydder det, den forrige bruger har efterladt i browseren
 const SENEST = "dealradar_senest";   // de seneste virksomheder, man har set på. Kun i denne browser
-const glem = () => { for (const n of [RETUR, EJER, SET, SENEST, "dealradar3"]) localStorage.removeItem(n); };
+const glem = () => { for (const n of [RETUR, EJER, SET, SENEST, KSKJUL, "dealradar3"]) localStorage.removeItem(n); };
 const nytLogin = j => { const id = j.user?.id, foer = laes(EJER); if (foer && foer !== id){ glem(); writeForm({}); } gemLogin(j); localStorage.setItem(EJER, JSON.stringify(id)); };
 const gemLogin = j => localStorage.setItem(LOGIN, JSON.stringify({a:j.access_token, r:j.refresh_token, u:Date.now() + j.expires_in * 1000, mail:j.user?.email || ""}));
 const skriveFelt = x => x.matches?.("textarea,input:not([type=checkbox]):not([type=date])");
@@ -49,7 +49,7 @@ function visOpfAntal(){
   saet($("wNav").querySelector("[data-f=opfoelgning]"), "beforeend", n, "at følge op på");
   const ialt = login() ? nytAntal + n : 0; saet($("bundW"), "beforeend", ialt, "at se på"); saet($("navW"), "afterbegin", ialt, "at se på");   // nyt og opfølgning under ét
 }
-const FANER = {nyt:"Min watchlist", virksomheder:"Mine virksomheder", opfoelgning:"Opfølgning", soegninger:"Mine søgninger", konto:"Min konto"};
+const FANER = {nyt:"Min watchlist", virksomheder:"Mine virksomheder", muligheder:"Mulighedskompasset", opfoelgning:"Opfølgning", soegninger:"Mine søgninger", konto:"Min konto"};
 function visFane(f){
   $("wTitel").textContent = FANER[f]; document.title = FANER[f] + " · Regnskabskompasset";
   for (const x of $("mine").querySelectorAll("[data-fane]")) x.hidden = x.dataset.fane !== f;
@@ -61,8 +61,8 @@ function visSenest(){
   $("senest").innerHTML = `<h3>Senest besøgt</h3><ul class="dliste">${l.map(x => `<li><a href="#${esc(x.c)}">${esc(x.n)}</a></li>`).join("")}</ul>`;
 }
 function lukLogin(){   // private data må ikke blive stående på siden, når login er væk eller udløbet
-  localStorage.removeItem(LOGIN); localStorage.removeItem(SENEST); nytAntal = 0; mine = []; opgaver = []; wKlar = null; visLogin();
-  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest"]) $(id).textContent = "";
+  localStorage.removeItem(LOGIN); localStorage.removeItem(SENEST); nytAntal = 0; mine = []; opgaver = []; kompasNyt = []; wKlar = null; visLogin();
+  for (const id of ["opgaver", "nyt", "soegListe", "mineTal", "mineListe", "mineInfo", "mineMail", "opfDatoer", "senest", "kompas"]) $(id).textContent = "";
   $("kForm").reset(); $("nkMail").value = ""; if (kd){ rydKoncern(); $("koncern").innerHTML = '<h2>Koncerndiagram</h2><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se diagrammet.</p>'; }
   if ($("mit")?.innerHTML) $("mit").innerHTML = '<h3>Min liste og noter</h3><p>Du er logget ud. <a href="#raadgiver">Log ind igen</a> for at se dine noter.</p>';
 }
@@ -323,6 +323,10 @@ function nytTal(x, r){
 }
 // En nyhed kan blive til en opfølgning med det samme. En aftalt dato bliver aldrig skiftet ud
 const nytDato = m => !m ? "" : m.opfoelg ? `<span class="note">Følges op ${esc(dato(m.opfoelg))}</span>` : `<button class="link" type="button" data-op="${esc(m.cvr)}">Følg op</button>`;
+function nytOpAaben(knap, rod){   // knappen "Følg op" bliver til et felt med en dato
+  const op = knap.dataset.op; knap.closest("p").outerHTML = `<div class="nytop"><label>Følg op den<input type="date" value="${forslagDato()}"></label><div class="logknap"><button type="button" data-gem="${esc(op)}">Gem datoen</button></div><p class="note" role="status"></p></div>`;
+  rod.querySelector(`[data-gem="${op}"]`)?.closest(".nytop").querySelector("input").focus();
+}
 async function gemNytDato(boks, m, d, tegn){
   const svar = boks.querySelector("[role=status]"); if (!d){ svar.textContent = "Vælg en dato."; return; }
   try{ await min(`kunder?id=eq.${m.id}&opfoelg=is.null`, "PATCH", {opfoelg:d}); m.opfoelg = d; tegnMine(); tegn(); }catch{ svar.textContent = "Datoen blev ikke gemt. Prøv igen."; }
@@ -340,7 +344,7 @@ function tegnNyt(alt, navne, alle = false){
   $("nyt").onclick = e => {
     const n = e.target.dataset?.n; if (n){ nytVis = n; tegnNyt(alt, navne); $("nyt").querySelector(`[data-n=${n}]`)?.focus(); return; }
     const op = e.target.dataset?.op, m = mine.find(x => String(x.cvr) === (op || e.target.dataset?.gem));
-    if (op && m){ const p = e.target.closest("p"); p.outerHTML = `<div class="nytop"><label>Følg op den<input type="date" value="${forslagDato()}"></label><div class="logknap"><button type="button" data-gem="${esc(op)}">Gem datoen</button></div><p class="note" role="status"></p></div>`; $("nyt").querySelector(`[data-gem="${op}"]`)?.closest(".nytop").querySelector("input").focus(); return; }
+    if (op && m){ nytOpAaben(e.target, $("nyt")); return; }
     if (e.target.dataset?.gem && m){ const b = e.target.closest(".nytop"); gemNytDato(b, m, b.querySelector("input").value, igen); return; }
     if (e.target.closest(".nytop")) return;
     const li = e.target.closest(".hn"); if (li && almKlik(e) && bredt.matches && navne[vis[li.dataset.i].cvr]){ e.preventDefault(); visPanel(vis[li.dataset.i], navne, li); }
@@ -370,9 +374,10 @@ async function visMine(){
     for (let i = 0; i < k.length; i += 100)
       for (const x of await hent({select:"*", cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`})) navne[x.cvr_nummer] = x;
     const [{nyt, regnskab:nye}, poster] = await Promise.all([hentNyt(k.map(x => x.cvr)), hentPoster(k.map(x => x.cvr))]);
-    mine = k.map(x => ({...x, r:navne[x.cvr], nyt:nye[x.cvr], sig:signaler(navne[x.cvr], poster[x.cvr], x.aarsag), status:x.kunde_noter.find(n => n.type)?.type, note:x.kunde_noter.find(n => n.tekst)}))
+    mine = k.map(x => ({...x, r:navne[x.cvr], nyt:nye[x.cvr], p:poster[x.cvr], sig:signaler(navne[x.cvr], poster[x.cvr], x.aarsag), status:x.kunde_noter.find(n => n.type)?.type, note:x.kunde_noter.find(n => n.tekst)}))
       .sort((a, b) => (a.opfoelg || "9999").localeCompare(b.opfoelg || "9999"));   // dem, der skal følges op på, først
-    tegnMine(); tegnNyt(nyt, navne); visOpgaver(klarSoeg);
+    kompasNyt = nyt; tegnMine(); tegnNyt(nyt, navne); tegnKompas(); visOpgaver(klarSoeg);
+    if (!kompasB) hentTop("benchmark").then(b => { kompasB = b; if (login() && mine.length && !$("kompas").querySelector(".nytop")) tegnKompas(); }).catch(() => {});
     localStorage.setItem(SET, JSON.stringify(nyt.map(x => x.id))); nytAntal = 0; visLogin();
   }catch{ if (login()) $("mineInfo").textContent = "Listen kunne ikke hentes. Prøv igen om lidt."; }
 }
