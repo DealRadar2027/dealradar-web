@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-b3RgjdGfgR1ErOVqSSV5rHMMH/jR/zpkFlup062mSCw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-O9f4UxhgJ5bZ+tj1fn0um2NkmSrFnyyhj8wSxYaWYko='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -902,6 +902,8 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
         <label class="chk"><input id="skjul" type="checkbox"> Skjul reklamebeskyttede</label><label class="chk"><input id="gemte" type="checkbox"> Kun mine gemte</label>
       </details>
       <details><summary>Regnskabsperiode og status</summary>
+        <div class="grid"><label>Regnskabets alder<select id="alder"><option value="">Alle</option><option value="400">Højst 400 dage</option><option value="550">Højst 550 dage</option><option value="730">Højst 2 år</option></select></label><label>Regnskabsår<select id="rAar"><option value="">Alle</option></select></label></div>
+        <p class="note">Alderen er regnet fra regnskabsårets sidste dag. Har virksomheden offentliggjort et nyere regnskab, er det altid det, vi viser.</p>
         <div class="grid"><label>Regnskabet slutter tidligst<input id="fra" type="date"></label><label>Offentliggjort tidligst<input id="off" type="date"></label></div>
         <label class="chk"><input id="syv" type="checkbox"> Nyt regnskab de sidste 7 dage</label><label class="chk"><input id="tredive" type="checkbox"> Nyt regnskab de sidste 30 dage</label><label class="chk"><input id="regnskab" type="checkbox"> Kun med regnskab</label>
       </details>
@@ -1019,7 +1021,7 @@ const BELOEB = ["resultat","egenkapital","brutto","omsaetning"];
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte,proces";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","fra","off","syv","tredive","positiv","traek","minResV","minLikv","minAfk","minGaeldV","minAnlV","minLikvider","minPapir","bib","gemte"];
+const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","alder","rAar","fra","off","syv","tredive","positiv","traek","minResV","minLikv","minAfk","minGaeldV","minAnlV","minLikvider","minPapir","bib","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -1159,6 +1161,7 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   if (f.bank) k.push(["bank", f.bank === "*" ? "Har skrevet en bank" : `Bank: ${f.bank}`]);
   if (f.fraAar) k.push(["fraAar", `Stiftet fra ${f.fraAar}`]); if (f.tilAar) k.push(["tilAar", `Stiftet til og med ${f.tilAar}`]);
   if (f.klasse) k.push(["klasse", `Klasse ${f.klasse}`]);
+  if (f.alder) k.push(["alder", `Regnskab højst ${f.alder === "730" ? "2 år" : f.alder + " dage"} gammelt`]); if (f.rAar) k.push(["rAar", `Regnskabsår ${f.rAar}`]);
   if (f.fra) k.push(["fra", `Regnskab slutter fra ${dato(f.fra)}`]);
   if (f.off) k.push(["off", `Offentliggjort fra ${dato(f.off)}`]);
   if (f.syv) k.push(["syv", "Nyt regnskab de sidste 7 dage"]);
@@ -1193,6 +1196,7 @@ function omrKommuner(o){
 }
 // I dag og de seks dage før, i dansk tid
 const syvDage = () => dageSiden(7);
+{ const a = new Date().getFullYear(); $("rAar").insertAdjacentHTML("beforeend", Array.from({length:6}, (_, i) => `<option>${a - i}</option>`).join("")); }
 const dageSiden = n => { const d = new Date(new Date().toLocaleDateString("sv-SE", {timeZone:"Europe/Copenhagen"}) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - n + 1); return d.toISOString().slice(0, 10); };
 // Arbejdssteder kendes pr. kommune. Skriver man en by, bruges den kommune, byen ligger i
 function arbKommuner(f){
@@ -1246,6 +1250,8 @@ function buildQuery(f, udenNye = false){
   if (f.bank === "*") p.append("bank", "neq.{}"); else if (BANKNAVNE.includes(f.bank)) p.append("bank", `ov.{${[f.bank, ...(BANKFLERE[f.bank] || [])].map(x => `"${x}"`).join(",")}}`);
   if (/^\d{4}$/.test(f.fraAar)) p.append("startdato", `gte.${f.fraAar}-01-01`); if (/^\d{4}$/.test(f.tilAar)) p.append("startdato", `lte.${f.tilAar}-12-31`);
   if (f.klasse) p.append("klasse","eq."+f.klasse);
+  if (/^\d{3}$/.test(f.alder)) p.append("periode_slut","gte."+dageSiden(+f.alder + 1));   // regnes ud hver gang
+  if (/^\d{4}$/.test(f.rAar)){ p.append("periode_slut",`gte.${f.rAar}-01-01`); p.append("periode_slut",`lte.${f.rAar}-12-31`); }
   if (f.fra) p.append("periode_slut","gte."+f.fra);
   if (f.off) p.append("offentliggjort","gte."+f.off);
   if (f.syv) p.append("offentliggjort","gte."+syvDage());   // regnes ud hver gang, så en gemt søgning flytter sig med
@@ -1567,11 +1573,14 @@ function visLive(d){
   if (!kendt && (nyt || dok)){
     $("ingenTal").textContent = nyt ? "Tallene herunder er hentet direkte i årsrapporten hos Erhvervsstyrelsen." : "Tallene i årsrapporten kan vi ikke læse, men du kan åbne den herunder.";
     const h = $("hvorfor"); h.dataset.live = 1;
-    h.innerHTML = `<p><b>${nyt ? `Regnskabet til ${esc(dato(nyt))} er her` : "Årsrapporten kan åbnes"}</b></p><p>${nyt ? "Du kan se alle tal nu. De kommer også på Overblik, når vi har opdateret i nat." : "Vi kan ikke læse tallene i den, men du kan åbne selve rapporten."}</p><button type="button" class="btn" id="tilLive">${nyt ? "Se hele regnskabet" : "Se årsrapporten"}</button>`;
+    h.innerHTML = `<p><b>${nyt ? `Regnskabet til ${esc(dato(nyt))} er her` : "Årsrapporten kan åbnes"}</b></p><p>${nyt ? "Du kan se alle tal nu. De kommer også på Overblik efter en af de næste opdateringer." : "Vi kan ikke læse tallene i den, men du kan åbne selve rapporten."}</p><button type="button" class="btn" id="tilLive">${nyt ? "Se hele regnskabet" : "Se årsrapporten"}</button>`;
     $("tilLive").onclick = () => { visPf("regnskab"); $("regnH").focus({preventScroll:true}); $("regnH").scrollIntoView({block:"start"}); };
   } else if (kendt && nyt > kendt){
-    $("gammelt")?.remove(); $("regnH").insertAdjacentHTML("afterend", `<p class="note" id="nyere" role="note"><b>Der er kommet et nyere regnskab, til ${esc(dato(nyt))}.</b> Det står under "Hele regnskabet". Resten af siden følger med, når vi har opdateret i nat.</p>`);
+    $("gammelt")?.remove(); $("regnH").insertAdjacentHTML("afterend", `<p class="note" id="nyere" role="note"><b>Der er kommet et nyere regnskab, til ${esc(dato(nyt))}.</b> Det står under "Hele regnskabet". Resten af siden følger med efter en af de næste opdateringer.</p>`);
+  } else if (nyt && dok > nyt){
+    $("gammelt")?.remove(); $("regnH").insertAdjacentHTML("afterend", `<p class="note" id="nyere" role="note"><b>Der er en nyere årsrapport, til ${esc(dato(dok))}.</b> Vi kan ikke læse tallene i den. Du kan åbne den under "Årsrapporter". Tallene her er til og med ${esc(dato(nyt))}.</p>`);
   }
+  if (d.gemtSiden) $("regnH").insertAdjacentHTML("afterend", `<p class="note" id="gemtSiden" role="note"><b>Vi kunne ikke få kontakt til Erhvervsstyrelsen lige nu.</b> Du ser regnskabet, som vi hentede det ${esc(dato(d.gemtSiden.slice(0, 10)))}. Der kan være kommet et nyere.</p>`);
 }
 // Hvorfor mangler tallene? Databasen svarer for ét selskab ad gangen
 async function visHvorfor(r, her){
@@ -1579,13 +1588,13 @@ async function visHvorfor(r, her){
   const vis = (h, t) => { if (her() && $("hvorfor") && !$("hvorfor").dataset.live) $("hvorfor").innerHTML = `<p><b>${h}</b></p><p>${t}</p>`; };
   try{
     const x = await fetch(`${SUPABASE_URL}/rest/v1/rpc/regnskab_status?cvr=${r.cvr_nummer}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(12000)});
-    if (x.status === 404){ vis("Intet regnskab endnu", "Vi har ikke et regnskab for selskabet endnu."); return; }   // før 06_regnskab_status.sql er kørt
+    if (x.status === 404){ vis("Vi har ikke fundet et regnskab", "Det betyder ikke, at selskabet mangler et."); return; }   // før 06_regnskab_status.sql er kørt
     if (!x.ok) throw 0;
     const s = await x.json(), aar = s.periode_slut ? ` for året, der sluttede ${esc(dato(s.periode_slut))}` : "", kom = `Selskabet offentliggjorde en rapport ${esc(dato(s.offentliggjort))}${aar}.`;
-    if (s.status === "venter") vis("Rapport fundet. Tallene er på vej", `${kom} Vi læser tallene i løbet af de næste nætter.`);
+    if (s.status === "venter") vis("Rapport fundet. Tallene er på vej", `${kom} Vi prøver at læse tallene ved en af de næste opdateringer.`);
     else if (s.status === "uden_tal") vis("Rapport fundet, tal mangler", `${kom} Vi kan ikke læse tallene i den.`);
-    else if (s.status === "henter") vis("Vi henter stadig", `Vi henter regnskaber bagud i tid${s.daekket_fra ? ` og er nået til ${esc(dato(s.daekket_fra))}` : ""}. Er regnskabet ældre, kommer det i løbet af de næste nætter.`);
-    else if (s.status === "intet") vis("Intet regnskab fundet", `Vi har ledt i alt, der er offentliggjort siden ${esc(dato(s.daekket_fra))}. Nye selskaber og nogle selskabsformer har ikke et offentligt regnskab.`);
+    else if (s.status === "henter") vis("Vi henter stadig", `Vi henter regnskaber bagud i tid${s.daekket_fra ? ` og er nået til ${esc(dato(s.daekket_fra))}` : ""}. Er regnskabet ældre, er det måske ikke med endnu.`);
+    else if (s.status === "intet") vis("Vi har ikke fundet et regnskab", `Vi har ledt i regnskaber offentliggjort siden ${esc(dato(s.daekket_fra))}. Der kan godt være et ældre. Nye selskaber og nogle selskabsformer har ikke et offentligt regnskab.`);
     else throw 0;
   }catch{
     vis("Opslaget fejlede", 'Vi ved ikke lige nu, hvorfor tallene mangler. <button class="link" type="button" id="igen">Prøv igen</button>');
@@ -2112,7 +2121,7 @@ async function hentRegnskab(){
   A.dataset.i = 1; const cvr = A.dataset.cvr, her = () => $("helregn") === A;
   A.innerHTML = '<p class="note" role="status">Henter hele regnskabet…</p>';
   try{
-    const x = await fetch(`${HR_URL}?cvr=${cvr}${A.dataset.off ? `&nyest=${A.dataset.off}` : ""}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(40000)});
+    const x = await fetch(`${HR_URL}?cvr=${cvr}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(40000)});
     if (!her()) return;
     if (x.status === 404 || x.status === 401){ A.innerHTML = ""; return; }   // funktionen er ikke lagt ind i Supabase endnu
     if (!x.ok) throw 0;
@@ -2144,7 +2153,7 @@ function hrNoter(){
   const s = hr.d.saet[hr.art], u = [], aar = a => a.slut.slice(0, 4), fejl = s.aar.slice(0, hrAar || s.aar.length).filter(a => a.tjek.some(t => !t.ok));
   if (fejl.length) u.push(`<b class="hra">Tjek tallene for ${fejl.map(aar).join(", ")}.</b> En sum i datafilen stemmer ikke med delene. Vi viser tallene, som de står, og retter dem ikke. Se årsrapporten.`);
   if (hr.d.fejl.length) u.push(`Regnskabet for ${hr.d.fejl.map(x => x.slice(0, 4)).join(", ")} kunne ikke læses.`);
-  if (hr.d.ifrs) u.push(`Virksomheden følger de internationale regnskabsregler (IFRS). ${hr.art === "koncern" ? "Tallene er for hele koncernen." : "Tallene er kun for selskabet selv."}`);
+  if (hr.d.ifrs) u.push(`Virksomheden følger de internationale regnskabsregler (IFRS). ${hr.art !== "koncern" ? "Tallene er kun for selskabet selv." : hr.d.koncernSikker === false ? "Filen siger ikke tydeligt, om tallene er for hele koncernen eller kun selskabet. Se årsrapporten." : "Tallene er for hele koncernen."}`);
   const nyest = $("helregn").dataset.slut; if (nyest && nyest > s.aar[0].slut) u.push(`Tallene her går til og med ${aar(s.aar[0])}. Vi har ikke en datafil med hele regnskabet for ${nyest.slice(0, 4)}.`);
   if (hr.d.andreRegler?.length) u.push(`Selskabet har skiftet regnskabsregler. ${hr.d.andreRegler.map(x => x.slice(0, 4)).join(", ")} kan derfor ikke stå ved siden af de andre år. Se årsrapporten.`);
   const saer = s.aar.filter(a => a.dage && Math.abs(a.dage - 365) > 20).map(aar); if (saer.length) u.push(`Regnskabet for ${saer.join(", ")} dækker ikke et helt år. Pas på, når du sammenligner.`);

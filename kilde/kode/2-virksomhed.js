@@ -43,11 +43,14 @@ function visLive(d){
   if (!kendt && (nyt || dok)){
     $("ingenTal").textContent = nyt ? "Tallene herunder er hentet direkte i årsrapporten hos Erhvervsstyrelsen." : "Tallene i årsrapporten kan vi ikke læse, men du kan åbne den herunder.";
     const h = $("hvorfor"); h.dataset.live = 1;
-    h.innerHTML = `<p><b>${nyt ? `Regnskabet til ${esc(dato(nyt))} er her` : "Årsrapporten kan åbnes"}</b></p><p>${nyt ? "Du kan se alle tal nu. De kommer også på Overblik, når vi har opdateret i nat." : "Vi kan ikke læse tallene i den, men du kan åbne selve rapporten."}</p><button type="button" class="btn" id="tilLive">${nyt ? "Se hele regnskabet" : "Se årsrapporten"}</button>`;
+    h.innerHTML = `<p><b>${nyt ? `Regnskabet til ${esc(dato(nyt))} er her` : "Årsrapporten kan åbnes"}</b></p><p>${nyt ? "Du kan se alle tal nu. De kommer også på Overblik efter en af de næste opdateringer." : "Vi kan ikke læse tallene i den, men du kan åbne selve rapporten."}</p><button type="button" class="btn" id="tilLive">${nyt ? "Se hele regnskabet" : "Se årsrapporten"}</button>`;
     $("tilLive").onclick = () => { visPf("regnskab"); $("regnH").focus({preventScroll:true}); $("regnH").scrollIntoView({block:"start"}); };
   } else if (kendt && nyt > kendt){
-    $("gammelt")?.remove(); $("regnH").insertAdjacentHTML("afterend", `<p class="note" id="nyere" role="note"><b>Der er kommet et nyere regnskab, til ${esc(dato(nyt))}.</b> Det står under "Hele regnskabet". Resten af siden følger med, når vi har opdateret i nat.</p>`);
+    $("gammelt")?.remove(); $("regnH").insertAdjacentHTML("afterend", `<p class="note" id="nyere" role="note"><b>Der er kommet et nyere regnskab, til ${esc(dato(nyt))}.</b> Det står under "Hele regnskabet". Resten af siden følger med efter en af de næste opdateringer.</p>`);
+  } else if (nyt && dok > nyt){
+    $("gammelt")?.remove(); $("regnH").insertAdjacentHTML("afterend", `<p class="note" id="nyere" role="note"><b>Der er en nyere årsrapport, til ${esc(dato(dok))}.</b> Vi kan ikke læse tallene i den. Du kan åbne den under "Årsrapporter". Tallene her er til og med ${esc(dato(nyt))}.</p>`);
   }
+  if (d.gemtSiden) $("regnH").insertAdjacentHTML("afterend", `<p class="note" id="gemtSiden" role="note"><b>Vi kunne ikke få kontakt til Erhvervsstyrelsen lige nu.</b> Du ser regnskabet, som vi hentede det ${esc(dato(d.gemtSiden.slice(0, 10)))}. Der kan være kommet et nyere.</p>`);
 }
 // Hvorfor mangler tallene? Databasen svarer for ét selskab ad gangen
 async function visHvorfor(r, her){
@@ -55,13 +58,13 @@ async function visHvorfor(r, her){
   const vis = (h, t) => { if (her() && $("hvorfor") && !$("hvorfor").dataset.live) $("hvorfor").innerHTML = `<p><b>${h}</b></p><p>${t}</p>`; };
   try{
     const x = await fetch(`${SUPABASE_URL}/rest/v1/rpc/regnskab_status?cvr=${r.cvr_nummer}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(12000)});
-    if (x.status === 404){ vis("Intet regnskab endnu", "Vi har ikke et regnskab for selskabet endnu."); return; }   // før 06_regnskab_status.sql er kørt
+    if (x.status === 404){ vis("Vi har ikke fundet et regnskab", "Det betyder ikke, at selskabet mangler et."); return; }   // før 06_regnskab_status.sql er kørt
     if (!x.ok) throw 0;
     const s = await x.json(), aar = s.periode_slut ? ` for året, der sluttede ${esc(dato(s.periode_slut))}` : "", kom = `Selskabet offentliggjorde en rapport ${esc(dato(s.offentliggjort))}${aar}.`;
-    if (s.status === "venter") vis("Rapport fundet. Tallene er på vej", `${kom} Vi læser tallene i løbet af de næste nætter.`);
+    if (s.status === "venter") vis("Rapport fundet. Tallene er på vej", `${kom} Vi prøver at læse tallene ved en af de næste opdateringer.`);
     else if (s.status === "uden_tal") vis("Rapport fundet, tal mangler", `${kom} Vi kan ikke læse tallene i den.`);
-    else if (s.status === "henter") vis("Vi henter stadig", `Vi henter regnskaber bagud i tid${s.daekket_fra ? ` og er nået til ${esc(dato(s.daekket_fra))}` : ""}. Er regnskabet ældre, kommer det i løbet af de næste nætter.`);
-    else if (s.status === "intet") vis("Intet regnskab fundet", `Vi har ledt i alt, der er offentliggjort siden ${esc(dato(s.daekket_fra))}. Nye selskaber og nogle selskabsformer har ikke et offentligt regnskab.`);
+    else if (s.status === "henter") vis("Vi henter stadig", `Vi henter regnskaber bagud i tid${s.daekket_fra ? ` og er nået til ${esc(dato(s.daekket_fra))}` : ""}. Er regnskabet ældre, er det måske ikke med endnu.`);
+    else if (s.status === "intet") vis("Vi har ikke fundet et regnskab", `Vi har ledt i regnskaber offentliggjort siden ${esc(dato(s.daekket_fra))}. Der kan godt være et ældre. Nye selskaber og nogle selskabsformer har ikke et offentligt regnskab.`);
     else throw 0;
   }catch{
     vis("Opslaget fejlede", 'Vi ved ikke lige nu, hvorfor tallene mangler. <button class="link" type="button" id="igen">Prøv igen</button>');

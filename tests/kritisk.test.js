@@ -54,8 +54,13 @@ T("Et regnskab, der lige er kommet, kan åbnes, før tallene er i databasen", {}
   await d.gaa("#90000004"); await d.p.waitForSelector("#tilLive"); ok.match(await d.tekst("#hvorfor"), /Regnskabet til .+ er her/); await d.p.waitForTimeout(500);
   ok.match(await d.tekst("#hvorfor"), /er her/, "svaret fra databasen må ikke skrive hen over"); await d.p.click("#tilLive"); ok.equal(await d.p.isVisible("#helregn .hrf"), true);
   f.periode_slut = "2020-12-31"; try { await d.gaa("#90000009"); await d.p.click("#pf-regnskab"); await d.p.waitForSelector("#nyere"); ok.match(await d.tekst("#nyere"), /nyere regnskab/); ok.equal(await d.p.locator("#gammelt").count(), 0); } finally { f.periode_slut = foer; }
-  ok.ok(d.kald.some(x => /regnskab\?cvr=90000009&nyest=20/.test(x)), "siden skal sige, hvilket regnskab den kender");
   await d.gaa("#90000001"); await d.p.click("#pf-regnskab"); await d.p.waitForSelector("#helregn .hrf"); ok.equal(await d.p.locator("#nyere").count(), 0);
+});
+
+T("Gemt regnskab, nyere rapport uden tal og usikker koncern bliver sagt tydeligt", {}, async d => {
+  d.live = ["90000009"]; d.aendr = x => ({...x, gemtSiden:"2026-12-20T10:00:00Z", dok:[{slut:"2027-12-31", off:"2027-12-31T10:00:00", web:"http://regnskaber.virk.dk/1/a.xhtml"}, ...x.dok]});
+  await d.gaa("#90000009"); await d.p.click("#pf-regnskab"); await d.p.waitForSelector("#gemtSiden"); ok.match(await d.tekst("#gemtSiden"), /ikke få kontakt.*20\.12\.2026/); ok.match(await d.tekst("#nyere"), /nyere årsrapport.*kan ikke læse tallene/);
+  d.aendr = x => ({...x, ifrs:true, koncernSikker:false, saet:{koncern:Object.values(x.saet)[0]}}); await d.gaa("#90000001"); await d.p.click("#pf-regnskab"); await d.p.waitForSelector("#helregn .hrf"); ok.match(await d.tekst("#helregn"), /siger ikke tydeligt, om tallene er for hele koncernen/); ok.equal(await d.p.locator("#gemtSiden").count(), 0);
 });
 
 T("Mærker: reklamebeskyttet og konkurs står tydeligt", {}, async d => {
@@ -159,6 +164,13 @@ T("Filtre: overskud i træk, vækst i resultatet og nyt regnskab de sidste 30 da
   await saet("traek", "2"); ok.deepEqual(await navne(), [90000001, 90000005]); await saet("traek", "5"); ok.deepEqual(await navne(), [90000001]); ok.match(await d.tekst("#krav"), /Overskud mindst 5 år i træk/);
   await saet("traek", ""); await d.p.fill("#minResV", "-20"); await d.p.evaluate(() => document.querySelector("#f").requestSubmit()); await d.p.waitForTimeout(600); ok.deepEqual(await navne(), [90000001, 90000005]);
   await d.p.fill("#minResV", ""); await d.p.check("#tredive"); await d.p.evaluate(() => document.querySelector("#f").requestSubmit()); await d.p.waitForTimeout(600); ok.deepEqual(await navne(), [90000005]); ok.ok(await d.bred() <= 0, "for bred");
+});
+
+T("Filtre: regnskabets alder og regnskabsår", {bredde:390}, async d => {
+  await d.gaa("#soeg"); await d.p.click("#mere"); await d.p.click("text=Regnskabsperiode og status"); const sidst = async (id, v) => { await d.p.selectOption("#" + id, v); d.kald.length = 0; await d.p.evaluate(() => document.querySelector("#f").requestSubmit()); await d.p.waitForTimeout(600); return d.kald.find(x => /radar_alle\?/.test(x)) || ""; };
+  const dag = await d.p.evaluate(() => { const x = new Date(new Date().toLocaleDateString("sv-SE", {timeZone:"Europe/Copenhagen"}) + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() - 550); return x.toISOString().slice(0, 10); });
+  ok.ok((await sidst("alder", "550")).includes("periode_slut=gte." + dag), "550 dage fra i dag"); ok.match(await d.tekst("#krav"), /højst 550 dage gammelt/);
+  await d.p.selectOption("#alder", ""); const u = await sidst("rAar", "2025"); ok.match(u, /periode_slut=gte\.2025-01-01&periode_slut=lte\.2025-12-31/); ok.match(await d.tekst("#krav"), /Regnskabsår 2025/); ok.ok(await d.bred() <= 0, "for bred");
 });
 
 T("Mangler der en virksomhed? Siden viser de krav, der holder den ude", {bredde:390}, async d => {

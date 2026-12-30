@@ -111,7 +111,7 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
         noder:[["1", "Prøve Tømrer ApS"], ["2", "Prøve Afrunding ApS", 1], ["4", "Prøve Mangler ApS"], ["6", "Prøve Konkurs ApS"]].map(([n, navn, holding]) => ({id:"c9000000" + n, cvr:9000000 + n, navn, art:"firma", form:"Anpartsselskab", holding:!!holding, by:"Silkeborg"})),
         kanter:[["2", "1", "100 %"], ["1", "4", "60 %"], ["1", "6", "100 %"]].map(([a, b, andel]) => ({fra:"c9000000" + a, til:"c9000000" + b, type:"ejer", andel, stemmer:andel, siden:"2020-01-01"}))});
       if (v.endsWith("/clever-api")) return sv(r, 200, {ejere:[], direktion:[], bestyrelse:[], stiftere:[], ansvarlige:[], personer:[], firmaer:[]});
-      if (v.endsWith("/regnskab") && (u.searchParams.get("cvr") === "90000001" || d.live?.includes(u.searchParams.get("cvr")))) return sv(r, 200, REGNSKAB);
+      if (v.endsWith("/regnskab") && (u.searchParams.get("cvr") === "90000001" || d.live?.includes(u.searchParams.get("cvr")))) return sv(r, 200, d.aendr ? d.aendr(REGNSKAB) : REGNSKAB);
       return sv(r, 404, {});
     }
     const navn = v.replace("/rest/v1/", "");

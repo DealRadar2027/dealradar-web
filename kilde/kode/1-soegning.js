@@ -8,7 +8,7 @@ const BELOEB = ["resultat","egenkapital","brutto","omsaetning"];
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte,proces";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","fra","off","syv","tredive","positiv","traek","minResV","minLikv","minAfk","minGaeldV","minAnlV","minLikvider","minPapir","bib","gemte"];
+const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","alder","rAar","fra","off","syv","tredive","positiv","traek","minResV","minLikv","minAfk","minGaeldV","minAnlV","minLikvider","minPapir","bib","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -148,6 +148,7 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   if (f.bank) k.push(["bank", f.bank === "*" ? "Har skrevet en bank" : `Bank: ${f.bank}`]);
   if (f.fraAar) k.push(["fraAar", `Stiftet fra ${f.fraAar}`]); if (f.tilAar) k.push(["tilAar", `Stiftet til og med ${f.tilAar}`]);
   if (f.klasse) k.push(["klasse", `Klasse ${f.klasse}`]);
+  if (f.alder) k.push(["alder", `Regnskab højst ${f.alder === "730" ? "2 år" : f.alder + " dage"} gammelt`]); if (f.rAar) k.push(["rAar", `Regnskabsår ${f.rAar}`]);
   if (f.fra) k.push(["fra", `Regnskab slutter fra ${dato(f.fra)}`]);
   if (f.off) k.push(["off", `Offentliggjort fra ${dato(f.off)}`]);
   if (f.syv) k.push(["syv", "Nyt regnskab de sidste 7 dage"]);
@@ -182,6 +183,7 @@ function omrKommuner(o){
 }
 // I dag og de seks dage før, i dansk tid
 const syvDage = () => dageSiden(7);
+{ const a = new Date().getFullYear(); $("rAar").insertAdjacentHTML("beforeend", Array.from({length:6}, (_, i) => `<option>${a - i}</option>`).join("")); }
 const dageSiden = n => { const d = new Date(new Date().toLocaleDateString("sv-SE", {timeZone:"Europe/Copenhagen"}) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - n + 1); return d.toISOString().slice(0, 10); };
 // Arbejdssteder kendes pr. kommune. Skriver man en by, bruges den kommune, byen ligger i
 function arbKommuner(f){
@@ -235,6 +237,8 @@ function buildQuery(f, udenNye = false){
   if (f.bank === "*") p.append("bank", "neq.{}"); else if (BANKNAVNE.includes(f.bank)) p.append("bank", `ov.{${[f.bank, ...(BANKFLERE[f.bank] || [])].map(x => `"${x}"`).join(",")}}`);
   if (/^\d{4}$/.test(f.fraAar)) p.append("startdato", `gte.${f.fraAar}-01-01`); if (/^\d{4}$/.test(f.tilAar)) p.append("startdato", `lte.${f.tilAar}-12-31`);
   if (f.klasse) p.append("klasse","eq."+f.klasse);
+  if (/^\d{3}$/.test(f.alder)) p.append("periode_slut","gte."+dageSiden(+f.alder + 1));   // regnes ud hver gang
+  if (/^\d{4}$/.test(f.rAar)){ p.append("periode_slut",`gte.${f.rAar}-01-01`); p.append("periode_slut",`lte.${f.rAar}-12-31`); }
   if (f.fra) p.append("periode_slut","gte."+f.fra);
   if (f.off) p.append("offentliggjort","gte."+f.off);
   if (f.syv) p.append("offentliggjort","gte."+syvDage());   // regnes ud hver gang, så en gemt søgning flytter sig med

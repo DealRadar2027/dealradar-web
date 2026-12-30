@@ -357,6 +357,8 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
         <label class="chk"><input id="skjul" type="checkbox"> Skjul reklamebeskyttede</label><label class="chk"><input id="gemte" type="checkbox"> Kun mine gemte</label>
       </details>
       <details><summary>Regnskabsperiode og status</summary>
+        <div class="grid"><label>Regnskabets alder<select id="alder"><option value="">Alle</option><option value="400">Højst 400 dage</option><option value="550">Højst 550 dage</option><option value="730">Højst 2 år</option></select></label><label>Regnskabsår<select id="rAar"><option value="">Alle</option></select></label></div>
+        <p class="note">Alderen er regnet fra regnskabsårets sidste dag. Har virksomheden offentliggjort et nyere regnskab, er det altid det, vi viser.</p>
         <div class="grid"><label>Regnskabet slutter tidligst<input id="fra" type="date"></label><label>Offentliggjort tidligst<input id="off" type="date"></label></div>
         <label class="chk"><input id="syv" type="checkbox"> Nyt regnskab de sidste 7 dage</label><label class="chk"><input id="tredive" type="checkbox"> Nyt regnskab de sidste 30 dage</label><label class="chk"><input id="regnskab" type="checkbox"> Kun med regnskab</label>
       </details>

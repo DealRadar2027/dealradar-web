@@ -96,7 +96,7 @@ async function hentRegnskab(){
   A.dataset.i = 1; const cvr = A.dataset.cvr, her = () => $("helregn") === A;
   A.innerHTML = '<p class="note" role="status">Henter hele regnskabet…</p>';
   try{
-    const x = await fetch(`${HR_URL}?cvr=${cvr}${A.dataset.off ? `&nyest=${A.dataset.off}` : ""}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(40000)});
+    const x = await fetch(`${HR_URL}?cvr=${cvr}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(40000)});
     if (!her()) return;
     if (x.status === 404 || x.status === 401){ A.innerHTML = ""; return; }   // funktionen er ikke lagt ind i Supabase endnu
     if (!x.ok) throw 0;
@@ -128,7 +128,7 @@ function hrNoter(){
   const s = hr.d.saet[hr.art], u = [], aar = a => a.slut.slice(0, 4), fejl = s.aar.slice(0, hrAar || s.aar.length).filter(a => a.tjek.some(t => !t.ok));
   if (fejl.length) u.push(`<b class="hra">Tjek tallene for ${fejl.map(aar).join(", ")}.</b> En sum i datafilen stemmer ikke med delene. Vi viser tallene, som de står, og retter dem ikke. Se årsrapporten.`);
   if (hr.d.fejl.length) u.push(`Regnskabet for ${hr.d.fejl.map(x => x.slice(0, 4)).join(", ")} kunne ikke læses.`);
-  if (hr.d.ifrs) u.push(`Virksomheden følger de internationale regnskabsregler (IFRS). ${hr.art === "koncern" ? "Tallene er for hele koncernen." : "Tallene er kun for selskabet selv."}`);
+  if (hr.d.ifrs) u.push(`Virksomheden følger de internationale regnskabsregler (IFRS). ${hr.art !== "koncern" ? "Tallene er kun for selskabet selv." : hr.d.koncernSikker === false ? "Filen siger ikke tydeligt, om tallene er for hele koncernen eller kun selskabet. Se årsrapporten." : "Tallene er for hele koncernen."}`);
   const nyest = $("helregn").dataset.slut; if (nyest && nyest > s.aar[0].slut) u.push(`Tallene her går til og med ${aar(s.aar[0])}. Vi har ikke en datafil med hele regnskabet for ${nyest.slice(0, 4)}.`);
   if (hr.d.andreRegler?.length) u.push(`Selskabet har skiftet regnskabsregler. ${hr.d.andreRegler.map(x => x.slice(0, 4)).join(", ")} kan derfor ikke stå ved siden af de andre år. Se årsrapporten.`);
   const saer = s.aar.filter(a => a.dage && Math.abs(a.dage - 365) > 20).map(aar); if (saer.length) u.push(`Regnskabet for ${saer.join(", ")} dækker ikke et helt år. Pas på, når du sammenligner.`);
