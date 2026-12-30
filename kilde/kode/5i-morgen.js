@@ -95,6 +95,7 @@ function morgenLav(){
   const ud = [], frist = omDage(-30);
   for (const x of mine){
     const p = [], r = x.r, nyt = kompasNyt.filter(n => n.idag && Number(n.cvr) === Number(x.cvr));
+    const m = naesteMoede(x.kunde_noter); if (m && lokalDag(m.moede_tid) <= omDage(1)) p.push([1, lokalDag(m.moede_tid) === iDag() ? "Møde i dag" : "Møde i morgen", "Kl. " + moedeKl(m.moede_tid)]);
     if (x.opfoelg && x.opfoelg <= iDag()) p.push([1, "Opfølgning", x.opfoelg === iDag() ? "Du har aftalt at følge op i dag" : `Du skulle have fulgt op ${dato(x.opfoelg)}`]);
     for (const n of nyt.filter(n => n.type === "proces" || n.type === "lukket")) p.push([2, "CVR", NYT[n.type](n)]);
     if (x.nyt && x.nyt.slice(0, 10) >= frist) for (const y of gRamt(x).filter(y => y.s === "ny")) p.push([3, "Din grænse", `${gTekst(y.g)}. Nu er tallet ${gTal(y.nu, y.g.felt)}`]);
@@ -117,6 +118,6 @@ function tegnMorgen(){
     ${l.length ? `<ul class="morgen">${vis.map(({x, p}) => `<li data-c="${esc(x.cvr)}"><a href="#${esc(x.cvr)}">${esc(x.r?.navn || "CVR " + x.cvr)}</a>${x.r?.reklamebeskyttet ? ' <span class="rb ro">Reklamebeskyttet</span>' : ""}<ul>${p.map(([v, h, t]) => `<li class="m${v}"><b>${h}</b> ${esc(t)}</li>`).join("")}</ul><p class="nytk"><a href="#moede/${esc(x.cvr)}">Mødeforberedelse</a></p></li>`).join("")}</ul>${vis.length < l.length ? `<p><button class="ghost" type="button" id="morgenMere">Vis alle ${fmt(l.length)}</button></p>` : ""}`
       : `<p><b>Intet nyt i dag.</b> ${k.venter.length ? `Det næste regnskab ventes fra ${esc(k.venter[0].x.r.navn || "CVR " + k.venter[0].x.cvr)} mellem ${esc(dato(k.venter[0].k.fra))} og ${esc(dato(k.venter[0].k.til))}.` : "Vi siger til her, når der sker noget."}</p>`}
     ${snart.length || s.length ? `<ul class="morgenl">${snart.length ? `<li><a href="#watchlist/opfoelgning">${fmt(snart.length)} ${snart.length === 1 ? "regnskab" : "regnskaber"} ventes inden for 14 dage</a></li>` : ""}${s.length ? `<li><a href="#watchlist/soegninger">Nyt i ${s.length === 1 ? "én gemt søgning" : fmt(s.length) + " gemte søgninger"}</a></li>` : ""}</ul>` : ""}
-    <details class="konto"><summary>Sådan vælger vi</summary><p>Først det, du selv har aftalt at følge op på. Så konkurs og lukning, dine egne grænser, nye regnskaber og til sidst andre ændringer i CVR. Det, der er nyt i dag, bliver stående til i morgen.</p></details>`;
+    <details class="konto"><summary>Sådan vælger vi</summary><p>Først dine møder i dag og i morgen og det, du selv har aftalt at følge op på. Så konkurs og lukning, dine egne grænser, nye regnskaber og til sidst andre ændringer i CVR. Det, der er nyt i dag, bliver stående til i morgen.</p></details>`;
   if ($("morgenMere")) $("morgenMere").onclick = () => { morgenAlle = true; tegnMorgen(); };
 }

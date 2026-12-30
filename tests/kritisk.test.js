@@ -319,10 +319,25 @@ T("Mødeforberedelse: hvad er sket siden sidste møde? Kun når der er et møde 
   d.nyheder = [{cvr:90000001, dato:dag(5).slice(0, 10), type:"ansatte", foer:"10", efter:"14"}, {cvr:90000001, dato:dag(60).slice(0, 10), type:"adresse", foer:"A", efter:"B"}];
   ok.equal(await vis(), null, "uden et møde vises feltet ikke");
   d.noter.push({id:901, kunde_id:k, type:"talt", tekst:"Opdigtet samtale", oprettet:dag(2)}); ok.equal(await vis(), null, "en samtale er ikke et møde");
-  d.noter.push({id:902, kunde_id:k, type:"moede", tekst:"Opdigtet hemmelig note", oprettet:dag(30)});
+  d.noter.push({id:902, kunde_id:k, type:"moede", tekst:"Opdigtet hemmelig note", oprettet:dag(40), moede_tid:dag(30)});
   let t = await vis(); ok.match(t, /14/); ok.doesNotMatch(t, /hemmelig/); ok.equal(await d.p.locator("#mo-siden li").count() <= 2, true, t);
   if (process.env.BILLEDE) await d.p.locator("#mo-siden").screenshot({path:process.env.BILLEDE + "/siden.png"});
-  d.noter.push({id:903, kunde_id:k, type:"moede", tekst:null, oprettet:dag(0)}); t = await vis(); ok.match(t, /ikke set nyt/, "det nyeste møde tæller");
+  d.noter.push({id:903, kunde_id:k, type:"moede", tekst:null, oprettet:dag(1), moede_tid:dag(-3)}, {id:904, kunde_id:k, type:"moede", tekst:null, oprettet:dag(0), moede_tid:null}); t = await vis(); ok.match(t, /14/, "et møde, der ikke er holdt endnu, tæller ikke"); ok.match(await d.tekst("#moNaeste"), /Næste møde/);
+  d.noter.push({id:905, kunde_id:k, type:"moede", tekst:null, oprettet:dag(9), moede_tid:dag(1)}); ok.match(await vis(), /ikke set nyt/, "det nyeste møde, der er holdt, tæller");
+});
+for (const bredde of [320, 1300]) T(`Møde: dato, tid, kalender og bekræftelse (${bredde})`, {inde:true, bredde}, async d => {
+  foelg(d, {cvr:90000001, aarsag:"kunde"}); const aabn = async () => { await d.gaa(""); await d.gaa("#90000001"); await d.p.click("#pf-noter"); await d.p.waitForSelector("#gemnote"); };
+  await aabn(); ok.equal(await d.p.isVisible("#mTid"), false); await d.p.click("#type [data-t=moede]"); ok.equal(await d.p.isVisible("#mTid"), true);
+  const om3 = new Date(Date.now() + 3 * 864e5).toLocaleDateString("sv-SE");
+  await d.p.fill("#mD", om3); await d.p.click("#gemnote"); ok.match(await d.tekst("#mit .svar"), /både dato og klokkeslæt/); ok.equal(d.noter.length, 0);
+  await d.p.fill("#mK", "10:30"); await d.p.click("#gemnote"); await d.p.waitForSelector(".motd"); ok.equal(d.noter[0].type, "moede"); ok.equal(d.noter[0].moede_tid, new Date(om3 + "T10:30").toISOString());
+  ok.match(await d.tekst(".motd"), /kl\. 10[.:]30/); await d.p.click("text=Skriv en bekræftelse"); const bek = await d.p.inputValue(".motd textarea"); ok.match(bek, /Jeg bekræfter vores møde .* kl\. 10/);
+  if (process.env.BILLEDE) await d.p.locator("#mit").screenshot({path:process.env.BILLEDE + `/moede-${bredde}.png`});
+  await d.p.evaluate(() => { document.querySelector("[data-mmail]").addEventListener("click", e => e.preventDefault()); }); await d.p.click("[data-mmail]"); const href = await d.p.getAttribute("[data-mmail]", "href"); ok.match(href, /^mailto:\?subject=/); ok.match(decodeURIComponent(href), /Jeg bekræfter vores møde/);
+  const [fil] = await Promise.all([d.p.waitForEvent("download"), d.p.click("[data-mics]")]), s = fs.readFileSync(await fil.path(), "utf8"); ok.match(s, /DTSTART:\d{8}T\d{6}Z/); ok.match(s, /SUMMARY:Møde: /); ok.doesNotMatch(s, /VALUE=DATE/);
+  await d.p.click("text=Flyt mødet"); const id = d.noter[0].id; await d.p.fill(`#mf${id}K`, "13:00"); await d.p.click("[data-mflyt]"); await d.p.waitForFunction(() => /kl\. 13/.test(document.querySelector(".motd")?.textContent || "")); ok.equal(d.noter[0].moede_tid, new Date(om3 + "T13:00").toISOString());
+  ok.ok(await d.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await d.gaa("#watchlist/opfoelgning"); await d.p.reload(); await d.p.waitForFunction(() => /Kommende møder/.test(document.querySelector("#opfDatoer").textContent));
 });
 T("Kildetekst: CVR's vilkår bliver nævnt, og vi ligner ikke myndigheden", {bredde:320}, async d => { await d.gaa(""); const t = await d.tekst("footer"); ok.match(t, /vilkår for brug af danske offentlige data/); ok.match(t, /ikke en del af Erhvervsstyrelsen/); ok.ok(await d.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); if (process.env.BILLEDE) await d.p.locator("footer").screenshot({path:process.env.BILLEDE + "/bund.png"}); });
 T("Mødeforberedelse: kræver login", {}, async d => { await d.gaa("#moede/90000001"); ok.match(await d.tekst("#moede"), /Log ind/); ok.equal(d.kald.filter(x => /kunder|radar_poster|nyheder/.test(x)).length, 0); });

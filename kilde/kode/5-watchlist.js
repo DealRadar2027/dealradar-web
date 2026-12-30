@@ -371,7 +371,7 @@ async function visMine(){
   const klarSoeg = visSoegninger(); visKonto();
   $("mineMail").textContent = $("nkMail").value = login().mail; $("mineInfo").textContent = "Henter…"; $("mineListe").innerHTML = ""; $("mineFilter").hidden = $("nyt").hidden = true; visSenest();
   try{
-    const k = await min(`kunder?select=id,cvr,aarsag,opfoelg,oprettet,${await lister() ? "lister," : ""}kunde_noter(type,tekst,oprettet)&order=oprettet.desc&kunde_noter.order=oprettet.desc&kunde_noter.limit=30&limit=1000`);
+    const k = await min(`kunder?select=id,cvr,aarsag,opfoelg,oprettet,${await lister() ? "lister," : ""}kunde_noter(id,type,tekst,oprettet,moede_tid)&order=oprettet.desc&kunde_noter.order=oprettet.desc&kunde_noter.limit=30&limit=1000`);
     const navne = {};
     for (let i = 0; i < k.length; i += 100)
       for (const x of await hent({select:"*", cvr_nummer:`in.(${k.slice(i, i + 100).map(x => x.cvr).join(",")})`})) navne[x.cvr_nummer] = x;
@@ -383,14 +383,28 @@ async function visMine(){
     localStorage.setItem(SET, JSON.stringify(nyt.map(x => x.id))); nytAntal = 0; visLogin();
   }catch{ if (login()) $("mineInfo").textContent = "Listen kunne ikke hentes. Prøv igen om lidt."; }
 }
-// Opfølgninger som en kalenderfil. Heldagsaftaler, ingen noter. Samme id hver gang, så kalenderen opdaterer og ikke laver en kopi
-function icsLav(l, nu = new Date()){
+// Møder: tiden bliver gemt med tidszone og vist i brugerens egen
+const moedeTekst = t => { const d = new Date(t); return `${d.toLocaleDateString("da-DK", {weekday:"long", day:"numeric", month:"long", year:"numeric"})} kl. ${moedeKl(t)}`; };
+const moedeKl = t => new Date(t).toLocaleTimeString("da-DK", {hour:"2-digit", minute:"2-digit"}), lokalDag = t => new Date(t).toLocaleDateString("sv-SE");
+const naesteMoede = l => (l || []).filter(n => n.type === "moede" && n.moede_tid && lokalDag(n.moede_tid) >= iDag()).sort((a, b) => Date.parse(a.moede_tid) - Date.parse(b.moede_tid))[0];
+// Begge felter eller ingen af dem. Giver null, når tiden ikke er valgt, og undefined, når den kun er halv eller forkert
+function moedeLaes(dag, kl){ if (!dag && !kl) return null; const t = new Date(`${dag}T${kl}`); return dag && kl && !isNaN(t) && t.getFullYear() >= 2000 && t.getFullYear() < 2100 ? t.toISOString() : undefined; }
+const moedeFelter = (id, t) => `<div class="grid opf motid"><label>Mødets dato<input id="${id}D" type="date" value="${t ? esc(lokalDag(t)) : ""}"></label><label>Klokken<input id="${id}K" type="time" value="${t ? new Date(t).toLocaleTimeString("sv-SE", {hour:"2-digit", minute:"2-digit"}) : ""}"></label></div>`;
+const MOEDE_FEJL = "Vælg både dato og klokkeslæt, eller lad begge være tomme.";
+const bekraeft = t => `Hej\n\nJeg bekræfter vores møde ${moedeTekst(t)}.\n\nPasser tidspunktet ikke, så skriv gerne til mig.\n\nVenlig hilsen\n`;
+// Kalenderfil: opfølgninger er heldagsaftaler, og møder har et klokkeslæt. Ingen noter. Samme id hver gang, så kalenderen opdaterer og ikke laver en kopi
+function icsLav(l, nu = new Date(), moeder = []){
   const t = s => String(s).replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, " "), d = x => x.replace(/-/g, ""), enc = new TextEncoder(), naeste = x => { const y = new Date(x + "T00:00:00Z"); y.setUTCDate(y.getUTCDate() + 1); return d(y.toISOString().slice(0, 10)); };
   const fold = s => { let ud = "", n = 0; for (const c of s){ const b = enc.encode(c).length; if (n + b > 74){ ud += "\r\n "; n = 1; } ud += c; n += b; } return ud; };
-  const st = nu.toISOString().replace(/[-:]|\.\d+/g, "");
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Regnskabskompasset//Watchlist//DA", "CALSCALE:GREGORIAN", ...l.flatMap(x => ["BEGIN:VEVENT", `UID:opfoelgning-${x.cvr}@regnskabskompasset.dk`, `DTSTAMP:${st}`, `DTSTART;VALUE=DATE:${d(x.opfoelg)}`, `DTEND;VALUE=DATE:${naeste(x.opfoelg)}`, `SUMMARY:${t("Følg op: " + (x.r?.navn || "CVR " + x.cvr))}`, `URL:https://regnskabskompasset.dk/#${x.cvr}`, "TRANSP:TRANSPARENT", "END:VEVENT"]), "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n";
+  const utc = x => new Date(x).toISOString().replace(/[-:]|\.\d+/g, ""), st = utc(nu), navn = x => x.r?.navn || "CVR " + x.cvr;
+  const beg = (x, id, tid, titel, fri) => ["BEGIN:VEVENT", `UID:${id}@regnskabskompasset.dk`, `DTSTAMP:${st}`, ...tid, `SUMMARY:${t(titel)}`, `URL:https://regnskabskompasset.dk/#${x.cvr}`, ...(fri ? ["TRANSP:TRANSPARENT"] : []), "END:VEVENT"];
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Regnskabskompasset//Watchlist//DA", "CALSCALE:GREGORIAN",
+    ...l.flatMap(x => beg(x, "opfoelgning-" + x.cvr, [`DTSTART;VALUE=DATE:${d(x.opfoelg)}`, `DTEND;VALUE=DATE:${naeste(x.opfoelg)}`], "Følg op: " + navn(x), true)),
+    ...moeder.flatMap(({x, n}) => beg(x, "moede-" + n.id, [`DTSTART:${utc(n.moede_tid)}`, `DTEND:${utc(Date.parse(n.moede_tid) + 36e5)}`], "Møde: " + navn(x))), "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n";
 }
-$("opfDatoer").addEventListener("click", e => { if (e.target.id === "icsHent") gemFil(new Blob([icsLav(mine.filter(x => x.opfoelg))], {type:"text/calendar;charset=utf-8"}), "ics"); });
+const icsGem = (l, m) => gemFil(new Blob([icsLav(l, new Date(), m)], {type:"text/calendar;charset=utf-8"}), "ics");
+const kommendeMoeder = () => mine.map(x => ({x, n:naesteMoede(x.kunde_noter)})).filter(y => y.n).sort((a, b) => Date.parse(a.n.moede_tid) - Date.parse(b.n.moede_tid));
+$("opfDatoer").addEventListener("click", e => { if (e.target.id === "icsHent") icsGem(mine.filter(x => x.opfoelg), kommendeMoeder()); });
 function tegnMine(){
   tegnListeValg(); const paa = listeVis ? mine.filter(x => (x.lister || []).includes(listeVis)) : mine; tegnListeTal(paa); const vis = paa.filter(MINE[mineVis][1]);
   $("mineInfo").textContent = mine.length ? `${fmt(mine.length)} virksomhed${mine.length === 1 ? "" : "er"}. Kun du kan se listen og dine noter.` : "Listen er tom. Find en virksomhed, og tryk på \"Føj til watchlist\".";
@@ -401,7 +415,8 @@ function tegnMine(){
   const felt = (h, n, t, k = "") => `<a href="#watchlist/${h}" ${k}><b>${n}</b>${t}</a>`;
   $("mineTal").innerHTML = `<div class="felter">${felt("virksomheder", mine.filter(MINE.nyt[1]).length, "har nyt regnskab", 'data-v="nyt"')}${felt("opfoelgning", nu.length, "skal følges op nu", nu.length ? 'class="haster"' : "")}${felt("opfoelgning", uge, "de næste 7 dage")}</div>`;
   const dl = (t, l) => l.length ? `<h3>${t}</h3><ul class="dliste">${l.map(x => `<li><a href="#${x.cvr}">${esc(x.r?.navn || "CVR " + x.cvr)}</a>${opfMaerke(x.opfoelg)}</li>`).join("")}</ul>` : "";
-  $("opfDatoer").innerHTML = dl("Følg op nu", nu) + dl("Kommende", senere) + (nu.length + senere.length ? '<p><button class="ghost" type="button" id="icsHent">Hent datoerne til din kalender</button></p><p class="note">Filen har kun virksomhedens navn og datoen. Dine noter er ikke med. Flytter du en dato her, så hent filen igen.</p>' : "") || '<p class="intro">Ingen datoer endnu. Åbn en virksomhed på din watchlist, og vælg en dato.</p>';
+  const mo = kommendeMoeder();
+  $("opfDatoer").innerHTML = (mo.length ? `<h3>Kommende møder</h3><ul class="dliste">${mo.map(({x, n}) => `<li><a href="#moede/${esc(x.cvr)}">${esc(x.r?.navn || "CVR " + x.cvr)}</a><span class="maerke ${lokalDag(n.moede_tid) === iDag() ? "nu" : ""}">${esc(moedeTekst(n.moede_tid))}</span></li>`).join("")}</ul>` : "") + dl("Følg op nu", nu) + dl("Kommende", senere) + (nu.length + senere.length + mo.length ? '<p><button class="ghost" type="button" id="icsHent">Hent datoerne til din kalender</button></p><p class="note">Filen har kun virksomhedens navn og tidspunktet. Møder er sat til en time. Dine noter er ikke med. Flytter du en dato her, så hent filen igen.</p>' : "") || '<p class="intro">Ingen datoer endnu. Åbn en virksomhed på din watchlist, og vælg en dato.</p>';
   if (log.length) $("opfDatoer").insertAdjacentHTML("beforeend", `<p class="note">Dine sidste 30 dage: ${stk(["talt", "forsoegt"], "kontakt", "kontakter")}, ${stk(["moede"], "møde booket", "møder booket")} og ${stk(["kunde"], "ny kunde", "nye kunder")}.</p>`);
   visOpfAntal(); tegnMorgen(); tegnKalender(); tegnGraenser();
   $("mineFilter").innerHTML = Object.entries(MINE).filter(([k, [, f]]) => k === "alle" || k === mineVis || paa.some(f)).map(([k, [t, f]]) => `<button type="button" data-v="${k}" aria-pressed="${k === mineVis}">${t} (${paa.filter(f).length})</button>`).join("");
@@ -435,12 +450,19 @@ function spoergsmaal(r){
   }
   return [...u, "Hvad er det vigtigste, I vil nå de næste 12 måneder?", "Hvilke investeringer overvejer I?", "Hvad fylder mest for jer lige nu?"];
 }
+// Et møde i loggen: tidspunkt, kalender og en bekræftelse. Vi sender ikke noget. Brugeren sender selv fra sin egen mail
+function moedeHtml(n){
+  const t = n.moede_tid, kommer = t && Date.parse(t) > Date.now();
+  return `<div class="motd">${t ? `<b>${esc((s => s[0].toUpperCase() + s.slice(1))(moedeTekst(t)))}</b>` : ""}${kommer ? `<p><button class="ghost" type="button" data-mics="${n.id}">Læg i min kalender</button></p>
+    <details class="ark"><summary>Skriv en bekræftelse</summary><label class="note" for="bek${n.id}">Ret teksten, som du vil</label><textarea id="bek${n.id}" rows="8">${esc(bekraeft(t))}</textarea><p class="logknap"><a class="btn" href="mailto:" data-mmail="${n.id}">Åbn i min mail</a><button class="ghost" type="button" data-mkop="${n.id}">Kopiér teksten</button></p><p class="note">Vi sender ikke noget. Du vælger selv modtageren og sender fra din egen mail.</p></details>` : ""}
+    <details class="ark"><summary>${t ? "Flyt mødet" : "Vælg dato og tid"}</summary>${moedeFelter("mf" + n.id, t)}<p><button class="btn" type="button" data-mflyt="${n.id}">Gem tidspunktet</button></p><p class="note" role="status" id="mfS${n.id}"></p></details></div>`;
+}
 async function mit(r, her){   // boksen med noter på selskabets side
   if (!login()) return;
   const M = $("mit"), cvr = r.cvr_nummer, top = "<h3>Min liste og noter</h3>";
   const fejl = t => { const p = M.querySelector(".svar"); if (p) p.textContent = t; };
   let k;
-  try { k = (await min(`kunder?select=id,aarsag,opfoelg,${await lister() ? "lister," : ""}kunde_noter(id,type,tekst,oprettet)&cvr=eq.${cvr}&kunde_noter.order=oprettet.desc`))[0]; }
+  try { k = (await min(`kunder?select=id,aarsag,opfoelg,${await lister() ? "lister," : ""}kunde_noter(id,type,tekst,oprettet,moede_tid)&cvr=eq.${cvr}&kunde_noter.order=oprettet.desc`))[0]; }
   catch { if (her()) M.innerHTML = top + "<p>Noterne kunne ikke hentes. Prøv igen om lidt.</p>"; return; }
   if (!her()) return;
   const G = $("gem"); G.disabled = false; G.textContent = k ? "★ På din watchlist" : "☆ Føj til watchlist"; G.className = k ? "ghost" : "btn";
@@ -459,17 +481,17 @@ async function mit(r, her){   // boksen med noter på selskabets side
   M.innerHTML = `${top}<div class="logind" style="margin-top:0"><p style="margin:0">★ På din liste${k.aarsag ? ". " + esc(AARSAG[k.aarsag]) : ""}</p>
     ${nejTak ? `<p class="note" style="margin:8px 0 0">Virksomheden har sagt nej tak til reklame. Kender I allerede hinanden, så vælg det her. Så kan du også notere kontakt og møder.</p>
     <label style="margin-top:8px">Forhold til virksomheden<select id="grund">${Object.entries(AARSAG).map(([v, t]) => `<option value="${v}" ${v === (k.aarsag || "overblik") ? "selected" : ""}>${t}</option>`).join("")}</select></label>`
-    : `<p style="margin:14px 0 0">Hvad skete der?</p><div class="logknap" id="type" role="group" aria-label="Hvad skete der?">${Object.entries(LOG).map(([v, t]) => `<button type="button" data-t="${v}" aria-pressed="false">${t}</button>`).join("")}</div>`}
+    : `<p style="margin:14px 0 0">Hvad skete der?</p><div class="logknap" id="type" role="group" aria-label="Hvad skete der?">${Object.entries(LOG).map(([v, t]) => `<button type="button" data-t="${v}" aria-pressed="false">${t}</button>`).join("")}</div><div id="mTid" hidden>${moedeFelter("m")}</div>`}
     <div id="sig"></div>
-    ${nejTak ? "" : `<p style="margin:14px 0 0"><a class="domw" href="#moede/${esc(cvr)}">Åbn mødeforberedelsen</a></p><details class="ark"><summary>Spørgsmål til noten</summary><p class="note">Tryk på et spørgsmål. Så kommer det ned i noten, og du kan skrive svaret.</p><div class="spm" id="spm">${spoergsmaal(r).map(x => `<button type="button">${esc(x)}</button>`).join("")}</div></details>`}
+    ${nejTak ? "" : `<div class="logknap" style="margin-top:14px"><a class="btn ghost" href="#moede/${esc(cvr)}">Åbn mødeforberedelsen</a></div><details class="ark"><summary>Spørgsmål til noten</summary><p class="note">Tryk på et spørgsmål. Så kommer det ned i noten, og du kan skrive svaret.</p><div class="spm" id="spm">${spoergsmaal(r).map(x => `<button type="button">${esc(x)}</button>`).join("")}</div></details>`}
     <label style="display:block;margin-top:12px">Note<textarea id="note" maxlength="4000"></textarea></label><p class="note" style="margin:4px 0 0">Skriv kun om virksomheden, ikke om personer. Ingen CPR-numre, helbred, privat økonomi eller andet følsomt eller fortroligt.</p>
     <button class="btn" type="button" id="gemnote">Gem</button><p class="svar" role="status"></p>
     <label style="margin:6px 0 14px;max-width:260px">Følg op den<input id="opf" type="date" value="${esc(k.opfoelg || "")}"></label>
     <div id="mitLister"></div>
-    ${k.kunde_noter.map(n => `<div class="note1"><small>${esc(new Date(n.oprettet).toLocaleString("da-DK", {dateStyle:"medium", timeStyle:"short"}))}</small>${logMaerke(n.type)}${n.type && n.tekst ? "\n" : ""}<span class="nt">${esc(n.tekst || "")}</span><br>${n.tekst ? `<button class="link" type="button" data-ret="${n.id}">Ret</button> ` : ""}<button class="link" type="button" data-slet="${n.id}">Slet</button></div>`).join("")}
+    ${k.kunde_noter.map(n => `<div class="note1"><small>${esc(new Date(n.oprettet).toLocaleString("da-DK", {dateStyle:"medium", timeStyle:"short"}))}</small>${logMaerke(n.type)}${n.type && n.tekst ? "\n" : ""}<span class="nt">${esc(n.tekst || "")}</span>${n.type === "moede" ? moedeHtml(n) : ""}<br>${n.tekst ? `<button class="link" type="button" data-ret="${n.id}">Ret</button> ` : ""}<button class="link" type="button" data-slet="${n.id}">Slet</button></div>`).join("")}
     <button class="link" type="button" id="af">Fjern fra min liste</button></div>`;
   visListeFelt(k);
-  hentPoster([cvr]).then(x => { const l = signaler(r, x[cvr], k.aarsag); if (her() && $("sig") && l) $("sig").innerHTML = "<h4>Værd at se på</h4>" + (l.length ? sigHtml(l, r) : '<p class="note">Vi fandt ingen store ændringer i det nyeste regnskab.</p>') + `<p><a href="#moede/${esc(cvr)}">Brug det i Mødeforberedelse</a></p>`; });
+  hentPoster([cvr]).then(x => { const l = signaler(r, x[cvr], k.aarsag); if (her() && $("sig") && l) $("sig").innerHTML = "<h4>Værd at se på</h4>" + (l.length ? sigHtml(l, r) : '<p class="note">Vi fandt ingen store ændringer i det nyeste regnskab.</p>'); });
   if ($("spm")) $("spm").onclick = e => {
     if (e.target.tagName !== "BUTTON") return;
     const n = $("note"), ny = (n.value.trim() ? n.value.trimEnd() + "\n\n" : "") + e.target.textContent + "\n";
@@ -477,14 +499,15 @@ async function mit(r, her){   // boksen med noter på selskabets side
     n.value = ny; e.target.disabled = true; n.style.height = Math.min(400, n.scrollHeight + 30) + "px"; n.focus(); n.setSelectionRange(ny.length, ny.length);
   };
   let type = null;
-  if ($("type")) $("type").onclick = e => { const t = e.target.dataset.t; if (!t) return; type = type === t ? null : t; for (const b of $("type").children) b.setAttribute("aria-pressed", b.dataset.t === type); };
+  if ($("type")) $("type").onclick = e => { const t = e.target.dataset.t; if (!t) return; type = type === t ? null : t; for (const b of $("type").children) b.setAttribute("aria-pressed", b.dataset.t === type); $("mTid").hidden = type !== "moede"; };
   if ($("grund")) $("grund").onchange = async e => { try { await min("kunder?id=eq." + k.id, "PATCH", {aarsag:e.target.value}); if (her()) mit(r, her); } catch { fejl("Det blev ikke gemt. Prøv igen."); } };
   $("opf").onchange = async e => { try { await min("kunder?id=eq." + k.id, "PATCH", {opfoelg:e.target.value || null}); fejl(e.target.value ? "Datoen er gemt." : "Datoen er fjernet."); } catch { fejl("Datoen blev ikke gemt. Prøv igen."); } };
   $("gemnote").onclick = async () => {
     const tekst = $("note").value.trim() || null; if (!tekst && !type){ fejl(nejTak ? "Skriv en note først." : "Vælg, hvad der skete, eller skriv en note."); return; }
     if (harCpr(tekst)){ fejl(CPR_NEJ); return; }
+    const tid = type === "moede" ? moedeLaes($("mD").value, $("mK").value) : null; if (tid === undefined){ fejl(MOEDE_FEJL); return; }
     $("gemnote").disabled = true;
-    try { await min("kunde_noter", "POST", {kunde_id:k.id, tekst, type}); if (her()) mit(r, her); }
+    try { await min("kunde_noter", "POST", {kunde_id:k.id, tekst, type, ...(tid ? {moede_tid:tid} : {})}); if (her()) mit(r, her); }
     catch { $("gemnote").disabled = false; fejl("Det blev ikke gemt. Prøv igen."); }
   };
   const slet = async (sti, spm) => { if (!confirm(spm)) return; try { await min(sti, "DELETE"); if (her()) mit(r, her); } catch { fejl("Det gik galt. Prøv igen."); } };
@@ -503,6 +526,14 @@ async function mit(r, her){   // boksen med noter på selskabets side
       try { if (!(await min("kunde_noter?id=eq." + n.id, "PATCH", {tekst})).length) throw 0; if (her()) mit(r, her); }
       catch { gem.disabled = false; s.textContent = "Rettelsen blev ikke gemt. Prøv igen."; }
     };
+  };
+  for (const b of M.querySelectorAll("[data-mics]")) b.onclick = () => icsGem([], [{x:{cvr, r}, n:k.kunde_noter.find(x => String(x.id) === b.dataset.mics)}]);
+  for (const b of M.querySelectorAll("[data-mkop]")) b.onclick = async () => { const t = $("bek" + b.dataset.mkop); try { await navigator.clipboard.writeText(t.value); b.textContent = "Kopieret"; } catch { t.focus(); t.select(); b.textContent = "Teksten er markeret"; } };
+  for (const a of M.querySelectorAll("[data-mmail]")) a.onclick = () => { const n = k.kunde_noter.find(x => String(x.id) === a.dataset.mmail); a.href = `mailto:?subject=${encodeURIComponent("Bekræftelse på møde " + moedeTekst(n.moede_tid))}&body=${encodeURIComponent($("bek" + n.id).value.replace(/\n/g, "\r\n"))}`; };
+  for (const b of M.querySelectorAll("[data-mflyt]")) b.onclick = async () => {
+    const id = b.dataset.mflyt, tid = moedeLaes($(`mf${id}D`).value, $(`mf${id}K`).value), S = $("mfS" + id); if (tid === undefined){ S.textContent = MOEDE_FEJL; return; }
+    b.disabled = true;
+    try { if (!(await min("kunde_noter?id=eq." + id, "PATCH", {moede_tid:tid})).length) throw 0; if (her()) mit(r, her); } catch { b.disabled = false; S.textContent = "Tidspunktet blev ikke gemt. Prøv igen."; }
   };
   $("af").onclick = () => slet("kunder?id=eq." + k.id, k.kunde_noter.length ? "Vil du fjerne virksomheden og slette alle dine noter om den?" : "Vil du fjerne virksomheden fra listen?");
 }

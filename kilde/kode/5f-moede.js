@@ -25,10 +25,10 @@ function moAar(r, g, hist){
   const c = v => `<td class="${v < 0 ? "neg" : ""}">${esc(v == null ? "Ikke oplyst" : fmt(Math.round(v)))}</td>`, kort = l.filter(x => x.md && Math.abs(x.md - 12) > 1);
   return `<table class="aet"><thead><tr><th scope="col">t.DKK</th><th scope="col">Resultat</th><th scope="col">Egenkapital</th><th scope="col">Soliditet</th></tr></thead><tbody>${[...l].reverse().map(x => `<tr><th scope="row">${x.y}</th>${c(x.v[0])}${c(x.v[1])}<td class="${x.v[2] < 0 ? "neg" : ""}">${x.v[2] == null ? "Ikke oplyst" : fmt(Math.round(x.v[2])) + " %"}</td></tr>`).join("")}</tbody></table>${kort.length ? `<p class="note">${kort.map(x => `Regnskabet for ${x.y} dækker ${x.md} måneder`).join(". ")}.</p>` : ""}${new Set(l.map(x => x.k)).size > 1 ? '<p class="note">Nogle år dækker hele koncernen, og andre kun selskabet selv.</p>' : ""}`;
 }
-// Hvad er sket siden det sidste møde, brugeren selv har skrevet i loggen? Kun datoen bliver brugt, ikke noten. Uden et møde vises feltet ikke
+// Hvad er sket siden det sidste møde, der er holdt? Kun mødets dato bliver brugt, ikke noten. Uden et møde vises feltet ikke
 function moSiden(k, r, g, nyt){
-  const m = k?.kunde_noter?.filter(n => n.type === "moede").map(n => n.oprettet).sort().pop(); if (!m) return "";
-  const dag = new Date(m).toLocaleDateString("sv-SE"), u = nyt.filter(n => n.dato > dag).slice(0, 8).map(n => `${dato(n.dato)}: ${NYT[n.type](n)}`), off = (r.periode_slut && g.periode_slut === r.periode_slut && g.offentliggjort || r.offentliggjort || "").slice(0, 10), f = resultatFoer(r, g);
+  const m = k?.kunde_noter?.filter(n => n.type === "moede" && n.moede_tid && Date.parse(n.moede_tid) < Date.now()).map(n => n.moede_tid).sort((a, b) => Date.parse(a) - Date.parse(b)).pop(); if (!m) return "";
+  const dag = lokalDag(m), u = nyt.filter(n => n.dato > dag).slice(0, 8).map(n => `${dato(n.dato)}: ${NYT[n.type](n)}`), off = (r.periode_slut && g.periode_slut === r.periode_slut && g.offentliggjort || r.offentliggjort || "").slice(0, 10), f = resultatFoer(r, g);
   if (off > dag) u.unshift(`${dato(off)}: Nyt regnskab til ${dato(r.periode_slut)}${r.tjek_tal || r.resultat == null || val(r) && !omregnet(r) ? "" : `. Årets resultat er ${kr(r.resultat)}${f == null ? "" : ` mod ${kr(f)} året før`}`}`);
   return moKort("siden", `Siden jeres møde ${esc(dato(dag))}`, `${u.length ? `<b class="kmrk">Fakta</b><ul>${u.map(y => `<li>${esc(y)}</li>`).join("")}</ul>` : "<p>Vi har ikke set nyt om virksomheden siden da.</p>"}<p class="note">Datoen er fra din egen log. ${dag < omDage(-365) ? "Ud over regnskabet viser vi kun ændringer fra det seneste år. " : ""}Vi ser kun ændringer, der er sket, efter du begyndte at følge virksomheden.</p>`);
 }
@@ -40,7 +40,7 @@ async function visMoede(cvr){
   let r, g, likv, hist, k, p, nyt;
   try{
     const q = {select:"*", cvr_nummer:"eq." + cvr}, [a, b, l, h, ku, po, ny, B] = await Promise.all([hent(q), hent(q, "radar").catch(() => []), hent(q, "radar_likviditet").catch(() => []), hent({select:"valuta,aar", cvr:"eq." + cvr}, "regnskab_historik").catch(() => []),
-      min(`kunder?select=id,aarsag,opfoelg,lister,kunde_noter(type,oprettet)&cvr=eq.${cvr}&kunde_noter.type=eq.moede&kunde_noter.order=oprettet.desc&kunde_noter.limit=1`).catch(() => []), hentPoster([Number(cvr)]), min(`nyheder?select=cvr,dato,type,foer,efter&cvr=eq.${cvr}&dato=gte.${omDage(-365)}&order=dato.desc&limit=30`).catch(() => []), hentTop("benchmark").catch(() => null), hentGraenser()]);
+      min(`kunder?select=id,aarsag,opfoelg,lister,kunde_noter(type,moede_tid)&cvr=eq.${cvr}&kunde_noter.type=eq.moede&kunde_noter.order=moede_tid.desc.nullslast&kunde_noter.limit=20`).catch(() => []), hentPoster([Number(cvr)]), min(`nyheder?select=cvr,dato,type,foer,efter&cvr=eq.${cvr}&dato=gte.${omDage(-365)}&order=dato.desc&limit=30`).catch(() => []), hentTop("benchmark").catch(() => null), hentGraenser()]);
     r = a[0] || await hentFirma(cvr); g = b[0] || {}; likv = l.find(x => x.periode_slut === g.periode_slut)?.likviditetsgrad; hist = h[0]; k = ku[0]; p = po[cvr]; nyt = ny.filter(x => NYT[x.type] && Number(x.cvr) === Number(cvr)); kompasB ??= B;
   }catch(e){ if (nr !== moNr) return; if (!login()) return visMoede(cvr); M.innerHTML = top + `<p role="alert">${e === 404 ? "Vi kan ikke finde virksomheden." : "Oplysningerne kunne ikke hentes lige nu."}</p>${e === 404 ? "" : '<p><button class="btn" type="button" id="moIgen">Prøv igen</button></p>'}`; if ($("moIgen")) $("moIgen").onclick = () => visMoede(cvr); return; }
   if (!her()) return;
@@ -52,6 +52,7 @@ async function visMoede(cvr){
   const bg = r.periode_slut && !r.tjek_tal && !erBank(r) && benchGruppe(r, kompasB), bl = bg ? BENCH.map(y => [y, y[2](r, soli, g), bg.t[y[0]]]).filter(([, v, q]) => v != null && q) : [];
   const f = resultatFoer(r, g), nej = '<p>Virksomheden har sagt nej tak til reklame. Derfor viser vi kun fakta her. Kender I allerede hinanden, så vælg det under Noter.</p>';
   M.innerHTML = `${top}<p class="kdu">${esc(r.navn || "Ukendt")}</p><p class="intro">Her er det, vi ved om virksomheden. Fakta og vores forslag står hver for sig.</p>
+    ${(n => n ? `<p id="moNaeste"><b>Næste møde:</b> ${esc(moedeTekst(n.moede_tid))}</p>` : "")(naesteMoede(k?.kunde_noter))}
     <div class="logknap"><button class="btn" type="button" id="moNote">Skriv en note</button><a class="btn ghost" href="#koncern/${esc(cvr)}">Koncerndiagram</a></div>
     <div class="mogrid">
     ${moSiden(k, r, g, nyt)}

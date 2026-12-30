@@ -145,6 +145,7 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
     }
     if (navn === "kunde_noter"){
       if (m === "POST"){ const n = {id:d.id++, type:null, ...krop(), oprettet:new Date().toISOString()}; d.noter.push(n); return sv(r, 201, [n]); }
+      if (m === "PATCH"){ const l = d.noter.filter(n => "eq." + n.id === u.searchParams.get("id")); for (const n of l) Object.assign(n, krop()); return sv(r, 200, l); }
       if (m === "DELETE"){ d.noter = d.noter.filter(n => "eq." + n.id !== u.searchParams.get("id")); return sv(r, 200, []); }
       return sv(r, 200, d.noter);
     }
