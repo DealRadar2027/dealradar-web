@@ -53,7 +53,7 @@ async function visTop(){
     if (Object.keys(nu).some(x => nu[x] !== valg[x])) return;
     const l = d.o[valg.o]?.[valg.m];
     $("tTitel").textContent = `${!l || l.n > valg.n ? "Top " + valg.n : "Toplisten"} ${iOmr(valg.o)}`;
-    $("tAntal").textContent = l && (valg.m === "mp" || valg.m === "fem") ? `${b} · ${valg.m === "mp" ? plusTekst(l) : femTekst(l)} Opdateret ${dato(d.dato)}.` : l ? `${b} · ${l.n > valg.n ? valg.n + " af " : ""}${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"} · nyeste regnskab, højst 2 år gammelt · opdateret ${dato(d.dato)}` : b;
+    $("tAntal").textContent = l && (valg.m === "mp" || valg.m === "fem") ? `${b} · ${valg.m === "mp" ? plusTekst(l) : femTekst(l)} Opdateret ${dato(d.dato)}.` : l ? `${b} · ${l.n > valg.n ? valg.n + " af " : ""}${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"} · nyeste regnskab, højst ${HOEJST_DAGE} dage gammelt · opdateret ${dato(d.dato)}` : b;
     $("tFlere").hidden = !(l?.n > 10); $("tFlere").textContent = valg.n === 100 ? "Vis kun top 10" : l?.n > 100 ? "Vis top 100" : `Vis alle ${l?.n}`;
     const max = l?.t[0]?.[1] || 1;
     $("tListe").innerHTML = l?.n ? l.t.map(([i, v, foer, slut, slutFoer], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span class="hv"><a href="#${c[0]}">${esc(c[1])}</a>${c[3] ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}<small>${esc([c[4] && "Hele koncernen", c[5] && "Omregnet fra " + valTekst(c[5]), slut && fraTil(v, foer, slut, slutFoer)].filter(Boolean).join(" · "))}</small></span><span class="by">${esc(c[2] || "")}</span><span class="sb"><span class="s" style="width:${Math.max(2, 100 * v / max)}%"></span></span><span class="v">${esc(maalTekst(valg.m, v))}</span></li>`; }).join("")
@@ -180,7 +180,7 @@ function visHvem(){   // de samme regler, som toplisterne bliver lavet efter
     valg.o === "dk" ? "adresse i Danmark" : `adresse ${iSted(valg.o)}, som den står i CVR`,
     b === "alle" ? "en anden branche end bank, finans, forsikring, holding og ejendomme. Hovedkontoret for enkelte store koncerner er med" : `branchen "${$("tBranche").selectedOptions[0].text}" som sin hovedbranche i CVR`,
     bank ? "mindst 1 ansat, eller være en af de banker, vi selv har læst" : "mindst 1 ansat",
-    "et regnskab, der slutter inden for de sidste 2 år, og som vi har læst", HVEM[valg.m], ...(valg.m === "mp" ? ["to regnskabsår, der kan sammenlignes: " + SAMMENLIGN] : valg.m === "fem" ? ["fem regnskabsår på cirka 12 måneder, som følger lige efter hinanden. Holdingselskaber, forsikring og koncernregnskaber er ikke med, og det er regnskaber i fremmed valuta heller ikke"] : [])].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    `et regnskab, der slutter inden for de sidste ${HOEJST_DAGE} dage, og som vi har læst`, HVEM[valg.m], ...(valg.m === "mp" ? ["to regnskabsår, der kan sammenlignes: " + SAMMENLIGN] : valg.m === "fem" ? ["fem regnskabsår på cirka 12 måneder, som følger lige efter hinanden. Holdingselskaber, forsikring og koncernregnskaber er ikke med, og det er regnskaber i fremmed valuta heller ikke"] : [])].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     <p class="note">En koncern står kun én gang på listen. Holdingselskaber og personligt ejede virksomheder er ikke med. Det er heller ikke regnskaber, hvor tallene ser forkerte ud.</p>`;
   $("soegOmr").textContent = valg.o === "dk" ? "Søg i alle selskaber i Danmark" : `Søg i alle selskaber ${iOmr(valg.o)}`;
 }

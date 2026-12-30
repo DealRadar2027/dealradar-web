@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-O9f4UxhgJ5bZ+tj1fn0um2NkmSrFnyyhj8wSxYaWYko='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-nTQz3r7SqFpTkBf+j4UWEn/Yd8WU8LkK/sVshkxu3ts='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -1711,7 +1711,7 @@ async function visFirma(cvr, skift = false){
     <div id="sammen"></div><div id="bran" style="min-height:1px"></div><div id="lign"></div></div>
     <div id="pp-regnskab" role="tabpanel" aria-labelledby="pf-regnskab" hidden>
     <h3 id="regnH" tabindex="-1">${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
-    ${r.periode_slut && (Date.now() - new Date(r.periode_slut)) / 864e5 > 640 ? `<p class="note" id="gammelt" role="note"><b>Tallene er fra ${esc(r.periode_slut.slice(0, 4))}.</b> Vi har ikke fundet et nyere regnskab, vi kan læse.</p>` : ""}
+    ${forGammelt(r.periode_slut) ? `<p class="note" id="gammelt" role="note"><b>Tallene er fra ${esc(r.periode_slut.slice(0, 4))}.</b> Vi har ikke fundet et nyere regnskab, vi kan læse.</p>` : ""}
     ${r.periode_slut ? "" : '<p id="ingenTal">Vi har ikke et regnskab med tal for virksomheden.</p>'}
     ${r.periode_slut ? `<p class="note">Offentliggjort: ${esc(dato((g.periode_slut === r.periode_slut && g.offentliggjort || r.offentliggjort || "").slice(0, 10))) || "Ikke oplyst"}</p>` : ""}
     <div class="tal">
@@ -4090,6 +4090,9 @@ async function tilWGem(f){
 /* ---------- Reglerne for, hvornår en ændring i et regnskab er stor nok til at komme med ----------
    Grænserne står i kilde/regler.json (REGLER). Den natlige kørsel bruger den samme fil og de samme prøver (tests/regler_proever.json).
    p er en række fra radar_poster. Svaret er {emne: [før, nu]}. Mangler et tal, kommer emnet ikke med. Et tomt felt er aldrig 0. */
+// Toplister, signaler og opslag bruger højst så gamle regnskaber. Samme tal som i den natlige kørsel (alder.py).
+// Søgningen og virksomhedens egen side bruger det ikke som filter. Dér skal ældre regnskaber stadig kunne findes og åbnes
+const HOEJST_DAGE = 550, forGammelt = slut => !!slut && slut < new Date(Date.now() - HOEJST_DAGE * 864e5).toISOString().slice(0, 10);
 const steget = (a, b, andel, mindst) => a != null && b != null && a > 0 && b - a >= mindst && b >= (1 + andel) * a;
 function regelEmner(p){
   const ud = {}; if (!p?.nye_poster || p.valuta && p.valuta !== "DKK") return ud;
@@ -4147,7 +4150,7 @@ const SIGNALER = [
 const DAG = 864e5;
 // r er rækken fra radar_alle. Giver [] uden noget at vise og null, når tallene ikke kan bruges
 function signaler(r, p, aarsag){
-  if (!r || !p || r.reklamebeskyttet && (!aarsag || aarsag === "overblik") || r.tjek_tal || !p.nye_poster || p.periode_slut !== r.periode_slut || erBank(r) || /^65/.test(r.branchekode || "") || r.proces) return null;
+  if (!r || !p || r.reklamebeskyttet && (!aarsag || aarsag === "overblik") || r.tjek_tal || !p.nye_poster || p.periode_slut !== r.periode_slut || forGammelt(r.periode_slut) || erBank(r) || /^65/.test(r.branchekode || "") || r.proces) return null;
   // Et kort eller langt regnskabsår kan ikke sammenlignes med året før
   const dage = p.periode_start ? (Date.parse(p.periode_slut) - Date.parse(p.periode_start)) / DAG + 1 : 0; if (dage < 350 || dage > 380) return null;
   const mon = /^[A-Z]{3}$/.test(p.valuta || "") && p.valuta !== "DKK" ? p.valuta : ""; if (mon || p.valuta === "?") return null;   // beløb i anden valuta er ikke regnet om her
@@ -4671,7 +4674,7 @@ async function visTop(){
     if (Object.keys(nu).some(x => nu[x] !== valg[x])) return;
     const l = d.o[valg.o]?.[valg.m];
     $("tTitel").textContent = `${!l || l.n > valg.n ? "Top " + valg.n : "Toplisten"} ${iOmr(valg.o)}`;
-    $("tAntal").textContent = l && (valg.m === "mp" || valg.m === "fem") ? `${b} · ${valg.m === "mp" ? plusTekst(l) : femTekst(l)} Opdateret ${dato(d.dato)}.` : l ? `${b} · ${l.n > valg.n ? valg.n + " af " : ""}${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"} · nyeste regnskab, højst 2 år gammelt · opdateret ${dato(d.dato)}` : b;
+    $("tAntal").textContent = l && (valg.m === "mp" || valg.m === "fem") ? `${b} · ${valg.m === "mp" ? plusTekst(l) : femTekst(l)} Opdateret ${dato(d.dato)}.` : l ? `${b} · ${l.n > valg.n ? valg.n + " af " : ""}${fmt(l.n)} virksomhed${l.n === 1 ? "" : "er"} · nyeste regnskab, højst ${HOEJST_DAGE} dage gammelt · opdateret ${dato(d.dato)}` : b;
     $("tFlere").hidden = !(l?.n > 10); $("tFlere").textContent = valg.n === 100 ? "Vis kun top 10" : l?.n > 100 ? "Vis top 100" : `Vis alle ${l?.n}`;
     const max = l?.t[0]?.[1] || 1;
     $("tListe").innerHTML = l?.n ? l.t.map(([i, v, foer, slut, slutFoer], n) => { const c = d.s[i]; return `<li><span class="nr">${n + 1}</span><span class="hv"><a href="#${c[0]}">${esc(c[1])}</a>${c[3] ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}<small>${esc([c[4] && "Hele koncernen", c[5] && "Omregnet fra " + valTekst(c[5]), slut && fraTil(v, foer, slut, slutFoer)].filter(Boolean).join(" · "))}</small></span><span class="by">${esc(c[2] || "")}</span><span class="sb"><span class="s" style="width:${Math.max(2, 100 * v / max)}%"></span></span><span class="v">${esc(maalTekst(valg.m, v))}</span></li>`; }).join("")
@@ -4798,7 +4801,7 @@ function visHvem(){   // de samme regler, som toplisterne bliver lavet efter
     valg.o === "dk" ? "adresse i Danmark" : `adresse ${iSted(valg.o)}, som den står i CVR`,
     b === "alle" ? "en anden branche end bank, finans, forsikring, holding og ejendomme. Hovedkontoret for enkelte store koncerner er med" : `branchen "${$("tBranche").selectedOptions[0].text}" som sin hovedbranche i CVR`,
     bank ? "mindst 1 ansat, eller være en af de banker, vi selv har læst" : "mindst 1 ansat",
-    "et regnskab, der slutter inden for de sidste 2 år, og som vi har læst", HVEM[valg.m], ...(valg.m === "mp" ? ["to regnskabsår, der kan sammenlignes: " + SAMMENLIGN] : valg.m === "fem" ? ["fem regnskabsår på cirka 12 måneder, som følger lige efter hinanden. Holdingselskaber, forsikring og koncernregnskaber er ikke med, og det er regnskaber i fremmed valuta heller ikke"] : [])].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    `et regnskab, der slutter inden for de sidste ${HOEJST_DAGE} dage, og som vi har læst`, HVEM[valg.m], ...(valg.m === "mp" ? ["to regnskabsår, der kan sammenlignes: " + SAMMENLIGN] : valg.m === "fem" ? ["fem regnskabsår på cirka 12 måneder, som følger lige efter hinanden. Holdingselskaber, forsikring og koncernregnskaber er ikke med, og det er regnskaber i fremmed valuta heller ikke"] : [])].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     <p class="note">En koncern står kun én gang på listen. Holdingselskaber og personligt ejede virksomheder er ikke med. Det er heller ikke regnskaber, hvor tallene ser forkerte ud.</p>`;
   $("soegOmr").textContent = valg.o === "dk" ? "Søg i alle selskaber i Danmark" : `Søg i alle selskaber ${iOmr(valg.o)}`;
 }

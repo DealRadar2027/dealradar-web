@@ -31,7 +31,7 @@ const SIGNALER = [
 const DAG = 864e5;
 // r er rækken fra radar_alle. Giver [] uden noget at vise og null, når tallene ikke kan bruges
 function signaler(r, p, aarsag){
-  if (!r || !p || r.reklamebeskyttet && (!aarsag || aarsag === "overblik") || r.tjek_tal || !p.nye_poster || p.periode_slut !== r.periode_slut || erBank(r) || /^65/.test(r.branchekode || "") || r.proces) return null;
+  if (!r || !p || r.reklamebeskyttet && (!aarsag || aarsag === "overblik") || r.tjek_tal || !p.nye_poster || p.periode_slut !== r.periode_slut || forGammelt(r.periode_slut) || erBank(r) || /^65/.test(r.branchekode || "") || r.proces) return null;
   // Et kort eller langt regnskabsår kan ikke sammenlignes med året før
   const dage = p.periode_start ? (Date.parse(p.periode_slut) - Date.parse(p.periode_start)) / DAG + 1 : 0; if (dage < 350 || dage > 380) return null;
   const mon = /^[A-Z]{3}$/.test(p.valuta || "") && p.valuta !== "DKK" ? p.valuta : ""; if (mon || p.valuta === "?") return null;   // beløb i anden valuta er ikke regnet om her

@@ -1,6 +1,9 @@
 /* ---------- Reglerne for, hvornår en ændring i et regnskab er stor nok til at komme med ----------
    Grænserne står i kilde/regler.json (REGLER). Den natlige kørsel bruger den samme fil og de samme prøver (tests/regler_proever.json).
    p er en række fra radar_poster. Svaret er {emne: [før, nu]}. Mangler et tal, kommer emnet ikke med. Et tomt felt er aldrig 0. */
+// Toplister, signaler og opslag bruger højst så gamle regnskaber. Samme tal som i den natlige kørsel (alder.py).
+// Søgningen og virksomhedens egen side bruger det ikke som filter. Dér skal ældre regnskaber stadig kunne findes og åbnes
+const HOEJST_DAGE = 550, forGammelt = slut => !!slut && slut < new Date(Date.now() - HOEJST_DAGE * 864e5).toISOString().slice(0, 10);
 const steget = (a, b, andel, mindst) => a != null && b != null && a > 0 && b - a >= mindst && b >= (1 + andel) * a;
 function regelEmner(p){
   const ud = {}; if (!p?.nye_poster || p.valuta && p.valuta !== "DKK") return ud;

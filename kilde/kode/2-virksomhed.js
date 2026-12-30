@@ -181,7 +181,7 @@ async function visFirma(cvr, skift = false){
     <div id="sammen"></div><div id="bran" style="min-height:1px"></div><div id="lign"></div></div>
     <div id="pp-regnskab" role="tabpanel" aria-labelledby="pf-regnskab" hidden>
     <h3 id="regnH" tabindex="-1">${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
-    ${r.periode_slut && (Date.now() - new Date(r.periode_slut)) / 864e5 > 640 ? `<p class="note" id="gammelt" role="note"><b>Tallene er fra ${esc(r.periode_slut.slice(0, 4))}.</b> Vi har ikke fundet et nyere regnskab, vi kan læse.</p>` : ""}
+    ${forGammelt(r.periode_slut) ? `<p class="note" id="gammelt" role="note"><b>Tallene er fra ${esc(r.periode_slut.slice(0, 4))}.</b> Vi har ikke fundet et nyere regnskab, vi kan læse.</p>` : ""}
     ${r.periode_slut ? "" : '<p id="ingenTal">Vi har ikke et regnskab med tal for virksomheden.</p>'}
     ${r.periode_slut ? `<p class="note">Offentliggjort: ${esc(dato((g.periode_slut === r.periode_slut && g.offentliggjort || r.offentliggjort || "").slice(0, 10))) || "Ikke oplyst"}</p>` : ""}
     <div class="tal">
