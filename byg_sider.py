@@ -105,7 +105,7 @@ def side(sti, titel, tekst, krop, ekstra=""):
 <link rel="icon" href="/kompas.png"><link rel="stylesheet" href="/side.css">{ekstra}</head><body>
 <header><div class="w"><a href="/">{LOGO}<span><i>R</i>egnskabskompasset</span></a></div></header>
 <main class="w">{krop}</main>
-<footer><div class="w">Data fra CVR og offentliggjorte regnskaber · <a href="/virksomheder">Alle områder</a> · <a href="/persondata.html">Persondata</a></div></footer>
+<footer><div class="w">Data fra CVR og offentliggjorte regnskaber · <a href="/virksomheder">Alle områder</a> · <a href="/persondata.html">Persondata</a><br>Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data. Vi er ikke en del af Erhvervsstyrelsen, og de har ikke godkendt eller anbefalet siden.</div></footer>
 </body></html>
 """
 

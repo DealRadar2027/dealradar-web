@@ -324,6 +324,7 @@ T("Mødeforberedelse: hvad er sket siden sidste møde? Kun når der er et møde 
   if (process.env.BILLEDE) await d.p.locator("#mo-siden").screenshot({path:process.env.BILLEDE + "/siden.png"});
   d.noter.push({id:903, kunde_id:k, type:"moede", tekst:null, oprettet:dag(0)}); t = await vis(); ok.match(t, /ikke set nyt/, "det nyeste møde tæller");
 });
+T("Kildetekst: CVR's vilkår bliver nævnt, og vi ligner ikke myndigheden", {bredde:320}, async d => { await d.gaa(""); const t = await d.tekst("footer"); ok.match(t, /vilkår for brug af danske offentlige data/); ok.match(t, /ikke en del af Erhvervsstyrelsen/); ok.ok(await d.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); if (process.env.BILLEDE) await d.p.locator("footer").screenshot({path:process.env.BILLEDE + "/bund.png"}); });
 T("Mødeforberedelse: kræver login", {}, async d => { await d.gaa("#moede/90000001"); ok.match(await d.tekst("#moede"), /Log ind/); ok.equal(d.kald.filter(x => /kunder|radar_poster|nyheder/.test(x)).length, 0); });
 
 for (const bredde of [320, 1300]) T(`Opdag nye virksomheder: filtre, ingen dubletter, ingen reklamebeskyttede, og gem på listen (${bredde})`, {inde:true, bredde}, async d => {
