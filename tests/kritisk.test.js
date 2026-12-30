@@ -49,6 +49,15 @@ T("Et gammelt regnskab bliver vist med en tydelig besked", {}, async d => {
   try { await d.gaa("#90000003"); await d.p.waitForSelector("#gammelt", {state:"attached"}); ok.match(await d.p.locator("#gammelt").textContent(), /Tallene er fra 2023\./); } finally { f.periode_slut = foer; }
 });
 
+T("Et regnskab, der lige er kommet, kan åbnes, før tallene er i databasen", {}, async d => {
+  const f = FIRMAER.find(x => x.cvr_nummer === 90000009), foer = f.periode_slut; d.live = ["90000004", "90000009"];
+  await d.gaa("#90000004"); await d.p.waitForSelector("#tilLive"); ok.match(await d.tekst("#hvorfor"), /Regnskabet til .+ er her/); await d.p.waitForTimeout(500);
+  ok.match(await d.tekst("#hvorfor"), /er her/, "svaret fra databasen må ikke skrive hen over"); await d.p.click("#tilLive"); ok.equal(await d.p.isVisible("#helregn .hrf"), true);
+  f.periode_slut = "2020-12-31"; try { await d.gaa("#90000009"); await d.p.click("#pf-regnskab"); await d.p.waitForSelector("#nyere"); ok.match(await d.tekst("#nyere"), /nyere regnskab/); ok.equal(await d.p.locator("#gammelt").count(), 0); } finally { f.periode_slut = foer; }
+  ok.ok(d.kald.some(x => /regnskab\?cvr=90000009&nyest=20/.test(x)), "siden skal sige, hvilket regnskab den kender");
+  await d.gaa("#90000001"); await d.p.click("#pf-regnskab"); await d.p.waitForSelector("#helregn .hrf"); ok.equal(await d.p.locator("#nyere").count(), 0);
+});
+
 T("Mærker: reklamebeskyttet og konkurs står tydeligt", {}, async d => {
   await d.gaa("#90000005"); await d.p.waitForSelector("#ovs"); ok.match(await d.tekst(".phoved"), /Reklamebeskyttet/);
   await d.gaa("#90000006"); await d.p.waitForSelector("#ovs"); ok.match(await d.tekst(".phoved"), /konkurs/i);

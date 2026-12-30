@@ -85,9 +85,22 @@ def regnskab():
     return "hele regnskabet svarer"
 
 
+def nye_kan_aabnes():
+    """Brugerne får besked om nye regnskaber. Så skal de også kunne åbnes. Tjekker de fem nyeste."""
+    d = json.loads(hent(BASE + "/rest/v1/radar_alle?select=cvr_nummer,periode_slut,offentliggjort&offentliggjort=not.is.null&klasse=neq.IFRS"
+                        "&order=offentliggjort.desc&limit=5", apikey=NOEGLE)[0])
+    lukkede = []
+    for r in d:
+        x = json.loads(hent(BASE + f"/functions/v1/regnskab?cvr={r['cvr_nummer']}&nyest={r['offentliggjort'][:10]}")[0])
+        if not any(a["slut"] >= r["periode_slut"] for s in (x.get("saet") or {}).values() for a in s["aar"]):
+            lukkede.append(r["cvr_nummer"])
+    krav(d and not lukkede, f"nye regnskaber kan ikke åbnes: {lukkede}")
+    return f"de {len(d)} nyeste regnskaber kan åbnes"
+
+
 def main():
     fejl = 0
-    for f in (forside, google_sider, cvr, puls, google_data, regnskaber, ejere, regnskab):
+    for f in (forside, google_sider, cvr, puls, google_data, regnskaber, ejere, regnskab, nye_kan_aabnes):
         try:
             print("OK    ", f())
         except Exception as e:   # én fejl må ikke skjule de andre

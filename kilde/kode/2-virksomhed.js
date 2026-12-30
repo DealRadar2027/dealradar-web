@@ -35,13 +35,27 @@ function kortFortalt(r, g, soli, likv){
   if (r.ansatte > 0) u.push(r.klasse === "IFRS" ? `Selve selskabet har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}. Datterselskaberne er ikke talt med.` : `Den har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}.`);
   return `<h3>Kort fortalt</h3><div class="boks fortalt"><ul>${u.filter(Boolean).map(x => `<li>${x}</li>`).join("")}</ul>${v != null ? '<details><summary>Hvad er forskellen på resultat og bruttofortjeneste?</summary><p class="note"><b>Bruttofortjenesten</b> er det, der er tilbage af salget, når varer og andre udgifter ude af huset er betalt. Løn er ikke trukket fra endnu. <b>Årets resultat</b> er det, der er tilbage, når alt er betalt, også løn, renter og skat. Derfor kan de to vokse forskelligt.</p></details>' : ""}</div>`;
 }
+// Har formen slet ikke et offentligt regnskab, er der intet at hente
+const intetOffentligt = r => !!UDEN_PLIGT[r.form] && r.form !== "Interessentskab" && r.form !== "Kommanditselskab";
+// Regnskabet er hentet direkte hos Erhvervsstyrelsen. Er det nyere end tallene på siden, siger vi det
+function visLive(d){
+  const nyt = Object.values(d.saet)[0]?.aar?.[0]?.slut || "", dok = d.dok[0]?.slut || "", kendt = $("helregn")?.dataset.slut || "";
+  if (!kendt && (nyt || dok)){
+    $("ingenTal").textContent = nyt ? "Tallene herunder er hentet direkte i årsrapporten hos Erhvervsstyrelsen." : "Tallene i årsrapporten kan vi ikke læse, men du kan åbne den herunder.";
+    const h = $("hvorfor"); h.dataset.live = 1;
+    h.innerHTML = `<p><b>${nyt ? `Regnskabet til ${esc(dato(nyt))} er her` : "Årsrapporten kan åbnes"}</b></p><p>${nyt ? "Du kan se alle tal nu. De kommer også på Overblik, når vi har opdateret i nat." : "Vi kan ikke læse tallene i den, men du kan åbne selve rapporten."}</p><button type="button" class="btn" id="tilLive">${nyt ? "Se hele regnskabet" : "Se årsrapporten"}</button>`;
+    $("tilLive").onclick = () => { visPf("regnskab"); $("regnH").focus({preventScroll:true}); $("regnH").scrollIntoView({block:"start"}); };
+  } else if (kendt && nyt > kendt){
+    $("gammelt")?.remove(); $("regnH").insertAdjacentHTML("afterend", `<p class="note" id="nyere" role="note"><b>Der er kommet et nyere regnskab, til ${esc(dato(nyt))}.</b> Det står under "Hele regnskabet". Resten af siden følger med, når vi har opdateret i nat.</p>`);
+  }
+}
 // Hvorfor mangler tallene? Databasen svarer for ét selskab ad gangen
 async function visHvorfor(r, her){
-  if (UDEN_PLIGT[r.form]){ $("hvorfor").innerHTML = `<p><b>Intet offentligt regnskab</b></p><p>${UDEN_PLIGT[r.form]}</p>`; if (r.form !== "Interessentskab" && r.form !== "Kommanditselskab") return; }
-  const vis = (h, t) => { if (her() && $("hvorfor")) $("hvorfor").innerHTML = `<p><b>${h}</b></p><p>${t}</p>`; };
+  if (UDEN_PLIGT[r.form]){ $("hvorfor").innerHTML = `<p><b>Intet offentligt regnskab</b></p><p>${UDEN_PLIGT[r.form]}</p>`; if (intetOffentligt(r)) return; }
+  const vis = (h, t) => { if (her() && $("hvorfor") && !$("hvorfor").dataset.live) $("hvorfor").innerHTML = `<p><b>${h}</b></p><p>${t}</p>`; };
   try{
     const x = await fetch(`${SUPABASE_URL}/rest/v1/rpc/regnskab_status?cvr=${r.cvr_nummer}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(12000)});
-    if (x.status === 404){ if (her() && $("hvorfor")) $("hvorfor").innerHTML = "<p>Vi har ikke et regnskab for selskabet endnu.</p>"; return; }   // før 06_regnskab_status.sql er kørt
+    if (x.status === 404){ vis("Intet regnskab endnu", "Vi har ikke et regnskab for selskabet endnu."); return; }   // før 06_regnskab_status.sql er kørt
     if (!x.ok) throw 0;
     const s = await x.json(), aar = s.periode_slut ? ` for året, der sluttede ${esc(dato(s.periode_slut))}` : "", kom = `Selskabet offentliggjorde en rapport ${esc(dato(s.offentliggjort))}${aar}.`;
     if (s.status === "venter") vis("Rapport fundet. Tallene er på vej", `${kom} Vi læser tallene i løbet af de næste nætter.`);
@@ -165,13 +179,13 @@ async function visFirma(cvr, skift = false){
     <div id="pp-regnskab" role="tabpanel" aria-labelledby="pf-regnskab" hidden>
     <h3 id="regnH" tabindex="-1">${r.periode_slut ? `Nyeste regnskab, slut ${esc(dato(r.periode_slut))}` : "Regnskab"}</h3>
     ${r.periode_slut && (Date.now() - new Date(r.periode_slut)) / 864e5 > 640 ? `<p class="note" id="gammelt" role="note"><b>Tallene er fra ${esc(r.periode_slut.slice(0, 4))}.</b> Vi har ikke fundet et nyere regnskab, vi kan læse.</p>` : ""}
-    ${r.periode_slut ? "" : "<p>Vi har ikke et regnskab med tal for virksomheden.</p>"}
+    ${r.periode_slut ? "" : '<p id="ingenTal">Vi har ikke et regnskab med tal for virksomheden.</p>'}
     ${r.periode_slut ? `<p class="note">Offentliggjort: ${esc(dato((g.periode_slut === r.periode_slut && g.offentliggjort || r.offentliggjort || "").slice(0, 10))) || "Ikke oplyst"}</p>` : ""}
     <div class="tal">
       ${r.periode_slut ? t("Årets resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "")
         + (erBank(r) ? t("Balance", kb(r.balance)) : t("Vækst i bruttofortj.", pct(r.vaekst), fv(r.vaekst)) + t("Bruttofortjeneste", kb(r.brutto)) + t("Omsætning", kb(r.omsaetning))) : ""}
     </div>
-    ${r.periode_slut ? `<div id="helregn"${r.proces || r.lukket ? ' data-pr="1"' : ""} data-cvr="${esc(r.cvr_nummer)}" data-slut="${esc(r.periode_slut || "")}" data-navn="${esc(r.navn || "Ukendt")}"${erBank(r) || /^65/.test(r.branchekode || "") ? ' data-bank="1"' : ""} data-rb="${r.reklamebeskyttet === false ? "" : 1}"></div>
+    ${r.periode_slut || !intetOffentligt(r) ? `<div id="helregn"${r.proces || r.lukket ? ' data-pr="1"' : ""} data-cvr="${esc(r.cvr_nummer)}" data-slut="${esc(r.periode_slut || "")}" data-off="${esc(off)}" data-navn="${esc(r.navn || "Ukendt")}"${erBank(r) || /^65/.test(r.branchekode || "") ? ' data-bank="1"' : ""} data-rb="${r.reklamebeskyttet === false ? "" : 1}"></div>
     <h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
     <div id="femaar"></div>
@@ -209,7 +223,7 @@ async function visFirma(cvr, skift = false){
   };
   r.ark = {g, soli, likv}; huskSenest(r); visHistKnap(r, g, soli, hist); visUr(r, her);
   mit(r, her);
-  if (!r.periode_slut) visHvorfor(r, her);
+  if (!r.periode_slut){ visHvorfor(r, her); if (!intetOffentligt(r)) hentRegnskab(); }
   if (pl === "senere") pladsLoefte.then(x => { if (her()){ $("plads").innerHTML = pladsHtml(x); $("plads").classList.remove("vent"); pladsDel(r, x); } }); else pladsDel(r, pl);
   if (r.bib?.length) listerKlar().then(() => { if (her() && $("bibL")) $("bibL").textContent = "Bibrancher: " + r.bib.map(bibNavn).join(" · "); }).catch(() => {});
   sammenlign(r, soli, her, g); femAar(r, g, hist, her);

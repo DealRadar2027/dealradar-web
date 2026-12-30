@@ -96,7 +96,7 @@ async function hentRegnskab(){
   A.dataset.i = 1; const cvr = A.dataset.cvr, her = () => $("helregn") === A;
   A.innerHTML = '<p class="note" role="status">Henter hele regnskabet…</p>';
   try{
-    const x = await fetch(`${HR_URL}?cvr=${cvr}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(40000)});
+    const x = await fetch(`${HR_URL}?cvr=${cvr}${A.dataset.off ? `&nyest=${A.dataset.off}` : ""}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(40000)});
     if (!her()) return;
     if (x.status === 404 || x.status === 401){ A.innerHTML = ""; return; }   // funktionen er ikke lagt ind i Supabase endnu
     if (!x.ok) throw 0;
@@ -104,7 +104,7 @@ async function hentRegnskab(){
     if (!d.dok.length){ A.innerHTML = ""; return; }
     for (const s of Object.values(d.saet)) for (const x of s.afsnit.andre || []) x.navn = HR_DANSK[x.celler.find(Boolean)?.tag] || x.navn;
     hr = {d, bank:!!A.dataset.bank, art:hrArt(d), del:Object.keys(d.saet).length ? "resultat" : "dok", q:"", nul:false, i:null};
-    tegnRegnskab();
+    visLive(d); tegnRegnskab();
   }catch{
     if (!her()) return;
     A.innerHTML = '<h3>Hele regnskabet</h3><p>Regnskabet kunne ikke hentes lige nu.</p><button class="ghost" type="button" id="hrIgen">Prøv igen</button>';
