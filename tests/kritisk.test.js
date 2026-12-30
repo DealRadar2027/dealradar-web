@@ -313,6 +313,17 @@ for (const bredde of [320, 1300]) T(`Mødeforberedelse: alt samlet, og hvert sp�
   await d.gaa("#moede/90000002"); await d.p.waitForSelector("#mo-aar"); ok.match(await d.tekst("#mo-aar"), /2025 520 612 7 % 2024 525 612/); ok.ok(await d.bred() <= 0);
   await d.gaa("#moede/90000004"); await d.p.waitForSelector("#mo-tal"); ok.match(await d.tekst("#mo-tal"), /ikke et regnskab/);
 });
+T("Mødeforberedelse: hvad er sket siden sidste møde? Kun når der er et møde i loggen", {inde:true}, async d => {
+  foelg(d, 90000001); const k = d.kunder[0].id, vis = async () => { await d.gaa(""); await d.gaa("#moede/90000001"); await d.p.waitForSelector("#mo-spm"); return await d.p.locator("#mo-siden").count() ? d.tekst("#mo-siden") : null; };
+  const dag = n => new Date(Date.now() - n * 864e5).toISOString();
+  d.nyheder = [{cvr:90000001, dato:dag(5).slice(0, 10), type:"ansatte", foer:"10", efter:"14"}, {cvr:90000001, dato:dag(60).slice(0, 10), type:"adresse", foer:"A", efter:"B"}];
+  ok.equal(await vis(), null, "uden et møde vises feltet ikke");
+  d.noter.push({id:901, kunde_id:k, type:"talt", tekst:"Opdigtet samtale", oprettet:dag(2)}); ok.equal(await vis(), null, "en samtale er ikke et møde");
+  d.noter.push({id:902, kunde_id:k, type:"moede", tekst:"Opdigtet hemmelig note", oprettet:dag(30)});
+  let t = await vis(); ok.match(t, /14/); ok.doesNotMatch(t, /hemmelig/); ok.equal(await d.p.locator("#mo-siden li").count() <= 2, true, t);
+  if (process.env.BILLEDE) await d.p.locator("#mo-siden").screenshot({path:process.env.BILLEDE + "/siden.png"});
+  d.noter.push({id:903, kunde_id:k, type:"moede", tekst:null, oprettet:dag(0)}); t = await vis(); ok.match(t, /ikke set nyt/, "det nyeste møde tæller");
+});
 T("Mødeforberedelse: kræver login", {}, async d => { await d.gaa("#moede/90000001"); ok.match(await d.tekst("#moede"), /Log ind/); ok.equal(d.kald.filter(x => /kunder|radar_poster|nyheder/.test(x)).length, 0); });
 
 for (const bredde of [320, 1300]) T(`Opdag nye virksomheder: filtre, ingen dubletter, ingen reklamebeskyttede, og gem på listen (${bredde})`, {inde:true, bredde}, async d => {
