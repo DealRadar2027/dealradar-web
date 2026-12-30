@@ -43,6 +43,12 @@ T("Tal: t.DKK, faktisk nul og manglende tal bliver ikke blandet sammen", {}, asy
   await d.gaa("#90000008"); await d.p.waitForSelector("#ovs"); const s = await d.tekst("#fi"); ok.match(s, /Skjult/); ok.doesNotMatch(s, /66\.666|77\.777|88\.888|99\.999/, "tal, vi ikke tror på, bliver vist");
 });
 
+T("Et gammelt regnskab bliver vist med en tydelig besked", {}, async d => {
+  await d.gaa("#90000001"); await d.p.waitForSelector("#ovs"); ok.equal(await d.p.locator("#gammelt").count(), 0, "et nyt regnskab må ikke få beskeden");
+  const f = FIRMAER.find(x => x.cvr_nummer === 90000003), foer = f.periode_slut; f.periode_slut = "2023-12-31";
+  try { await d.gaa("#90000003"); await d.p.waitForSelector("#gammelt", {state:"attached"}); ok.match(await d.p.locator("#gammelt").textContent(), /Tallene er fra 2023\./); } finally { f.periode_slut = foer; }
+});
+
 T("Mærker: reklamebeskyttet og konkurs står tydeligt", {}, async d => {
   await d.gaa("#90000005"); await d.p.waitForSelector("#ovs"); ok.match(await d.tekst(".phoved"), /Reklamebeskyttet/);
   await d.gaa("#90000006"); await d.p.waitForSelector("#ovs"); ok.match(await d.tekst(".phoved"), /konkurs/i);
