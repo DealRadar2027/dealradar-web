@@ -8,7 +8,7 @@ const BELOEB = ["resultat","egenkapital","brutto","omsaetning"];
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte,proces";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","fra","off","syv","tredive","positiv","traek","minResV","minLikv","minAfk","minGaeldV","minAnlV","bib","gemte"];
+const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","fra","off","syv","tredive","positiv","traek","minResV","minLikv","minAfk","minGaeldV","minAnlV","minLikvider","minPapir","bib","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -26,7 +26,7 @@ const dato = d => d ? d.split("-").reverse().join(".") : "";
 
 // Felterne er i t.DKK ligesom databasen og gemte søgninger
 const EBIT_KLAR = true;
-const KRONER = ["minBrutto","maxBrutto","minRes","maxRes","minEk","minBal","maxBal","minEbit"];
+const KRONER = ["minBrutto","maxBrutto","minRes","maxRes","minEk","minBal","maxBal","minEbit","minLikvider","minPapir"];
 function tusinde(id){   // "5.000" -> "5000". Tom, når der ikke er et tal
   const t = $(id).value.trim(), m = t.match(/\d[\d.\s]*/); if (!m) return "";
   const v = Number(m[0].replace(/\D/g, "")) * (/^[-−]/.test(t) ? -1 : 1);
@@ -154,7 +154,7 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   if (f.tredive) k.push(["tredive", "Nyt regnskab de sidste 30 dage"]);
   if (f.positiv) k.push(["positiv", "Kun overskud"]);
   if (f.traek) k.push(["traek", `Overskud mindst ${f.traek} år i træk`]); n("minResV","Vækst i årets resultat fra"," %");
-  n("minLikv","Likviditetsgrad fra"," %"); n("minAfk","Afkastningsgrad fra"," %"); n("minGaeldV","Vækst i gæld fra"," %"); n("minAnlV","Vækst i anlæg fra"," %");
+  n("minLikv","Likviditetsgrad fra"," %"); n("minAfk","Afkastningsgrad fra"," %"); n("minGaeldV","Vækst i gæld fra"," %"); n("minAnlV","Vækst i anlæg fra"," %"); n("minLikvider","Likvide midler fra"); n("minPapir","Værdipapirer fra");
   if (f.regnskab) k.push(["regnskab", "Kun med regnskab"]);
   if (f.skjul) k.push(["skjul", "Reklamebeskyttede skjult"]);
   if (f.gemte) k.push(["gemte", "Kun mine gemte"]);
@@ -241,7 +241,7 @@ function buildQuery(f, udenNye = false){
   if (f.tredive) p.append("offentliggjort","gte."+dageSiden(30));
   if (f.positiv) p.append("resultat","gt.0");
   num("traek","overskud_aar","gte"); num("minResV","res_vaekst","gte");
-  num("minLikv","likv","gte"); num("minAfk","afk","gte"); num("minGaeldV","gaeld_vaekst","gte"); num("minAnlV","anlaeg_vaekst","gte");
+  num("minLikv","likv","gte"); num("minAfk","afk","gte"); num("minGaeldV","gaeld_vaekst","gte"); num("minAnlV","anlaeg_vaekst","gte"); num("minLikvider","likvider","gte"); num("minPapir","papirer","gte");
   if (f.regnskab) p.append("periode_slut","not.is.null");
   if (f.skjul) p.append("reklamebeskyttet","is.false");
   if (f.gemte) p.append("cvr_nummer", `in.(${[...new Set([...gemte(), ...(paaListe || [])])].join(",") || 0})`);

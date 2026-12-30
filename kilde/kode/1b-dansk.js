@@ -6,13 +6,13 @@ const DAORD = [   // [ord i sætningen, branchekode eller gruppe]. Længste udtr
   ["restaurant|café|cafe", "56"], ["hotel", "55"], ["engros|grossist", "46"], ["detail|detailhandel|butik|butikker", "47"], ["produktion|industri|fremstilling", "10-33"], ["bygge|byggeri|byggefirma|bygge- og anlæg|håndværk|håndværker|entreprenør", "41-43"], ["handel", "46-47"], ["transport|logistik|lager", "49-53"], ["it|software|tech", "61-63"], ["landbrug|landmand|landmænd|fiskeri", "01-03"], ["ejendom|ejendoms|fast ejendom", "68-68"], ["finans|forsikring", "64-66"], ["rådgivning|konsulent", "69-75"], ["læge|sundhed", "86-88"], ["undervisning", "85-85"], ["energi|forsyning", "35-35"]];
 const DAFORM = [["enkeltmandsvirksomhed(?:er)?", "ENK"], ["anpartsselskab(?:er)?|aps(?:'?er)?", "ApS"], ["aktieselskab(?:er)?|a/s(?:'?er)?", "AS"], ["interessentskab(?:er)?|i/s", "IS"], ["kommanditselskab(?:er)?|k/s", "KS"], ["foreninger", "FOR"], ["fonde", "FON"]];
 const DAMAAL = [   // [ord, felt fra, felt til, enhed, det vi kalder højt, hvad det hedder]
-  ["egenkapital(?:en)?", "minEk", null, "kr", 5000, "Høj egenkapital"], ["soliditet(?:sgrad)?(?:en)?", "minSol", null, "%", 40, "Høj soliditetsgrad"], ["likviditet(?:sgrad)?(?:en)?", "minLikv", null, "%", 150, "Høj likviditetsgrad"], ["afkast(?:ningsgrad)?(?:en)?", "minAfk", null, "%", 10, "Højt afkast"],
+  ["egenkapital(?:en)?", "minEk", null, "kr", 5000, "Høj egenkapital"], ["soliditet(?:sgrad)?(?:en)?", "minSol", null, "%", 40, "Høj soliditetsgrad"], ["likvide (?:midler|beholdninger|penge)|likvider|kontanter|penge i banken", "minLikvider", null, "kr", 1000, "Mange likvide midler"], ["værdipapirer(?:ne)?|aktier (?:og|eller) obligationer", "minPapir", null, "kr", 1000, "Mange værdipapirer"], ["likviditet(?:sgrad)?(?:en)?", "minLikv", null, "%", 150, "Høj likviditetsgrad"], ["afkast(?:ningsgrad)?(?:en)?", "minAfk", null, "%", 10, "Højt afkast"],
   ["balance(?:sum)?(?:n|en)?", "minBal", "maxBal", "kr", 10000, "Stor balance"], ["bruttofortjenesten?|bruttoresultat(?:et)?", "minBrutto", "maxBrutto", "kr", 5000, "Høj bruttofortjeneste"], ["ebit|primær drift|primært resultat", "minEbit", null, "kr", 1000, "Højt primært resultat"],
   ["årets resultat|resultat(?:et)?|overskud(?:det)?|indtjening(?:en)?", "minRes", "maxRes", "kr", 1000, "Højt resultat"]];
 const DATAL = {to:2, tre:3, fire:4, fem:5}, DAFYLD = new Set("find findes vis mig alle virksomhed virksomheder virksomheden selskab selskaber firma firmaer med og der som har haft er i en et de den det danske dansk gerne jeg vi leder efter søger søg fx samt på af hvor kan vil se også deres mit min nogle nogen inden for indenfor branchen brancher ligger bor hører til hele landet danmark kommune kommunen by byen lige nu året årene seneste sidste kun aktive, lokale lokal lister liste over men".split(" "));
 const DAREG = {hovedstaden:"r-hovedstaden", "region sjælland":"r-sjaelland", midtjylland:"r-midtjylland", nordjylland:"r-nordjylland", syddanmark:"r-syddanmark", jylland:"jylland", fyn:"fyn", sjælland:"sjaelland", bornholm:"k-BORNHOLM"};
 const daEsc = s => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&"), DAW = "(?<![\\p{L}\\d])", DAS = "(?![\\p{L}\\d])";
-function laesDansk(tekst, {noegle = true, traek = true} = {}){
+function laesDansk(tekst, {noegle = true, traek = true, penge = true, papir = true} = {}){
   let t = " " + tekst.toLowerCase().normalize("NFC").replace(/[!?;:"“”]/g, " ").replace(/[.,](?=\s|$)/g, " ").replace(/\s+/g, " ").trim() + " "; const f = {}, valgt = [], kanIkke = [], brug = (re, g) => { let ramt = false; t = t.replace(new RegExp(re, "u"), (...x) => { const v = g(...x); if (v === false) return x[0]; ramt = true; return " | "; }); return ramt; };
   const tal = s => Number(s.replace(/\.(?=\d{3}(?!\d))/g, "").replace(",", ".")), T = "(\\d[\\d.]*(?:,\\d+)?)", E = "\\s*(mia\\.?|milliard(?:er)?|mio\\.?|million(?:er)?|t\\.?\\s?dkk|t\\.?\\s?kr\\.?|tkr\\.?|tusind(?:e)?|kr\\.?|kroner|dkk|%|procent|pct\\.?)?(?:\\s*(?:kr\\.?|kroner|dkk))?";
   const kroner = (v, e = "") => Math.round(tal(v) * (/^mia|^mill?iard/.test(e) ? 1e6 : /^mio|^million/.test(e) ? 1e3 : /^(kr|dkk)/.test(e) ? 1e-3 : 1));   // uden enhed er det t.DKK, som resten af siden
@@ -40,12 +40,12 @@ function laesDansk(tekst, {noegle = true, traek = true} = {}){
   if (traek) vaekst("resultat(?:et)?|overskud(?:det)?|indtjening(?:en)?", "minResV", "Vækst i årets resultat");
   // Beløb og procenter
   for (const [o, fra, til, enhed, hoej, navn] of DAMAAL){
-    if (["minLikv", "minAfk"].includes(fra) && !noegle){ brug(DAW + `(?:(?:høj|højt|god|${FRA})\\s+)?(?:${o})(?:\\s+(?:${FRA}|på)\\s+${T}${E})?` + DAS, () => { kanIkke.push(navn.replace(/^Højt? /, "").replace(/^./, c => c.toUpperCase()) + " kan ikke søges endnu. Tallene er på vej"); }); continue; }
+    if (["minLikv", "minAfk"].includes(fra) && !noegle || fra === "minLikvider" && !penge || fra === "minPapir" && !papir){ brug(DAW + `(?:(?:høj|højt|god|store?|mange|${FRA})\\s+)?(?:${o})(?:\\s+(?:${FRA}|på)\\s+${T}${E})?` + DAS, () => { kanIkke.push(navn.replace(/^(?:Højt?|Mange) /, "").replace(/^./, c => c.toUpperCase()) + " kan ikke søges endnu. Tallene er på vej"); }); continue; }
     const saet = (felt, v, e) => { if (!felt) return false; f[felt] = String(enhed === "%" ? tal(v) : kroner(v, e)); };
     if (til) brug(DAW + `(?:${o}) ${OG}mellem ${T}${E} og ${T}${E}`, (_, a, ae, b, be) => { saet(fra, a, ae || be); saet(til, b, be); });
     brug(DAW + `(?:${o}) ${OG}${FRA} (-?)${T}${E}`, (_, m, a, e) => { saet(fra, a, e); if (m) f[fra] = "-" + f[fra]; }) || brug(DAW + `${FRA} ${T}${E} (?:i |kroner i |kr\\.? i )?(?:${o})` + DAS, (_, a, e) => saet(fra, a, e));
     brug(DAW + `(?:${o}) ${OG}${TIL} ${T}${E}`, (_, a, e) => saet(til, a, e)) || brug(DAW + `${TIL} ${T}${E} (?:i |kroner i |kr\\.? i )?(?:${o})` + DAS, (_, a, e) => saet(til, a, e));
-    brug(DAW + `(?:høje?|højt|stor|stort|god|godt|solid|stærk) (?:${o})` + DAS, () => { f[fra] = String(hoej); valgt.push(`${navn} betyder her mindst ${enhed === "%" ? hoej + " %" : kr(hoej)}`); });
+    brug(DAW + `(?:høje?|højt|store?|stort|mange|god|godt|solid|stærk) (?:${o})` + DAS, () => { f[fra] = String(hoej); valgt.push(`${navn} betyder her mindst ${enhed === "%" ? hoej + " %" : kr(hoej)}`); });
   }
   brug(DAW + "(?:lav|lille|ikke meget|begrænset) (?:gældsætning|gæld)" + DAS, () => { f.minSol ??= "40"; valgt.push("Lav gæld betyder her en soliditetsgrad på mindst 40 %"); });
   brug(DAW + "(?:positiv(?:t)? (?:indtjening|resultat|bundlinje)|(?:har |med |giver )?overskud|tjener penge|sorte tal)" + DAS, () => { f.positiv = true; });
@@ -73,7 +73,7 @@ function laesDansk(tekst, {noegle = true, traek = true} = {}){
   }
   return {f, valgt, kanIkke, ukendt:[...new Set(ukendt)]};
 }
-const daMulig = {noegle:false, traek:false};   // sættes af daekning.json, når tallene er klar
+const daMulig = {noegle:false, traek:false, penge:false, papir:false};   // sættes af daekning.json, når tallene er klar
 $("daForm").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "daQ"){ e.preventDefault(); daSoeg(); } });
 $("daForm").addEventListener("click", e => { const b = e.target.closest("[data-da]"); if (b){ $("daQ").value = b.textContent.trim(); daSoeg(); } else if (e.target.id === "daKnap") daSoeg(); });
 async function daSoeg(){

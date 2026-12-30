@@ -6,9 +6,9 @@ const dag = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 
 const firma = (cvr_nummer, navn, x = {}) => ({cvr_nummer, navn, form:"Anpartsselskab", klasse:"B", branchekode:"433200", branche:"Tømrer- og bygningssnedkervirksomhed", postnr:"8600", bynavn:"Silkeborg", kommune:"SILKEBORG",
   startdato:"2010-01-01", reklamebeskyttet:false, periode_slut:"2025-12-31", omsaetning:null, brutto:5000, brutto_forrige:4000, vaekst:25, resultat:1000, egenkapital:3000, ansatte:12, tjek_tal:false, valuta:null, balance:9000, soliditet:33.3,
-  offentliggjort:"2026-05-01", arb:null, arb_antal:null, ebit:1400, overskud_aar:null, res_vaekst:null, bib:null, likv:null, afk:null, gaeld_vaekst:null, anlaeg_vaekst:null, proces:null, proces_siden:null, bank:[], bank_slut:"2025-12-31", ...x});
+  offentliggjort:"2026-05-01", arb:null, arb_antal:null, ebit:1400, overskud_aar:null, res_vaekst:null, bib:null, likv:null, afk:null, gaeld_vaekst:null, anlaeg_vaekst:null, likvider:null, papirer:null, proces:null, proces_siden:null, bank:[], bank_slut:"2025-12-31", ...x});
 const FIRMAER = [
-  firma(90000001, "Prøve Tømrer ApS", {resultat:2500, ebit:3200, overskud_aar:5, res_vaekst:40, likv:150, afk:36, gaeld_vaekst:83, anlaeg_vaekst:0, bank:["Jyske Bank"]}),
+  firma(90000001, "Prøve Tømrer ApS", {resultat:2500, ebit:3200, overskud_aar:5, res_vaekst:40, likv:150, afk:36, gaeld_vaekst:83, anlaeg_vaekst:0, likvider:4200, papirer:0, bank:["Jyske Bank"]}),
   firma(90000002, "Prøve Afrunding ApS", {resultat:520, egenkapital:612, ansatte:2, ebit:null}),
   firma(90000003, "Prøve Nul ApS", {resultat:0, egenkapital:0, ansatte:0, ebit:0}),
   firma(90000004, "Prøve Mangler ApS", {resultat:null, egenkapital:null, ansatte:null, brutto:null, vaekst:null, balance:null, soliditet:null, ebit:null, periode_slut:null, offentliggjort:null}),
@@ -66,7 +66,7 @@ const TOP = {
   arkiv:[dag(-15), dag(-8), dag(-2)], ["arkiv/" + dag(-8) + "-alle"]:{dato:dag(-8), o:{dk:{res:[90000005, 90000001]}, "k-SILKEBORG":{res:[90000005, 90000001]}}},
   "branche/43":{dato:dag(0), g:{"433200":{aar:"2025", n:200, m:{sol:[20, 30, 45, 200], ek:[300, 900, 2500, 200], ebit:[50, 240, 800, 180]}, s:{"10":{sol:[25, 38, 50, 60], afk:[5, 12, 20, 55]}}, r:{"r-midtjylland":{sol:[20, 31, 44, 90], vb:[-4, 5, 15, 80]}, "r-hovedstaden":{sol:[18, 27, 40, 70]}},
     udv:[110, 70, 190], frem:[[90000001, "Prøve Tømrer ApS", "Silkeborg", 0, 1000, 2500, "2025-12-31"]], fald:[[90000005, "Prøve Beskyttet ApS", "Silkeborg", 1, 900, -300, "2025-12-31"]]}, "4334":{aar:"2025", n:30, m:{sol:[10, 20, 30, 30]}, s:{}, r:{}}}},
-  puls:PULSDATA, koncern:{}, daekning:{mulig:true, emner:["ledelse", "ejere", "udbytte"], noegle:true, traek:true, bib:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
+  puls:PULSDATA, koncern:{}, daekning:{mulig:true, emner:["ledelse", "ejere", "udbytte"], noegle:true, traek:true, penge:true, papir:true, bib:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
 };
 
 // Hele regnskabet for tre år, som funktionen "regnskab" svarer. Hele kroner, udgifter med minus. null er en post, der ikke står der
@@ -99,7 +99,7 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
     const v = u.pathname, bruger = (q.headers().authorization || "").replace("Bearer ", ""), krop = () => { try { return JSON.parse(q.postData() || "{}"); } catch { return {}; } };
     d.kald.push(decodeURIComponent(v + u.search));
     let x;
-    if ((x = v.match(/toplister\/(.+)\.json$/))) return TOP[x[1]] ? sv(r, 200, TOP[x[1]]) : sv(r, 400, {error:"not_found"});
+    if ((x = v.match(/toplister\/(.+)\.json$/))) return TOP[x[1]] ? sv(r, 200, x[1] === "daekning" ? {...TOP.daekning, ...d.daekning} : TOP[x[1]]) : sv(r, 400, {error:"not_found"});
     if (v.startsWith("/auth/v1/")){
       if (/token/.test(v) && /password/.test(u.search)) return krop().password === "rigtig-proeve-kode" ? sv(r, 200, {access_token:"PROEVE-A", refresh_token:"PROEVE-R", expires_in:3600, user:{id:"proeve", email:"a@example.com"}}) : sv(r, 400, {msg:"Invalid login credentials"});
       return sv(r, 200, {});

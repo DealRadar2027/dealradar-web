@@ -260,6 +260,12 @@ T("Mulighedskompasset: fakta og spørgsmål hver for sig, skjul, opfølgning og 
   await d.p.evaluate(() => lukLogin()); ok.equal(await d.p.evaluate(() => kompas.textContent), "", "listen skal væk, når man logger ud");
 });
 
+for (const klar of [true, false]) T(`Filtre: likvide midler og værdipapirer, tal klar: ${klar}`, {bredde:320}, async d => {
+  if (!klar) d.daekning = {papir:false};
+  await d.gaa("#soeg"); await d.p.click("#mere"); await d.p.click("#pengeVis summary"); const navne = () => d.p.evaluate(() => [...new Set([...document.querySelectorAll('#rows a[href^="#9"]')].map(a => Number(a.hash.slice(1))))]);
+  await krav(d, "#minLikvider", "4200").then(k => ok.ok(k.some(x => x.includes("likvider=gte.4200")))); ok.deepEqual(await navne(), [90000001]); ok.match(await d.tekst("#krav"), /Likvide midler fra 4\.200 t\.DKK/); await krav(d, "#minLikvider", "4201"); ok.deepEqual(await navne(), []); await d.p.fill("#minLikvider", "");
+  ok.equal(await d.p.isVisible("#minPapir"), klar, "værdipapirer vises først, når tallene er der"); if (klar){ await krav(d, "#minPapir", "0"); ok.deepEqual(await navne(), [90000001], "et rigtigt 0 er oplyst, og tomt er ikke"); } ok.ok(await d.bred() <= 0, "for bred");
+});
 T("Filtre: likviditetsgrad, afkastningsgrad, vækst i gæld og anlæg", {bredde:390}, async d => {
   await d.gaa("#soeg"); await d.p.click("#mere"); await d.p.click("#noegleVis summary"); const navne = () => d.p.evaluate(() => [...new Set([...document.querySelectorAll('#rows a[href^="#9"]')].map(a => Number(a.hash.slice(1))))]);
   for (const [id, v, kol] of [["minLikv", "150", "likv"], ["minAfk", "30", "afk"], ["minGaeldV", "25", "gaeld_vaekst"], ["minAnlV", "0", "anlaeg_vaekst"]]){
@@ -354,6 +360,8 @@ T("Søg med dine egne ord: sætninger bliver til de rigtige filtre", {}, async d
     ["balance mellem 1,5 og 10 mio", {minBal:"1500", maxBal:"10000"}], ["resultat over 750", {minRes:"750"}], ["mere end 3 millioner i overskud", {minRes:"3000"}],
     ["aktieselskaber uden holding stiftet efter 2015", {uden:"6421", fraAar:"2016", form:"AS"}], ["soliditetsgrad over 35 % på Sjælland", {minSol:"35", omr:"sjaelland"}], ["mellemstore it-virksomheder", {minAns:"50", maxAns:"249", branche:"61-63"}],
     ["højst 9 ansatte i 8600", {maxAns:"9", sted:"8600"}], ["underskud i region sjælland uden enkeltmandsvirksomheder", {udenForm:"ENK", maxRes:"-1", omr:"r-sjaelland"}]]) ok.deepEqual((await L(t)).f, f, t);
+  for (const [t, f] of [["virksomheder i Silkeborg med likvide midler over 5 mio. kr.", {minLikvider:"5000", sted:"Silkeborg"}], ["over 2 mio i værdipapirer", {minPapir:"2000"}], ["mange værdipapirer og høj likviditet", {minPapir:"1000", minLikv:"150"}]]) ok.deepEqual((await L(t)).f, f, t);
+  { const y = await L("likvide midler over 5 mio og mange værdipapirer", {penge:false, papir:false}); ok.deepEqual(y.f, {}); ok.equal(y.kanIkke.length, 2); }
   let x = await L("virksomheder med stigende bankgæld"); ok.match(x.kanIkke.join(), /Bankgæld for sig/);
   x = await L("virksomheder med stigende bankgæld og høj likviditet", {noegle:false, traek:true}); ok.deepEqual(x.f, {}); ok.equal(x.kanIkke.length, 2, "tal, der ikke er klar, må ikke blive søgt på");
   x = await L("tømrere inden for 20 km fra Silkeborg med omsætning over 5 mio"); ok.equal(x.kanIkke.length, 2); ok.deepEqual([x.f.sted, x.f.branche, x.f.minRes], [undefined, "433200", undefined]); ok.deepEqual(x.ukendt, ["silkeborg"]);
