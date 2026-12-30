@@ -62,6 +62,15 @@ for sti, tekst in sider.items():
 print("OK")`, ROD], {encoding:"utf8"}); ok.match(ud, /OK/);
 });
 
+T("Grænsen på 550 dage gælder signaler og beskeder, men aldrig søgningen", {}, async d => {
+  await d.gaa("#90000001"); await d.p.waitForSelector("#ovs"); const slut = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+  const giver = s => d.p.evaluate(([r, p]) => signaler(r, p) !== null, [{cvr_nummer:90000001, periode_slut:s, reklamebeskyttet:false, tjek_tal:false}, {cvr_nummer:90000001, nye_poster:true, valuta:"DKK", periode_start:new Date(new Date(s) - 364 * 864e5).toISOString().slice(0, 10), periode_slut:s}]);
+  ok.deepEqual([await giver(slut(550)), await giver(slut(551))], [true, false]);
+  const f = FIRMAER.find(x => x.cvr_nummer === 90000001), foer = f.periode_slut; f.periode_slut = slut(900);
+  try { await d.gaa("#90000003"); await d.gaa("#90000001"); await d.p.waitForSelector("#gammelt", {state:"attached"}); ok.ok(await d.p.locator("#pf-regnskab").count(), "det gamle regnskab kan stadig åbnes"); } finally { f.periode_slut = foer; }
+  const kilde = require("fs").readFileSync(require("path").join(__dirname, "../index.html"), "utf8"); ok.ok(!/højst 2 år gammelt|sidste 2 år, og som/.test(kilde));
+});
+
 T("Et gammelt regnskab bliver vist med en tydelig besked", {}, async d => {
   await d.gaa("#90000001"); await d.p.waitForSelector("#ovs"); ok.equal(await d.p.locator("#gammelt").count(), 0, "et nyt regnskab må ikke få beskeden");
   const f = FIRMAER.find(x => x.cvr_nummer === 90000003), foer = f.periode_slut; f.periode_slut = "2023-12-31";
