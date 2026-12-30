@@ -63,6 +63,16 @@ T("Gemt regnskab, nyere rapport uden tal og usikker koncern bliver sagt tydeligt
   d.aendr = x => ({...x, ifrs:true, koncernSikker:false, saet:{koncern:Object.values(x.saet)[0]}}); await d.gaa("#90000001"); await d.p.click("#pf-regnskab"); await d.p.waitForSelector("#helregn .hrf"); ok.match(await d.tekst("#helregn"), /siger ikke tydeligt, om tallene er for hele koncernen/); ok.equal(await d.p.locator("#gemtSiden").count(), 0);
 });
 
+T("Årsrapporter: hent en enkelt, og CVR kun som udvej", {bredde:390}, async d => {
+  const L = '#helregn a[href*="datacvr.virk.dk"]', dok = (n, mb) => Array.from({length:n}, (_, i) => ({slut:`${2025 - i}-12-31`, off:`${2026 - i}-05-01T10:00:00`, start:null, pdf:i ? "http://regnskaber.virk.dk/1/a.pdf" : null, web:"http://regnskaber.virk.dk/1/a.xhtml", mb:i ? null : mb}));
+  const aabn = async (mb, n = 3) => { d.aendr = x => ({...x, dok:dok(n, mb)}); await d.gaa("#soeg"); await d.gaa("#90000001"); await d.p.click("#pf-regnskab"); };
+  await aabn(null); await d.p.click('#helregn [data-d="dok"]'); ok.equal(await d.p.locator("#helregn [data-h]").count(), 3); ok.equal(await d.p.locator(L).count(), 0);
+  await d.p.route(/regnskab\?dok=/, r => r.fulfill({status:200, contentType:"application/pdf", body:"%PDF", headers:{"access-control-allow-origin":"*"}}));
+  const [f] = await Promise.all([d.p.waitForEvent("download"), d.p.click('#helregn [data-h="1"]')]); ok.match(f.suggestedFilename(), /90000001-aarsrapport-2024-12-31\.pdf$/);
+  await aabn(60); await d.p.click('#helregn [data-d="dok"]'); ok.equal(await d.p.locator("#helregn [data-h]").count(), 2); ok.equal(await d.p.getAttribute(L, "href"), "https://datacvr.virk.dk/enhed/virksomhed/90000001"); ok.ok(await d.bred() <= 0, "for bred");
+  await aabn(null, 0); await d.p.waitForSelector(L); ok.match(await d.tekst("#helregn"), /ikke fundet en årsrapport/);
+});
+
 T("Mærker: reklamebeskyttet og konkurs står tydeligt", {}, async d => {
   await d.gaa("#90000005"); await d.p.waitForSelector("#ovs"); ok.match(await d.tekst(".phoved"), /Reklamebeskyttet/);
   await d.gaa("#90000006"); await d.p.waitForSelector("#ovs"); ok.match(await d.tekst(".phoved"), /konkurs/i);

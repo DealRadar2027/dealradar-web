@@ -188,7 +188,7 @@ async function visFirma(cvr, skift = false){
       ${r.periode_slut ? t("Årets resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "")
         + (erBank(r) ? t("Balance", kb(r.balance)) : t("Vækst i bruttofortj.", pct(r.vaekst), fv(r.vaekst)) + t("Bruttofortjeneste", kb(r.brutto)) + t("Omsætning", kb(r.omsaetning))) : ""}
     </div>
-    ${r.periode_slut || !intetOffentligt(r) ? `<div id="helregn"${r.proces || r.lukket ? ' data-pr="1"' : ""} data-cvr="${esc(r.cvr_nummer)}" data-slut="${esc(r.periode_slut || "")}" data-off="${esc(off)}" data-navn="${esc(r.navn || "Ukendt")}"${erBank(r) || /^65/.test(r.branchekode || "") ? ' data-bank="1"' : ""} data-rb="${r.reklamebeskyttet === false ? "" : 1}"></div>
+    ${r.periode_slut || !intetOffentligt(r) ? `<div id="helregn" data-form="${esc(r.form || "")}"${r.proces || r.lukket ? ' data-pr="1"' : ""} data-cvr="${esc(r.cvr_nummer)}" data-slut="${esc(r.periode_slut || "")}" data-off="${esc(off)}" data-navn="${esc(r.navn || "Ukendt")}"${erBank(r) || /^65/.test(r.branchekode || "") ? ' data-bank="1"' : ""} data-rb="${r.reklamebeskyttet === false ? "" : 1}"></div>
     <h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
     <div id="femaar"></div>
