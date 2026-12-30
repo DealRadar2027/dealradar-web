@@ -43,6 +43,25 @@ T("Tal: t.DKK, faktisk nul og manglende tal bliver ikke blandet sammen", {}, asy
   await d.gaa("#90000008"); await d.p.waitForSelector("#ovs"); const s = await d.tekst("#fi"); ok.match(s, /Skjult/); ok.doesNotMatch(s, /66\.666|77\.777|88\.888|99\.999/, "tal, vi ikke tror på, bliver vist");
 });
 
+test("Google-siderne: ordbog, typiske tal, 550 dage og ingen personligt ejede på listen", () => {
+  const ud = require("child_process").execFileSync("python3", ["-B", "-c", `
+import sys, json; sys.path.insert(0, sys.argv[1]); import byg_sider as b, ordbog
+f = lambda i, **x: {"cvr": 90000000 + i, "navn": f"Prøve {i} ApS", "resultat": i, "egenkapital": 50, "balance": 100, "soli": 50.0, "klasse": "B", "b": "vvs", "periode_slut": "2025-12-31", **x}
+rk = [f(i) for i in range(1, 22)]; t = b.fakta_om(rk + [f(99, periode_slut="2020-12-31", resultat=-9999), f(98, klasse="IFRS", resultat=10**9)], "2025-06-30")
+assert ">22" in t and "11&nbsp;t.DKK" in t and "50&nbsp;%" in t, t
+assert b.fakta_om(rk[:19], "2025-06-30") == ""
+liste = {"s": [[90000000 + i, f"Prøve {i}", "", 0] for i in range(8)], "o": {"dk": {"res": {"n": 8, "t": [[i, 100 - i] for i in range(8)]}}}}
+t = b.top10(liste, "dk", {90000000 + i for i in range(1, 8)}); assert "Prøve 0<" not in t and "Prøve 1<" in t and t.count("<li>") == 7 and "De 7 øverste" in t
+assert b.top10(liste, "k-FINDES IKKE", set()) == ""
+sider = {}; b.ordbogen(lambda sti, tekst: sider.update({sti: tekst})); assert len(sider) == len(ordbog.ORD) + 1
+import re
+for sti, tekst in sider.items():
+    for l in re.findall(r'href="(/ordbog[^"]*)"', tekst): assert l in sider, (sti, l)
+    for l in re.findall(r'ld.json.>(.*?)</script>', tekst): json.loads(l)
+    d = re.search('name=.description. content=.([^>]*).>', tekst)[1]; assert 40 < len(d) < 165, (sti, len(d))
+print("OK")`, ROD], {encoding:"utf8"}); ok.match(ud, /OK/);
+});
+
 T("Et gammelt regnskab bliver vist med en tydelig besked", {}, async d => {
   await d.gaa("#90000001"); await d.p.waitForSelector("#ovs"); ok.equal(await d.p.locator("#gammelt").count(), 0, "et nyt regnskab må ikke få beskeden");
   const f = FIRMAER.find(x => x.cvr_nummer === 90000003), foer = f.periode_slut; f.periode_slut = "2023-12-31";
