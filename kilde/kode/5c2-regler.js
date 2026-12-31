@@ -13,10 +13,17 @@ function regelEmner(p){
     if (r.type === "steget"){
       ja = steget(a, b, r.andel, r.mindst) && a >= (r.fra || 0);
       if (ja && r.over_brutto != null) ja = b / a - 1 > (p.brutto_f > 0 && p.brutto != null ? p.brutto / p.brutto_f - 1 : 0) + r.over_brutto;
-    } else if (r.type === "faldet") ja = a > 0 && b != null && b <= (1 - r.andel) * a && a - b >= r.mindst;
+    } else if (r.type === "faldet") ja = a > 0 && a >= (r.fra || 0) && b != null && b >= (r.gulv ?? -Infinity) && b <= (1 - r.andel) * a && a - b >= r.mindst;
     else if (r.type === "aendret") ja = a != null && Math.min(a, b) >= 0 && Math.abs(b - a) >= Math.max(r.mindst, r.andel * a);
     else if (r.type === "likvid"){   // mere end den kortfristede gæld og en stor del af balancen. Mere end hele balancen kan ikke passe
       const l = p.likvider; if (l != null && l >= r.mindst && p.balance > 0 && p.kortfristet_gaeld != null && l >= r.andel * p.balance && p.kortfristet_gaeld < l && l <= p.balance * 1.01 + 2) ud[id] = [p.likvider_f ?? null, l];
+      continue;
+    }
+    else if (r.type === "kort"){   // ikke en ændring, men to tal fra det samme regnskab: [omsætningsaktiver, kortfristet gæld]
+      const o = p.omsaetningsaktiver, g = p.kortfristet_gaeld; if (o != null && g != null && o >= 0 && g - o >= r.mindst && o < (1 - r.andel) * g) ud[id] = [o, g];
+      continue;
+    } else if (r.type === "vaekstek"){   // [egenkapital før, egenkapital nu] hos dem, der har væksten
+      if (ud.vaekst && p.egenkapital_f > 0 && p.egenkapital != null && p.egenkapital <= p.egenkapital_f) ud[id] = [p.egenkapital_f, p.egenkapital];
       continue;
     }
     if (ja) ud[id] = [a, b];
@@ -28,5 +35,7 @@ function aendr(a, b, enhed = kr){ return a == null || b == null || a === b ? "" 
 // Den samme grænse skrevet som tekst, så forklaringen altid passer med reglen
 function regelTekst(id){
   const r = REGLER.emner[id], p = fmt(100 * r.andel) + " %", m = id === "ansatte" ? `${r.mindst} personer` : `${fmt(r.mindst)} t.DKK`;
+  if (r.type === "kort") return `Kortfristet gæld er mindst ${m} større end omsætningsaktiverne, som dækker under ${fmt(100 - 100 * r.andel)} % af gælden.`;
+  if (r.type === "vaekstek") return "Bruttofortjenesten er steget som under Vækst, men egenkapitalen er den samme eller mindre.";
   return r.type === "likvid" ? `Mindst ${m}, mindst ${p} af balancen og mere end den kortfristede gæld.` : `${r.type === "steget" ? "Steget" : r.type === "faldet" ? "Faldet" : "Ændret"} mindst ${p} og mindst ${m}.`;
 }

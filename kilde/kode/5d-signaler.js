@@ -27,11 +27,11 @@ const SIGNALER = [
     [`Materielle anlæg er faldet fra ${P.kr(P.anlaeg_f)} til ${P.kr(P.anlaeg)}${aendr(P.anlaeg_f, P.anlaeg)}. Der er af- og nedskrevet ${P.kr(P.afskrivninger)}. Det kan også være salg`]},
   {id:"vaekst", navn:"Vækst, men færre likvide penge", f:P => P.brutto_f >= 1000 && P.brutto >= 1.1 * P.brutto_f && P.har("likvider") && P.likvider_f >= 500 && P.likvider < .75 * P.likvider_f &&
     [`Bruttofortjenesten er steget ${Math.round(100 * (P.brutto / P.brutto_f - 1))} %`, `Likvide beholdninger er faldet fra ${P.kr(P.likvider_f)} til ${P.kr(P.likvider)}${aendr(P.likvider_f, P.likvider)}`]},
-  {id:"likvfald", navn:"Færre likvide penge", f:P => P.har("likvider") && P.likvider_f >= 1000 && P.likvider >= 0 && P.likvider <= .6 * P.likvider_f && P.likvider_f - P.likvider >= 500 && !(P.brutto_f >= 1000 && P.brutto >= 1.1 * P.brutto_f) &&   // ellers står det under "Vækst, men færre likvide penge"
+  {id:"likvfald", navn:REGLER.emner.likvfald.navn, f:P => P.R.likvfald && !(P.brutto_f >= 1000 && P.brutto >= 1.1 * P.brutto_f) &&   // ellers står det under "Vækst, men færre likvide penge"
     [`Likvide beholdninger er faldet fra ${P.kr(P.likvider_f)} til ${P.kr(P.likvider)}${aendr(P.likvider_f, P.likvider)}. Pengene kan være brugt på investering, afdrag eller udbytte`]},
-  {id:"kort", navn:"Kortfristet gæld fylder mere end omsætningsaktiverne", f:P => P.omsaetningsaktiver != null && P.kortfristet_gaeld - P.omsaetningsaktiver >= 500 && P.omsaetningsaktiver < .8 * P.kortfristet_gaeld &&
+  {id:"kort", navn:REGLER.emner.kort.navn, f:P => P.R.kort &&
     [`Kortfristet gæld er ${P.kr(P.kortfristet_gaeld)}, og omsætningsaktiverne er ${P.kr(P.omsaetningsaktiver)}. Det kan være helt normalt, for eksempel i butikker, som får penge før de betaler`]},
-  {id:"vaekstek", navn:"Vækst uden mere egenkapital", f:P => P.R.vaekst && P.har("egenkapital") && P.egenkapital_f > 0 && P.egenkapital <= P.egenkapital_f &&
+  {id:"vaekstek", navn:REGLER.emner.vaekstek.navn, f:P => P.R.vaekstek &&
     [`Bruttofortjenesten er steget fra ${P.kr(P.brutto_f)} til ${P.kr(P.brutto)}${aendr(P.brutto_f, P.brutto)}`, `Egenkapitalen er ${P.egenkapital === P.egenkapital_f ? `uændret ${P.kr(P.egenkapital)}` : `faldet fra ${P.kr(P.egenkapital_f)} til ${P.kr(P.egenkapital)}${aendr(P.egenkapital_f, P.egenkapital)}. Det kan skyldes udbytte`}`]},
 ];
 const DAG = 864e5;

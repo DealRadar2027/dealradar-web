@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-VikSTBcR6fc2IAFXVwZ6K2YPlt2nhXcSdvcexdLHRXo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-mX3zTsJcNzAY9OF352L/hROoK71PIWuNIKuiKqKPTqc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -1025,7 +1025,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 
 <div id="nyUdgave" class="nyudg" role="status" hidden><span>Der er en ny udgave af siden.</span><button type="button" class="btn" id="nyUdgaveJa">Opdater</button><button type="button" class="ghost" id="nyUdgaveNej">Senere</button></div>
 <script>
-const REGLER = {"om": "Grænserne for ændringer i regnskaber. Hjemmesiden (5c2-regler.js) og den natlige kørsel (muligheder.py) læser begge denne fil. Beløb i t.DKK. Ret kun her, og kopier filen til dealradar", "emner": {"invest": {"navn": "Investering i anlæg", "type": "steget", "poster": ["anlaeg"], "andel": 0.25, "mindst": 500}, "bundet": {"navn": "Flere penge er bundet", "type": "steget", "poster": ["varelager", "debitorer"], "andel": 0.25, "mindst": 500, "over_brutto": 0.1}, "likvid": {"navn": "Mange likvide penge", "type": "likvid", "poster": ["likvider"], "andel": 0.25, "mindst": 1000}, "bank": {"navn": "Stigende bankgæld", "type": "steget", "poster": ["bankgaeld"], "andel": 0.25, "mindst": 500}, "renter": {"navn": "Højere finansielle udgifter", "type": "steget", "poster": ["renter"], "andel": 0.5, "mindst": 100}, "vaekst": {"navn": "Vækst", "type": "steget", "poster": ["brutto"], "andel": 0.2, "mindst": 500, "fra": 1000}, "fald": {"navn": "Faldende indtjening", "type": "faldet", "poster": ["resultat"], "andel": 0.25, "mindst": 500}, "ansatte": {"navn": "Flere ansatte", "type": "steget", "poster": ["ansatte"], "andel": 0.2, "mindst": 3}, "udbytte": {"navn": "Ændret udbytte", "type": "aendret", "poster": ["udbytte"], "andel": 0.5, "mindst": 500}}};
+const REGLER = {"om": "Grænserne for ændringer i regnskaber. Hjemmesiden (5c2-regler.js) og den natlige kørsel (muligheder.py) læser begge denne fil. Beløb i t.DKK. Ret kun her, og kopier filen til dealradar", "emner": {"invest": {"navn": "Investering i anlæg", "type": "steget", "poster": ["anlaeg"], "andel": 0.25, "mindst": 500}, "bundet": {"navn": "Flere penge er bundet", "type": "steget", "poster": ["varelager", "debitorer"], "andel": 0.25, "mindst": 500, "over_brutto": 0.1}, "likvid": {"navn": "Mange likvide penge", "type": "likvid", "poster": ["likvider"], "andel": 0.25, "mindst": 1000}, "bank": {"navn": "Stigende bankgæld", "type": "steget", "poster": ["bankgaeld"], "andel": 0.25, "mindst": 500}, "renter": {"navn": "Højere finansielle udgifter", "type": "steget", "poster": ["renter"], "andel": 0.5, "mindst": 100}, "vaekst": {"navn": "Vækst", "type": "steget", "poster": ["brutto"], "andel": 0.2, "mindst": 500, "fra": 1000}, "fald": {"navn": "Faldende indtjening", "type": "faldet", "poster": ["resultat"], "andel": 0.25, "mindst": 500}, "ansatte": {"navn": "Flere ansatte", "type": "steget", "poster": ["ansatte"], "andel": 0.2, "mindst": 3}, "udbytte": {"navn": "Ændret udbytte", "type": "aendret", "poster": ["udbytte"], "andel": 0.5, "mindst": 500}, "likvfald": {"navn": "Færre likvide penge", "type": "faldet", "poster": ["likvider"], "andel": 0.4, "mindst": 500, "fra": 1000, "gulv": 0}, "kort": {"navn": "Kortfristet gæld fylder mere end omsætningsaktiverne", "type": "kort", "poster": ["omsaetningsaktiver", "kortfristet_gaeld"], "andel": 0.2, "mindst": 500}, "vaekstek": {"navn": "Vækst uden mere egenkapital", "type": "vaekstek", "poster": ["brutto", "egenkapital"], "andel": 0.2, "mindst": 500}}};
 {
 const COLS = [
   ["navn","Selskab"],["branche","Branche og sted"],["resultat","Årets resultat"],["egenkapital","Egenkapital"],["vaekst","Vækst i bruttofortj."],
@@ -4181,10 +4181,17 @@ function regelEmner(p){
     if (r.type === "steget"){
       ja = steget(a, b, r.andel, r.mindst) && a >= (r.fra || 0);
       if (ja && r.over_brutto != null) ja = b / a - 1 > (p.brutto_f > 0 && p.brutto != null ? p.brutto / p.brutto_f - 1 : 0) + r.over_brutto;
-    } else if (r.type === "faldet") ja = a > 0 && b != null && b <= (1 - r.andel) * a && a - b >= r.mindst;
+    } else if (r.type === "faldet") ja = a > 0 && a >= (r.fra || 0) && b != null && b >= (r.gulv ?? -Infinity) && b <= (1 - r.andel) * a && a - b >= r.mindst;
     else if (r.type === "aendret") ja = a != null && Math.min(a, b) >= 0 && Math.abs(b - a) >= Math.max(r.mindst, r.andel * a);
     else if (r.type === "likvid"){   // mere end den kortfristede gæld og en stor del af balancen. Mere end hele balancen kan ikke passe
       const l = p.likvider; if (l != null && l >= r.mindst && p.balance > 0 && p.kortfristet_gaeld != null && l >= r.andel * p.balance && p.kortfristet_gaeld < l && l <= p.balance * 1.01 + 2) ud[id] = [p.likvider_f ?? null, l];
+      continue;
+    }
+    else if (r.type === "kort"){   // ikke en ændring, men to tal fra det samme regnskab: [omsætningsaktiver, kortfristet gæld]
+      const o = p.omsaetningsaktiver, g = p.kortfristet_gaeld; if (o != null && g != null && o >= 0 && g - o >= r.mindst && o < (1 - r.andel) * g) ud[id] = [o, g];
+      continue;
+    } else if (r.type === "vaekstek"){   // [egenkapital før, egenkapital nu] hos dem, der har væksten
+      if (ud.vaekst && p.egenkapital_f > 0 && p.egenkapital != null && p.egenkapital <= p.egenkapital_f) ud[id] = [p.egenkapital_f, p.egenkapital];
       continue;
     }
     if (ja) ud[id] = [a, b];
@@ -4196,6 +4203,8 @@ function aendr(a, b, enhed = kr){ return a == null || b == null || a === b ? "" 
 // Den samme grænse skrevet som tekst, så forklaringen altid passer med reglen
 function regelTekst(id){
   const r = REGLER.emner[id], p = fmt(100 * r.andel) + " %", m = id === "ansatte" ? `${r.mindst} personer` : `${fmt(r.mindst)} t.DKK`;
+  if (r.type === "kort") return `Kortfristet gæld er mindst ${m} større end omsætningsaktiverne, som dækker under ${fmt(100 - 100 * r.andel)} % af gælden.`;
+  if (r.type === "vaekstek") return "Bruttofortjenesten er steget som under Vækst, men egenkapitalen er den samme eller mindre.";
   return r.type === "likvid" ? `Mindst ${m}, mindst ${p} af balancen og mere end den kortfristede gæld.` : `${r.type === "steget" ? "Steget" : r.type === "faldet" ? "Faldet" : "Ændret"} mindst ${p} og mindst ${m}.`;
 }
 
@@ -4227,11 +4236,11 @@ const SIGNALER = [
     [`Materielle anlæg er faldet fra ${P.kr(P.anlaeg_f)} til ${P.kr(P.anlaeg)}${aendr(P.anlaeg_f, P.anlaeg)}. Der er af- og nedskrevet ${P.kr(P.afskrivninger)}. Det kan også være salg`]},
   {id:"vaekst", navn:"Vækst, men færre likvide penge", f:P => P.brutto_f >= 1000 && P.brutto >= 1.1 * P.brutto_f && P.har("likvider") && P.likvider_f >= 500 && P.likvider < .75 * P.likvider_f &&
     [`Bruttofortjenesten er steget ${Math.round(100 * (P.brutto / P.brutto_f - 1))} %`, `Likvide beholdninger er faldet fra ${P.kr(P.likvider_f)} til ${P.kr(P.likvider)}${aendr(P.likvider_f, P.likvider)}`]},
-  {id:"likvfald", navn:"Færre likvide penge", f:P => P.har("likvider") && P.likvider_f >= 1000 && P.likvider >= 0 && P.likvider <= .6 * P.likvider_f && P.likvider_f - P.likvider >= 500 && !(P.brutto_f >= 1000 && P.brutto >= 1.1 * P.brutto_f) &&   // ellers står det under "Vækst, men færre likvide penge"
+  {id:"likvfald", navn:REGLER.emner.likvfald.navn, f:P => P.R.likvfald && !(P.brutto_f >= 1000 && P.brutto >= 1.1 * P.brutto_f) &&   // ellers står det under "Vækst, men færre likvide penge"
     [`Likvide beholdninger er faldet fra ${P.kr(P.likvider_f)} til ${P.kr(P.likvider)}${aendr(P.likvider_f, P.likvider)}. Pengene kan være brugt på investering, afdrag eller udbytte`]},
-  {id:"kort", navn:"Kortfristet gæld fylder mere end omsætningsaktiverne", f:P => P.omsaetningsaktiver != null && P.kortfristet_gaeld - P.omsaetningsaktiver >= 500 && P.omsaetningsaktiver < .8 * P.kortfristet_gaeld &&
+  {id:"kort", navn:REGLER.emner.kort.navn, f:P => P.R.kort &&
     [`Kortfristet gæld er ${P.kr(P.kortfristet_gaeld)}, og omsætningsaktiverne er ${P.kr(P.omsaetningsaktiver)}. Det kan være helt normalt, for eksempel i butikker, som får penge før de betaler`]},
-  {id:"vaekstek", navn:"Vækst uden mere egenkapital", f:P => P.R.vaekst && P.har("egenkapital") && P.egenkapital_f > 0 && P.egenkapital <= P.egenkapital_f &&
+  {id:"vaekstek", navn:REGLER.emner.vaekstek.navn, f:P => P.R.vaekstek &&
     [`Bruttofortjenesten er steget fra ${P.kr(P.brutto_f)} til ${P.kr(P.brutto)}${aendr(P.brutto_f, P.brutto)}`, `Egenkapitalen er ${P.egenkapital === P.egenkapital_f ? `uændret ${P.kr(P.egenkapital)}` : `faldet fra ${P.kr(P.egenkapital_f)} til ${P.kr(P.egenkapital)}${aendr(P.egenkapital_f, P.egenkapital)}. Det kan skyldes udbytte`}`]},
 ];
 const DAG = 864e5;
@@ -4417,13 +4426,16 @@ const OPD = {
   fald:[REGLER.emner.fald.navn, m => `Årets resultat er faldet fra ${kr(m.foer)} til ${kr(m.nu)}${aendr(m.foer, m.nu)}`, "Der kan være en god grund, for eksempel en investering eller en engangsudgift."],
   udbytte:[REGLER.emner.udbytte.navn, m => `Foreslået udbytte er ${kr(m.nu)}. Året før var det ${kr(m.foer)}${aendr(m.foer, m.nu)}`, "Udbytte viser, hvad ejerne vil med pengene. Det kan også hænge sammen med et ejerskifte eller en investering."],
   ansatte:[REGLER.emner.ansatte.navn, m => `Der er ${fmt(m.nu)} ansatte mod ${fmt(m.foer)} året før${aendr(m.foer, m.nu, fmt)}`, "Flere folk kan kræve mere plads, udstyr og andre aftaler."],
+  likvfald:[REGLER.emner.likvfald.navn, m => `Likvide beholdninger er faldet fra ${kr(m.foer)} til ${kr(m.nu)}${aendr(m.foer, m.nu)}`, "Pengene kan være brugt på en investering, afdrag eller udbytte."],
+  kort:[REGLER.emner.kort.navn, m => `Kortfristet gæld er ${kr(m.nu)}, og omsætningsaktiverne er ${kr(m.foer)}`, "Det kan være helt normalt, for eksempel i butikker, som får penge, før de betaler. Det kan også vise, at der er lagt penge i nye anlæg."],
+  vaekstek:[REGLER.emner.vaekstek.navn, m => `Bruttofortjenesten er steget mindst ${fmt(100 * REGLER.emner.vaekst.andel)} %. Egenkapitalen er ${m.foer === m.nu ? `uændret ${kr(m.nu)}` : `faldet fra ${kr(m.foer)} til ${kr(m.nu)}${aendr(m.foer, m.nu)}`}`, "Vækst kræver ofte penge. Et fald kan også skyldes, at ejerne har fået udbytte."],
   arb:["Nyt arbejdssted", m => `${m.nu === 1 ? "Ét nyt arbejdssted" : `${fmt(m.nu)} nye arbejdssteder`} i CVR det sidste halve år: ${m.tekst.split(", ").map(x => penKommune(x)).join(", ")}`, "Virksomheden er til stede et nyt sted. Det kan også være en flytning."],
   ledelse:["Skift i ledelsen", () => "Direktionen eller bestyrelsen er ændret", "En ny ledelse kan have nye planer. Det kan også være et almindeligt skifte på en generalforsamling."],
   ejere:["Skift i ejerkredsen", () => "En ejer er kommet til, er stoppet eller har fået en anden andel", "Nye ejere kan have nye planer. Det kan også være en flytning til ejerens eget holdingselskab."],
 };
 const OPUDENBELOEB = ["ansatte", "arb", "ledelse", "ejere"], OPCVR = {arb:"Set første gang", ledelse:"Skiftet", ejere:"Skiftet"}, OPSIDE = 60;
 const OPANS = {"1-9":[1, 9], "10-49":[10, 49], "50-249":[50, 249], "250":[250, null]}, OPBAL = {"0-5000":[0, 4999], "5000-50000":[5000, 49999], "50000-250000":[50000, 249999], "250000":[250000, null]};
-const OPSENERE = ["ledelse", "ejere", "udbytte"]; let opEmner = [];   // emner, der først bliver vist, når databasen har dem (daekning.json)
+const OPSENERE = ["ledelse", "ejere", "udbytte", "likvfald", "kort", "vaekstek"]; let opEmner = [];   // emner, der først bliver vist, når databasen har dem (daekning.json)
 let opd = null, opNr = 0, opListe = new Map(), opFlere = false, opAntal = 0, kOmraade = "mine";
 function opSti(f, fra){
   const q = ["select=*", "order=offentliggjort.desc.nullslast,cvr.asc,emne.asc", `limit=${OPSIDE + 1}`, `offset=${fra}`], mm = (k, [a, b]) => { q.push(`${k}=gte.${a}`); if (b != null) q.push(`${k}=lte.${b}`); };
@@ -4465,7 +4477,7 @@ async function tegnOpdag(){
   O.innerHTML = `<p class="intro">Her finder du virksomheder, hvor der er sket noget i det nyeste regnskab eller i CVR.</p><div class="grid opf">${v("emne", "Hvad er der sket?", [["", "Alle ændringer"], ...Object.entries(OPD).filter(([k]) => !OPSENERE.includes(k) || opEmner.includes(k)).map(([k, x]) => [k, x[0]])])}<label>Område<select data-op2="omr">${$("tSted").innerHTML}</select></label>${v("hoved", "Branche", [["", "Alle brancher"], ...HOVED.filter(([k]) => !["64-66"].includes(k))])}<label id="opKode" hidden>Underbranche<select data-op2="kode"></select></label>${v("mindst", "Beløbet er mindst", [["", "Alle beløb"], ...[500, 1000, 5000, 10000, 50000].map(x => [x, kr(x)])])}</div>
     <details class="ark"><summary>Flere valg</summary><div class="grid opf">${v("ans", "Ansatte", [["", "Alle"], ["1-9", "1 til 9"], ["10-49", "10 til 49"], ["50-249", "50 til 249"], ["250", "250 eller flere"]])}${v("bal", "Balancesum", [["", "Alle"], ["0-5000", "Under 5.000 t.DKK"], ["5000-50000", "5.000 til 50.000 t.DKK"], ["50000-250000", "50.000 til 250.000 t.DKK"], ["250000", "250.000 t.DKK eller mere"]])}${v("aar", "Regnskabet slutter i", [["", "Alle år"], ...[aar, aar - 1, aar - 2].map(x => [x, x])])}${v("dage", "Dato", [["", "Alle datoer"], ["30", "De sidste 30 dage"], ["90", "De sidste 90 dage"], ["365", "Det sidste år"]])}</div></details>
     <p id="opInfo" role="status"></p><ul class="kompas" id="opL"></ul><p><button class="ghost" type="button" id="opMere" hidden>Vis flere</button></p>
-    <details class="konto"><summary>Sådan virker det</summary><p>Vi sammenligner det nyeste regnskab med året før. En ændring skal være stor nok, før den kommer med:</p><ul>${Object.keys(REGLER.emner).map(k => `<li><b>${REGLER.emner[k].navn}:</b> ${regelTekst(k)}</li>`).join("")}</ul>
+    <details class="konto"><summary>Sådan virker det</summary><p>Vi sammenligner det nyeste regnskab med året før. En ændring skal være stor nok, før den kommer med:</p><ul>${Object.keys(REGLER.emner).filter(k => !OPSENERE.includes(k) || opEmner.includes(k)).map(k => `<li><b>${REGLER.emner[k].navn}:</b> ${regelTekst(k)}</li>`).join("")}</ul>
       <p>Med er almindelige driftsselskaber med to hele regnskabsår i danske kroner. Reklamebeskyttede er ikke med her. Det er banker, holdingselskaber og hele koncerner heller ikke.</p>${opEmner.includes("ledelse") ? "<p>Skift i ledelse og ejere er fra de sidste 90 dage. Vi gemmer kun datoen og ikke hvem. Navnene kan du se på virksomhedens egen side.</p>" : "<p>Ændringer i ledelse og ejere viser vi kun for virksomheder på din watchlist.</p>"}<p>En ændring viser ikke, at virksomheden mangler noget. Det er ikke en kreditvurdering.</p></details>`;
   for (const s of O.querySelectorAll("[data-op2]")) if (s.dataset.op2 !== "kode") s.value = opd[s.dataset.op2]; opUnder(); hentOpdag();
 }

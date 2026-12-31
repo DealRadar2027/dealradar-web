@@ -9,6 +9,9 @@
     "vaekst": {"navn": "Vækst", "type": "steget", "poster": ["brutto"], "andel": 0.2, "mindst": 500, "fra": 1000},
     "fald": {"navn": "Faldende indtjening", "type": "faldet", "poster": ["resultat"], "andel": 0.25, "mindst": 500},
     "ansatte": {"navn": "Flere ansatte", "type": "steget", "poster": ["ansatte"], "andel": 0.2, "mindst": 3},
-    "udbytte": {"navn": "Ændret udbytte", "type": "aendret", "poster": ["udbytte"], "andel": 0.5, "mindst": 500}
+    "udbytte": {"navn": "Ændret udbytte", "type": "aendret", "poster": ["udbytte"], "andel": 0.5, "mindst": 500},
+    "likvfald": {"navn": "Færre likvide penge", "type": "faldet", "poster": ["likvider"], "andel": 0.4, "mindst": 500, "fra": 1000, "gulv": 0},
+    "kort": {"navn": "Kortfristet gæld fylder mere end omsætningsaktiverne", "type": "kort", "poster": ["omsaetningsaktiver", "kortfristet_gaeld"], "andel": 0.2, "mindst": 500},
+    "vaekstek": {"navn": "Vækst uden mere egenkapital", "type": "vaekstek", "poster": ["brutto", "egenkapital"], "andel": 0.2, "mindst": 500}
   }
 }
