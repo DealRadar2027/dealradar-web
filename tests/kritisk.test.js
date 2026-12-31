@@ -499,6 +499,11 @@ for (const bredde of [390, 1300]) T(`Analyse: regnestykker, manglende tal og de 
   await d.p.click('#an-gaeld button:text-is("Rentebærende gæld")'); ok.match(await d.tekst("#hrV"), /Langfristet bankgæld 4\.000/); await d.p.click("[data-luk]"); ok.ok(await d.bred() <= 0);
   if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/ana${bredde}.png`, fullPage:true});
 });
+T("Banker: det nyeste år står over tabellen, når det ikke findes som datafil", {bredde:320}, async d => {
+  await d.gaa("#90000001"); await d.p.click("#pf-regnskab"); await d.p.waitForSelector("#hrT table"); const vis = (slut, nytal) => d.p.evaluate(([slut, nytal]) => { Object.assign(helregn.dataset, {slut, nytal}); tegnRegnskab(); }, [slut, nytal]);
+  ok.equal(await d.p.locator("#hrBank").count(), 0); await vis("2026-12-31", "Årets resultat: 10 t.DKK"); ok.match(await d.tekst("#hrBank"), /2026 Årets resultat: 10 t\.DKK.*kun til og med 2025/); ok.doesNotMatch(await d.tekst("#helregn"), /Vi har ikke en datafil/); ok.ok(await d.bred() <= 0);
+  await vis("2025-12-31", "Årets resultat: 10 t.DKK"); ok.equal(await d.p.locator("#hrBank").count(), 0, "samme år vises ikke to gange"); await vis("2026-12-31", ""); ok.equal(await d.p.locator("#hrBank").count(), 0); ok.match(await d.tekst("#helregn"), /Vi har ikke en datafil/);
+});
 for (const bredde of [320, 1300]) T(`Analyse: virksomhedens egne pengestrømme (${bredde})`, {bredde, tema:bredde === 320 ? "moerk" : undefined}, async d => {
   const c = ([tag, navn, ...v]) => ({navn, niveau:0, celler:v.map(v => v == null ? null : {v:v * 1000, tag})}), faa = async (rk, id = "pengestroem") => {
     d.aendr = D => { const x = JSON.parse(JSON.stringify(D)), a = x.saet.selskab.afsnit; a.pengestroem = rk.map(c); a.passiver.push(c(["LongtermLeaseCommitments", "Leasing", 300, 200, null])); return x; };

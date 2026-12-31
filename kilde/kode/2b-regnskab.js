@@ -133,12 +133,18 @@ function hrTabel(){
   return `<div class="hrt" tabindex="0" role="region" aria-label="${esc(HR_DEL.find(x => x[0] === hr.del)[1])}"><table>${hrHoved(s)}<tbody>${l.map(([x, i]) => { const e = hrAnt(x) ? 1 : hrEnh, a = x.celler[0], b = x.celler[1], d = a && b && (hrEens(s) || hrAnt(x)) ? a.v - b.v : null;
     return `<tr class="n${x.niveau}"><th scope="row"><button type="button" data-r="${i}">${esc(x.navn)}</button></th>${x.celler.slice(0, n).map(c => `<td class="${c?.v < 0 && x.niveau ? "neg" : ""}">${c ? hrTal(c.v, e) + (c.rettet !== undefined && hrTal(c.rettet, e) !== hrTal(c.v, e) ? "*" : "") : "–"}</td>`).join("")}<td class="${hr.del === "resultat" && d && hrTal(d, e) !== "0" ? d < 0 ? "neg" : "pos" : ""}">${d == null ? "–" : (d > 0 ? "+" : "") + hrTal(d, e)}</td>${hrSpark(x.celler.map(c => c ? c.v : null), hrAnt(x) ? null : s)}</tr>`; }).join("")}</tbody></table></div>`;
 }
+// Banker: det nyeste år er læst i bankens rapporter og findes ikke som datafil. Så står de tal, vi har, over tabellen
+function hrBankAar(s){
+  const {slut, nytal} = $("helregn").dataset; if (!nytal || !(slut > s.aar[0].slut) || hr.del === "noter" || hr.del === "andre") return ""; const y = slut.slice(0, 4);
+  return `<div class="boks" id="hrBank"><p><b>${y}</b><br>${esc(nytal)}</p><p class="note">Tallene har vi læst i bankens egne rapporter hos Erhvervsstyrelsen. Hele regnskabet for ${y} findes ikke som en fil, vi kan læse. Tabellen herunder går derfor kun til og med ${s.aar[0].slut.slice(0, 4)}.</p></div>`;
+}
 function hrNoter(){
   const s = hr.d.saet[hr.art], u = [], aar = a => a.slut.slice(0, 4), fejl = s.aar.slice(0, hrAar || s.aar.length).filter(a => a.tjek.some(t => !t.ok));
   if (fejl.length) u.push(`<b class="hra">Tjek tallene for ${fejl.map(aar).join(", ")}.</b> En sum i datafilen stemmer ikke med delene. Vi viser tallene, som de står, og retter dem ikke. Se årsrapporten.`);
   if (hr.d.fejl.length) u.push(`Regnskabet for ${hr.d.fejl.map(x => x.slice(0, 4)).join(", ")} kunne ikke læses.`);
   if (hr.d.ifrs) u.push(`Virksomheden følger de internationale regnskabsregler (IFRS). ${hr.art !== "koncern" ? "Tallene er kun for selskabet selv." : hr.d.koncernSikker === false ? "Filen siger ikke tydeligt, om tallene er for hele koncernen eller kun selskabet. Se årsrapporten." : "Tallene er for hele koncernen."}`);
-  const nyest = $("helregn").dataset.slut; if (nyest && nyest > s.aar[0].slut) u.push(`Tallene her går til og med ${aar(s.aar[0])}. Vi har ikke en datafil med hele regnskabet for ${nyest.slice(0, 4)}.`);
+  const {slut:nyest, nytal} = $("helregn").dataset;
+  if (nyest && nyest > s.aar[0].slut && !nytal) u.push(`Tallene her går til og med ${aar(s.aar[0])}. Vi har ikke en datafil med hele regnskabet for ${nyest.slice(0, 4)}.`);
   if (hr.d.andreRegler?.length) u.push(`Selskabet har skiftet regnskabsregler. ${hr.d.andreRegler.map(x => x.slice(0, 4)).join(", ")} kan derfor ikke stå ved siden af de andre år. Se årsrapporten.`);
   const saer = s.aar.filter(a => a.dage && Math.abs(a.dage - 365) > 20).map(aar); if (saer.length) u.push(`Regnskabet for ${saer.join(", ")} dækker ikke et helt år. Pas på, når du sammenligner.`);
   if (hrBland(s)) u.push('<b class="hra">Årene er ikke i samme valuta</b> og kan ikke sammenlignes direkte.');
@@ -187,7 +193,7 @@ function tegnRegnskab(fokus){
     ${s ? "" : `<p>${d.status === "ifrs" ? "Virksomheden bruger de internationale regnskabsregler. Vi kan ikke vise alle dens poster endnu, men du kan læse rapporterne her." : d.status === "uden_tal" ? "Regnskaberne findes ikke som datafil. Du kan læse rapporterne her." : "Vi kunne ikke læse tallene i datafilerne. Du kan læse rapporterne her."}</p>`}
     ${dele.length > 1 ? `<div class="hrf" role="group" aria-label="Del af regnskabet">${dele.map(([k, t]) => `<button type="button" data-d="${k}" aria-pressed="${k === hr.del}">${t}</button>`).join("")}</div>` : ""}
     ${hr.del !== "dok" && Object.keys(d.saet).length > 1 ? `<p class="hrk">${hr.art === "koncern" ? "Du ser <b>hele koncernen</b>, altså selskabet og dets datterselskaber." : "Du ser <b>kun selskabet selv</b>. Der er også tal for hele koncernen."} <button type="button" class="link" id="hrByt">${hr.art === "koncern" ? "Vis kun selskabet" : "Vis hele koncernen"}</button></p>` : ""}
-    ${hr.del === "dok" ? hrRapporter() : hr.del === "analyse" ? hrAnalyse() : `<div class="hrv">${hr.del === "noegle" ? "" : `<input type="search" id="hrQ" value="${esc(hr.q)}" placeholder="Find en post" aria-label="Find en post">`}
+    ${hr.del === "dok" ? hrRapporter() : hr.del === "analyse" ? hrAnalyse() : `${hrBankAar(s)}<div class="hrv">${hr.del === "noegle" ? "" : `<input type="search" id="hrQ" value="${esc(hr.q)}" placeholder="Find en post" aria-label="Find en post">`}
       <select id="hrA" aria-label="Antal år">${[[3, "3 år"], [5, "5 år"], [0, `Alle ${s.aar.length} år`]].filter(([n]) => n ? s.aar.length >= n || n === 3 : s.aar.length > 5).map(([n, t]) => `<option value="${n}" ${n === hrAar ? "selected" : ""}>${t}</option>`).join("")}</select>
       ${hr.del === "noegle" ? "" : `<label><input type="checkbox" id="hrN" ${hr.nul ? "checked" : ""}>Skjul nuller</label>`}</div><div id="hrT">${hrTabel()}</div>${A.dataset.rb ? '<p class="note">Virksomheden er reklamebeskyttet. Derfor kan regnskabet ikke hentes som fil.</p>' : '<p><button type="button" class="ghost" id="hrX">Hent til Excel</button></p>'}${hrNoter()}`}`;
   if (fokus) A.querySelector(fokus)?.focus({preventScroll:true});
