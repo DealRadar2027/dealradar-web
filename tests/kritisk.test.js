@@ -103,6 +103,12 @@ T("Årsrapporter: hent en enkelt, og CVR kun som udvej", {bredde:390}, async d =
   await aabn(null, 0); await d.p.waitForSelector(L); ok.match(await d.tekst("#helregn"), /ikke fundet en årsrapport/);
 });
 
+T("Regnskabets dele ligger nedad på telefonen, og ingen er gemt til højre", {bredde:390}, async d => {
+  await d.gaa("#90000001"); await d.p.waitForSelector("#ovs"); await d.p.click("#pf-regnskab"); await d.p.waitForSelector(".hrf button");
+  const k = await d.p.evaluate(() => [...document.querySelectorAll(".hrf button")].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left), r.right <= innerWidth, r.top]; }));
+  ok.ok(k.length > 3); ok.ok(k.every((x, i) => x[0] === k[0][0] && x[1] && (!i || x[2] > k[i - 1][2])));
+});
+
 T("Store rapporter på telefonen: billeder bliver fjernet, mens filen hentes, og resten er urørt", {bredde:390}, async d => {
   await d.gaa("#90000001"); await d.p.waitForSelector("#ovs");
   const svar = await d.p.evaluate(async () => {

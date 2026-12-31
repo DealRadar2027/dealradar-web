@@ -262,7 +262,8 @@ $("firma").addEventListener("click", e => {
   if (k.id === "hrZ") return hrZip(k);
   if (k.dataset.h) return hrHent(hr.d.dok[k.dataset.h], k);
   if (k.id === "hrByt"){ hr.art = hr.art === "koncern" ? "selskab" : "koncern"; tegnRegnskab("#hrByt"); }
-  else if (k.dataset.d){ hr.del = k.dataset.d; hr.q = ""; tegnRegnskab(`[data-d="${k.dataset.d}"]`); }
+  else if (k.dataset.d){ hr.del = k.dataset.d; hr.q = ""; tegnRegnskab(`[data-d="${k.dataset.d}"]`);
+    if (innerWidth <= 640) document.querySelector("#helregn .hrf")?.nextElementSibling?.scrollIntoView({block:"start"}); }
   else if (k.dataset.ap) hrPost(hrFind(hr.d.saet[hr.art], k.dataset.ap)); else if (k.dataset.r) hrPost(hr.d.saet[hr.art].afsnit[hr.del][k.dataset.r]); else if (k.dataset.n) hrRegnestykke(HR_NOEGLE[k.dataset.n]); else if (k.dataset.l) hrLaes(hr.d.dok[k.dataset.l]);
 });
 $("firma").addEventListener("keydown", e => { if (e.target.closest("#helregn") && /^Arrow(Left|Right)$/.test(e.key)) e.stopPropagation(); });
