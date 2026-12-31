@@ -53,13 +53,48 @@ def sager():
     ]
 
 
+O = lambda ord_, slug: b.ordlink(ord_, slug)
+
+
+def hvorfor():
+    """Artiklen til opgaven om overskud og penge. Tallene er opdigtede og bliver regnet sammen her"""
+    foer, nu = {"res": 450, "lager": 1200, "kunder": 1500, "likv": 800}, {"res": 650, "lager": 2400, "kunder": 2700, "likv": 200}
+    rk = "".join(f"<tr><th>{n}</th><td>{N(foer[k])}</td><td>{N(nu[k])}</td></tr>" for n, k in (("Årets resultat", "res"), ("Varer på lager", "lager"), ("Kunderne skylder", "kunder"), ("Penge i banken og kassen", "likv")))
+    return f"""<h2>Derfor er overskud ikke det samme som penge i banken</h2>
+<p>{O("Årets resultat", "aarets-resultat")} viser indtægter minus udgifter og skat. En regning tæller med som indtægt, når varen er leveret, også selv om kunden ikke har betalt. {O("Likvide beholdninger", "likvide-beholdninger")} viser, hvor mange penge der faktisk er.</p>
+<h3>Tre steder, pengene kan være</h3><ol><li><b>Hos kunderne.</b> Virksomheden har solgt mere, men {O("kunderne skylder", "tilgodehavender")} stadig pengene.</li><li><b>På lageret.</b> Der er købt {O("varer", "varebeholdninger")}, som ikke er solgt endnu.</li><li><b>I nye maskiner eller i banken.</b> {O("Investeringer", "investeringer")} og afdrag på lån tager penge fra kontoen, uden at overskuddet falder lige så meget.</li></ol>
+<h3>Et eksempel over to år</h3><div class="boks br"><table class="tb"><tr><th>t.DKK</th><th>2024</th><th>2025</th></tr>{rk}</table></div>
+<p>Overskuddet er steget med {T(nu["res"] - foer["res"])}. Alligevel er der {T(foer["likv"] - nu["likv"])} mindre i banken. Lageret og det, kunderne skylder, er til gengæld vokset med {T(nu["lager"] + nu["kunder"] - foer["lager"] - foer["kunder"])}. Det kan være en del af forklaringen. Skal man vide det helt sikkert, skal man se på {O("pengestrømmene", "pengestroemme")}.</p>
+<h3>Se efter de her tal</h3><p>Årets resultat, likvide beholdninger, varer på lager, tilgodehavender og {O("kortfristet gæld", "kortfristet-gaeld")}. Sammenlign flere år. Et regnskab viser, hvordan det så ud, da året sluttede, og ikke hvordan det ser ud i dag.</p>
+"""
+
+
+TITEL = {"overskud-uden-penge": "Hvorfor er overskud ikke penge i banken? Forklaring og opgave"}
+GUIDE = ("laes-et-regnskab", "Læs et årsregnskab på fem minutter", "Fem trin, der giver dig overblik over en virksomheds regnskab.")
+
+
+def guide():
+    trin = [("Find regnskabet", 'Søg på firmaets navn eller CVR-nummer på <a href="/#soeg">Regnskabskompasset</a>. Det er gratis. Selskaber skal normalt offentliggøre deres regnskab. Det skal enkeltmandsvirksomheder ikke, så der er ofte ingen tal.'),
+            ("Tjek, hvad tallene dækker", f'Se, om tallene gælder ét selskab eller en hel {O("koncern", "koncern")}. Se også, om {O("regnskabsperioden", "regnskabsperiode")} er 12 måneder. Ellers kan du ikke sammenligne med året før.'),
+            ("Se, om virksomheden tjener penge", f'{O("EBITDA", "ebitda")} er resultatet af driften, før slid på maskiner og bygninger er trukket fra. {O("EBIT", "ebit")} er efter. {O("Årets resultat", "aarets-resultat")} er det, der er tilbage, når renter og skat også er trukket fra. Mangler {O("omsætningen", "omsaetning")}, er det ikke en fejl. Mindre selskaber må gerne nøjes med at vise {O("bruttofortjenesten", "bruttofortjeneste")}.'),
+            ("Se, hvor stærk den er", f'{O("Egenkapital", "egenkapital")} er forskellen mellem det, den har, og det, den skylder. {O("Soliditetsgraden", "soliditetsgrad")} viser, hvor stor en del af det hele egenkapitalen er. {O("Likviditetsgraden", "likviditetsgrad")} viser, om den har nok til at betale det, der snart forfalder.'),
+            ("Sammenlign", 'Et tal alene siger ikke ret meget. Se på flere år, og se på <a href="/virksomheder">andre i samme branche</a>. En butik og en softwarevirksomhed har helt forskellige tal, uden at den ene er dårligere.')]
+    krop = "".join(f"<h2>{i}. {n}</h2><p>{t}</p>" for i, (n, t) in enumerate(trin, 1))
+    return f"""<nav><a href="/skole">Regnskabsskolen</a></nav><h1>{GUIDE[1]}</h1><p>Du behøver ikke læse det hele. Fem trin giver dig et godt overblik.</p>{krop}
+<h2>Det kan et regnskab ikke fortælle</h2><div class="boks"><p>Det viser, hvordan det gik, og hvordan det så ud, da året sluttede. Der kan være sket meget siden. Mangler et tal, skriver vi "Ikke oplyst". Det betyder ikke nul.</p></div>
+<p><a class="k" href="/skole/fra-salg-til-overskud">Prøv selv: opgave med facit</a></p><p class="m">Artiklen er undervisning og ikke rådgivning.</p>"""
+
+
 def byg(skriv, art):
+    sti = "/skole/" + GUIDE[0]
+    ld = {"@context": "https://schema.org", "@type": "LearningResource", "name": GUIDE[1], "description": GUIDE[2], "url": b.URL + sti, "inLanguage": "da", "isAccessibleForFree": True, "learningResourceType": "Vejledning", "educationalLevel": "Begynder", "publisher": {"@type": "Organization", "name": "Regnskabskompasset", "url": b.URL}}
+    skriv(sti, b.side(sti, "Sådan læser du et årsregnskab på fem minutter", "Fem trin til at forstå en virksomheds regnskab: hvad tallene dækker, om den tjener penge, hvor stærk den er, og hvordan du sammenligner.", guide(), b.ldjson(ld) + b.krumme(("Regnskabsskolen", "/skole"), (GUIDE[1], sti)), "deling/skole.png"))
     rigtige = "".join(f'<li><a href="{sti}">{b.e(s["titel"])}</a></li>' for sti, s in sorted((art.get("sider") or {}).items()) if sti.startswith("/skole/"))   # fra Erhvervspulsens historier
     rigtige = f"<h2>Lær med rigtige virksomheder</h2><ul>{rigtige}</ul>" if rigtige else ""
     sag = sager()
     punkt = "".join(f'<li><a href="/skole/{x[0]}">{x[1]}</a><br>{x[2]}</li>' for x in sag)
     skriv("/skole", b.side("/skole", "Regnskabsskolen: lær at læse et regnskab med opgaver", "Gratis opgaver i at læse et regnskab, med opdigtede tal, regnestykker og facit. Til undervisning og til dig, der vil lære det selv.",
-          f"""<h1>Regnskabsskolen</h1><p>Lær at læse et regnskab med små opgaver. Hver opgave tager cirka 10 minutter. Tallene er opdigtede, og der er facit til det hele.</p><h2>Opgaver</h2><ol>{punkt}</ol>{rigtige}
+          f"""<h1>Regnskabsskolen</h1><p>Lær at læse et regnskab med små opgaver. Hver opgave tager cirka 10 minutter. Tallene er opdigtede, og der er facit til det hele.</p><h2>Start her</h2><p><a href="/skole/{GUIDE[0]}">{GUIDE[1]}</a><br>{GUIDE[2]}</p><h2>Opgaver</h2><ol>{punkt}</ol>{rigtige}
 <h2>Prøv bagefter med et rigtigt regnskab</h2><p>Find en virksomhed, du kender. Se, om du kan genkende tallene.</p><p><a class="k" href="/#soeg">Find en virksomhed</a></p>
 <h2>Til undervisere</h2><p>Du må gerne bruge opgaverne i undervisning. Skriv: <b>Kilde: Regnskabskompasset.dk</b>. Ordene bliver forklaret i <a href="/ordbog">Regnskabsordbogen</a>.</p>""", billede="deling/skole.png"))
     for nr, (slug, navn, kort, start, tabeller, spm, laer, ekstra, svar) in enumerate(sag):
@@ -67,7 +102,7 @@ def byg(skriv, art):
         tab = "".join('<div class="boks br"><table class="tb"><tr>' + "".join(f"<th>{h}</th>" for h in hoved) + "</tr>" + "".join(f"<tr><th>{r[0]}</th>" + "".join(f"<td>{c}</td>" for c in r[1:]) + "</tr>" for r in rk) + "</table></div>" for hoved, rk in tabeller)
         li = "".join(f'<h3>{i}. {q}</h3><details><summary>Se svaret</summary><p>{f}</p><p class="m">Læs mere om {b.ordlink(b.ordbog.NAVN[o].lower() if o != "ebit" and o != "ebitda" else b.ordbog.NAVN[o], o)}.</p></details>' for i, (q, f, o) in enumerate(spm, 1))
         ld = {"@context": "https://schema.org", "@type": "LearningResource", "name": navn, "description": kort, "url": b.URL + sti, "inLanguage": "da", "isAccessibleForFree": True, "learningResourceType": "Opgave med facit", "educationalLevel": "Begynder", "publisher": {"@type": "Organization", "name": "Regnskabskompasset", "url": b.URL}}
-        skriv(sti, b.side(sti, f"{navn}: opgave i at læse et regnskab, med facit", f"{kort} Gratis opgave med opdigtede tal, regnestykker og facit.",
+        skriv(sti, b.side(sti, TITEL.get(slug) or f"{navn}: opgave i at læse et regnskab, med facit", f"{kort} Gratis opgave med opdigtede tal, regnestykker og facit.",
               f"""<nav><a href="/skole">Regnskabsskolen</a></nav><h1>{navn}</h1><p>{start}</p><h2>Tallene</h2>{tab}<h2>Opgaver</h2>{li}
-<h2>Det skal du huske</h2><div class="boks"><p>{laer}</p></div><h2>Tænk videre</h2><p>{ekstra}</p><details><summary>Se et svar</summary><p>{svar}</p></details>
+<h2>Det skal du huske</h2><div class="boks"><p>{laer}</p></div>{hvorfor() if slug == "overskud-uden-penge" else ""}<h2>Tænk videre</h2><p>{ekstra}</p><details><summary>Se et svar</summary><p>{svar}</p></details>
 <p><a class="k" href="/skole/{naeste[0]}">Næste opgave: {naeste[1]}</a></p><p class="m">Virksomhederne og tallene er opdigtede. Opgaven er undervisning og ikke rådgivning.</p>""", b.ldjson(ld) + b.krumme(("Regnskabsskolen", "/skole"), (navn, sti)), "deling/skole.png"))
