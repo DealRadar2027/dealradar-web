@@ -97,7 +97,9 @@ T("Årsrapporter: hent en enkelt, og CVR kun som udvej", {bredde:390}, async d =
   await aabn(null); await d.p.click('#helregn [data-d="dok"]'); ok.equal(await d.p.locator("#helregn [data-h]").count(), 3); ok.equal(await d.p.locator(L).count(), 0);
   await d.p.route(/regnskab\?dok=/, r => r.fulfill({status:200, contentType:"application/pdf", body:"%PDF", headers:{"access-control-allow-origin":"*"}}));
   const [f] = await Promise.all([d.p.waitForEvent("download"), d.p.click('#helregn [data-h="1"]')]); ok.match(f.suggestedFilename(), /90000001-aarsrapport-2024-12-31\.pdf$/);
-  await aabn(60); await d.p.click('#helregn [data-d="dok"]'); ok.equal(await d.p.locator("#helregn [data-h]").count(), 2); ok.equal(await d.p.getAttribute(L, "href"), "https://datacvr.virk.dk/enhed/virksomhed/90000001"); ok.ok(await d.bred() <= 0, "for bred");
+  await d.p.waitForSelector("#rapTop [data-h]"); ok.equal(await d.p.locator("#rapTop [data-h]").count(), 2); const [f2] = await Promise.all([d.p.waitForEvent("download"), d.p.click('#rapTop [data-h="1"]')]); ok.match(f2.suggestedFilename(), /2024-12-31/);
+  await d.p.click("#rapTop [data-alle]"); ok.equal(await d.p.getAttribute('#helregn [data-d="dok"]', "aria-selected") ?? await d.p.getAttribute('#helregn [data-d="dok"]', "aria-pressed"), "true");
+  await aabn(80); await d.p.click('#helregn [data-d="dok"]'); ok.equal(await d.p.locator("#helregn [data-h]").count(), 2); ok.equal(await d.p.getAttribute(L, "href"), "https://datacvr.virk.dk/enhed/virksomhed/90000001"); ok.ok(await d.bred() <= 0, "for bred");
   await aabn(null, 0); await d.p.waitForSelector(L); ok.match(await d.tekst("#helregn"), /ikke fundet en årsrapport/);
 });
 

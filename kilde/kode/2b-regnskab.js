@@ -104,7 +104,7 @@ async function hentRegnskab(){
     if (!d.dok.length){ A.innerHTML = UDEN_PLIGT[A.dataset.form] ? "" : cvrVej(cvr, "Vi har ikke fundet en årsrapport."); return; }
     for (const s of Object.values(d.saet)) for (const x of s.afsnit.andre || []) x.navn = HR_DANSK[x.celler.find(Boolean)?.tag] || x.navn;
     hr = {d, bank:!!A.dataset.bank, art:hrArt(d), del:Object.keys(d.saet).length ? "resultat" : "dok", q:"", nul:false, i:null};
-    visLive(d); tegnRegnskab();
+    visLive(d); tegnRegnskab(); hrTop();
   }catch{
     if (!her()) return;
     A.innerHTML = '<h3>Hele regnskabet</h3><p>Regnskabet kunne ikke hentes lige nu.</p><button class="ghost" type="button" id="hrIgen">Prøv igen</button>' + cvrVej(cvr, "Virker det stadig ikke?");
@@ -153,10 +153,22 @@ async function hrHent(x, knap){
   catch(e){ console.error(e); knap.textContent = "Prøv igen om lidt"; }
   knap.disabled = false;
 }
+// Øverst ved regnskabet: læs det nyeste, og hent de to nyeste. Resten ligger under "Årsrapporter"
+const hrKanHentes = x => x.pdf || x.web && !(x.mb > HENT_MB);
+function hrTop(){
+  const T = $("rapTop"), A = $("helregn"), l = hr.d.dok.map((x, i) => [x, i]); if (!T || !A) return;
+  const laes = l.find(([x]) => x.web || x.pdf), hent = A.dataset.rb ? [] : l.filter(([x]) => hrKanHentes(x)).slice(0, 2), aar = x => esc(x.slut.slice(0, 4));
+  T.innerHTML = `<h4>Årsrapporten</h4><div class="rapk">${laes ? `<button type="button" class="btn" data-l="${laes[1]}">Læs ${aar(laes[0])}</button>` : ""}${hent.map(([x, i]) => `<button type="button" class="ghost" data-h="${i}" aria-label="Hent årsrapport ${aar(x)}">Hent ${aar(x)}${x.mb > 15 ? " (stor fil)" : ""}</button>`).join("")}<button type="button" class="ghost" data-alle>Se alle ${l.length}</button></div>${A.dataset.rb || hent.length > 1 || l.length < 2 ? "" : cvrVej(A.dataset.cvr, "Den nyeste rapport er for stor til at hente her.")}`;
+  T.onclick = e => {
+    const k = e.target.closest("button"); if (!k) return;
+    if (k.dataset.h) hrHent(hr.d.dok[k.dataset.h], k); else if (k.dataset.l) hrLaes(hr.d.dok[k.dataset.l]);
+    else { hr.del = "dok"; tegnRegnskab('[data-d="dok"]'); $("helregn").scrollIntoView({block:"start"}); }
+  };
+}
 function hrRapporter(){
   const l = hr.d.dok, z = $("helregn").dataset.rb ? 0 : hrTilZip().length;
-  return `${$("helregn").dataset.pr ? "" : hrNaesteLang(hrNaeste(l))}${z > 1 ? `<p><button type="button" class="ghost" id="hrZ">Hent de ${z} nyeste i én fil</button></p>` : ""}<div class="hrd">${l.map((x, i) => `<div><b>Årsrapport ${esc(x.slut.slice(0, 4))}${x.rettet ? ' <span class="rb ro">Rettet</span>' : ""}<small>${x.start ? esc(dato(x.start)) + " til " : "Slut "}${esc(dato(x.slut))}. Offentliggjort ${esc(dato(x.off.slice(0, 10)))}</small></b>${x.web || x.pdf ? `<button type="button" class="ghost" data-l="${i}">Læs rapporten</button>` : ""}${x.pdf ? `<a href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a>` : ""}${$("helregn").dataset.rb || !(x.pdf || x.web && !(x.mb > RAP_MB)) ? "" : `<button type="button" class="ghost" data-h="${i}" aria-label="Hent årsrapport ${esc(x.slut.slice(0, 4))}">Hent</button>`}</div>`).join("")}</div>
-    <p class="note">Det er de originale rapporter, som selskabet selv har sendt til Erhvervsstyrelsen.${l.some(x => !x.pdf) ? " De nyeste rapporter findes kun som webrapport og ikke som PDF. En hentet webrapport åbner i din browser." : ""}</p>${l.some(x => x.mb > RAP_MB) ? cvrVej($("helregn").dataset.cvr, "En eller flere rapporter er for store til at hente her.") : ""}`;
+  return `${$("helregn").dataset.pr ? "" : hrNaesteLang(hrNaeste(l))}${z > 1 ? `<p><button type="button" class="ghost" id="hrZ">Hent de ${z} nyeste i én fil</button></p>` : ""}<div class="hrd">${l.map((x, i) => `<div><b>Årsrapport ${esc(x.slut.slice(0, 4))}${x.rettet ? ' <span class="rb ro">Rettet</span>' : ""}<small>${x.start ? esc(dato(x.start)) + " til " : "Slut "}${esc(dato(x.slut))}. Offentliggjort ${esc(dato(x.off.slice(0, 10)))}</small></b>${x.web || x.pdf ? `<button type="button" class="ghost" data-l="${i}">Læs rapporten</button>` : ""}${x.pdf ? `<a href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a>` : ""}${$("helregn").dataset.rb || !hrKanHentes(x) ? "" : `<button type="button" class="ghost" data-h="${i}" aria-label="Hent årsrapport ${esc(x.slut.slice(0, 4))}">Hent</button>`}</div>`).join("")}</div>
+    <p class="note">Det er de originale rapporter, som selskabet selv har sendt til Erhvervsstyrelsen.${l.some(x => !x.pdf) ? " De nyeste rapporter findes kun som webrapport og ikke som PDF. En hentet webrapport åbner i din browser." : ""}</p>${l.some(x => !hrKanHentes(x)) ? cvrVej($("helregn").dataset.cvr, "En eller flere rapporter er for store til at hente her.") : ""}`;
 }
 function tegnRegnskab(fokus){
   const A = $("helregn"), {d} = hr, s = d.saet[hr.art]; if (!A) return;

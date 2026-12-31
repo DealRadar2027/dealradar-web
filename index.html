@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-vXDOVmnPkhDWlhdiCErG2B7HQELE0pg3lK7qww1NPGI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-DyrxKBzNPIc9ARZxqIgRo1qVUnlvvhfgJrV9pqab+E8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -139,6 +139,7 @@ main.wrap{padding-block:16px 40px}
 .tal div{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .tal small{display:block;color:var(--muted);font-size:13px}
 .tal b{display:block;font-size:20px;line-height:1.3}
+.rapk{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.rapk>button{flex:0 1 auto;margin:0}
 .boks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px}
 .boks p{margin:10px 0}#sammen .boks{margin-top:12px}
 #maerke img{display:block;width:100%;max-width:440px;height:auto;margin:12px 0;border-radius:var(--r)}
@@ -243,7 +244,7 @@ details .note{margin:0 0 12px}
   .knapper>*{justify-content:center}
   #gem{grid-column:1/-1}
   .tal{grid-template-columns:1fr 1fr;gap:10px}
-  .tal b{font-size:18px}
+  .tal b{font-size:clamp(14px,4vw,18px)}
 }
 .pos{color:var(--up);font-weight:600}.neg{color:var(--red);font-weight:600}
 @media(hover:hover){tbody tr:hover{background:var(--champlys)}}
@@ -1714,6 +1715,7 @@ async function visFirma(cvr, skift = false){
     ${forGammelt(r.periode_slut) ? `<p class="note" id="gammelt" role="note"><b>Tallene er fra ${esc(r.periode_slut.slice(0, 4))}.</b> Vi har ikke fundet et nyere regnskab, vi kan læse.</p>` : ""}
     ${r.periode_slut ? "" : '<p id="ingenTal">Vi har ikke et regnskab med tal for virksomheden.</p>'}
     ${r.periode_slut ? `<p class="note">Offentliggjort: ${esc(dato((g.periode_slut === r.periode_slut && g.offentliggjort || r.offentliggjort || "").slice(0, 10))) || "Ikke oplyst"}</p>` : ""}
+    <div id="rapTop"></div>
     <div class="tal">
       ${r.periode_slut ? t("Årets resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "")
         + (erBank(r) ? t("Balance", kb(r.balance)) : t("Vækst i bruttofortj.", pct(r.vaekst), fv(r.vaekst)) + t("Bruttofortjeneste", kb(r.brutto)) + t("Omsætning", kb(r.omsaetning))) : ""}
@@ -2129,7 +2131,7 @@ async function hentRegnskab(){
     if (!d.dok.length){ A.innerHTML = UDEN_PLIGT[A.dataset.form] ? "" : cvrVej(cvr, "Vi har ikke fundet en årsrapport."); return; }
     for (const s of Object.values(d.saet)) for (const x of s.afsnit.andre || []) x.navn = HR_DANSK[x.celler.find(Boolean)?.tag] || x.navn;
     hr = {d, bank:!!A.dataset.bank, art:hrArt(d), del:Object.keys(d.saet).length ? "resultat" : "dok", q:"", nul:false, i:null};
-    visLive(d); tegnRegnskab();
+    visLive(d); tegnRegnskab(); hrTop();
   }catch{
     if (!her()) return;
     A.innerHTML = '<h3>Hele regnskabet</h3><p>Regnskabet kunne ikke hentes lige nu.</p><button class="ghost" type="button" id="hrIgen">Prøv igen</button>' + cvrVej(cvr, "Virker det stadig ikke?");
@@ -2178,10 +2180,22 @@ async function hrHent(x, knap){
   catch(e){ console.error(e); knap.textContent = "Prøv igen om lidt"; }
   knap.disabled = false;
 }
+// Øverst ved regnskabet: læs det nyeste, og hent de to nyeste. Resten ligger under "Årsrapporter"
+const hrKanHentes = x => x.pdf || x.web && !(x.mb > HENT_MB);
+function hrTop(){
+  const T = $("rapTop"), A = $("helregn"), l = hr.d.dok.map((x, i) => [x, i]); if (!T || !A) return;
+  const laes = l.find(([x]) => x.web || x.pdf), hent = A.dataset.rb ? [] : l.filter(([x]) => hrKanHentes(x)).slice(0, 2), aar = x => esc(x.slut.slice(0, 4));
+  T.innerHTML = `<h4>Årsrapporten</h4><div class="rapk">${laes ? `<button type="button" class="btn" data-l="${laes[1]}">Læs ${aar(laes[0])}</button>` : ""}${hent.map(([x, i]) => `<button type="button" class="ghost" data-h="${i}" aria-label="Hent årsrapport ${aar(x)}">Hent ${aar(x)}${x.mb > 15 ? " (stor fil)" : ""}</button>`).join("")}<button type="button" class="ghost" data-alle>Se alle ${l.length}</button></div>${A.dataset.rb || hent.length > 1 || l.length < 2 ? "" : cvrVej(A.dataset.cvr, "Den nyeste rapport er for stor til at hente her.")}`;
+  T.onclick = e => {
+    const k = e.target.closest("button"); if (!k) return;
+    if (k.dataset.h) hrHent(hr.d.dok[k.dataset.h], k); else if (k.dataset.l) hrLaes(hr.d.dok[k.dataset.l]);
+    else { hr.del = "dok"; tegnRegnskab('[data-d="dok"]'); $("helregn").scrollIntoView({block:"start"}); }
+  };
+}
 function hrRapporter(){
   const l = hr.d.dok, z = $("helregn").dataset.rb ? 0 : hrTilZip().length;
-  return `${$("helregn").dataset.pr ? "" : hrNaesteLang(hrNaeste(l))}${z > 1 ? `<p><button type="button" class="ghost" id="hrZ">Hent de ${z} nyeste i én fil</button></p>` : ""}<div class="hrd">${l.map((x, i) => `<div><b>Årsrapport ${esc(x.slut.slice(0, 4))}${x.rettet ? ' <span class="rb ro">Rettet</span>' : ""}<small>${x.start ? esc(dato(x.start)) + " til " : "Slut "}${esc(dato(x.slut))}. Offentliggjort ${esc(dato(x.off.slice(0, 10)))}</small></b>${x.web || x.pdf ? `<button type="button" class="ghost" data-l="${i}">Læs rapporten</button>` : ""}${x.pdf ? `<a href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a>` : ""}${$("helregn").dataset.rb || !(x.pdf || x.web && !(x.mb > RAP_MB)) ? "" : `<button type="button" class="ghost" data-h="${i}" aria-label="Hent årsrapport ${esc(x.slut.slice(0, 4))}">Hent</button>`}</div>`).join("")}</div>
-    <p class="note">Det er de originale rapporter, som selskabet selv har sendt til Erhvervsstyrelsen.${l.some(x => !x.pdf) ? " De nyeste rapporter findes kun som webrapport og ikke som PDF. En hentet webrapport åbner i din browser." : ""}</p>${l.some(x => x.mb > RAP_MB) ? cvrVej($("helregn").dataset.cvr, "En eller flere rapporter er for store til at hente her.") : ""}`;
+  return `${$("helregn").dataset.pr ? "" : hrNaesteLang(hrNaeste(l))}${z > 1 ? `<p><button type="button" class="ghost" id="hrZ">Hent de ${z} nyeste i én fil</button></p>` : ""}<div class="hrd">${l.map((x, i) => `<div><b>Årsrapport ${esc(x.slut.slice(0, 4))}${x.rettet ? ' <span class="rb ro">Rettet</span>' : ""}<small>${x.start ? esc(dato(x.start)) + " til " : "Slut "}${esc(dato(x.slut))}. Offentliggjort ${esc(dato(x.off.slice(0, 10)))}</small></b>${x.web || x.pdf ? `<button type="button" class="ghost" data-l="${i}">Læs rapporten</button>` : ""}${x.pdf ? `<a href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a>` : ""}${$("helregn").dataset.rb || !hrKanHentes(x) ? "" : `<button type="button" class="ghost" data-h="${i}" aria-label="Hent årsrapport ${esc(x.slut.slice(0, 4))}">Hent</button>`}</div>`).join("")}</div>
+    <p class="note">Det er de originale rapporter, som selskabet selv har sendt til Erhvervsstyrelsen.${l.some(x => !x.pdf) ? " De nyeste rapporter findes kun som webrapport og ikke som PDF. En hentet webrapport åbner i din browser." : ""}</p>${l.some(x => !hrKanHentes(x)) ? cvrVej($("helregn").dataset.cvr, "En eller flere rapporter er for store til at hente her.") : ""}`;
 }
 function tegnRegnskab(fokus){
   const A = $("helregn"), {d} = hr, s = d.saet[hr.art]; if (!A) return;
@@ -2311,7 +2325,7 @@ function hrArk(s, d, navn, cvr){
   return [{navn:"Om filen", br:[58, 58], rk:info}, ...ark.slice(0, 1), {navn:"Nøgletal", fast:3, br:[44, ...aar.map(() => 17), 80], rk}, ...ark.slice(1), ...(ret.length ? [{navn:"Rettede tal", br:[18, 52, 14, 20, 26], rk:[["Del", "Post", "Regnskab", "Tal dengang", "Ændret til året efter"].map(x => f(x, XL.hoved)), ...ret]}] : [])];
 }
 // De nyeste årsrapporter i én zip-fil. Serveren giver højst 12 rapporter i minuttet, så vi tager fem, én ad gangen
-const RAP_ANTAL = 5, RAP_MB = 25;
+const RAP_ANTAL = 5, RAP_MB = 25, HENT_MB = 70;
 const hrTilZip = () => hr.d.dok.filter(x => x.pdf || x.web && !(x.mb > RAP_MB)).slice(0, RAP_ANTAL);
 async function hrZip(knap){
   const A = $("helregn"), l = hrTilZip(), navn = `${filNavn(A.dataset.navn)}-${A.dataset.cvr}`; if (A.dataset.rb || knap.disabled) return;

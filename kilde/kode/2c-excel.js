@@ -49,7 +49,7 @@ function hrArk(s, d, navn, cvr){
   return [{navn:"Om filen", br:[58, 58], rk:info}, ...ark.slice(0, 1), {navn:"Nøgletal", fast:3, br:[44, ...aar.map(() => 17), 80], rk}, ...ark.slice(1), ...(ret.length ? [{navn:"Rettede tal", br:[18, 52, 14, 20, 26], rk:[["Del", "Post", "Regnskab", "Tal dengang", "Ændret til året efter"].map(x => f(x, XL.hoved)), ...ret]}] : [])];
 }
 // De nyeste årsrapporter i én zip-fil. Serveren giver højst 12 rapporter i minuttet, så vi tager fem, én ad gangen
-const RAP_ANTAL = 5, RAP_MB = 25;
+const RAP_ANTAL = 5, RAP_MB = 25, HENT_MB = 70;
 const hrTilZip = () => hr.d.dok.filter(x => x.pdf || x.web && !(x.mb > RAP_MB)).slice(0, RAP_ANTAL);
 async function hrZip(knap){
   const A = $("helregn"), l = hrTilZip(), navn = `${filNavn(A.dataset.navn)}-${A.dataset.cvr}`; if (A.dataset.rb || knap.disabled) return;

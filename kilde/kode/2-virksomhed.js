@@ -184,6 +184,7 @@ async function visFirma(cvr, skift = false){
     ${forGammelt(r.periode_slut) ? `<p class="note" id="gammelt" role="note"><b>Tallene er fra ${esc(r.periode_slut.slice(0, 4))}.</b> Vi har ikke fundet et nyere regnskab, vi kan læse.</p>` : ""}
     ${r.periode_slut ? "" : '<p id="ingenTal">Vi har ikke et regnskab med tal for virksomheden.</p>'}
     ${r.periode_slut ? `<p class="note">Offentliggjort: ${esc(dato((g.periode_slut === r.periode_slut && g.offentliggjort || r.offentliggjort || "").slice(0, 10))) || "Ikke oplyst"}</p>` : ""}
+    <div id="rapTop"></div>
     <div class="tal">
       ${r.periode_slut ? t("Årets resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "")
         + (erBank(r) ? t("Balance", kb(r.balance)) : t("Vækst i bruttofortj.", pct(r.vaekst), fv(r.vaekst)) + t("Bruttofortjeneste", kb(r.brutto)) + t("Omsætning", kb(r.omsaetning))) : ""}
