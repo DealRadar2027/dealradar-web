@@ -37,7 +37,7 @@ GAMMEL_DAGE = 1095   # et regnskab, der er ældre end tre år, siger for lidt om
 TYPNOTE = "Typisk er medianen. Kun selskaber med ansatte og nyere regnskaber, med et regnskabsår på cirka 12 måneder, og kun hvor der er mindst 20. Regnskaber efter de internationale regler (IFRS) er ikke med, fordi de ofte gælder en hel koncern."
 KORT_LISTE = 5    # kortere lister er til at bladre i, men ikke noget, Google skal vise
 MINDST_TAL = 20   # typiske tal kræver mindst så mange selskaber
-FASTE = ["CNAME", "index.html", "persondata.html", "signatur.html", "kort.json", "kompas.png", "ikon.png", "robots.txt", "inter.woff2", "inter-licens.txt"]
+FASTE = ["CNAME", "t.js", "index.html", "persondata.html", "signatur.html", "kort.json", "kompas.png", "ikon.png", "robots.txt", "inter.woff2", "inter-licens.txt"]
 REGION = {"r-hovedstaden": "Region Hovedstaden", "r-sjaelland": "Region Sjælland", "r-syddanmark": "Region Syddanmark",
           "r-midtjylland": "Region Midtjylland", "r-nordjylland": "Region Nordjylland"}
 # Brancher, der er samlet af flere. Håndværkerne er også med på byggelisten
@@ -110,11 +110,14 @@ ul,ol{margin:10px 0;padding-left:20px}li{padding:5px 0}.l li{display:flex;justif
 """
 
 
+TAELLER = "https://dczaokqolbcdsktqnjzk.supabase.co"   # t.js tæller sidevisninger dér
+
+
 def regler(krop):
     """Siderne deler browserens lager med hovedsiden. Derfor må kun de scripts, vi selv har skrevet, køre her (CSP)."""
     s = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(x.encode()).digest()).decode() + "'" for x in re.findall(r"<script>(.*?)</script>", krop, re.S))
     # default-src 'none' stopper alt, der ikke er nævnt, også scripts. Linjen står på alle sider, så den er kort
-    return f"""<meta http-equiv="Content-Security-Policy" content="default-src 'none';{f"script-src {s};" if s else ""}style-src 'self';img-src 'self' data:;font-src 'self';base-uri 'none';form-action 'none'">"""
+    return f"""<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self'{s and ' ' + s};connect-src {TAELLER};style-src 'self';img-src 'self' data:;font-src 'self';base-uri 'none';form-action 'none'">"""
 
 
 SLUT = re.compile(r"</(?:td|th|tr|li)>\s*(?=<(?:th|td|tr|li|/tr|/table|/ul|/ol)\b)")   # må udelades i HTML. Det sparer 45 MB i alt
@@ -135,7 +138,7 @@ def hel_side(sti, titel, tekst, krop, ekstra, billede):
 <html lang="da"><head><meta charset="utf-8">{regler(krop)}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titel)}</title><meta name="description" content="{e(tekst)}"><link rel="canonical" href="{URL}{sti}">
 <meta property="og:image" content="{URL}/{billede}">{STORT_BILLEDE if billede != "deling/firma.png" else ""}
-<link rel="icon" href="/kompas.png"><link rel="stylesheet" href="/side.css">{ekstra}</head><body>
+<link rel="icon" href="/kompas.png"><link rel="stylesheet" href="/side.css"><script src="/t.js" defer></script>{ekstra}</head><body>
 <header><div class="w"><a href="/"><img src="/logo.svg" alt="" width="32" height="32"><span><i>R</i>egnskabskompasset</span></a></div></header>
 <main class="w">{SLUT.sub("", krop)}</main>
 <footer><div class="w">Data fra CVR og offentliggjorte regnskaber · <a href="/virksomheder">Alle områder</a> · <a href="/ordbog">Regnskabsordbog</a> · <a href="/erhvervspulsen">Erhvervspulsen</a> · <a href="/persondata.html">Persondata</a><br>Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data. Vi er ikke en del af Erhvervsstyrelsen.</div></footer>

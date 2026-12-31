@@ -28,7 +28,7 @@ scripts = re.findall(r"<script>(.*?)</script>", ud, re.S)
 base = re.search(r'SUPABASE_URL = "(https://[a-z]+\.supabase\.co)"', ud)[1]
 haesh = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(x.encode()).digest()).decode() + "'" for x in scripts)
 assert ud.count("@@CSP\n") == 1
-ud = ud.replace("@@CSP\n", f"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {haesh}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' {base}; frame-src blob: {base}; manifest-src 'self'; base-uri 'none'; form-action 'self'">\n""")
+ud = ud.replace("@@CSP\n", f"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' {haesh}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' {base}; frame-src blob: {base}; manifest-src 'self'; base-uri 'none'; form-action 'self'">\n""")
 # byg_sider.py sætter et link ind ved netop dette stykke. Står det flere steder, fejler udgivelsen
 assert ud.count('<a href="persondata.html">Persondata</a>') == 1
 # To ting med samme navn i koden overskriver hinanden eller stopper hele siden

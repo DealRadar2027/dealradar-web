@@ -2,13 +2,14 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-z3rVzXkxo1qbya9uiPiymx4jlUbncmZkCwScYmOzZDw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-XxOxzxGXGUmLH92SBi2wV2vBHP5vl3y4RVEAWRCgpPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
 <meta name="apple-mobile-web-app-title" content="Regnskabskompasset">
 <meta name="theme-color" content="#101F35">
 <link rel="preconnect" href="https://dczaokqolbcdsktqnjzk.supabase.co" crossorigin>
+<script src="/t.js" defer></script>
 <title>Regnskabskompasset: Find og forstå danske virksomhedsregnskaber</title>
 <meta name="description" content="Søg gratis i danske virksomheder. Se årets resultat, egenkapital, vækst og ejere, og få regnskabet forklaret på almindeligt dansk.">
 <link rel="canonical" href="https://regnskabskompasset.dk/">
@@ -592,6 +593,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 @media(max-width:360px){#forside .hero h1{font-size:22px}}   /* det lange ord skal kunne være der */
 /* Marketingkompasset */
 #marketing .mkb{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:16px 0}#marketing .mkb h3{margin:0 0 10px}#marketing .rul{overflow-x:auto}#marketing li{overflow-wrap:anywhere;margin:6px 0}
+.mkd{display:flex;align-items:flex-end;gap:2px;height:110px;border-bottom:1px solid var(--line);margin:8px 0}.mkd i{flex:1;background:var(--champ);border-radius:3px 3px 0 0;min-width:0}
 </style>
 </head>
 <body>
@@ -4627,6 +4629,7 @@ async function visMarketing(){
   if (!login()){ P.innerHTML = `${top}<p>Log ind for at se siden.</p><p><a class="btn" href="#watchlist/konto">Log ind</a></p>`; return; }
   P.innerHTML = `${top}<p role="status">Henter…</p>`;
   let l; try{ l = await min("marketing_rapport?select=dato,data&order=dato.desc&limit=6"); }catch{ if (nr === mkNr) P.innerHTML = `${top}<p>Tallene kunne ikke hentes lige nu. Prøv igen om lidt.</p>`; return; }
+  let tal = null; if (l.length) try{ tal = await min("rpc/besoeg_tal"); }catch{}
   if (nr !== mkNr) return;
   if (!l.length){ P.innerHTML = `${top}<p>Der er ingen rapport at vise her.</p>`; return; }
   const {dato:nu, data:d} = l[0], g = d.google, s = d.sider?.slags, b = d.buffer, foer = l.find(x => new Date(nu) - new Date(x.dato) >= 27 * 864e5), fk = foer?.data.buffer?.kanaler;
@@ -4637,8 +4640,31 @@ async function visMarketing(){
     ${sek("Sider, som Google må vise", s ? mkTabel(["Slags", "Sider", "Må vises", "Størrelse"], Object.entries(s).map(([k, x]) => [esc(MKNAVN[k] || k), mkTal(x.sider), mkTal(x.google), `${x.kb.toLocaleString("da-DK")} KB`])) + `<p class="note">${d.fejl_paa_siden == null ? "Adresserne kunne ikke tjekkes." : d.fejl_paa_siden.length ? `<b>Fejl:</b> ${d.fejl_paa_siden.map(esc).join(". ")}` : "De vigtigste adresser virker."}</p>` : væk("sider"))}
     ${sek("Sociale medier, 30 dage", b ? mkTabel(["Kanal", "Sendt", "I kø", "Fejl", "Reaktioner"], Object.entries(b.kanaler).map(([k, x]) => [esc({facebook:"Facebook", instagram:"Instagram", linkedin:"LinkedIn"}[k] || k) + (x.forbundet ? "" : " (ikke forbundet)"), mkTal(x.sendt) + (fk?.[k] ? ` <span class="note">(${fmt(fk[k].sendt)})</span>` : ""), mkTal(x.i_koe), mkTal(x.fejlet), x.engagement == null ? '<span class="note">Ikke målt</span>' : fmt(x.engagement)]))
       + (foer ? `<p class="note">I parentes: rapporten fra ${esc(dato(foer.dato))}.</p>` : "") + (b.fejl.length ? `<p><b>Fejl:</b> ${b.fejl.map(esc).join(". ")}</p>` : "") + (b.bedste.length ? `<h4>Bedste opslag</h4><ol class="gv">${b.bedste.map(x => `<li>${esc(x.tekst)} <span class="note">${esc(x.kanal)}, ${esc(dato(x.dag))}: ${fmt(x.engagement)}</span></li>`).join("")}</ol>` : "") + '<p class="note">Reaktioner er også kommentarer, delinger og klik. Følgere er ikke tilgængelige.</p>' : væk("buffer"))}
-    ${sek("Besøg på hjemmesiden", væk("besoeg"))}
+    ${sek("Sidevisninger", mkBesoeg(tal))}
     ${sek("De andre", `<ul class="gv">${(d.andre || []).map(x => `<li><b>${esc(x.navn)}</b>: ${x.fejl ? "Kunne ikke læses." : `${esc(x.titel || "Ingen titel")}${x.beskrivelse ? `<br><span class="note">${esc(x.beskrivelse)}</span>` : ""}${x.priser?.length ? `<br>Beløb på deres prisside: ${x.priser.map(fmt).join(", ")} kr.` : ""}${x.aendret?.length ? `<br><b>Ændret siden sidst:</b> ${x.aendret.map(esc).join(", ")}` : ""}`}</li>`).join("")}</ul><p class="note">Kun overskrift, beskrivelse og de priser, de selv viser. Vi henter ikke deres data eller tekster. Dem, der ikke vil læses af robotter, lader vi være.</p>`)}`;
+}
+// Sidevisninger, talt af t.js. Ikke unikke besøgende: den samme person kan tælle flere gange
+const MKKILDE = {google:"Google", bing:"Bing", facebook:"Facebook", instagram:"Instagram", linkedin:"LinkedIn", anden:"Andre hjemmesider", direkte:"Direkte eller ukendt", intern:"Videre fra vores egne sider"};
+function mkSide(sti, navn){
+  const [, a, b] = sti.split("/"), t = navn || (b || "").replace(/-/g, " ").replace(/ae/g, "æ").replace(/oe/g, "ø").replace(/aa/g, "å");
+  return `<a href="${esc(a === "virksomhed" ? "#" + b : sti)}">${esc(t.charAt(0).toUpperCase() + t.slice(1))}</a>${navn ? "" : ` <span class="note">${esc({kommune:"kommune", region:"region", branche:"branche", liste:"branche i en kommune", ordbog:"ordbog", skole:"skole", analyse:"analyse", erhvervspulsen:"Erhvervspulsen"}[a] || "")}</span>`}`;
+}
+function mkBesoeg(b){
+  if (!b) return "<p>Ikke tilgængeligt. Tallene kunne ikke hentes.</p>";
+  if (!b.fra) return "<p>Ikke tilgængeligt endnu. Der er ikke talt nogen visninger.</p>";
+  const idag = new Date(new Date().toLocaleDateString("sv", {timeZone:"Europe/Copenhagen"})), d = new Map(b.dage), iso = n => new Date(idag - n * 864e5).toISOString().slice(0, 10), fra = b.fra;
+  // Før tælleren startede, er der ingen tal. Det er noget andet end nul
+  const sum = (n, spring = 0) => iso(n + spring - 1) < fra ? null : [...Array(n)].reduce((s, _, i) => s + (d.get(iso(i + spring)) || 0), 0);
+  const dage = [...Array(30)].map((_, i) => [iso(29 - i), iso(29 - i) < fra ? null : d.get(iso(29 - i)) || 0]), top = Math.max(1, ...dage.map(x => x[1] || 0));
+  const liste = (t, l, f) => `<h4>${t}</h4>${l.length ? `<ol class="gv">${l.map(f).join("")}</ol>` : '<p class="note">Ingen endnu.</p>'}`, md = b.maaneder.slice(-6), k = Object.entries(MKKILDE);
+  const uge = b.uger.slice(-8);
+  return `<div class="dkg"><div><b>${fmt(d.get(iso(0)) || 0)}</b><span>visninger i dag</span></div><div><b>${mkTal(sum(7))}</b><span>de sidste 7 dage</span></div><div><b>${mkTal(sum(30))}</b><span>de sidste 30 dage</span></div><div><b>${mkTal(sum(30, 30))}</b><span>de 30 dage før</span></div></div>
+    <h4>Dag for dag</h4><div class="mkd" role="img" aria-label="Sidevisninger de sidste 30 dage. Flest på en dag: ${fmt(top)}">${dage.map(([x, n]) => `<i style="height:${n == null ? 0 : Math.max(2, 100 * n / top)}%" title="${esc(dato(x))}: ${n == null ? "ikke målt" : fmt(n)}"></i>`).join("")}</div><p class="note">Flest på en dag: ${fmt(top)}.</p>
+    <h4>Uge for uge</h4>${mkTabel(["Uge fra", "Visninger"], uge.map(([x, n]) => [esc(dato(x)), fmt(n)]))}
+    <h4>Hvor kommer de fra?</h4>${mkTabel(["", "30 dage", ...md.map(m => new Date(m[0]).toLocaleDateString("da-DK", {month:"short", timeZone:"UTC"}))], [...k.map(([x, n]) => [n, fmt(b.kilder[x] || 0), ...md.map(m => fmt(m[2][x] || 0))]), ["I alt", fmt(k.reduce((s, [x]) => s + (b.kilder[x] || 0), 0)), ...md.map(m => fmt(m[1]))]])}
+    ${liste("Mest sete virksomheder, 30 dage", b.virksomheder, ([s, n, v]) => `<li>${mkSide(s, v)}: ${fmt(n)}</li>`)}${liste("Mest sete kommuner og brancher, 30 dage", b.steder, ([s, n]) => `<li>${mkSide(s)}: ${fmt(n)}</li>`)}${liste("Mest læste artikler, 30 dage", b.artikler, ([s, n]) => `<li>${mkSide(s)}: ${fmt(n)}</li>`)}
+    <h4>Besøg fra opslag, 90 dage</h4>${b.opslag.length ? mkTabel(["Opslag fra", "Kanal", "Visninger"], b.opslag.map(([x, y, n]) => [esc(dato(x)), esc(MKKILDE[y] || y), fmt(n)])) : '<p class="note">Ingen endnu.</p>'}
+    <p class="note">Talt siden ${esc(dato(fra))}. Det er sidevisninger, ikke antal personer. Vi gemmer intet om, hvem der ser siden. Dem, der har slået sporing fra, er ikke med. Links på Instagram kan ikke føres tilbage til et bestemt opslag.</p>`;
 }
 // Linket under Min konto kommer kun frem, når der er en rapport at se
 async function mkLink(){ const a = $("mkVej"); a.hidden = true; try { if ((await min("marketing_rapport?select=dato&limit=1")).length && login()) a.hidden = false; } catch {} }

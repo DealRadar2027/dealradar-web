@@ -50,10 +50,32 @@ T("Marketingkompasset: kun for ejeren, og et tal, der mangler, bliver aldrig til
   const data = (sendt, x) => ({google:{dato:dag(-3), kilde:"Aflæst", indekseret:11100, ikke_indekseret:910, visninger:null, klik:null}, sider:{slags:{ordbog:{sider:37, google:37, kb:3.1}}}, fejl_paa_siden:[], buffer:{kanaler:{facebook:k(sendt), linkedin:k(0, {forbundet:false, engagement:0})}, fejl:[], bedste:[{kanal:"facebook", dag:dag(-2), tekst:"<img src=x onerror=window.HUL=1>", engagement:7}]}, besoeg:null, andre:[{navn:"X", titel:"T", aendret:["titel"]}, {navn:"Y", fejl:"nede"}], mangler:{}, forslag:["Gør dette"], ...x});
   d.rapport = [{dato:dag(0), data:data(9)}, {dato:dag(-28), data:data(4)}];
   await d.gaa("#"); await d.gaa("#marketing"); await d.p.waitForSelector("#marketing .mkb"); const t = (await d.p.locator("#marketing").innerText()).replace(/\s+/g, " ");
-  ok.match(t, /Ikke tilgængeligt visninger/i); ok.match(t, /Facebook 9 \(4\) 5 0 Ikke målt/); ok.match(t, /LinkedIn \(ikke forbundet\) 0 \(0\) 5 0 0/); ok.match(t, /Vi måler det ikke endnu/); ok.match(t, /Y: Kunne ikke læses/); ok.match(t, /Gør dette/);
+  ok.match(t, /Ikke tilgængeligt visninger/i); ok.match(t, /Facebook 9 \(4\) 5 0 Ikke målt/); ok.match(t, /LinkedIn \(ikke forbundet\) 0 \(0\) 5 0 0/); ok.match(t, /Tallene kunne ikke hentes/); ok.match(t, /Y: Kunne ikke læses/); ok.match(t, /Gør dette/);
   ok.equal(await d.p.evaluate(() => window.HUL), undefined); ok.equal(await d.p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   d.rapport = [{dato:dag(0), data:data(9, {buffer:null, sider:null, fejl_paa_siden:null, mangler:{buffer:"x", sider:"y"}})}];
   await d.gaa("#watchlist/konto"); await d.p.waitForSelector("#mkVej:not([hidden])"); await d.gaa("#marketing"); await d.p.waitForSelector("#marketing .mkb"); ok.match(await d.p.locator("#marketing").innerText(), /Kilden kunne ikke læses/);
+});
+
+T("Sidevisninger: panelet viser tallene, og dage uden måling bliver ikke til nul", {inde:true}, async d => {
+  d.rapport = [{dato:dag(0), data:{google:null, sider:null, fejl_paa_siden:[], buffer:null, andre:[], mangler:{}, forslag:[]}}]; const g = Object.fromEntries([["google", 7], ["linkedin", 2]]);
+  d.besoeg = {fra:dag(-9), dage:[[dag(-9), 4], [dag(-1), 5]], uger:[[dag(-9), 9]], maaneder:[[dag(-9), 9, g]], kilder:g, virksomheder:[["/virksomhed/90000001", 5, "<img src=x onerror=window.HUL=1>"]], steder:[["/kommune/aeroe", 3]], artikler:[["/ordbog/ebit", 1]], opslag:[[dag(-1), "linkedin", 2]]};
+  await d.gaa("#marketing"); await d.p.waitForSelector("#marketing .mkd"); const t = await d.tekst("#marketing");
+  ok.match(t, /5 de sidste 7 dage/i); ok.match(t, /Ikke tilgængeligt de sidste 30 dage/i); ok.match(t, /Google 7 7/); ok.match(t, /Ærø kommune: 3/); ok.match(t, /LinkedIn 2/); ok.match(t, /ikke antal personer/); ok.equal(await d.p.evaluate(() => window.HUL), undefined); ok.ok(await d.bred() <= 0);
+});
+
+T("Tælleren sender kun side, kilde og opslagets dato, og aldrig personer eller søgeord", {}, async d => {
+  await d.c.addInitScript(() => { window.PROEVE = 1; });
+  await d.p.goto(d.U + "?utm_source=linkedin&utm_medium=social&utm_campaign=2027-02-01&utm_term=hemmelig#90000001"); await d.p.waitForSelector("#ovs"); await d.p.waitForTimeout(300);
+  ok.equal(new URL(d.p.url()).search, "", "mærket skal væk fra adressen");
+  for (const h of ["#soeg", "#koncern/90000001", "#watchlist/konto", "#moede/90000001", "#marketing", "#lister"]){ await d.p.evaluate(x => { location.hash = x; }, h); await d.p.waitForTimeout(250); }
+  ok.deepEqual(d.talt.map(x => [x.p_side, x.p_kilde, x.p_opslag]), [["/virksomhed/90000001", "linkedin", "2027-02-01"], ["/soeg", "intern", ""], ["/toplister", "intern", ""]]);
+  for (const x of d.talt){ ok.deepEqual(Object.keys(x).filter(k => k !== "hoveder").sort(), ["p_kilde", "p_opslag", "p_side"]); ok.ok(!x.hoveder.includes("referer") && !x.hoveder.includes("cookie") && !x.hoveder.includes("authorization")); }
+  ok.deepEqual(await d.c.cookies(), []); ok.doesNotMatch(await d.p.evaluate(() => JSON.stringify({...localStorage, ...sessionStorage})), /2027-02-01|linkedin/);
+});
+
+T("Tælleren sender intet, når man har sagt nej tak i browseren", {}, async d => {
+  await d.c.addInitScript(() => { window.PROEVE = 1; Object.defineProperty(navigator, "globalPrivacyControl", {value:true}); });
+  await d.gaa(""); await d.p.waitForSelector("#tListe a"); await d.p.waitForTimeout(300); ok.equal(d.talt, undefined);
 });
 
 test("Google-siderne: en hel bygning med opdigtede tal, noindex, sitemap og kontrol", () => {
