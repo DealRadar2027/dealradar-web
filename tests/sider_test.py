@@ -24,6 +24,7 @@ virk = [v(i) for i in range(30)] + [v(40, periode_slut=dag(1200)), v(41, resulta
                                    v(44, periode_slut=dag(700)), v(45, skaevt=1, resultat=8_000_000), v(46, skaevt=2), v(47, ansatte=0, resultat=7_000_000), v(48, ansatte=None), v(49, klasse="IFRS", koncern=1)] + [v(50 + i, b="alle", branche="Andet", reklamebeskyttet=int(i in (7, 8))) for i in range(9)] + [v(70 + i, b="banker", branche="Pengeinstitut") for i in range(3)]
 mdr = [f"{a}-{x:02}" for a in (2023, 2024, 2025, 2026) for x in range(1, 13)][11:]
 omr = lambda n: {"nye": [n + i for i in range(37)], "luk": [n - 100 + i for i in range(37)], "b": {"46-47": [500, 400, 300, 200]}, "f": {}, "s": {"konkurs": [60, 50]}}
+frem = {"dato": "2026-12-31", "aar": "2025", "o": {"dk": [520, 440, 1000], "k-PRØVE-BY": [36, 10, 60], "k-ANDEN": [50, 1, 60], "r-midtjylland": [60, 30, 100]}, "b": {}, "t": {"it": [30, 60, 120]}}
 puls = {"dato": "2026-12-31", "mdr": mdr, "o": {"dk": omr(5001), "k-PRØVE-BY": omr(200), "r-midtjylland": omr(900)}}
 raekker = [dict(zip(F, x), soli=40) for x in virk]
 tom = {"s": [], "o": {}}
@@ -32,7 +33,7 @@ trin = lambda c: {"form": "trin", "titel": f"Prøvelektion {c}", "ord": "koncern
 art = {"historier": [["2027-01-06", "Quiz", "laer", "/skole/quiz-a"], ["2027-01-05", "Liste", "national", "/erhvervspulsen/liste-a"], ["2027-01-04", "Nyt", "nyhed", "/virksomhed/11111111"]],
        "sider": {"/erhvervspulsen/liste-a": top((1, 2, 3, 4, 57), "Liste A"), "/erhvervspulsen/liste-b": top((57, 58, 1, 2), "Liste B"), "/skole/quiz-a": trin((1, 2)), "/skole/quiz-b": trin((1, 57)),
                  "/erhvervspulsen/aar-a": {"form": "aar", "titel": "År A", "ord": "egenkapital", "afgr": "Kun prøver.", "aar": ["2024", "2025"], "raekker": [[90000001, "Prøve 1 ApS", 10, 30], [90000002, "Prøve 2 ApS", 20, 25], [90000003, "Prøve 3 ApS", 5, 6]], "kilde": "Kilde: Prøve.", "dag": "2027-01-05"}}}
-b.MINDST, b.hent = 1, lambda n: {"brancher.json": [["it", "IT"], ["banker", "Banker"], ["byggeri", "Byggeri"], ["alle", "Alle"]], "puls.json": puls, "artikler.json": art}.get(n, tom)
+b.MINDST, b.hent = 1, lambda n: {"brancher.json": [["it", "IT"], ["banker", "Banker"], ["byggeri", "Byggeri"], ["alle", "Alle"]], "puls.json": puls, "fremgang.json": frem, "artikler.json": art}.get(n, tom)
 b.BYG = set()
 with tempfile.TemporaryDirectory() as t:
     (Path(t) / "d.json").write_text(json.dumps({"felter": F, "v": virk}))
@@ -49,6 +50,10 @@ with tempfile.TemporaryDirectory() as t:
     it = side("liste/it-proeve-by")
     assert "90000046" in it and all(f"9000004{i}" not in it for i in (5, 7, 8)) and "ikke på 12 måneder" in firma(45) and "Det typiske i branchen" not in firma(45)
     assert "Året før var ikke på 12 måneder" in firma(46) and "% mere" not in firma(46) and "Den har 0 ansatte" in firma(47) and "Den har" not in firma(48)
+    # Hvor mange gik frem: kommune med plads, region, branche og hele landet. Mangler filen eller tallet, står der ingenting
+    x = side("kommune/proeve-by"); assert "<b>60 %</b> af selskaberne i Prøve-By fik et bedre resultat" in x and "nr. 2 af 2</b> kommuner" in x and "<b>17 %</b> fik et dårligere" in x and "60 selskaber med regnskab, der slutter i 2025" in x
+    assert "<b>60 %</b> af selskaberne i Region Midtjylland" in side("region/midtjylland") and "<b>25 %</b> af selskaberne i branchen" in side("branche/it") and "Så mange gik frem" not in side("branche/banker") + side("region/hovedstaden") and "<b>52 %</b> af selskaberne i Danmark" in side("virksomheder")
+    assert b.medie.fremgang(None, "k-PRØVE-BY", "x") == "" == b.medie.fremgang({"aar": None, "o": {}, "b": {}, "t": {}}, "t:it", "x")
     # Er pladsen for lille, går en side, der er ude, forud for en ny, også når den nye er større
     plads, b.PLADS_MB, b.ude_nu = b.PLADS_MB, 0.05, lambda: {90000003}
     b.main(Path(t) / "lille", Path(t) / "d.json"); n = len(list((Path(t) / "lille/virksomhed").glob("*.html"))); assert 3 <= n < 40 and (Path(t) / "lille/virksomhed/90000003.html").exists(), n

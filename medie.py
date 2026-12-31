@@ -83,6 +83,20 @@ def fordelt(titel, note, raekker):
         (f'<a href="{a}">{b.e(n)}</a>' if a else b.e(n), b.tal(t[0]), b.tal(t[1]) + "&nbsp;%", b.kr(t[2]).replace(" ", "&nbsp;")) for n, a, t in r]) + f'<p class="m">{note}</p>'
 
 
+def fremgang(f, noegle, hvor):
+    """Hvor mange fik et bedre resultat end året før (fremgang.json). noegle er et sted (k-, r-, dk) eller "t:" og en branche fra toplisterne. Mangler tallet, står der ingenting."""
+    x = ((f or {}).get("t") or {}).get(noegle[2:]) if noegle.startswith("t:") else ((f or {}).get("o") or {}).get(noegle)
+    if not x:
+        return ""
+    pct = lambda y: round(100 * y / x[2])
+    plads = ""
+    if noegle.startswith("k-"):
+        alle = sorted(((k, y) for k, y in f["o"].items() if k.startswith("k-")), key=lambda z: (-z[1][0] / z[1][2], -z[1][2]))
+        plads = f'<p>Det er <b>nr. {[k for k, _ in alle].index(noegle) + 1} af {len(alle)}</b> kommuner.</p>'
+    return (f'<h2>Så mange gik frem</h2><p><b>{pct(x[0])} %</b> af selskaberne {b.e(hvor)} fik et bedre resultat end året før. <b>{pct(x[1])} %</b> fik et dårligere.</p>{plads}'
+            f'<p class="m">{b.tal(x[2])} selskaber med regnskab, der slutter i {b.e(f["aar"])}, og to hele regnskabsår. Banker, holdingselskaber og hele koncerner er ikke med. En lille ændring tæller lige så meget som en stor.</p>')
+
+
 def historik(puls, o):
     """Nye og lukkede i tre hele år bagud"""
     x = (puls or {}).get("o", {}).get(o)

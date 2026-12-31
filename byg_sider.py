@@ -384,6 +384,11 @@ def main(ud, data=None):
     alle = [r for r in sider if (r["ansatte"] or 0) >= 1]   # dem uden ansatte beholder deres side, men er ikke med i lister og typiske tal
     frisk = (date.today() - timedelta(days=HOEJST_DAGE)).isoformat()
     puls, toplister = hent("puls.json"), {b: hent(b + ".json") for b in brancher}
+    try:
+        frem = hent("fremgang.json")
+    except (OSError, ValueError):   # et ekstra afsnit må aldrig stoppe bygningen
+        frem = None
+        print("Uden fremgang.json. Afsnittet om fremgang er ikke med denne gang.")
     shutil.rmtree(ud, ignore_errors=True)
     for m in ("virksomhed", "liste", "kommune", "region", "branche", "ordbog", "analyse", "skole", "erhvervspulsen"):
         (ud / m).mkdir(parents=True)
@@ -440,14 +445,14 @@ def main(ud, data=None):
         sted, sti = pynt(k[2:]), f"/kommune/{adresse(k[2:])}"
         li = "".join(f'<li><a href="/liste/{b}-{adresse(k[2:])}">{e(listenavn[b])}</a> ({tal(len(samlet[k, b]))})</li>' for b in sorted(bs, key=lambda b: (b == "alle", listenavn[b])))
         skriv(sti, side(sti, f"Største og nye virksomheder i {sted}: se regnskaber", f"Se de største virksomheder i {sted} efter overskud, det typiske regnskab, nye og lukkede virksomheder og lister efter branche.",
-                        f'<nav><a href="/virksomheder">Danmark</a></nav><h1>Virksomheder i {e(sted)}</h1>{top10(toplister["alle"], k, med_side)}{fakta_om([r for b in brancher for r in grupper.get((k, b), [])], frisk)}{medie.fordelt("Brancherne i " + e(sted), TYPNOTE, [(brancher[b], f"/liste/{b}-{adresse(k[2:])}" if b in bs else None, medie.typisk(grupper.get((k, b), []), frisk)) for b in sorted(brancher, key=lambda b: adresse(brancher[b])) if b != "alle"])}{medie.historik(puls, k) or pulsen(puls, k)}<h2>Vælg en branche</h2><ul class="g">{li}</ul>',
+                        f'<nav><a href="/virksomheder">Danmark</a></nav><h1>Virksomheder i {e(sted)}</h1>{top10(toplister["alle"], k, med_side)}{fakta_om([r for b in brancher for r in grupper.get((k, b), [])], frisk)}{medie.fordelt("Brancherne i " + e(sted), TYPNOTE, [(brancher[b], f"/liste/{b}-{adresse(k[2:])}" if b in bs else None, medie.typisk(grupper.get((k, b), []), frisk)) for b in sorted(brancher, key=lambda b: adresse(brancher[b])) if b != "alle"])}{medie.fremgang(frem, k, "i " + sted)}{medie.historik(puls, k) or pulsen(puls, k)}<h2>Vælg en branche</h2><ul class="g">{li}</ul>',
                         krumme(("Danmark", "/virksomheder"), (sted, sti)), f"deling/kommune-{adresse(k[2:])}.png"))
     kommuneliste = lambda ks: '<ul class="g">' + "".join(f'<li><a href="/kommune/{adresse(k[2:])}">{e(pynt(k[2:]))}</a></li>' for k in sorted(ks, key=lambda k: adresse(k[2:]))) + "</ul>"
     region = {r["k"]: r["r"] for r in alle if r["k"]}
     for g, navn in REGION.items():
         sti = "/region/" + g[2:]
         skriv(sti, side(sti, f"Største og nye virksomheder i {navn}: se regnskaber", f"Se de største overskud i {navn}, det typiske regnskab og nye og lukkede virksomheder. Gratis.",
-                        f'<nav><a href="/virksomheder">Danmark</a></nav><h1>Virksomheder i {navn}</h1>{top10(toplister["alle"], g, med_side)}{fakta_om([r for r in alle if r["r"] == g], frisk)}{medie.fordelt("Brancherne i " + navn, TYPNOTE, [(brancher[b], "/branche/" + b, medie.typisk([r for r in alle if r["r"] == g and r["b"] == b], frisk)) for b in sorted(brancher, key=lambda b: adresse(brancher[b])) if b != "alle"])}{medie.historik(puls, g) or pulsen(puls, g)}<h2>Kommuner</h2>{kommuneliste([k for k in kommuner if region.get(k) == g])}',
+                        f'<nav><a href="/virksomheder">Danmark</a></nav><h1>Virksomheder i {navn}</h1>{top10(toplister["alle"], g, med_side)}{fakta_om([r for r in alle if r["r"] == g], frisk)}{medie.fordelt("Brancherne i " + navn, TYPNOTE, [(brancher[b], "/branche/" + b, medie.typisk([r for r in alle if r["r"] == g and r["b"] == b], frisk)) for b in sorted(brancher, key=lambda b: adresse(brancher[b])) if b != "alle"])}{medie.fremgang(frem, g, "i " + navn)}{medie.historik(puls, g) or pulsen(puls, g)}<h2>Kommuner</h2>{kommuneliste([k for k in kommuner if region.get(k) == g])}',
                         krumme(("Danmark", "/virksomheder"), (navn, sti)), f"deling/region-{g[2:]}.png"))
     for b, navn in brancher.items():
         if b == "alle":
@@ -456,10 +461,10 @@ def main(ud, data=None):
         sti, x = "/branche/" + b, [r for r in alle if r["b"] in dele]
         steder = sorted((k for k in kommuner if b in kommuner[k]), key=lambda k: adresse(k[2:]))
         skriv(sti, side(sti, f"{navn} i Danmark: de største og deres regnskaber", f"{navn} i Danmark: de største overskud, det typiske regnskab og lister for hver kommune. Gratis.",
-                        f'<nav><a href="/virksomheder">Danmark</a></nav><h1>{e(navn)} i Danmark</h1>{top10(toplister[b], "dk", med_side)}{fakta_om(x, frisk)}{medie.fordelt("Regionerne", TYPNOTE, [(n, "/region/" + g[2:], medie.typisk([r for r in x if r["r"] == g], frisk)) for g, n in REGION.items()])}<h2>Vælg en kommune</h2><ul class="g">' + "".join(f'<li><a href="/liste/{b}-{adresse(k[2:])}">{e(pynt(k[2:]))}</a></li>' for k in steder) + "</ul>",
+                        f'<nav><a href="/virksomheder">Danmark</a></nav><h1>{e(navn)} i Danmark</h1>{top10(toplister[b], "dk", med_side)}{fakta_om(x, frisk)}{medie.fremgang(frem, "t:" + b, "i branchen")}{medie.fordelt("Regionerne", TYPNOTE, [(n, "/region/" + g[2:], medie.typisk([r for r in x if r["r"] == g], frisk)) for g, n in REGION.items()])}<h2>Vælg en kommune</h2><ul class="g">' + "".join(f'<li><a href="/liste/{b}-{adresse(k[2:])}">{e(pynt(k[2:]))}</a></li>' for k in steder) + "</ul>",
                         krumme(("Danmark", "/virksomheder"), (navn, sti)), f"deling/branche-{b}.png"))
     skriv("/virksomheder", side("/virksomheder", "Danske virksomheder: toplister, brancher og kommuner", "Se de største overskud i Danmark, det typiske regnskab, og find din kommune, region eller branche. Gratis.",
-                                f'<h1>Danske virksomheder</h1>{top10(toplister["alle"], "dk", med_side)}{fakta_om(alle, frisk)}{pulsen(puls, "dk")}<h2>Regioner</h2><ul class="g">' + "".join(f'<li><a href="/region/{g[2:]}">{n}</a></li>' for g, n in REGION.items())
+                                f'<h1>Danske virksomheder</h1>{top10(toplister["alle"], "dk", med_side)}{fakta_om(alle, frisk)}{medie.fremgang(frem, "dk", "i Danmark")}{pulsen(puls, "dk")}<h2>Regioner</h2><ul class="g">' + "".join(f'<li><a href="/region/{g[2:]}">{n}</a></li>' for g, n in REGION.items())
                                 + '</ul><h2>Brancher</h2><ul class="g">' + "".join(f'<li><a href="/branche/{b}">{e(n)}</a></li>' for b, n in brancher.items() if b != "alle") + f"</ul><h2>Kommuner</h2>{kommuneliste(kommuner)}", billede="deling/danmark.png"))
     analyser = medie.byg(ud, puls, alle, brancher, frisk, d.get("dato") or date.today().isoformat(), skriv)
     historier.oversigt(skriv, art, analyser, lambda sti: sti.removeprefix("/virksomhed/") in firmaer or (ud / (sti[1:] + ".html")).exists())
