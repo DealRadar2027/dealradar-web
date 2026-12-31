@@ -385,6 +385,21 @@ T("Sammenlign: vælg tal år for år", {bredde:320}, async d => {
 T("Forbindelse: hænger to virksomheder sammen? Kun efter login", {bredde:320}, async d => {
   await d.gaa("#mod/90000001/90000002"); await d.p.waitForSelector("#modF a"); ok.match(await d.tekst("#modF"), /Log ind/); ok.equal(d.kald.filter(x => /koncern=1/.test(x)).length, 0);
 });
+for (const bredde of [320, 1300]) T(`Forbindelse: tidligere ejerskab med datoer (${bredde})`, {inde:true, bredde}, async d => {
+  const E = (dato, titel, cvr, navn = "Prøve Moder A/S") => ({dato, slags:"ejer", titel, hvem:{navn, cvr}}); let H = {}, fejl = false;
+  await d.p.route(/clever-api\?.*historik=1/, r => { const c = new URL(r.request().url()).searchParams.get("cvr"); return fejl ? r.fulfill({status:500, body:"{}"}) : r.fulfill({contentType:"application/json", body:JSON.stringify({haendelser:H[c] || [], flere:!!H.flere})}); });
+  const find = async h => { H = h; await d.gaa(""); await d.gaa("#mod/90000001/90000009"); await d.p.waitForSelector("#modF button"); await d.p.click("#modF button"); await d.p.waitForSelector("#forbFoer h4"); return d.tekst("#forbFoer"); };
+  const P = {navn:"En Person", id:1}, N = "Ny ejer", S = "Ikke længere ejer";
+  let t = await find({90000001:[E("2021-05-01", S, 77), E("2019-01-01", "Ændret ejerandel", 77), E("2015-01-01", N, 77), {dato:"2010-01-01", slags:"ejer", titel:N, hvem:P}], 90000009:[E("2018-03-01", N, 77), {dato:"2010-01-01", slags:"ejer", titel:N, hvem:P}]});
+  ok.match(t, /Prøve Moder A\/S har ejet hele eller en del af begge på samme tid\. .*fra 01\.01\.2015 til 01\.05\.2021\..*fra 01\.03\.2018 til i dag/); ok.doesNotMatch(t, /En Person|lang historik/); ok.ok(await d.bred() <= 0); if (process.env.BILLEDE) await d.p.locator("#modF").screenshot({path:`${process.env.BILLEDE}/tid${bredde}.png`});
+  if (bredde === 1300) return;
+  t = await find({90000001:[E("2016-01-01", S, 77), E("2015-01-01", N, 77)], 90000009:[E("2018-03-01", N, 77)], flere:true}); ok.match(t, /fandt ikke et tidligere ejerskab/, "ikke på samme tid"); ok.match(t, /lang historik/);
+  t = await find({90000001:[E("2020-01-01", S, 77)], 90000009:[E("2018-03-01", N, 77)]}); ok.match(t, /på samme tid.*til 01\.01\.2020.*fra 01\.03\.2018 til i dag/, "ukendt start");
+  t = await find({90000001:[E("2020-01-01", S, 77)], 90000009:[E("2022-03-01", N, 77)]}); ok.match(t, /fandt ikke/);
+  t = await find({90000001:[E("2015-01-01", N, 77)], 90000009:[E("2018-03-01", N, 77)]}); ok.match(t, /fandt ikke/, "det, der gælder i dag, står i svaret ovenover");
+  t = await find({90000009:[E("2020-01-01", S, 90000001), E("2015-01-01", N, 90000001)]}); ok.match(t, /har ejet hele eller en del af .* fra 01\.01\.2015 til 01\.01\.2020/);
+  fejl = true; ok.match(await find({}), /kunne ikke hentes/); ok.match(await d.tekst("#modF"), /ingen forbindelse gennem selskaber/);
+});
 T("Forbindelse: ejer, fælles ejer og ingen forbindelse", {inde:true, bredde:320}, async d => {
   const find = async h => { await d.gaa(h); await d.p.waitForSelector("#modF button"); await d.p.click("#modF button"); await d.p.waitForSelector("#modF b"); return d.tekst("#modF"); };
   ok.match(await find("#mod/90000001/90000002"), /Prøve Afrunding ApS ejer hele Prøve Tømrer ApS\./);
