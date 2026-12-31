@@ -609,6 +609,14 @@ for (const bredde of [320, 1300]) T("Erhvervspulsen: tal, kurve, sted og kommune
   await d.p.click('#puside .puk a[href$="k-AARHUS"]'); await d.p.waitForFunction(() => /Aarhus/.test(document.querySelector("#puside .intro")?.textContent || "")); ok.ok(await d.bred() <= 0); ok.match(await d.tekst("#puUnder"), /Ingen selskaber i Aarhus/i);
   await d.p.selectOption("#puSted", "r-midtjylland"); await d.p.waitForFunction(() => /Midtjylland/.test(document.querySelector("#puside .intro")?.textContent || "")); ok.equal(await d.p.locator("#puUnder").count(), 0, "mangler tallene, må der ikke stå nul");
 });
+for (const bredde of [320, 1300]) T("Erhvervspulsen: hvor går det frem, bredde " + bredde, {bredde, tema:bredde === 320 ? "moerk" : "lys"}, async d => {
+  await d.gaa("#puls/k-SILKEBORG"); await d.p.waitForSelector("#puFrem"); let t = await d.tekst("#puFrem");
+  ok.match(t, /60 % af selskaberne i Silkeborg.{0,10} fik et bedre resultat end året før\. 17 % fik et dårligere/); ok.match(t, /Nr\. 1 af 2 kommuner/); ok.match(t, /60 selskaber med regnskab, der slutter i 2025/); ok.match(t, /Flest gik frem\s*Bygge og anlæg\s*80 %\s*af 25/); ok.match(t, /Færrest gik frem\s*[^%]+30 %\s*af 20/); ok.doesNotMatch(t, /NaN|undefined/);
+  ok.ok(await d.bred() <= 0); if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/fr${bredde}.png`, fullPage:true});
+  await d.p.selectOption("#puSted", "dk"); await d.p.waitForFunction(() => /hele Danmark/.test(document.querySelector("#puside .intro")?.textContent || "")); t = await d.tekst("#puFrem"); ok.match(t, /Kommuner\s*Flest gik frem\s*Silkeborg\s*60 %\s*af 60\s*Færrest gik frem\s*Aarhus\s*25 %\s*af 40/); ok.ok(await d.bred() <= 0);
+  ok.equal(await d.p.locator('#puFrem a[href="#branche/433200"]').count(), 1); await d.p.click('#puFrem .puk a[href$="k-AARHUS"]'); await d.p.waitForFunction(() => /Aarhus/.test(document.querySelector("#puside .intro")?.textContent || "")); ok.match(await d.tekst("#puFrem"), /Nr\. 2 af 2/); ok.doesNotMatch(await d.tekst("#puFrem"), /Brancher/);
+  await d.p.route(/toplister\/fremgang\.json/, r => r.fulfill({status:400, body:"{}"})); await d.p.reload(); await d.p.waitForSelector("#puKurve"); ok.equal(await d.p.locator("#puFrem").count(), 0, "mangler filen, vises resten");
+});
 T("Erhvervspulsen: siger til, når tallene mangler", {}, async d => {
   await d.p.route(/toplister\/puls\.json/, r => r.fulfill({status:400, contentType:"application/json", body:"{}"})); await d.gaa("#puls"); await d.p.waitForFunction(() => /ikke klar lige nu/.test(document.querySelector("#puside").textContent));
 });

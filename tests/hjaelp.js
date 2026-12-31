@@ -66,7 +66,7 @@ const TOP = {
   arkiv:[dag(-15), dag(-8), dag(-2)], ["arkiv/" + dag(-8) + "-alle"]:{dato:dag(-8), o:{dk:{res:[90000005, 90000001]}, "k-SILKEBORG":{res:[90000005, 90000001]}}},
   "branche/43":{dato:dag(0), g:{"433200":{aar:"2025", n:200, m:{sol:[20, 30, 45, 200], ek:[300, 900, 2500, 200], ebit:[50, 240, 800, 180]}, s:{"10":{sol:[25, 38, 50, 60], afk:[5, 12, 20, 55]}}, r:{"r-midtjylland":{sol:[20, 31, 44, 90], vb:[-4, 5, 15, 80]}, "r-hovedstaden":{sol:[18, 27, 40, 70]}},
     udv:[110, 70, 190], frem:[[90000001, "Prøve Tømrer ApS", "Silkeborg", 0, 1000, 2500, "2025-12-31"]], fald:[[90000005, "Prøve Beskyttet ApS", "Silkeborg", 1, 900, -300, "2025-12-31"]]}, "4334":{aar:"2025", n:30, m:{sol:[10, 20, 30, 30]}, s:{}, r:{}}}},
-  puls:PULSDATA, koncern:{}, daekning:{mulig:true, emner:["ledelse", "ejere", "udbytte"], noegle:true, traek:true, penge:true, papir:true, bib:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
+  puls:PULSDATA, fremgang:{dato:dag(0), aar:"2025", o:{dk:[520, 440, 1000], "r-midtjylland":[60, 30, 100], "k-SILKEBORG":[36, 10, 60], "k-AARHUS":[10, 28, 40]}, b:{dk:{"433200":[80, 15, 100], "433410":[30, 65, 120]}, "k-SILKEBORG":{"41-43":[20, 5, 25], "46-47":[6, 14, 20]}}}, koncern:{}, daekning:{mulig:true, emner:["ledelse", "ejere", "udbytte"], noegle:true, traek:true, penge:true, papir:true, bib:true, dato:dag(0), ialt:900, med:400, uden:500, uden_nye:100, fem:50, tjek:1, nyeste:dag(-1), bank:80, bank_laest:400, former:[["Anpartsselskab", 900, 400]], aar:[["2025", 400]]},
 };
 
 // Hele regnskabet for tre år, som funktionen "regnskab" svarer. Hele kroner, udgifter med minus. null er en post, der ikke står der
