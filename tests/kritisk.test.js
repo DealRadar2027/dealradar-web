@@ -103,6 +103,19 @@ T("Årsrapporter: hent en enkelt, og CVR kun som udvej", {bredde:390}, async d =
   await aabn(null, 0); await d.p.waitForSelector(L); ok.match(await d.tekst("#helregn"), /ikke fundet en årsrapport/);
 });
 
+T("Store rapporter på telefonen: billeder bliver fjernet, mens filen hentes, og resten er urørt", {bredde:390}, async d => {
+  await d.gaa("#90000001"); await d.p.waitForSelector("#ovs");
+  const svar = await d.p.evaluate(async () => {
+    const HR_TOMT = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", png = n => "data:image/png;base64," + "iVBORw0KGgo+/A=".repeat(Math.ceil(n / 15)), font = "data:application/x-font-ttf;base64," + "AAEA".repeat(30000), lille = png(3000);
+    const a = `<p>Årets resultat æøå</p><img src="`, b = `"/><style>@font-face{src:url(${font})}</style><img src='${lille}'/><i style="background:url(`, c = `)">Slut 1.234</i>`, ind = a + png(200000) + b + png(90000) + c, ud = [];
+    for (const klump of [7, 1000, 65536, 1e7]){
+      const byte = new TextEncoder().encode(klump === 7 ? ind.slice(0, 400) + ind.slice(-300) : ind); let i = 0;
+      const x = await hrUdenBilleder(new Response(new ReadableStream({pull(s){ if (i >= byte.length) return s.close(); s.enqueue(byte.slice(i, i += klump)); }})));
+      ud.push(klump === 7 ? x.fjernet : [x.fjernet, x.tekst === a + HR_TOMT + b + HR_TOMT + c]);
+    } return ud; });
+  ok.deepEqual(svar, [0, [2, true], [2, true], [2, true]]);
+});
+
 T("Mærker: reklamebeskyttet og konkurs står tydeligt", {}, async d => {
   await d.gaa("#90000005"); await d.p.waitForSelector("#ovs"); ok.match(await d.tekst(".phoved"), /Reklamebeskyttet/);
   await d.gaa("#90000006"); await d.p.waitForSelector("#ovs"); ok.match(await d.tekst(".phoved"), /konkurs/i);

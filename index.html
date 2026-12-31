@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-DyrxKBzNPIc9ARZxqIgRo1qVUnlvvhfgJrV9pqab+E8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-I71vncb5Tnr+dNylAZ8eMsPzR1txfWJ+klSY0bB9CIo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -2226,6 +2226,28 @@ function hrRegnestykke(n){
 function hrVindue(html, stor){
   const D = $("hrV"); D.className = stor ? "stor" : ""; D.innerHTML = `<button type="button" class="ghost luk" data-luk>Luk</button>${html}`; if (!D.open) D.showModal(); D.scrollTop = 0;
 }
+// En telefon kan ikke klare rapporter på 50 MB, men næsten det hele er billeder. Her bliver de store billeder skiftet ud med et tomt,
+// mens filen bliver hentet, så de aldrig fylder i telefonen. Tekst, tal og skrifttyper er urørte
+const HR_TOMT = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", HR_BILLEDE = 40000;
+function hrUdenBilleder(svar, frem){ return (async () => {
+  const L = svar.body.getReader(), D = new TextDecoder(), ud = [], START = /data:image\/(?:png|jpe?g|gif|webp);base64,/i; let rest = "", bil = null, smidt = false, n = 0, fjernet = 0, vist = 0;
+  const tag = (t, slut) => {
+    rest += t;
+    for (;;){
+      if (bil !== null){   // midt i et billede: find det tegn, der ikke hører til billedet
+        const i = rest.search(/[^A-Za-z0-9+\/=]/); const del = i < 0 ? rest : rest.slice(0, i);
+        if (!smidt && bil.length + del.length > HR_BILLEDE){ smidt = true; bil = ""; fjernet++; ud.push(HR_TOMT); } else if (!smidt) bil += del;
+        rest = i < 0 ? "" : rest.slice(i); if (i < 0 && !slut) return;
+        if (!smidt) ud.push(bil); bil = null; smidt = false; if (i < 0) return;
+      }
+      const m = START.exec(rest);
+      if (!m){ const gem = slut ? 0 : 40; if (rest.length > gem){ ud.push(rest.slice(0, rest.length - gem)); rest = gem ? rest.slice(-gem) : ""; } return; }
+      ud.push(rest.slice(0, m.index)); bil = m[0]; rest = rest.slice(m.index + m[0].length);
+    }
+  };
+  for (;;){ const {done, value} = await L.read(); if (done) break; n += value.length; tag(D.decode(value, {stream:true})); if (n - vist > 3e6){ vist = n; frem?.(Math.round(n / 1e6)); } }
+  tag(D.decode(), true); return {tekst:ud.join(""), fjernet};
+})(); }
 // Rapporten bliver vist i en lukket ramme. Intet i den kan køre kode eller hente noget udefra
 async function hrLaes(x, ja){
   const titel = `<h2>Årsrapport ${esc(x.slut.slice(0, 4))}</h2>`, tlf = matchMedia("(pointer:coarse)").matches;
@@ -2233,24 +2255,30 @@ async function hrLaes(x, ja){
     if (tlf){ hrVindue(`${titel}<p>Rapporten er en PDF. Den åbner i et nyt vindue på telefonen.</p><p><a class="btn hrb" href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a></p>`); return; }
     hrVindue(`${titel}<iframe class="pdf" title="Årsrapport ${esc(x.slut.slice(0, 4))}" src="${esc(hrDok(x.pdf))}"></iframe>`, true); return;
   }
-  if (x.mb > 70 || x.mb > 15 && (tlf || !ja)){
-    hrVindue(`${titel}<p>Rapporten fylder ca. ${x.mb} MB. ${x.mb > 70 ? "Det er for meget til, at vi kan vise den her." : tlf ? "Det er for meget til en telefon. Åbn den på en computer." : "Det kan tage lidt tid at åbne den."}</p><p>Tallene fra regnskabet finder du under de andre knapper, fx Resultat og Nøgletal.</p>${x.mb <= 70 && !tlf ? '<button type="button" class="btn hrb" id="hrJa">Åbn rapporten</button>' : ""}`);
+  const let_ = tlf && x.mb > 15;
+  if (x.mb > 70 || x.mb > 15 && !tlf && !ja){
+    hrVindue(`${titel}<p>Rapporten fylder ca. ${x.mb} MB. ${x.mb > 70 ? "Det er for meget til, at vi kan vise den her." : "Det kan tage lidt tid at åbne den."}</p><p>Tallene fra regnskabet finder du under de andre knapper, fx Resultat og Nøgletal.</p>${x.mb <= 70 ? '<button type="button" class="btn hrb" id="hrJa">Åbn rapporten</button>' : cvrVej(hr.d.cvr || $("helregn").dataset.cvr, "Du kan åbne rapporten hos Erhvervsstyrelsen.")}`);
     if ($("hrJa")) $("hrJa").onclick = () => hrLaes(x, true); return;
   }
-  hrVindue(`${titel}<p role="status">Henter rapporten…</p>`, true); const D = $("hrV"), nr = D.dataset.nr = String(Math.random());
+  hrVindue(`${titel}<p role="status" id="hrFrem">Henter rapporten…${let_ ? " Det er en stor fil, så det kan tage lidt tid." : ""}</p>`, true); const D = $("hrV"), nr = D.dataset.nr = String(Math.random());
   try{
-    const r = await fetch(hrDok(x.web), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(90000)}); if (!r.ok) throw 0;
-    const dok = new DOMParser().parseFromString(await r.text(), "application/xhtml+xml"); if (dok.querySelector("parsererror")) throw 0;
+    const r = await fetch(hrDok(x.web), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(let_ ? 180000 : 90000)}); if (!r.ok) throw 0;
+    const {tekst, fjernet} = let_ && r.body ? await hrUdenBilleder(r, mb => { if (D.open && D.dataset.nr === nr && $("hrFrem")) $("hrFrem").textContent = `Henter rapporten… ${mb} MB`; }) : {tekst:await r.text(), fjernet:0};
+    if (!D.open || D.dataset.nr !== nr) return;
+    const bred = Math.min(2000, Math.max(860, 16 + (parseFloat(/\.w0\{width:([\d.]+)px/.exec(tekst)?.[1]) || 0)));   // så brede sider ikke bliver skåret af
+    const dok = new DOMParser().parseFromString(tekst, "application/xhtml+xml"); if (dok.querySelector("parsererror")) throw 0;
     dok.querySelectorAll("script,iframe,object,embed,form,base,meta,link").forEach(e => e.remove());
     // Filen skal vises som den XHTML, den er. Læst som almindelig HTML falder siderne fra hinanden
     const NS = "http://www.w3.org/1999/xhtml", hoved = dok.querySelector("head") || dok.documentElement.insertBefore(dok.createElementNS(NS, "head"), dok.documentElement.firstChild), regel = dok.createElementNS(NS, "meta"), hvid = dok.createElementNS(NS, "style");
     regel.setAttribute("http-equiv", "Content-Security-Policy"); regel.setAttribute("content", "default-src 'none';style-src 'unsafe-inline';img-src data:;font-src data:"); hoved.prepend(regel);
     hvid.textContent = "html{background:#fff}"; hoved.prepend(hvid);
+    // Hvid tekst stod oven på et billede, der nu er væk. Den får en farve, man kan se
+    if (fjernet) dok.querySelectorAll("style").forEach(s => { s.textContent = s.textContent.replace(/(\.fc[0-9a-f]+\{color:)(?:rgb\((?:2[2-5]\d,?){3}\)|white|#fff(?:fff)?)/gi, "$1#5b6675"); });
     const adr = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(dok)], {type:"application/xhtml+xml"}));
     if (!D.open || D.dataset.nr !== nr) return;
-    hrVindue(`${titel}<div class="hrz"><button type="button" class="ghost" data-z="-1" aria-label="Gør mindre">−</button><button type="button" class="ghost" data-z="1" aria-label="Gør større">+</button></div><div class="hrr"><iframe sandbox="" title="Årsrapport ${esc(x.slut.slice(0, 4))}"></iframe></div>`, true);
-    const R = D.querySelector(".hrr"), F = R.firstChild; let z = Math.min(1, R.clientWidth / 860);
-    const maal = () => { F.style.width = Math.max(860, R.clientWidth / z) + "px"; F.style.height = R.clientHeight / z + "px"; F.style.transform = `scale(${z})`; };
+    hrVindue(`${titel}${fjernet ? '<p class="note" id="hrLet">Vist uden store billeder, så den kan åbnes på en telefon. Forsiden og figurer kan være tomme. Tryk på Hent for at få hele rapporten.</p>' : ""}<div class="hrz"><button type="button" class="ghost" data-z="-1" aria-label="Gør mindre">−</button><button type="button" class="ghost" data-z="1" aria-label="Gør større">+</button></div><div class="hrr"><iframe sandbox="" title="Årsrapport ${esc(x.slut.slice(0, 4))}"></iframe></div>`, true);
+    const R = D.querySelector(".hrr"), F = R.firstChild; let z = Math.min(1, R.clientWidth / bred);
+    const maal = () => { F.style.width = Math.max(bred, R.clientWidth / z) + "px"; F.style.height = R.clientHeight / z + "px"; F.style.transform = `scale(${z})`; };
     F.onload = () => URL.revokeObjectURL(adr); F.src = adr; maal();
     D.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { z = Math.max(.3, Math.min(2.5, z * (b.dataset.z > 0 ? 1.25 : .8))); maal(); });
   }catch{ if (D.open && D.dataset.nr === nr) hrVindue(`${titel}<p>Rapporten kunne ikke åbnes lige nu. Prøv igen om lidt.</p>${x.pdf ? `<p><a class="btn hrb" href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a></p>` : ""}`); }
