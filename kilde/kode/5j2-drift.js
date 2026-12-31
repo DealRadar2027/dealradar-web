@@ -10,7 +10,7 @@ const DRIFT = [
   ["Marketingrapporten", d => d.marketing, 24 * 9, "Tallene øverst på siden er gamle."],
 ];
 const DRPLADS = 8000;   // MB, der er med i vores aftale med Supabase
-const DRSKJULT = {mulig:"Opdag nye virksomheder", traek:"Overskud flere år i træk", noegle:"Søg på nøgletal", penge:"Søg på likvide midler", papir:"Søg på værdipapirer", bib:"Bibrancher"};
+const DRSKJULT = {mulig:"Opdag nye virksomheder", traek:"Overskud flere år i træk", noegle:"Søg på nøgletal", bankv:"Søg på vækst i bankgæld", penge:"Søg på likvide midler", papir:"Søg på værdipapirer", bib:"Bibrancher"};
 function driftLinjer(d){
   return DRIFT.map(([navn, f, timer, foelge]) => { const t = f(d), h = t ? (Date.parse(d.nu) - Date.parse(t)) / 36e5 : null; return {navn, t:t || null, ok:h != null && h <= timer, foelge}; });
 }

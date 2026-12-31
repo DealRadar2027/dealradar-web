@@ -300,7 +300,7 @@ function mereTekst(){
   $("mere").textContent = ($("ekstra").hidden ? "Flere filtre" : "Færre filtre") + (n ? ` (${n})` : "");
 }
 // Kravene til tal står fremme på computeren og er foldet sammen på telefonen. Listen følger med, når et krav bliver ændret
-hentTop("daekning").then(d => { if (d.mulig) $("kOmr").hidden = false; opEmner = d.emner || []; if (d.traek){ $("traekVis").hidden = false; daMulig.traek = true; } if (d.bib) $("bibVis").hidden = false; if (d.noegle){ $("noegleVis").hidden = false; daMulig.noegle = true; } if (d.penge){ $("pengeVis").hidden = false; daMulig.penge = true; } if (d.papir){ $("papirVis").hidden = false; daMulig.papir = true; } }).catch(() => {});   // felterne vises først, når databasen har tallene
+hentTop("daekning").then(d => { if (d.mulig) $("kOmr").hidden = false; opEmner = d.emner || []; if (d.traek){ $("traekVis").hidden = false; daMulig.traek = true; } if (d.bib) $("bibVis").hidden = false; if (d.noegle){ $("noegleVis").hidden = false; daMulig.noegle = true; } if (d.bankv){ $("bankvVis").hidden = false; daMulig.bankv = true; } if (d.penge){ $("pengeVis").hidden = false; daMulig.penge = true; } if (d.papir){ $("papirVis").hidden = false; daMulig.papir = true; } }).catch(() => {});   // felterne vises først, når databasen har tallene
 $("ebitVis").hidden = !EBIT_KLAR; $("kravBoks").open = matchMedia("(min-width:760px)").matches;
 $("kravBoks").addEventListener("change", () => { nyt = null; kunNye = false; setTimeout(() => load(true)); });   // efter at feltet har skrevet tallet pænt
 $("sorter").addEventListener("change", e => { const [col, dir] = e.target.value.split("."); sort = {col, dir}; load(true); });

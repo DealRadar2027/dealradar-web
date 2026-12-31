@@ -12,7 +12,7 @@ const DAMAAL = [   // [ord, felt fra, felt til, enhed, det vi kalder højt, hvad
 const DATAL = {to:2, tre:3, fire:4, fem:5}, DAFYLD = new Set("find findes vis mig alle virksomhed virksomheder virksomheden selskab selskaber firma firmaer med og der som har haft er i en et de den det danske dansk gerne jeg vi leder efter søger søg fx samt på af hvor kan vil se også deres mit min nogle nogen inden for indenfor branchen brancher ligger bor hører til hele landet danmark kommune kommunen by byen lige nu året årene seneste sidste kun aktive, lokale lokal lister liste over men".split(" "));
 const DAREG = {hovedstaden:"r-hovedstaden", "region sjælland":"r-sjaelland", midtjylland:"r-midtjylland", nordjylland:"r-nordjylland", syddanmark:"r-syddanmark", jylland:"jylland", fyn:"fyn", sjælland:"sjaelland", bornholm:"k-BORNHOLM"};
 const daEsc = s => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&"), DAW = "(?<![\\p{L}\\d])", DAS = "(?![\\p{L}\\d])";
-function laesDansk(tekst, {noegle = true, traek = true, penge = true, papir = true} = {}){
+function laesDansk(tekst, {noegle = true, traek = true, penge = true, papir = true, bankv = true} = {}){
   let t = " " + tekst.toLowerCase().normalize("NFC").replace(/[!?;:"“”]/g, " ").replace(/[.,](?=\s|$)/g, " ").replace(/\s+/g, " ").trim() + " "; const f = {}, valgt = [], kanIkke = [], brug = (re, g) => { let ramt = false; t = t.replace(new RegExp(re, "u"), (...x) => { const v = g(...x); if (v === false) return x[0]; ramt = true; return " | "; }); return ramt; };
   const tal = s => Number(s.replace(/\.(?=\d{3}(?!\d))/g, "").replace(",", ".")), T = "(\\d[\\d.]*(?:,\\d+)?)", E = "\\s*(mia\\.?|milliard(?:er)?|mio\\.?|million(?:er)?|t\\.?\\s?dkk|t\\.?\\s?kr\\.?|tkr\\.?|tusind(?:e)?|kr\\.?|kroner|dkk|%|procent|pct\\.?)?(?:\\s*(?:kr\\.?|kroner|dkk))?";
   const kroner = (v, e = "") => Math.round(tal(v) * (/^mia|^mill?iard/.test(e) ? 1e6 : /^mio|^million/.test(e) ? 1e3 : /^(kr|dkk)/.test(e) ? 1e-3 : 1));   // uden enhed er det t.DKK, som resten af siden
@@ -35,7 +35,8 @@ function laesDansk(tekst, {noegle = true, traek = true, penge = true, papir = tr
   const OP = "(?:stigende|voksende|vækst i(?: årets)?|øget|større)";
   const vaekst = (re, felt, navn, ny) => brug(DAW + `${OP} (?:${re})` + DAS, () => { if (ny && !noegle){ kanIkke.push(navn + " kan ikke søges endnu. Tallene er på vej"); return; } f[felt] = "10"; valgt.push(`${navn} betyder her mindst 10 %`); });
   vaekst("anlægs?investeringer|investeringer|materielle anlæg(?:saktiver)?|anlæg", "minAnlV", "Vækst i anlæg", true);
-  if (vaekst("bankgæld(?:en)?", "minGaeldV", "Vækst i gæld", true) && f.minGaeldV) kanIkke.push("Bankgæld for sig. Vi har brugt den samlede gæld");
+  if (bankv) vaekst("bankgæld(?:en)?|gæld(?:en)? til banken", "minBankV", "Vækst i bankgæld");
+  else if (vaekst("bankgæld(?:en)?", "minGaeldV", "Vækst i gæld", true) && f.minGaeldV) kanIkke.push("Bankgæld for sig. Vi har brugt den samlede gæld");
   vaekst("gæld(?:en)?", "minGaeldV", "Vækst i gæld", true); vaekst("bruttofortjenesten?|bruttoresultat", "minVaekst", "Vækst i bruttofortjeneste");
   if (traek) vaekst("resultat(?:et)?|overskud(?:det)?|indtjening(?:en)?", "minResV", "Vækst i årets resultat");
   // Beløb og procenter
@@ -73,7 +74,7 @@ function laesDansk(tekst, {noegle = true, traek = true, penge = true, papir = tr
   }
   return {f, valgt, kanIkke, ukendt:[...new Set(ukendt)]};
 }
-const daMulig = {noegle:false, traek:false, penge:false, papir:false};   // sættes af daekning.json, når tallene er klar
+const daMulig = {noegle:false, traek:false, penge:false, papir:false, bankv:false};   // sættes af daekning.json, når tallene er klar
 $("daForm").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "daQ"){ e.preventDefault(); daSoeg(); } });
 $("daForm").addEventListener("click", e => { const b = e.target.closest("[data-da]"); if (b){ $("daQ").value = b.textContent.trim(); daSoeg(); } else if (e.target.id === "daKnap") daSoeg(); });
 async function daSoeg(){
