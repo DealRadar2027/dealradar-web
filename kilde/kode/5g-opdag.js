@@ -13,6 +13,8 @@ const OPD = {
   udbytte:[REGLER.emner.udbytte.navn, m => `Foreslået udbytte er ${kr(m.nu)}. Året før var det ${kr(m.foer)}${aendr(m.foer, m.nu)}`, "Udbytte viser, hvad ejerne vil med pengene. Det kan også hænge sammen med et ejerskifte eller en investering."],
   ansatte:[REGLER.emner.ansatte.navn, m => `Der er ${fmt(m.nu)} ansatte mod ${fmt(m.foer)} året før${aendr(m.foer, m.nu, fmt)}`, "Flere folk kan kræve mere plads, udstyr og andre aftaler."],
   likvfald:[REGLER.emner.likvfald.navn, m => `Likvide beholdninger er faldet fra ${kr(m.foer)} til ${kr(m.nu)}${aendr(m.foer, m.nu)}`, "Pengene kan være brugt på en investering, afdrag eller udbytte."],
+  kortgaeld:[REGLER.emner.kortgaeld.navn, m => opFra("Kortfristet gæld", m), "Det er gæld, der skal betales inden for et år. Den vokser ofte sammen med salget."],
+  faldtraek:[REGLER.emner.faldtraek.navn, m => `Årets resultat er faldet ${m.tekst ? `${fmt(Number(m.tekst))} år i træk` : "flere år i træk"}, fra ${kr(m.foer)} til ${kr(m.nu)}${aendr(m.foer, m.nu)}`, "Der kan være en god grund, for eksempel investeringer eller et år, der var usædvanligt godt."],
   kort:[REGLER.emner.kort.navn, m => `Kortfristet gæld er ${kr(m.nu)}, og omsætningsaktiverne er ${kr(m.foer)}`, "Det kan være helt normalt, for eksempel i butikker, som får penge, før de betaler. Det kan også vise, at der er lagt penge i nye anlæg."],
   vaekstek:[REGLER.emner.vaekstek.navn, m => `Bruttofortjenesten er steget mindst ${fmt(100 * REGLER.emner.vaekst.andel)} %. Egenkapitalen er ${m.foer === m.nu ? `uændret ${kr(m.nu)}` : `faldet fra ${kr(m.foer)} til ${kr(m.nu)}${aendr(m.foer, m.nu)}`}`, "Vækst kræver ofte penge. Et fald kan også skyldes, at ejerne har fået udbytte."],
   arb:["Nyt arbejdssted", m => `${m.nu === 1 ? "Ét nyt arbejdssted" : `${fmt(m.nu)} nye arbejdssteder`} i CVR det sidste halve år: ${m.tekst.split(", ").map(x => penKommune(x)).join(", ")}`, "Virksomheden er til stede et nyt sted. Det kan også være en flytning."],
@@ -21,7 +23,7 @@ const OPD = {
 };
 const OPUDENBELOEB = ["ansatte", "arb", "ledelse", "ejere"], OPCVR = {arb:"Set første gang", ledelse:"Skiftet", ejere:"Skiftet"}, OPSIDE = 60;
 const OPANS = {"1-9":[1, 9], "10-49":[10, 49], "50-249":[50, 249], "250":[250, null]}, OPBAL = {"0-5000":[0, 4999], "5000-50000":[5000, 49999], "50000-250000":[50000, 249999], "250000":[250000, null]};
-const OPSENERE = ["ledelse", "ejere", "udbytte", "likvfald", "kort", "vaekstek"]; let opEmner = [];   // emner, der først bliver vist, når databasen har dem (daekning.json)
+const OPSENERE = ["ledelse", "ejere", "udbytte", "likvfald", "kort", "vaekstek", "kortgaeld", "faldtraek"]; let opEmner = [];   // emner, der først bliver vist, når databasen har dem (daekning.json)
 let opd = null, opNr = 0, opListe = new Map(), opFlere = false, opAntal = 0, kOmraade = "mine";
 function opSti(f, fra){
   const q = ["select=*", "order=offentliggjort.desc.nullslast,cvr.asc,emne.asc", `limit=${OPSIDE + 1}`, `offset=${fra}`], mm = (k, [a, b]) => { q.push(`${k}=gte.${a}`); if (b != null) q.push(`${k}=lte.${b}`); };

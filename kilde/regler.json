@@ -12,6 +12,8 @@
     "udbytte": {"navn": "Ændret udbytte", "type": "aendret", "poster": ["udbytte"], "andel": 0.5, "mindst": 500},
     "likvfald": {"navn": "Færre likvide penge", "type": "faldet", "poster": ["likvider"], "andel": 0.4, "mindst": 500, "fra": 1000, "gulv": 0},
     "kort": {"navn": "Kortfristet gæld fylder mere end omsætningsaktiverne", "type": "kort", "poster": ["omsaetningsaktiver", "kortfristet_gaeld"], "andel": 0.2, "mindst": 500},
-    "vaekstek": {"navn": "Vækst uden mere egenkapital", "type": "vaekstek", "poster": ["brutto", "egenkapital"], "andel": 0.2, "mindst": 500}
+    "vaekstek": {"navn": "Vækst uden mere egenkapital", "type": "vaekstek", "poster": ["brutto", "egenkapital"], "andel": 0.2, "mindst": 500},
+    "kortgaeld": {"navn": "Kortfristet gæld er steget", "type": "steget", "poster": ["kortfristet_gaeld"], "andel": 0.25, "mindst": 500},
+    "faldtraek": {"navn": "Resultatet er faldet flere år i træk", "type": "traek", "poster": ["resultat"], "andel": 0.25, "mindst": 500, "aar": 2}
   }
 }

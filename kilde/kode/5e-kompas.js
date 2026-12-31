@@ -5,10 +5,10 @@ const KSKJUL = "dealradar_kompas";   // det, man har skjult. Kun i denne browser
 const EMNER = {
   invest:{navn:REGLER.emner.invest.navn, sig:["invest", "slid"], spm:"Er der planer om flere investeringer, og hvordan bliver de betalt?"},
   drift:{navn:REGLER.emner.bundet.navn, sig:["bundet", "vaekst", "vaekstek"], spm:"Hvor hurtigt betaler kunderne, og passer lageret til salget?"},
-  gaeld:{navn:"Gæld og renter", sig:["gaeld", "bank", "renter", "kort"], spm:"Hvad er gælden brugt til, og er vilkårene set efter for nylig?"},
+  gaeld:{navn:"Gæld og renter", sig:["gaeld", "bank", "renter", "kort", "kortgaeld"], spm:"Hvad er gælden brugt til, og er vilkårene set efter for nylig?"},
   likvid:{navn:"Likvide penge og udbytte", sig:["likvid", "likvfald", "udbytte"], spm:"Er der en plan for pengene, for eksempel investering, afdrag eller udbytte?"},
   frem:{navn:"Vækst og fremgang", regel:kFrem, spm:"Hvad ligger bag fremgangen, og hvad kræver det at fortsætte?"},
-  fald:{navn:REGLER.emner.fald.navn, sig:["fald"], spm:"Er det noget, der går over, og hvad gør I ved det?"},
+  fald:{navn:REGLER.emner.fald.navn, sig:["fald", "faldtraek"], spm:"Er det noget, der går over, og hvad gør I ved det?"},
   pres:{navn:"Flere tal peger ned", sig:["pres"], spm:"Hvad er årsagen, og hvad er planen for det næste år?"},
   branche:{navn:"Skiller sig ud i branchen", regel:kBranche, spm:"Er der en god grund til forskellen, for eksempel en anden måde at drive forretning på?"},
   ansatte:{navn:REGLER.emner.ansatte.navn, sig:["ansatte"], spm:"Hvad kræver det af plads, udstyr og nye aftaler?"},

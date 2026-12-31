@@ -5,6 +5,17 @@
 // Søgningen og virksomhedens egen side bruger det ikke som filter. Dér skal ældre regnskaber stadig kunne findes og åbnes
 const HOEJST_DAGE = 550, forGammelt = slut => !!slut && slut < new Date(Date.now() - HOEJST_DAGE * 864e5).toISOString().slice(0, 10);
 const steget = (a, b, andel, mindst) => a != null && b != null && a > 0 && b - a >= mindst && b >= (1 + andel) * a;
+// Lægger resultatet for to, tre og fire år siden på p. aar er rækkerne fra regnskab_historik. Skæve år, koncerntal og huller stopper.
+// Som i den natlige kørsel (muligheder.tidligere_aar): kun selskaber med mindst fire tidligere år i kroner
+function tidligereAar(p, aar){
+  const md = d => +d.slice(0, 4) * 12 + +d.slice(5, 7); if (!aar || aar.length < 4 || !p.periode_slut) return p;
+  const ud = {...p}, nu = md(p.periode_slut);
+  for (const i of [2, 3, 4]){
+    const x = aar.find(a => a[0] && md(a[0]) === nu - 12 * i); if (!x || x[2] == null || x[6] || !(x[1] >= 11 && x[1] <= 13) || x[3] != null && x[4] != null && x[3] > 1.05 * Math.max(x[4], 0) + 10) break;
+    ud["resultat_" + i] = x[2];
+  }
+  return ud;
+}
 function regelEmner(p){
   const ud = {}; if (!p?.nye_poster || p.valuta && p.valuta !== "DKK") return ud;
   for (const [id, r] of Object.entries(REGLER.emner)){
@@ -26,6 +37,11 @@ function regelEmner(p){
       if (ud.vaekst && p.egenkapital_f > 0 && p.egenkapital != null && p.egenkapital <= p.egenkapital_f) ud[id] = [p.egenkapital_f, p.egenkapital];
       continue;
     }
+    else if (r.type === "traek"){   // [før det første fald, nu, antal år med fald]. resultat_2 er for to år siden. Se tidligereAar
+      const t = [p.resultat, p.resultat_f, p.resultat_2, p.resultat_3, p.resultat_4]; let n = 0; while (n < 4 && t[n] != null && t[n + 1] != null && t[n] < t[n + 1]) n++;
+      if (n >= r.aar && t[n] > 0 && t[n] - t[0] >= Math.max(r.mindst, r.andel * t[n])) ud[id] = [t[n], t[0], n];
+      continue;
+    }
     if (ja) ud[id] = [a, b];
   }
   return ud;
@@ -36,6 +52,7 @@ function aendr(a, b, enhed = kr){ return a == null || b == null || a === b ? "" 
 function regelTekst(id){
   const r = REGLER.emner[id], p = fmt(100 * r.andel) + " %", m = id === "ansatte" ? `${r.mindst} personer` : `${fmt(r.mindst)} t.DKK`;
   if (r.type === "kort") return `Kortfristet gæld er mindst ${m} større end omsætningsaktiverne, som dækker under ${fmt(100 - 100 * r.andel)} % af gælden.`;
+  if (r.type === "traek") return `Årets resultat er faldet mindst ${r.aar} år i træk, i alt mindst ${p} og mindst ${m}. Kræver regnskaber for fem år.`;
   if (r.type === "vaekstek") return "Bruttofortjenesten er steget som under Vækst, men egenkapitalen er den samme eller mindre.";
   return r.type === "likvid" ? `Mindst ${m}, mindst ${p} af balancen og mere end den kortfristede gæld.` : `${r.type === "steget" ? "Steget" : r.type === "faldet" ? "Faldet" : "Ændret"} mindst ${p} og mindst ${m}.`;
 }

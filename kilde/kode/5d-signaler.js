@@ -13,12 +13,12 @@ const SIGNALER = [
   {id:"likvid", navn:REGLER.emner.likvid.navn, f:P => P.R.likvid &&
     [`Likvide beholdninger er ${P.kr(P.likvider)}. Det er ${Math.round(100 * P.likvider / P.balance)} % af balancen og mere end den kortfristede gæld`]},
   {id:"gaeld", navn:"Gælden er steget", f:P => { const a = P.balance_f - P.egenkapital_f, b = P.balance - P.egenkapital; return P.har("balance", "egenkapital") && steget(a, b, .25, 500) &&
-    [`Gæld og hensættelser er steget fra ${P.kr(a)} til ${P.kr(b)}${aendr(a, b)}`, ...(P.har("bankgaeld") && P.bankgaeld > P.bankgaeld_f ? [`Heraf gæld til kreditinstitutter: fra ${P.kr(P.bankgaeld_f)} til ${P.kr(P.bankgaeld)}${aendr(P.bankgaeld_f, P.bankgaeld)}`] : [])]; }},
+    [`Gæld og hensættelser er steget fra ${P.kr(a)} til ${P.kr(b)}${aendr(a, b)}`, ...(P.R.kortgaeld ? [`Heraf kortfristet gæld: fra ${P.kr(P.kortfristet_gaeld_f)} til ${P.kr(P.kortfristet_gaeld)}${aendr(P.kortfristet_gaeld_f, P.kortfristet_gaeld)}`] : []), ...(P.har("bankgaeld") && P.bankgaeld > P.bankgaeld_f ? [`Heraf gæld til kreditinstitutter: fra ${P.kr(P.bankgaeld_f)} til ${P.kr(P.bankgaeld)}${aendr(P.bankgaeld_f, P.bankgaeld)}`] : [])]; }},
   {id:"bundet", navn:REGLER.emner.bundet.navn, f:P => { const n = ["varelager", "debitorer"].filter(k => P.har(k)), x = P.R.bundet; return x &&
     [`${n.length > 1 ? "Varelager og penge til gode fra salg" : n[0] === "varelager" ? "Varelageret" : "Penge til gode fra salg"} er steget fra ${P.kr(x[0])} til ${P.kr(x[1])}${aendr(x[0], x[1])}`]; }},
   {id:"bank", navn:REGLER.emner.bank.navn, f:P => P.R.bank && !(P.har("balance", "egenkapital") && steget(P.balance_f - P.egenkapital_f, P.balance - P.egenkapital, .25, 500)) &&   // ellers står bankgælden allerede under "Gælden er steget"
     [`Gæld til kreditinstitutter er steget fra ${P.kr(P.bankgaeld_f)} til ${P.kr(P.bankgaeld)}${aendr(P.bankgaeld_f, P.bankgaeld)}`]},
-  {id:"fald", navn:REGLER.emner.fald.navn, f:P => P.R.fald && [`Årets resultat er faldet fra ${P.kr(P.resultat_f)} til ${P.kr(P.resultat)}${aendr(P.resultat_f, P.resultat)}`]},
+  {id:"fald", navn:REGLER.emner.fald.navn, f:P => P.R.fald && !P.R.faldtraek && [`Årets resultat er faldet fra ${P.kr(P.resultat_f)} til ${P.kr(P.resultat)}${aendr(P.resultat_f, P.resultat)}`]},
   {id:"ansatte", navn:REGLER.emner.ansatte.navn, f:P => P.R.ansatte && [`Der er ${fmt(P.ansatte)} ansatte mod ${fmt(P.ansatte_f)} året før${aendr(P.ansatte_f, P.ansatte, fmt)}`]},
   {id:"renter", navn:REGLER.emner.renter.navn, f:P => P.R.renter && [`Finansielle omkostninger er steget fra ${P.kr(P.renter_f)} til ${P.kr(P.renter)}${aendr(P.renter_f, P.renter)}`]},
   {id:"invest", navn:REGLER.emner.invest.navn, f:P => P.R.invest && [`Materielle anlæg er steget fra ${P.kr(P.anlaeg_f)} til ${P.kr(P.anlaeg)}${aendr(P.anlaeg_f, P.anlaeg)}`]},
@@ -29,6 +29,10 @@ const SIGNALER = [
     [`Bruttofortjenesten er steget ${Math.round(100 * (P.brutto / P.brutto_f - 1))} %`, `Likvide beholdninger er faldet fra ${P.kr(P.likvider_f)} til ${P.kr(P.likvider)}${aendr(P.likvider_f, P.likvider)}`]},
   {id:"likvfald", navn:REGLER.emner.likvfald.navn, f:P => P.R.likvfald && !(P.brutto_f >= 1000 && P.brutto >= 1.1 * P.brutto_f) &&   // ellers står det under "Vækst, men færre likvide penge"
     [`Likvide beholdninger er faldet fra ${P.kr(P.likvider_f)} til ${P.kr(P.likvider)}${aendr(P.likvider_f, P.likvider)}. Pengene kan være brugt på investering, afdrag eller udbytte`]},
+  {id:"faldtraek", navn:REGLER.emner.faldtraek.navn, f:P => { const x = P.R.faldtraek; if (!x) return false; const l = [P.resultat, P.resultat_f, P.resultat_2, P.resultat_3, P.resultat_4].slice(0, x[2] + 1).reverse().map(P.kr);
+    return [`Årets resultat er faldet ${x[2]} år i træk: ${l.slice(0, -1).join(", ")} og nu ${l.at(-1)}${aendr(x[0], x[1])}`]; }},
+  {id:"kortgaeld", navn:REGLER.emner.kortgaeld.navn, f:P => P.R.kortgaeld && !(P.har("balance", "egenkapital") && steget(P.balance_f - P.egenkapital_f, P.balance - P.egenkapital, .25, 500)) &&   // ellers står den under "Gælden er steget"
+    [`Kortfristet gæld er steget fra ${P.kr(P.kortfristet_gaeld_f)} til ${P.kr(P.kortfristet_gaeld)}${aendr(P.kortfristet_gaeld_f, P.kortfristet_gaeld)}`]},
   {id:"kort", navn:REGLER.emner.kort.navn, f:P => P.R.kort &&
     [`Kortfristet gæld er ${P.kr(P.kortfristet_gaeld)}, og omsætningsaktiverne er ${P.kr(P.omsaetningsaktiver)}. Det kan være helt normalt, for eksempel i butikker, som får penge før de betaler`]},
   {id:"vaekstek", navn:REGLER.emner.vaekstek.navn, f:P => P.R.vaekstek &&
@@ -48,7 +52,10 @@ function signaler(r, p, aarsag){
 let harPoster = null;   // null = ikke prøvet, false = visningen findes ikke, så siden ser ud som før
 async function hentPoster(cvr){
   const ud = {}; if (harPoster === false) return ud;
-  try { for (let i = 0; i < cvr.length; i += 100) for (const x of await min(`radar_poster?select=*&cvr_nummer=in.(${cvr.slice(i, i + 100).join(",")})`)) ud[x.cvr_nummer] = x; harPoster = true; }
+  try { for (let i = 0; i < cvr.length; i += 100){
+    const l = cvr.slice(i, i + 100).join(","), [p, h] = await Promise.all([min(`radar_poster?select=*&cvr_nummer=in.(${l})`), hent({select:"cvr,aar", cvr:`in.(${l})`, valuta:"is.null"}, "regnskab_historik").catch(() => [])]), aar = Object.fromEntries(h.map(x => [x.cvr, x.aar]));
+    for (const x of p) ud[x.cvr_nummer] = tidligereAar(x, aar[x.cvr_nummer]);
+  } harPoster = true; }
   catch(e){ if (/^40[0134]$/.test(e.message)) harPoster = false; }
   return ud;
 }
