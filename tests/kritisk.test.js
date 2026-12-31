@@ -103,6 +103,17 @@ T("Årsrapporter: hent en enkelt, og CVR kun som udvej", {bredde:390}, async d =
   await aabn(null, 0); await d.p.waitForSelector(L); ok.match(await d.tekst("#helregn"), /ikke fundet en årsrapport/);
 });
 
+T("Store årsrapporter: vores egen PDF bliver brugt, når den findes", {bredde:390}, async d => {
+  const n = k => "x".repeat(20) + "abcdefghijklmno" + k; let liste = 0;
+  await d.p.route(/toplister\/rapportpdf\.json/, r => { liste++; return r.fulfill({status:200, contentType:"application/json", headers:{"access-control-allow-origin":"*"}, body:JSON.stringify({d:{abcdefghijklmno0:16.7}})}); });
+  await d.p.route(/public\/rapporter\/90000001\/abcdefghijklmno0\.pdf/, r => r.fulfill({status:200, contentType:"application/pdf", headers:{"access-control-allow-origin":"*"}, body:"%PDF"}));
+  d.aendr = x => ({...x, dok:[0, 1].map(i => ({slut:`${2025 - i}-12-31`, off:`${2026 - i}-05-01T10:00:00`, start:null, pdf:null, web:`http://regnskaber.virk.dk/1/${n(i)}.xhtml`, mb:200}))});
+  await d.gaa("#90000001"); await d.p.click("#pf-regnskab"); await d.p.waitForSelector("#rapTop [data-h]"); ok.equal(liste, 1);
+  ok.match(await d.tekst("#rapTop"), /Hent 2025/); ok.doesNotMatch(await d.tekst("#rapTop"), /Hent 2024|stor fil/);
+  const [f] = await Promise.all([d.p.waitForEvent("download"), d.p.click("#rapTop [data-h]")]); ok.match(f.suggestedFilename(), /2025-12-31\.pdf$/);
+  await d.p.click("#rapTop [data-alle]"); ok.match(await d.tekst("#helregn"), /lavet om til PDF/); ok.match(await d.p.getAttribute('#helregn a[href*="/rapporter/"]', "href"), /abcdefghijklmno0\.pdf$/);
+});
+
 T("Regnskabets dele ligger nedad på telefonen, og ingen er gemt til højre", {bredde:390}, async d => {
   await d.gaa("#90000001"); await d.p.waitForSelector("#ovs"); await d.p.click("#pf-regnskab"); await d.p.waitForSelector(".hrf button");
   const k = await d.p.evaluate(() => [...document.querySelectorAll(".hrf button")].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left), r.right <= innerWidth, r.top]; }));

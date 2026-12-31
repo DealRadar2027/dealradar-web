@@ -82,7 +82,16 @@ function hrNaeste(dok, idag = Date.now()){
 }
 const hrNaesteKort = n => n && !n.forbi ? `<p class="note">Næste regnskab ventes ${n.fra === n.til ? "omkring " + dato(n.fra) : `mellem ${dato(n.fra)} og ${dato(n.til)}`}. Det er et skøn ud fra de seneste ${n.antal} år.</p>` : "";
 const hrNaesteLang = n => n ? `<div class="boks"><b>Hvornår kommer det næste?</b><p>De seneste ${n.antal} regnskaber blev offentliggjort ${n.min === n.max ? n.min : `${n.min} til ${n.max}`} dage efter årets slutning. ${n.forbi ? `Regnskabet til ${dato(n.slut)} har vi ikke fået endnu. Der kan være en almindelig grund, for eksempel et nyt regnskabsår.` : `Følger det næste samme mønster, kommer regnskabet til ${dato(n.slut)} ${n.fra === n.til ? "omkring " + dato(n.fra) : `mellem ${dato(n.fra)} og ${dato(n.til)}`}.`}</p><p class="note">Datoerne er vores regnestykke. De er ikke oplyst af virksomheden.</p></div>` : "";
-const hrDok = u => `${HR_URL}?dok=${encodeURIComponent(u)}`;
+// Store rapporter, der kun findes som webside, laver vi selv en PDF af om natten (rapportpdf.py i dealradar). Listen siger hvilke
+const HR_EGEN = `${SUPABASE_URL}/storage/v1/object/public/rapporter/`;
+async function hrEgnePdf(l, cvr){
+  if (!l.some(x => x.web && !x.pdf)) return;
+  try{ const {d} = await hentTop("rapportpdf");
+    for (const x of l){ if (!x.web || x.pdf) continue;
+      const n = x.web.split("/").pop().replace(/\.[^.]*$/, "").slice(-16); if (/^[\w-]{16}$/.test(n) && Object.hasOwn(d, n)) Object.assign(x, {pdf:`${HR_EGEN}${cvr}/${n}.pdf`, mb:d[n], web:null, lavet:true}); }
+  }catch{}   // uden listen virker rapporterne som før
+}
+const hrDok = u => u.startsWith(HR_EGEN) ? u : `${HR_URL}?dok=${encodeURIComponent(u)}`;
 
 function hrSoejler(v, W, H, tekst, aar){
   const o = v.slice().reverse(), k = o.map(x => x ?? 0), mx = Math.max(0, ...k), mn = Math.min(0, ...k), sp = mx - mn || 1, w = W / o.length, luft = tekst ? 22 : 1, y0 = luft + mx / sp * H;
@@ -100,7 +109,7 @@ async function hentRegnskab(){
     if (!her()) return;
     if (x.status === 404 || x.status === 401){ A.innerHTML = ""; return; }   // funktionen er ikke lagt ind i Supabase endnu
     if (!x.ok) throw 0;
-    const d = await x.json(); if (!her()) return;
+    const d = await x.json(); await hrEgnePdf(d.dok, cvr); if (!her()) return;
     if (!d.dok.length){ A.innerHTML = UDEN_PLIGT[A.dataset.form] ? "" : cvrVej(cvr, "Vi har ikke fundet en årsrapport."); return; }
     for (const s of Object.values(d.saet)) for (const x of s.afsnit.andre || []) x.navn = HR_DANSK[x.celler.find(Boolean)?.tag] || x.navn;
     hr = {d, bank:!!A.dataset.bank, art:hrArt(d), del:Object.keys(d.saet).length ? "resultat" : "dok", q:"", nul:false, i:null};
@@ -158,7 +167,7 @@ const hrKanHentes = x => x.pdf || x.web && !(x.mb > HENT_MB);
 function hrTop(){
   const T = $("rapTop"), A = $("helregn"), l = hr.d.dok.map((x, i) => [x, i]); if (!T || !A) return;
   const laes = l.find(([x]) => x.web || x.pdf), hent = A.dataset.rb ? [] : l.filter(([x]) => hrKanHentes(x)).slice(0, 2), aar = x => esc(x.slut.slice(0, 4));
-  T.innerHTML = `<h4>Årsrapporten</h4><div class="rapk">${laes ? `<button type="button" class="btn" data-l="${laes[1]}">Læs ${aar(laes[0])}</button>` : ""}${hent.map(([x, i]) => `<button type="button" class="ghost" data-h="${i}" aria-label="Hent årsrapport ${aar(x)}">Hent ${aar(x)}${x.mb > 15 ? " (stor fil)" : ""}</button>`).join("")}<button type="button" class="ghost" data-alle>Se alle ${l.length}</button></div>${A.dataset.rb || hent.length > 1 || l.length < 2 ? "" : cvrVej(A.dataset.cvr, "Den nyeste rapport er for stor til at hente her.")}`;
+  T.innerHTML = `<h4>Årsrapporten</h4><div class="rapk">${!laes ? "" : !laes[0].web && matchMedia("(pointer:coarse)").matches ? `<a class="btn" href="${esc(hrDok(laes[0].pdf))}" target="_blank" rel="noopener">Læs ${aar(laes[0])}</a>` : `<button type="button" class="btn" data-l="${laes[1]}">Læs ${aar(laes[0])}</button>`}${hent.map(([x, i]) => `<button type="button" class="ghost" data-h="${i}" aria-label="Hent årsrapport ${aar(x)}">Hent ${aar(x)}${x.mb > 25 ? " (stor fil)" : ""}</button>`).join("")}<button type="button" class="ghost" data-alle>Se alle ${l.length}</button></div>${A.dataset.rb || hent.length > 1 || l.length < 2 ? "" : cvrVej(A.dataset.cvr, "Den nyeste rapport er for stor til at hente her.")}`;
   T.onclick = e => {
     const k = e.target.closest("button"); if (!k) return;
     if (k.dataset.h) hrHent(hr.d.dok[k.dataset.h], k); else if (k.dataset.l) hrLaes(hr.d.dok[k.dataset.l]);
@@ -168,7 +177,7 @@ function hrTop(){
 function hrRapporter(){
   const l = hr.d.dok, z = $("helregn").dataset.rb ? 0 : hrTilZip().length;
   return `${$("helregn").dataset.pr ? "" : hrNaesteLang(hrNaeste(l))}${z > 1 ? `<p><button type="button" class="ghost" id="hrZ">Hent de ${z} nyeste i én fil</button></p>` : ""}<div class="hrd">${l.map((x, i) => `<div><b>Årsrapport ${esc(x.slut.slice(0, 4))}${x.rettet ? ' <span class="rb ro">Rettet</span>' : ""}<small>${x.start ? esc(dato(x.start)) + " til " : "Slut "}${esc(dato(x.slut))}. Offentliggjort ${esc(dato(x.off.slice(0, 10)))}</small></b>${x.web || x.pdf ? `<button type="button" class="ghost" data-l="${i}">Læs rapporten</button>` : ""}${x.pdf ? `<a href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a>` : ""}${$("helregn").dataset.rb || !hrKanHentes(x) ? "" : `<button type="button" class="ghost" data-h="${i}" aria-label="Hent årsrapport ${esc(x.slut.slice(0, 4))}">Hent</button>`}</div>`).join("")}</div>
-    <p class="note">Det er de originale rapporter, som selskabet selv har sendt til Erhvervsstyrelsen.${l.some(x => !x.pdf) ? " De nyeste rapporter findes kun som webrapport og ikke som PDF. En hentet webrapport åbner i din browser." : ""}</p>${l.some(x => !hrKanHentes(x)) ? cvrVej($("helregn").dataset.cvr, "En eller flere rapporter er for store til at hente her.") : ""}`;
+    <p class="note">Det er de originale rapporter, som selskabet selv har sendt til Erhvervsstyrelsen.${l.some(x => x.lavet) ? " De store webrapporter har vi lavet om til PDF, så de er nemme at åbne. Billederne er gjort mindre. Tekst og tal er de samme." : ""}${l.some(x => !x.pdf) ? " De nyeste rapporter findes kun som webrapport og ikke som PDF. En hentet webrapport åbner i din browser." : ""}</p>${l.some(x => !hrKanHentes(x)) ? cvrVej($("helregn").dataset.cvr, "En eller flere rapporter er for store til at hente her.") : ""}`;
 }
 function tegnRegnskab(fokus){
   const A = $("helregn"), {d} = hr, s = d.saet[hr.art]; if (!A) return;

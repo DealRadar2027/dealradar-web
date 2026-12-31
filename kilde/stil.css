@@ -100,7 +100,7 @@ main.wrap{padding-block:16px 40px}
 .tal div{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .tal small{display:block;color:var(--muted);font-size:13px}
 .tal b{display:block;font-size:20px;line-height:1.3}
-.rapk{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.rapk>button{flex:0 1 auto;margin:0}
+.rapk{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.rapk>*{flex:0 1 auto;margin:0}.rapk>a{display:inline-flex;align-items:center;text-decoration:none}
 .boks{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px}
 .boks p{margin:10px 0}#sammen .boks{margin-top:12px}
 #maerke img{display:block;width:100%;max-width:440px;height:auto;margin:12px 0;border-radius:var(--r)}
