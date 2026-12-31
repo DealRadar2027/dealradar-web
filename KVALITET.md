@@ -31,3 +31,6 @@
 - Hver side har kilde, metode, dato, delingsbillede og links til virksomhederne og ordbogen.
 - Er en virksomhed blevet reklamebeskyttet siden, bliver den taget af listen. Er der for få tilbage, viser siden ingen tal og er ikke til Google.
 - Teksten siger kun, hvad tallene viser. Ingen årsager og ingen vurdering.
+
+## Søgeord
+ChatGPTs bank med 200 søgeord er holdt op mod siderne 31. december 2026. Vi laver ikke en side pr. søgeord. Ét emne har én side, og titlen er skrevet, som folk spørger. Kun nettogæld, gearing, rentedækningsgrad og kapitalbinding mangler en side i ordbogen.

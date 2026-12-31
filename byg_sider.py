@@ -243,11 +243,11 @@ def ordbogen(skriv, art={}):
                           f'<h1>Regnskabsordbog</h1><p>Ord fra regnskaber, forklaret på almindeligt dansk. Hvert ord har et eksempel med opdigtede tal.</p><p><a href="/skole">Øv dig med opgaver i Regnskabsskolen</a></p><ul class="g">{li}</ul>', ldjson(saet), "deling/ordbog.png"))
     for slug, navn, kort, regn, eks, ikke, andre in ordbog.ORD:
         sti = "/ordbog/" + slug
-        krop = f'<nav><a href="/ordbog">Regnskabsordbog</a></nav><h1>{e(navn)}</h1><p>{e(kort)}</p>' + (f'<h2>Sådan regner man</h2><div class="boks"><p><b>{e(regn)}</b></p></div>' if regn else "") \
+        krop = f'<nav><a href="/ordbog">Regnskabsordbog</a></nav><h1>Hvad er {e(ordbog.spoerg(slug, navn))}?</h1><p>{e(kort)}{" " + ordbog.OGSAA[slug] if slug in ordbog.OGSAA else ""}</p>' + (f'<h2>Sådan regner man</h2><div class="boks"><p><b>{e(regn)}</b></p></div>' if regn else "") \
             + f'<h2>Eksempel</h2><p>{e(eks)}</p><h2>Vær opmærksom på</h2><p>{e(ikke)}</p><h2>Læs også</h2><ul>' + "".join(f"<li>{ordlink(e(ordbog.NAVN[a]), a)}</li>" for a in andre) + "</ul>" + historier.om_ord(art, slug) \
             + '<p><a class="k" href="/#soeg">Find en virksomhed, og se tallet</a></p><p class="m">Tallene i eksemplet er opdigtede. Teksten er en forklaring og ikke rådgivning.</p>'
         ld = {"@context": "https://schema.org", "@type": "DefinedTerm", "name": navn, "description": kort, "url": URL + sti, "inDefinedTermSet": URL + "/ordbog"}
-        skriv(sti, side(sti, f"{navn}: hvad betyder det i et regnskab?", kort if len(kort) < 156 else kort[:kort.rfind(". ", 0, 156) + 1] or kort[:152] + "…", krop, ldjson(ld) + krumme(("Regnskabsordbog", "/ordbog"), (navn, sti)), f"deling/ordbog-{slug}.png"))
+        skriv(sti, side(sti, f"Hvad er {ordbog.spoerg(slug, navn)}? Forklaring og eksempel", kort if len(kort) < 156 else kort[:kort.rfind(". ", 0, 156) + 1] or kort[:152] + "…", krop, ldjson(ld) + krumme(("Regnskabsordbog", "/ordbog"), (navn, sti)), f"deling/ordbog-{slug}.png"))
 
 
 def kort_fortalt(r):
@@ -436,14 +436,14 @@ def main(ud, data=None):
     for k, bs in sorted(kommuner.items()):
         sted, sti = pynt(k[2:]), f"/kommune/{adresse(k[2:])}"
         li = "".join(f'<li><a href="/liste/{b}-{adresse(k[2:])}">{e(listenavn[b])}</a> ({tal(len(samlet[k, b]))})</li>' for b in sorted(bs, key=lambda b: (b == "alle", listenavn[b])))
-        skriv(sti, side(sti, f"Virksomheder i {sted}: regnskaber og toplister", f"Se de største overskud i {sted}, det typiske regnskab, nye og lukkede virksomheder og lister efter branche. Gratis.",
+        skriv(sti, side(sti, f"Største og nye virksomheder i {sted}: se regnskaber", f"Se de største virksomheder i {sted} efter overskud, det typiske regnskab, nye og lukkede virksomheder og lister efter branche.",
                         f'<nav><a href="/virksomheder">Danmark</a></nav><h1>Virksomheder i {e(sted)}</h1>{top10(toplister["alle"], k, med_side)}{fakta_om([r for b in brancher for r in grupper.get((k, b), [])], frisk)}{medie.fordelt("Brancherne i " + e(sted), TYPNOTE, [(brancher[b], f"/liste/{b}-{adresse(k[2:])}" if b in bs else None, medie.typisk(grupper.get((k, b), []), frisk)) for b in sorted(brancher, key=lambda b: adresse(brancher[b])) if b != "alle"])}{medie.historik(puls, k) or pulsen(puls, k)}<h2>Vælg en branche</h2><ul class="g">{li}</ul>',
                         krumme(("Danmark", "/virksomheder"), (sted, sti)), f"deling/kommune-{adresse(k[2:])}.png"))
     kommuneliste = lambda ks: '<ul class="g">' + "".join(f'<li><a href="/kommune/{adresse(k[2:])}">{e(pynt(k[2:]))}</a></li>' for k in sorted(ks, key=lambda k: adresse(k[2:]))) + "</ul>"
     region = {r["k"]: r["r"] for r in alle if r["k"]}
     for g, navn in REGION.items():
         sti = "/region/" + g[2:]
-        skriv(sti, side(sti, f"Virksomheder i {navn}: toplister og nøgletal", f"Se de største overskud i {navn}, det typiske regnskab og nye og lukkede virksomheder. Gratis.",
+        skriv(sti, side(sti, f"Største og nye virksomheder i {navn}: se regnskaber", f"Se de største overskud i {navn}, det typiske regnskab og nye og lukkede virksomheder. Gratis.",
                         f'<nav><a href="/virksomheder">Danmark</a></nav><h1>Virksomheder i {navn}</h1>{top10(toplister["alle"], g, med_side)}{fakta_om([r for r in alle if r["r"] == g], frisk)}{medie.fordelt("Brancherne i " + navn, TYPNOTE, [(brancher[b], "/branche/" + b, medie.typisk([r for r in alle if r["r"] == g and r["b"] == b], frisk)) for b in sorted(brancher, key=lambda b: adresse(brancher[b])) if b != "alle"])}{medie.historik(puls, g) or pulsen(puls, g)}<h2>Kommuner</h2>{kommuneliste([k for k in kommuner if region.get(k) == g])}',
                         krumme(("Danmark", "/virksomheder"), (navn, sti)), f"deling/region-{g[2:]}.png"))
     for b, navn in brancher.items():
@@ -452,7 +452,7 @@ def main(ud, data=None):
         dele = BYG | {"byggeri"} if b == "byggeri" else {b}
         sti, x = "/branche/" + b, [r for r in alle if r["b"] in dele]
         steder = sorted((k for k in kommuner if b in kommuner[k]), key=lambda k: adresse(k[2:]))
-        skriv(sti, side(sti, f"{navn} i Danmark: toplister og nøgletal", f"{navn} i Danmark: de største overskud, det typiske regnskab og lister for hver kommune. Gratis.",
+        skriv(sti, side(sti, f"{navn} i Danmark: de største og deres regnskaber", f"{navn} i Danmark: de største overskud, det typiske regnskab og lister for hver kommune. Gratis.",
                         f'<nav><a href="/virksomheder">Danmark</a></nav><h1>{e(navn)} i Danmark</h1>{top10(toplister[b], "dk", med_side)}{fakta_om(x, frisk)}{medie.fordelt("Regionerne", TYPNOTE, [(n, "/region/" + g[2:], medie.typisk([r for r in x if r["r"] == g], frisk)) for g, n in REGION.items()])}<h2>Vælg en kommune</h2><ul class="g">' + "".join(f'<li><a href="/liste/{b}-{adresse(k[2:])}">{e(pynt(k[2:]))}</a></li>' for k in steder) + "</ul>",
                         krumme(("Danmark", "/virksomheder"), (navn, sti)), f"deling/branche-{b}.png"))
     skriv("/virksomheder", side("/virksomheder", "Danske virksomheder: toplister, brancher og kommuner", "Se de største overskud i Danmark, det typiske regnskab, og find din kommune, region eller branche. Gratis.",

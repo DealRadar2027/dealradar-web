@@ -112,3 +112,12 @@ ORD = [
   "Medianen siger ikke, hvor stor forskel der er på den største og den mindste.", ["soliditetsgrad"]],
 ]
 NAVN = {o[0]: o[1] for o in ORD}
+
+# Sådan spørger folk: "Hvad er ...?". Mangler ordet her, bruger vi navnet med små bogstaver
+SPOERG = {"balance": "balance og balancesum", "varebeholdninger": "varebeholdninger og varelager", "tilgodehavender": "tilgodehavender og debitorer", "koncern": "en koncern og et koncernregnskab",
+          "holdingselskab": "et holdingselskab", "aarsrapport": "en årsrapport", "median": "en median", "omsaetning": "omsætning"}
+OGSAA = {"varebeholdninger": "Varebeholdninger kaldes også varelager.", "tilgodehavender": "Kunder, der skylder virksomheden penge, kaldes debitorer."}
+
+
+def spoerg(slug, navn):
+    return SPOERG.get(slug) or (navn if navn.isupper() else navn[0].lower() + navn[1:])
