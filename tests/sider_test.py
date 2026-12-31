@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import byg_sider as b
+import medie as m
 
 F = "cvr navn form branche b postnr bynavn k r startdato reklamebeskyttet ansatte periode_slut resultat resultat_forrige egenkapital balance brutto omsaetning klasse valuta plads offentliggjort".split()
 dag = lambda n: (date.today() - timedelta(days=n)).isoformat()
@@ -21,8 +22,12 @@ def v(i, **x):
 
 virk = [v(i) for i in range(30)] + [v(40, periode_slut=dag(1200)), v(41, resultat=0, egenkapital=0, brutto=None), v(42, klasse="IFRS", resultat=9_000_000), v(43, navn='Citat "x=y" & <b> ApS'),
                                    v(44, periode_slut=dag(700))] + [v(50 + i, b="alle", branche="Andet") for i in range(9)] + [v(70 + i, b="banker", branche="Pengeinstitut") for i in range(3)]
+mdr = [f"{a}-{x:02}" for a in (2023, 2024, 2025, 2026) for x in range(1, 13)][11:]
+omr = lambda n: {"nye": [n + i for i in range(37)], "luk": [n - 100 + i for i in range(37)], "b": {"46-47": [500, 400, 300, 200]}, "f": {}, "s": {"konkurs": [60, 50]}}
+puls = {"dato": "2026-12-31", "mdr": mdr, "o": {"dk": omr(5001), "k-PRØVE-BY": omr(200), "r-midtjylland": omr(900)}}
+raekker = [dict(zip(F, x), soli=40) for x in virk]
 tom = {"s": [], "o": {}}
-b.MINDST, b.hent = 1, lambda n: {"brancher.json": [["it", "IT"], ["banker", "Banker"], ["byggeri", "Byggeri"], ["alle", "Alle"]], "puls.json": {}}.get(n, tom)
+b.MINDST, b.hent = 1, lambda n: {"brancher.json": [["it", "IT"], ["banker", "Banker"], ["byggeri", "Byggeri"], ["alle", "Alle"]], "puls.json": puls}.get(n, tom)
 b.BYG = set()
 with tempfile.TemporaryDirectory() as t:
     (Path(t) / "d.json").write_text(json.dumps({"felter": F, "v": virk}))
@@ -41,6 +46,14 @@ with tempfile.TemporaryDirectory() as t:
     assert f"<lastmod>{dag(60)}</lastmod>" in kort and "<loc>https://regnskabskompasset.dk/ordbog</loc></url>" in kort
     for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', firma(43) + side("ordbog") + (ud / "index.html").read_text()):
         json.loads(x)
+    # Analyserne: rigtige tal, ingen navne på virksomheder, og en ændring uden tal før bliver aldrig til nul
+    assert m.aendring(110, 100) == "+10 %" and m.aendring(5, 0) == "Ikke oplyst" and m.flere(90, 100) == "10 % færre end året før"
+    assert m.typisk([dict(r) for r in raekker[:19]], dag(550)) is None and m.typisk([dict(r) for r in raekker[:21]], dag(550))[0] == 21
+    rap = side("analyse/2026-11"); assert "stiftet 5.036 virksomheder i Danmark i november 2026" in rap and "5.024 nye" in rap, rap[:1500]
+    assert not (ud / "analyse/2026-12.html").exists() and not (ud / "analyse/2026-10.html").exists()
+    csv = (ud / "analyse/nye-virksomheder.csv").read_text(); assert csv.count("\n") == 37 and "2026-12" not in csv   # den måned, vi er i, er ikke med
+    for f in (ud / "analyse").glob("*.*"): assert "Prøve 1" not in f.read_text() and "9000000" not in f.read_text(), f
+    assert "Ikke oplyst" in side("presse") and "Nye og lukkede i tre år" in side("kommune/proeve-by")
     # Kontrollen skal finde fejlene
     for fil, fra, til in (("virksomhed/90000001", "/virksomheder", "/findes-ikke"), ("virksomhed/90000002", "<h1>", "<h2>"), ("virksomhed/90000003", "canonical href=https://regnskabskompasset.dk/virksomhed/90000003", "canonical href=/x"),
                           ("virksomhed/90000004", "<meta charset", '<meta name="robots" content="noindex"><meta charset')):

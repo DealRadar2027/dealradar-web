@@ -23,12 +23,16 @@ from statistics import median
 
 import ordbog
 
+sys.modules.setdefault("byg_sider", sys.modules[__name__])   # medie bruger de samme funktioner som her
+import medie
+
 BASE = "https://dczaokqolbcdsktqnjzk.supabase.co/storage/v1/object/public/toplister/"
 URL = "https://regnskabskompasset.dk"
 MINDST = 20_000   # færre virksomheder end det er en fejl, og så bliver den gamle side liggende
 PLADS_MB = 915    # GitHub Pages har plads til 1.000 MB. Er der flere virksomheder end det, får dem med flest ansatte en side
 HOEJST_DAGE = 550 # lister bruger højst så gamle regnskaber, som resten af siden. Virksomhedens egen side bliver, selv om regnskabet er ældre
 GAMMEL_DAGE = 1095   # et regnskab, der er ældre end tre år, siger for lidt om virksomheden i dag til, at Google skal vise siden
+TYPNOTE = "Typisk er medianen. Kun selskaber med ansatte og nyere regnskaber, og kun hvor der er mindst 20. Koncerner er ikke med."
 KORT_LISTE = 5    # kortere lister er til at bladre i, men ikke noget, Google skal vise
 MINDST_TAL = 20   # typiske tal kræver mindst så mange selskaber
 FASTE = ["CNAME", "index.html", "persondata.html", "signatur.html", "kort.json", "kompas.png", "ikon.png", "robots.txt", "inter.woff2", "inter-licens.txt"]
@@ -96,6 +100,10 @@ a{color:var(--link)}nav,.m{color:var(--muted);font-size:14px}.boks{background:va
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child>*{border:0}th{font-weight:400;color:var(--muted);padding-right:14px}td{text-align:right;font-weight:600;overflow-wrap:break-word}
 ul,ol{margin:10px 0;padding-left:20px}li{padding:5px 0}.l li{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:10px 0}.l{list-style:none;padding:0}.l li:last-child{border:0}.l span:last-child{text-align:right;flex:none;max-width:48%}
 .k{display:inline-block;background:#D8C3A0;border:1px solid #A98349;color:#101F35;padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none;margin:18px 0 4px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 18px;list-style:none;padding:0}
+.br{overflow-x:auto}.tb tr:first-child th{font-size:13px;vertical-align:bottom}.tb tr:first-child th:not(:first-child){text-align:right;padding-right:0}.tb td,.tb th{padding-left:12px}.tb td:first-child,.tb th:first-child{padding-left:0}.tb td{white-space:nowrap}.an{list-style:none;padding:0}.an li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
+@media(max-width:640px){.st tr:first-child{display:none}.st tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}.st tr:last-child{border:0}.st th,.st td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0!important}.st th{color:var(--ink);font-weight:600}.st td::before{content:attr(data-l);font-weight:400;color:var(--muted)}}
+.kurve{width:100%;height:auto}.kurve line{stroke:var(--line)}.kurve text{font-size:12px;fill:var(--muted)}.kurve polyline{fill:none;stroke-width:2.5;stroke-linejoin:round}.l1{stroke:#101F35}.l2{stroke:#A98349;stroke-dasharray:5 3}.kn,.kl{display:inline-block;width:18px;border-top:3px solid #101F35;vertical-align:middle}.kl{border-top:3px dashed #A98349;margin-left:10px}
+@media(max-width:640px){.kurve text{font-size:20px}}
 .rb{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 10px;font-size:13px;color:var(--muted)}footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:18px 0 40px}
 """
 
@@ -113,20 +121,22 @@ SLUT = re.compile(r"</(?:td|th|tr|li)>\s*(?=<(?:th|td|tr|li|/tr|/table|/ul|/ol)\
 GAASE = re.compile(r' ([a-z:-]+)="([^\s"\'=<>`]+)"')   # anførselstegn om et enkelt ord må udelades i HTML. Det sparer 30 MB i alt
 
 
-def side(sti, titel, tekst, krop, ekstra="", billede="kompas.png"):
+def side(sti, titel, tekst, krop, ekstra="", billede="deling/firma.png"):
     dele = re.split(r"(<script.*?</script>)", hel_side(sti, titel, tekst, krop, ekstra, billede), flags=re.S)
     return "".join(x if i % 2 else GAASE.sub(r" \1=\2", x) for i, x in enumerate(dele))
 
 
 def hel_side(sti, titel, tekst, krop, ekstra, billede):
+    if not (Path(__file__).resolve().parent / billede).exists():   # et nyt område har ikke sit eget billede endnu
+        billede = "deling/danmark.png"
     return f"""<!DOCTYPE html>
 <html lang="da"><head><meta charset="utf-8">{regler(krop)}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titel)}</title><meta name="description" content="{e(tekst)}"><link rel="canonical" href="{URL}{sti}">
-<meta property="og:image" content="{URL}/{billede}">
+<meta property="og:image" content="{URL}/{billede}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/kompas.png"><link rel="stylesheet" href="/side.css">{ekstra}</head><body>
 <header><div class="w"><a href="/"><img src="/logo.svg" alt="" width="32" height="32"><span><i>R</i>egnskabskompasset</span></a></div></header>
 <main class="w">{SLUT.sub("", krop)}</main>
-<footer><div class="w">Data fra CVR og offentliggjorte regnskaber · <a href="/virksomheder">Alle områder</a> · <a href="/ordbog">Regnskabsordbog</a> · <a href="/persondata.html">Persondata</a><br>Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data. Vi er ikke en del af Erhvervsstyrelsen.</div></footer>
+<footer><div class="w">Data fra CVR og offentliggjorte regnskaber · <a href="/virksomheder">Alle områder</a> · <a href="/ordbog">Regnskabsordbog</a> · <a href="/analyse">Analyser</a> · <a href="/persondata.html">Persondata</a><br>Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data. Vi er ikke en del af Erhvervsstyrelsen.</div></footer>
 </body></html>
 """
 
@@ -213,14 +223,14 @@ def ordbogen(skriv):
     li = "".join(f'<li><a href="/ordbog/{o[0]}">{e(o[1])}</a></li>' for o in sorted(ordbog.ORD, key=lambda o: adresse(o[1])))
     saet = {"@context": "https://schema.org", "@type": "DefinedTermSet", "@id": URL + "/ordbog", "name": "Regnskabsordbog", "inLanguage": "da", "hasDefinedTerm": [{"@type": "DefinedTerm", "name": o[1], "url": f"{URL}/ordbog/{o[0]}"} for o in ordbog.ORD]}
     skriv("/ordbog", side("/ordbog", "Regnskabsordbog: ord i et regnskab forklaret enkelt", f"{len(ordbog.ORD)} ord fra regnskaber, forklaret på almindeligt dansk med regnestykke og eksempel. Gratis.",
-                          f'<h1>Regnskabsordbog</h1><p>Ord fra regnskaber, forklaret på almindeligt dansk. Hvert ord har et eksempel med opdigtede tal.</p><ul class="g">{li}</ul>', ldjson(saet)))
+                          f'<h1>Regnskabsordbog</h1><p>Ord fra regnskaber, forklaret på almindeligt dansk. Hvert ord har et eksempel med opdigtede tal.</p><ul class="g">{li}</ul>', ldjson(saet), "deling/ordbog.png"))
     for slug, navn, kort, regn, eks, ikke, andre in ordbog.ORD:
         sti = "/ordbog/" + slug
         krop = f'<nav><a href="/ordbog">Regnskabsordbog</a></nav><h1>{e(navn)}</h1><p>{e(kort)}</p>' + (f'<h2>Sådan regner man</h2><div class="boks"><p><b>{e(regn)}</b></p></div>' if regn else "") \
             + f'<h2>Eksempel</h2><p>{e(eks)}</p><h2>Vær opmærksom på</h2><p>{e(ikke)}</p><h2>Læs også</h2><ul>' + "".join(f"<li>{ordlink(e(ordbog.NAVN[a]), a)}</li>" for a in andre) \
             + '</ul><p><a class="k" href="/#soeg">Find en virksomhed, og se tallet</a></p><p class="m">Tallene i eksemplet er opdigtede. Teksten er en forklaring og ikke rådgivning.</p>'
         ld = {"@context": "https://schema.org", "@type": "DefinedTerm", "name": navn, "description": kort, "url": URL + sti, "inDefinedTermSet": URL + "/ordbog"}
-        skriv(sti, side(sti, f"{navn}: hvad betyder det i et regnskab?", kort if len(kort) < 156 else kort[:kort.rfind(". ", 0, 156) + 1] or kort[:152] + "…", krop, ldjson(ld) + krumme(("Regnskabsordbog", "/ordbog"), (navn, sti))))
+        skriv(sti, side(sti, f"{navn}: hvad betyder det i et regnskab?", kort if len(kort) < 156 else kort[:kort.rfind(". ", 0, 156) + 1] or kort[:152] + "…", krop, ldjson(ld) + krumme(("Regnskabsordbog", "/ordbog"), (navn, sti)), f"deling/ordbog-{slug}.png"))
 
 
 def kort_fortalt(r):
@@ -267,7 +277,7 @@ def firma(r, brancher, naboer, har_liste, typ=None, google=True):
     plads = "".join(f"<li>Nr. <b>{tal(n)}</b> af {tal(af)} i {e(hvor(o))}, målt på {'årets resultat' if m == 'res' else 'egenkapital'}</li>"
                     for o, m, n, af in sorted(r["plads"], key=sort))
     liste = f"/liste/{r['b']}-{adresse(r['k'][2:])}" if har_liste else None
-    vej = '<a href="/virksomheder">Danmark</a>' + (f' › <a href="/kommune/{adresse(r["k"][2:])}">{e(kommune)}</a>' if r["k"] else "") \
+    vej = '<a href="/virksomheder">Danmark</a>' + (f' › <a href="/kommune/{adresse(r["k"][2:])}">{e(kommune)}</a>' if r["k"] and r.get("kside", True) else "") \
         + (f' › <a href="{liste}">{e(branche)}</a>' if liste else "")
     fakta = [("CVR-nummer", r["cvr"]), ("Selskabsform", r["form"] or "Ikke oplyst"), ("Branche", r["branche"] or "Ikke oplyst"),
              ("By", " ".join(x for x in (r["postnr"], by) if x) or "Ikke oplyst"), ("Startet", dato(r["startdato"])), ("Ansatte i selve selskabet" if r["klasse"] == "IFRS" else "Ansatte", tal(r["ansatte"]))]
@@ -290,7 +300,7 @@ def firma(r, brancher, naboer, har_liste, typ=None, google=True):
         if liste:
             krop += f'<p><a href="{liste}">Se {e(hvad if r["b"] != "alle" else "flere")} i {e(kommune)}</a></p>'
     krop += '<p class="m">Tallene kommer fra virksomhedens eget offentliggjorte regnskab. De er ikke en kreditvurdering.</p>'
-    led = [("Danmark", "/virksomheder")] + ([(kommune, "/kommune/" + adresse(r["k"][2:]))] if r["k"] else []) + ([(branche, liste)] if liste else [])
+    led = [("Danmark", "/virksomheder")] + ([(kommune, "/kommune/" + adresse(r["k"][2:]))] if r["k"] and r.get("kside", True) else []) + ([(branche, liste)] if liste else [])
     ekstra = krumme(*led, (r["navn"], sti)) + ("" if google else IKKE_GOOGLE)
     beskriv = f"{r['navn']}{' i ' + by if by else ''}: {fortalt[0]} Se egenkapital, nøgletal og placering."
     return sti, side(sti, f"{r['navn']}: regnskab {aar} | CVR {r['cvr']}", beskriv, krop, ekstra)
@@ -300,10 +310,11 @@ def kontrol(ud):
     """Læser alle færdige sider igennem. Er der en fejl, stopper byggeriet, og den gamle hjemmeside bliver liggende."""
     ud, slags, titler, fejl = Path(ud), defaultdict(lambda: [0, 0, 0]), {}, []
     kort = {m for f in ud.glob("sitemap-*.xml") for m in re.findall(r"<loc>" + re.escape(URL) + r"([^<]+)</loc>", f.read_text())}
-    findes = {"/" + str(f.relative_to(ud))[:-5] for f in ud.rglob("*.html")} | {"/" + f.name for f in ud.iterdir() if f.is_file()} | {"/"}
+    billeder = set()
+    findes = {"/" + str(f.relative_to(ud))[:-5] for f in ud.rglob("*.html")} | {"/" + str(f.relative_to(ud)) for m in (".", "analyse", "deling") for f in (ud / m).glob("*.*") if f.suffix != ".html" or m == "."} | {"/"}
     for f in ud.rglob("*.html"):
         sti = "/" + str(f.relative_to(ud))[:-5]
-        if sti in ("/index", "/persondata", "/signatur", "/404", "/presse"):
+        if sti in ("/index", "/persondata", "/signatur", "/404"):
             continue
         t, x = f.read_text(), slags[sti.split("/")[1]]
         skjult = "noindex" in t
@@ -313,7 +324,9 @@ def kontrol(ud):
                          (titel and titel[1] and titler.setdefault(titel[1], sti) == sti or skjult, "titlen findes to gange"), (re.search(r'name=description content="[^"]{40,}', t), "beskrivelsen mangler")):
             if not ok:
                 fejl.append(f"{sti}: {hvad}")
+        billeder.update(re.findall(r"og:image content=" + re.escape(URL) + r"(/[^ >]+)", t))
         fejl += [f"{sti}: linket {l} findes ikke" for l in set(re.findall(r" (?:href|src)=\"?(/[^\s\"#?>]*)", t)) if l not in findes]
+    fejl += [f"billedet {x} findes ikke" for x in billeder if x not in findes]
     fejl += [f"{s}: står i sitemap, men findes ikke" for s in kort if s not in findes]
     for f in fejl[:20]:
         print("FEJL", f)
@@ -341,15 +354,16 @@ def main(ud, data=None):
     frisk = (date.today() - timedelta(days=HOEJST_DAGE)).isoformat()
     puls, toplister = hent("puls.json"), {b: hent(b + ".json") for b in brancher}
     shutil.rmtree(ud, ignore_errors=True)
-    for m in ("virksomhed", "liste", "kommune", "region", "branche", "ordbog"):
+    for m in ("virksomhed", "liste", "kommune", "region", "branche", "ordbog", "analyse"):
         (ud / m).mkdir(parents=True)
     for f in FASTE:
         shutil.copy(f, ud / f)
+    shutil.copytree("deling", ud / "deling")
     # Vejen ind for Google: et link i bunden af forsiden
     s = (ud / "index.html").read_text()
     a = '<a href="persondata.html">Persondata</a>'
     assert s.count(a) == 1
-    (ud / "index.html").write_text(s.replace(a, '<a href="/virksomheder">Alle områder</a> · <a href="/ordbog">Regnskabsordbog</a> · ' + a))
+    (ud / "index.html").write_text(s.replace(a, '<a href="/virksomheder">Alle områder</a> · <a href="/ordbog">Regnskabsordbog</a> · <a href="/analyse">Analyser</a> · <a href="/presse">Presse</a> · ' + a))
     (ud / "side.css").write_text(CSS)
     (ud / "logo.svg").write_text(LOGO)
 
@@ -385,20 +399,20 @@ def main(ud, data=None):
             krop = f"""<nav><a href="/virksomheder">Danmark</a> › <a href="/kommune/{adresse(k[2:])}">{e(sted)}</a></nav><h1>{e(navn)} i {e(sted)}</h1>
 <p>{'De 100 med det største resultat ud af ' + tal(len(x)) if len(x) > 100 else 'Her er ' + tal(len(x))} virksomheder med ansatte og regnskab hos os. De er sorteret efter årets resultat.</p><div class="boks"><ol class="l">{li}</ol></div>"""
             skriv(sti, side(sti, f"{navn} i {sted}: de største på årets resultat", f"{navn} i {sted}: {tal(len(top))} virksomheder sorteret efter årets resultat. Se overskud, egenkapital og regnskab for hver. Gratis.", krop,
-                             krumme(("Danmark", "/virksomheder"), (sted, "/kommune/" + adresse(k[2:])), (navn, sti)) + ("" if vis else IKKE_GOOGLE)), google=vis)
+                             krumme(("Danmark", "/virksomheder"), (sted, "/kommune/" + adresse(k[2:])), (navn, sti)) + ("" if vis else IKKE_GOOGLE), f"deling/kommune-{adresse(k[2:])}.png"), google=vis)
     for k, bs in sorted(kommuner.items()):
         sted, sti = pynt(k[2:]), f"/kommune/{adresse(k[2:])}"
         li = "".join(f'<li><a href="/liste/{b}-{adresse(k[2:])}">{e(listenavn[b])}</a> ({tal(len(samlet[k, b]))})</li>' for b in sorted(bs, key=lambda b: (b == "alle", listenavn[b])))
         skriv(sti, side(sti, f"Virksomheder i {sted}: regnskaber og toplister", f"Se de største overskud i {sted}, det typiske regnskab, nye og lukkede virksomheder og lister efter branche. Gratis.",
-                        f'<nav><a href="/virksomheder">Danmark</a></nav><h1>Virksomheder i {e(sted)}</h1>{top10(toplister["alle"], k, med_side)}{fakta_om([r for b in brancher for r in grupper.get((k, b), [])], frisk)}{pulsen(puls, k)}<h2>Vælg en branche</h2><ul class="g">{li}</ul>',
-                        krumme(("Danmark", "/virksomheder"), (sted, sti))))
+                        f'<nav><a href="/virksomheder">Danmark</a></nav><h1>Virksomheder i {e(sted)}</h1>{top10(toplister["alle"], k, med_side)}{fakta_om([r for b in brancher for r in grupper.get((k, b), [])], frisk)}{medie.fordelt("Brancherne i " + e(sted), TYPNOTE, [(brancher[b], f"/liste/{b}-{adresse(k[2:])}" if b in bs else None, medie.typisk(grupper.get((k, b), []), frisk)) for b in sorted(brancher, key=lambda b: adresse(brancher[b])) if b != "alle"])}{medie.historik(puls, k) or pulsen(puls, k)}<h2>Vælg en branche</h2><ul class="g">{li}</ul>',
+                        krumme(("Danmark", "/virksomheder"), (sted, sti)), f"deling/kommune-{adresse(k[2:])}.png"))
     kommuneliste = lambda ks: '<ul class="g">' + "".join(f'<li><a href="/kommune/{adresse(k[2:])}">{e(pynt(k[2:]))}</a></li>' for k in sorted(ks, key=lambda k: adresse(k[2:]))) + "</ul>"
     region = {r["k"]: r["r"] for r in alle if r["k"]}
     for g, navn in REGION.items():
         sti = "/region/" + g[2:]
         skriv(sti, side(sti, f"Virksomheder i {navn}: toplister og nøgletal", f"Se de største overskud i {navn}, det typiske regnskab og nye og lukkede virksomheder. Gratis.",
-                        f'<nav><a href="/virksomheder">Danmark</a></nav><h1>Virksomheder i {navn}</h1>{top10(toplister["alle"], g, med_side)}{fakta_om([r for r in alle if r["r"] == g], frisk)}{pulsen(puls, g)}<h2>Kommuner</h2>{kommuneliste([k for k in kommuner if region.get(k) == g])}',
-                        krumme(("Danmark", "/virksomheder"), (navn, sti))))
+                        f'<nav><a href="/virksomheder">Danmark</a></nav><h1>Virksomheder i {navn}</h1>{top10(toplister["alle"], g, med_side)}{fakta_om([r for r in alle if r["r"] == g], frisk)}{medie.fordelt("Brancherne i " + navn, TYPNOTE, [(brancher[b], "/branche/" + b, medie.typisk([r for r in alle if r["r"] == g and r["b"] == b], frisk)) for b in sorted(brancher, key=lambda b: adresse(brancher[b])) if b != "alle"])}{medie.historik(puls, g) or pulsen(puls, g)}<h2>Kommuner</h2>{kommuneliste([k for k in kommuner if region.get(k) == g])}',
+                        krumme(("Danmark", "/virksomheder"), (navn, sti)), f"deling/region-{g[2:]}.png"))
     for b, navn in brancher.items():
         if b == "alle":
             continue
@@ -406,11 +420,12 @@ def main(ud, data=None):
         sti, x = "/branche/" + b, [r for r in alle if r["b"] in dele]
         steder = sorted((k for k in kommuner if b in kommuner[k]), key=lambda k: adresse(k[2:]))
         skriv(sti, side(sti, f"{navn} i Danmark: toplister og nøgletal", f"{navn} i Danmark: de største overskud, det typiske regnskab og lister for hver kommune. Gratis.",
-                        f'<nav><a href="/virksomheder">Danmark</a></nav><h1>{e(navn)} i Danmark</h1>{top10(toplister[b], "dk", med_side)}{fakta_om(x, frisk)}<h2>Vælg en kommune</h2><ul class="g">' + "".join(f'<li><a href="/liste/{b}-{adresse(k[2:])}">{e(pynt(k[2:]))}</a></li>' for k in steder) + "</ul>",
-                        krumme(("Danmark", "/virksomheder"), (navn, sti))))
+                        f'<nav><a href="/virksomheder">Danmark</a></nav><h1>{e(navn)} i Danmark</h1>{top10(toplister[b], "dk", med_side)}{fakta_om(x, frisk)}{medie.fordelt("Regionerne", TYPNOTE, [(n, "/region/" + g[2:], medie.typisk([r for r in x if r["r"] == g], frisk)) for g, n in REGION.items()])}<h2>Vælg en kommune</h2><ul class="g">' + "".join(f'<li><a href="/liste/{b}-{adresse(k[2:])}">{e(pynt(k[2:]))}</a></li>' for k in steder) + "</ul>",
+                        krumme(("Danmark", "/virksomheder"), (navn, sti)), f"deling/branche-{b}.png"))
     skriv("/virksomheder", side("/virksomheder", "Danske virksomheder: toplister, brancher og kommuner", "Se de største overskud i Danmark, det typiske regnskab, og find din kommune, region eller branche. Gratis.",
                                 f'<h1>Danske virksomheder</h1>{top10(toplister["alle"], "dk", med_side)}{fakta_om(alle, frisk)}{pulsen(puls, "dk")}<h2>Regioner</h2><ul class="g">' + "".join(f'<li><a href="/region/{g[2:]}">{n}</a></li>' for g, n in REGION.items())
-                                + '</ul><h2>Brancher</h2><ul class="g">' + "".join(f'<li><a href="/branche/{b}">{e(n)}</a></li>' for b, n in brancher.items() if b != "alle") + f"</ul><h2>Kommuner</h2>{kommuneliste(kommuner)}"))
+                                + '</ul><h2>Brancher</h2><ul class="g">' + "".join(f'<li><a href="/branche/{b}">{e(n)}</a></li>' for b, n in brancher.items() if b != "alle") + f"</ul><h2>Kommuner</h2>{kommuneliste(kommuner)}", billede="deling/danmark.png"))
+    medie.byg(ud, puls, alle, brancher, frisk, d.get("dato") or date.today().isoformat(), skriv)
     typ, gemt = typisk(alle, frisk), 0
     for x in grupper.values():
         x.sort(key=lambda r: (-r["resultat"], r["cvr"]))
@@ -423,7 +438,8 @@ def main(ud, data=None):
             i = r["i"]
             fra = max(0, min(i - 3, len(g) - 7))
             naboer = [x for x in g[fra:fra + 7] if x is not r]
-            har = r["b"] in kommuner[r["k"]]
+            har = r["b"] in kommuner.get(r["k"], ())
+        r["kside"] = r["k"] in kommuner
         vis = google_maa(r, date.today())
         gemt += not vis
         skriv(*firma(r, brancher, naboer, har, typ, vis), r.get("offentliggjort"), vis)
@@ -432,10 +448,10 @@ def main(ud, data=None):
         # Alle aktive selskaber findes i søgningen, også dem uden egen side. Så adressen fører stadig til det rette selskab
         '<script>{const c=/^\\/virksomhed\\/(\\d{8})(\\.html)?\\/?$/.exec(location.pathname);if(c)location.replace("/#"+c[1])}</script>', '<meta name="robots" content="noindex">'))
     # Et sitemap for hver slags side, så Google Search Console kan vise, hvor mange af hver der er fundet. Google læser højst 50.000 adresser pr. fil
-    slags = {"omraader": [("/", None)], "brancher": [], "ordbog": [], "lister": [], "virksomheder": []}
+    slags = {"omraader": [("/", None)], "brancher": [], "ordbog": [], "analyser": [], "lister": [], "virksomheder": []}
     for sti, dag in adresser:
         m = sti.split("/")[1]
-        slags[{"virksomhed": "virksomheder", "liste": "lister", "branche": "brancher", "ordbog": "ordbog"}.get(m, "omraader")].append((sti, dag))
+        slags[{"virksomhed": "virksomheder", "liste": "lister", "branche": "brancher", "ordbog": "ordbog", "analyse": "analyser", "presse": "analyser"}.get(m, "omraader")].append((sti, dag))
     filer = [(navn if len(x) <= 45_000 else f"{navn}-{i // 45_000 + 1}", x[i:i + 45_000]) for navn, x in slags.items() for i in range(0, len(x), 45_000)]
     ns = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
     for navn, x in filer:

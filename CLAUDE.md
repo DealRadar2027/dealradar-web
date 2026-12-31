@@ -9,6 +9,9 @@ Kommunikér på dansk, kort og uden fagudtryk.
 - `kilde/side.html` er siden, `kilde/stil.css` er designet, `kilde/kode/*.js` er koden. Filerne sættes sammen i rækkefølge efter navn og deler navne. To ting må ikke hedde det samme.
 - Ingen frameworks og ingen byggeværktøjer. Kun HTML, CSS, JavaScript og SVG.
 - `byg_sider.py` laver en almindelig side til hver virksomhed, så Google kan læse den. Den kører hver morgen.
+- `medie.py` laver analyserne (`/analyse`), månedsrapporterne og pressesiden. Kun antal og typiske tal, aldrig omtale af én virksomhed.
+- `lav_deling.py` laver billederne i `deling/`, som ses, når en side bliver delt. Kør den, når der kommer et nyt ord eller område.
+- `KVALITET.md` har reglerne for, hvad Google må vise. `kontrol()` i `byg_sider.py` stopper bygningen, hvis en side bryder dem.
 - `vagt.py` tjekker hver dag, at data er nye, og at siden svarer. Fejler noget, fejler "Driftsvagt" i GitHub.
 - `persondata.html` og `signatur.html` er selvstændige sider.
 
