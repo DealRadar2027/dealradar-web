@@ -64,7 +64,7 @@ async function visKamp(){
   if (h && h[1] !== h[2]){
     if (kamp.h === h[0]) return; const min = kamp = {h:h[0]};
     try { const l = await hent({select:"*", cvr_nummer:`in.(${h[1]},${h[2]})`}); if (kamp !== min) return; const f = c => { const r = l.find(x => x.cvr_nummer == c); return r && [r.cvr_nummer, r.navn, r.bynavn, r.reklamebeskyttet === false ? 0 : 1]; }, par = [f(h[1]), f(h[2])];
-      if (par[0] && par[1]){ Object.assign(min, {l:par, a:0, b:1, fast:true}); $("kT").textContent = "Hvem vinder?"; $("kBr").hidden = $("kNyt").hidden = true; kampKlar(); K.hidden = false; setTimeout(() => K.scrollIntoView({block:"start"}), 60); return; } } catch {}
+      if (par[0] && par[1]){ Object.assign(min, {l:par, a:0, b:1, fast:true}); $("kT").textContent = "Hvem vinder?"; $("kBr").hidden = $("kNyt").hidden = true; kampKlar(); K.hidden = false; setTimeout(() => hopHen("kamp"), 60); return; } } catch {}
   }
   const b = valg.b !== "alle" ? valg.b : kamp.br || KBR[0], nr = valg.o + "/" + b; if (kamp.nr === nr) return;
   const min = kamp = {nr, br:kamp.br, b0:b, o:valg.o}; clearTimeout(kTid); let d = null;

@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-4gFZQDF5G1PQDufJqIPXmHMdvm8nDjql1oAtXd0uD4I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-QmNb9xgzPmtNin8KRWY9TpRit+4nIUulO9X/YmiZWN8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -640,16 +640,6 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
   </section>
   <p class="hjemlinje kt" id="hjemLinje" hidden><span id="hjemNavn"></span><button type="button" class="link" id="hjemSkift"></button></p>
   <div class="skitse" id="fsk" aria-hidden="true"><i style="width:min(70%,340px);height:28px"></i><div><i style="height:430px"></i><i style="height:430px"></i></div><i style="height:420px"></i></div>
-  <section class="duel kamp" id="kamp" aria-labelledby="kT" hidden>
-    <p class="kicker" id="kKik">Lokalt opgør</p>
-    <h3 id="kT"></h3>
-    <label class="kbr" id="kBr">Branche<select id="kBrV"></select></label>
-    <div class="khj"><div class="kf" id="kA"></div><b class="kvs" id="kVs" aria-hidden="true">MOD</b><div class="kf" id="kB"></div></div>
-    <ol class="drunder" id="kRunder"></ol>
-    <p class="dsvar" id="kSvar" role="status"></p>
-    <div class="knapper"><button class="btn" type="button" id="kStart">Start opgøret</button><button class="ghost" type="button" id="kNyt">Nyt par</button><button class="ghost" type="button" id="kDel" hidden>Del opgøret</button></div>
-    <details><summary>Sådan tæller vi</summary><p class="note">Ét point i hver runde. Tallene er fra det nyeste regnskab. Du kan vælge blandt de 10 virksomheder i branchen, der har størst overskud i området.</p><p class="note">Egenkapitalen er fra virksomhedens eget regnskab. Mange ejere har også penge i et holdingselskab bag. Dem tæller vi ikke med.</p><p class="note">Det er for sjov og ikke en kreditvurdering.</p></details>
-  </section>
   <div class="ohoved"><h2 id="oTitel"></h2></div>
   <div class="dagens">
   <section class="historie" id="plus" aria-labelledby="pTitel">
@@ -748,6 +738,16 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
       <div><b>Årets resultat</b><span class="maal"><i class="hlaan" style="width:88%"></i><i class="heget" style="width:12%"></i></span><span class="maalt"><small>Regninger og skat</small><small>Tilbage</small></span><p>Det, der er tilbage, når alle regninger og skatten er betalt. Som det, du har til overs, når året er gået.</p></div>
       <div><b>Vækst</b><span class="maal"><i class="hlaan" style="width:66.7%"></i></span><span class="maalt"><small>Sidste år</small></span><span class="maal"><i class="heget" style="width:100%"></i></span><span class="maalt"><small>I år</small></span><p>Hvor meget tallet er vokset siden året før. Går overskuddet fra 1.000 til 1.500 t.DKK, er væksten 50 %.</p></div>
     </div>
+  </section>
+  <section class="duel kamp" id="kamp" aria-labelledby="kT" hidden>
+    <p class="kicker" id="kKik">Lokalt opgør</p>
+    <h3 id="kT"></h3>
+    <label class="kbr" id="kBr">Branche<select id="kBrV"></select></label>
+    <div class="khj"><div class="kf" id="kA"></div><b class="kvs" id="kVs" aria-hidden="true">MOD</b><div class="kf" id="kB"></div></div>
+    <ol class="drunder" id="kRunder"></ol>
+    <p class="dsvar" id="kSvar" role="status"></p>
+    <div class="knapper"><button class="btn" type="button" id="kStart">Start opgøret</button><button class="ghost" type="button" id="kNyt">Nyt par</button><button class="ghost" type="button" id="kDel" hidden>Del opgøret</button></div>
+    <details><summary>Sådan tæller vi</summary><p class="note">Ét point i hver runde. Tallene er fra det nyeste regnskab. Du kan vælge blandt de 10 virksomheder i branchen, der har størst overskud i området.</p><p class="note">Egenkapitalen er fra virksomhedens eget regnskab. Mange ejere har også penge i et holdingselskab bag. Dem tæller vi ikke med.</p><p class="note">Det er for sjov og ikke en kreditvurdering.</p></details>
   </section>
   <details class="kt"><summary>Sådan laver vi listerne</summary>
     <p class="note">Listerne bygger på hver virksomheds nyeste regnskab hos Erhvervsstyrelsen. Kun virksomheder med mindst 1 ansat er med. Holdingselskaber er ikke med. Under "Alle brancher" er banker, finansselskaber og ejendomsselskaber heller ikke med. Banker og sparekasser har deres egen liste.</p>
@@ -5497,7 +5497,7 @@ async function visKamp(){
   if (h && h[1] !== h[2]){
     if (kamp.h === h[0]) return; const min = kamp = {h:h[0]};
     try { const l = await hent({select:"*", cvr_nummer:`in.(${h[1]},${h[2]})`}); if (kamp !== min) return; const f = c => { const r = l.find(x => x.cvr_nummer == c); return r && [r.cvr_nummer, r.navn, r.bynavn, r.reklamebeskyttet === false ? 0 : 1]; }, par = [f(h[1]), f(h[2])];
-      if (par[0] && par[1]){ Object.assign(min, {l:par, a:0, b:1, fast:true}); $("kT").textContent = "Hvem vinder?"; $("kBr").hidden = $("kNyt").hidden = true; kampKlar(); K.hidden = false; setTimeout(() => K.scrollIntoView({block:"start"}), 60); return; } } catch {}
+      if (par[0] && par[1]){ Object.assign(min, {l:par, a:0, b:1, fast:true}); $("kT").textContent = "Hvem vinder?"; $("kBr").hidden = $("kNyt").hidden = true; kampKlar(); K.hidden = false; setTimeout(() => hopHen("kamp"), 60); return; } } catch {}
   }
   const b = valg.b !== "alle" ? valg.b : kamp.br || KBR[0], nr = valg.o + "/" + b; if (kamp.nr === nr) return;
   const min = kamp = {nr, br:kamp.br, b0:b, o:valg.o}; clearTimeout(kTid); let d = null;
@@ -5632,7 +5632,7 @@ function excel(all){
   ]), "xlsx");
 }
 /* ---------- Menuen med de tre streger, og genveje til de enkelte dele af forsiden ---------- */
-const HOP = [["toplister", "Top 10", "De største virksomheder"], ["kamp", "Lokalt opgør", "To virksomheder dyster"], ["loeb", "Kapløbet", "Fem år på få sekunder"], ["duel", "Kommune-duel", "Din kommune mod en anden"], ["spil", "Hvem tjener mest?", "Gæt med"], ["plus", "Fra minus til plus", "De vendte underskud til overskud"], ["nye", "Nye regnskaber", "De seneste, der er kommet"], ["frem", "Største fremgang", "Målt i kroner"], ["raketter", "Årets raketter", "Én fra hver region"], ["forstaa", "Forstå et regnskab", "På 1 minut"]];
+const HOP = [["toplister", "Top 10", "De største virksomheder"], ["loeb", "Kapløbet", "Fem år på få sekunder"], ["duel", "Kommune-duel", "Din kommune mod en anden"], ["spil", "Hvem tjener mest?", "Gæt med"], ["plus", "Fra minus til plus", "De vendte underskud til overskud"], ["nye", "Nye regnskaber", "De seneste, der er kommet"], ["frem", "Største fremgang", "Målt i kroner"], ["raketter", "Årets raketter", "Én fra hver region"], ["forstaa", "Forstå et regnskab", "På 1 minut"], ["kamp", "Lokalt opgør", "To virksomheder dyster"]];
 for (const id of ["menuHop", "skufHop"]) $(id).innerHTML = HOP.map(([k, t, u]) => `<li><button type="button" data-hop="${k}"><span>${t}<small>${u}</small></span></button></li>`).join("");
 let hopNr = 0;
 function hopHen(id){   // ruller hen til delen og retter til, mens resten af siden bliver hentet
