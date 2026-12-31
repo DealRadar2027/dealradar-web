@@ -602,10 +602,12 @@ for (const bredde of [320, 1300]) T("Erhvervspulsen: tal, kurve, sted og kommune
   ok.match(t, /Nye\s*180\s*\+50 % mod året før/); ok.match(t, /Lukkede\s*144\s*Som året før/); ok.match(t, /\+36\s*Flere nye end lukkede/); ok.match(t, /Nr\. 1 af 2 kommuner/);
   ok.match(t, /Bygge og anlæg\s*90\s*\+50 %/); ok.doesNotMatch(t, /Landbrug|NaN|undefined|Infinity/, "under fem i alt bliver ikke vist"); ok.match(t, /Efter konkurs\s*24\s*\+20 % mod året før/); ok.match(t, /Ophørt på anden vis\s*120/);
   ok.match(t, /er ikke med, for den er ikke slut\. Indtil nu: 2 nye og 1 lukkede/);
+  const u = await d.tekst("#puUnder"); ok.match(u, /Under konkurs\s*12\s*Under frivillig likvidation\s*3\s*I alt\s*15/); ok.match(u, /Bygge og anlæg\s*6/); ok.doesNotMatch(u, /Landbrug|rekonstruktion/, "under fem og nul bliver ikke vist"); ok.match(u, /Enkeltmandsvirksomheder er ikke talt med/);
   const r = await d.p.locator("#puKurve").boundingBox(); await d.p.locator("#puKurve").scrollIntoViewIfNeeded(); await d.p.locator("#puKurve").click({position:{x:1, y:r.height / 2}}); ok.match(await d.tekst("#puLaes"), /: 10 nye og 12 lukkede/);
   ok.equal(await d.p.locator("#puside tbody tr").first().isVisible(), false); ok.ok(await d.bred() <= 0); if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/pu${bredde}.png`, fullPage:true});
   await d.p.selectOption("#puSted", "dk"); await d.p.waitForFunction(() => /hele Danmark/.test(document.querySelector("#puside .intro").textContent)); t = await d.tekst("#puside"); ok.match(t, /Mest op\s*Silkeborg\s*\+50 %/); ok.match(t, /Mest ned\s*Aarhus\s*−50 %/); ok.match(d.p.url(), /#puls\/dk$/);
-  await d.p.click('#puside .puk a[href$="k-AARHUS"]'); await d.p.waitForFunction(() => /Aarhus/.test(document.querySelector("#puside .intro")?.textContent || "")); ok.ok(await d.bred() <= 0);
+  await d.p.click('#puside .puk a[href$="k-AARHUS"]'); await d.p.waitForFunction(() => /Aarhus/.test(document.querySelector("#puside .intro")?.textContent || "")); ok.ok(await d.bred() <= 0); ok.match(await d.tekst("#puUnder"), /Ingen selskaber i Aarhus/i);
+  await d.p.selectOption("#puSted", "r-midtjylland"); await d.p.waitForFunction(() => /Midtjylland/.test(document.querySelector("#puside .intro")?.textContent || "")); ok.equal(await d.p.locator("#puUnder").count(), 0, "mangler tallene, må der ikke stå nul");
 });
 T("Erhvervspulsen: siger til, når tallene mangler", {}, async d => {
   await d.p.route(/toplister\/puls\.json/, r => r.fulfill({status:400, contentType:"application/json", body:"{}"})); await d.gaa("#puls"); await d.p.waitForFunction(() => /ikke klar lige nu/.test(document.querySelector("#puside").textContent));

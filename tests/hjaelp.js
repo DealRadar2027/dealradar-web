@@ -58,7 +58,7 @@ const t = (n, l) => ({n, t:l}), LISTE = () => ({res:t(3, [[0, 2500], [1, 900], [
 // 37 måneder. Den sidste er ikke slut. Silkeborg går fra 10 til 15 nye om måneden, Aarhus fra 20 til 10
 const PULSDATA = (() => { const nu = new Date(), mdr = Array.from({length:37}, (_, i) => new Date(Date.UTC(nu.getUTCFullYear(), nu.getUTCMonth() - 36 + i, 1)).toISOString().slice(0, 7));
   const sted = (foer, efter, luk) => ({nye:mdr.map((_, i) => i === 36 ? 2 : i >= 24 ? efter : foer), luk:mdr.map((_, i) => i === 36 ? 1 : luk), b:{"41-43":[efter * 6, foer * 6, luk * 6, luk * 6], "01-03":[1, 0, 1, 0]}, f:{APS:[efter * 12, foer * 12, luk * 12, luk * 12]}, s:{konkurs:[24, 20]}});
-  return {dato:dag(0), mdr, o:{dk:sted(1000, 1100, 900), "r-midtjylland":sted(30, 25, 22), "k-SILKEBORG":sted(10, 15, 12), "k-AARHUS":sted(20, 10, 10)}}; })();
+  return {dato:dag(0), udato:dag(0), mdr, o:{dk:{...sted(1000, 1100, 900), u:{konkurs:7000, likvidation:1900, rekonstruktion:12}, ub:{"41-43":900}}, "r-midtjylland":sted(30, 25, 22), "k-SILKEBORG":{...sted(10, 15, 12), u:{konkurs:12, likvidation:3}, ub:{"41-43":6, "01-03":4}}, "k-AARHUS":{...sted(20, 10, 10), u:{}, ub:{}}}}; })();
 const TOP = {
   brancher:[["alle", "Alle brancher", []], ["toemrere", "Tømrere", ["4332"]], ["malere", "Malere", ["43341"]]],
   alle:{dato:dag(0), s:[[90000001, "Prøve Tømrer ApS", "SILKEBORG", 0, 0, null], [90000005, "Prøve Beskyttet ApS", "SILKEBORG", 1, 0, null], [90000002, "Prøve Afrunding ApS", "SILKEBORG", 0, 0, null]], o:{dk:LISTE(), jylland:LISTE(), "r-midtjylland":LISTE(), "k-SILKEBORG":LISTE()}},
