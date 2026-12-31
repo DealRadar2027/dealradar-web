@@ -33,4 +33,4 @@
 - Teksten siger kun, hvad tallene viser. Ingen årsager og ingen vurdering.
 
 ## Søgeord
-ChatGPTs bank med 200 søgeord er holdt op mod siderne 31. december 2026. Vi laver ikke en side pr. søgeord. Ét emne har én side, og titlen er skrevet, som folk spørger. Kun nettogæld, gearing, rentedækningsgrad og kapitalbinding mangler en side i ordbogen.
+ChatGPTs bank med 200 søgeord er holdt op mod siderne 31. december 2026. Vi laver ikke en side pr. søgeord. Ét emne har én side, og titlen er skrevet, som folk spørger. Ordbogen fik 11 nye ord samme dag. Debitorer og varelager står under tilgodehavender og varebeholdninger. Driftskapital står under nettoarbejdskapital, så ingen får to sider om det samme.
