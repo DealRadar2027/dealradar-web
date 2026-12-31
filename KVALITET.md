@@ -23,3 +23,11 @@
 - **Regnskabsår:** Er året ikke på cirka 12 måneder, er resultatet ikke med i lister og typiske tal. Siden skriver det.
 - **Koncern:** IFRS er kun et regelsæt. Siden skriver først "Koncernregnskab", når regnskabsfilen selv viser det. Alle IFRS-regnskaber er ude af de typiske tal.
 - **Regnskabsskolen:** Opdigtede tal. Facit bliver regnet ud i skole.py og prøvet i tests/sider_test.py. Ord bliver forklaret i ordbogen og ikke to steder.
+
+## Erhvervspulsen og lektioner med rigtige tal
+- `pulsen.py` laver siderne ud fra `artikler.json`. Historierne er de samme som på Facebook, Instagram og LinkedIn, med præcis de samme tal.
+- En historie får kun sin egen side, hvis vi ikke har en i forvejen. Branche, kommune, nyt regnskab og ord linker til den side, der findes.
+- Kommer historien igen, bliver siden opdateret. Adressen er den samme.
+- Hver side har kilde, metode, dato, delingsbillede og links til virksomhederne og ordbogen.
+- Er en virksomhed blevet reklamebeskyttet siden, bliver den taget af listen. Er der for få tilbage, viser siden ingen tal og er ikke til Google.
+- Teksten siger kun, hvad tallene viser. Ingen årsager og ingen vurdering.

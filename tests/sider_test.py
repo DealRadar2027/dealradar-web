@@ -21,13 +21,18 @@ def v(i, **x):
 
 
 virk = [v(i) for i in range(30)] + [v(40, periode_slut=dag(1200)), v(41, resultat=0, egenkapital=0, brutto=None), v(42, klasse="IFRS", resultat=9_000_000), v(43, navn='Citat "x=y" & <b> ApS'),
-                                   v(44, periode_slut=dag(700)), v(45, skaevt=1, resultat=8_000_000), v(46, skaevt=2), v(47, ansatte=0, resultat=7_000_000), v(48, ansatte=None), v(49, klasse="IFRS", koncern=1)] + [v(50 + i, b="alle", branche="Andet") for i in range(9)] + [v(70 + i, b="banker", branche="Pengeinstitut") for i in range(3)]
+                                   v(44, periode_slut=dag(700)), v(45, skaevt=1, resultat=8_000_000), v(46, skaevt=2), v(47, ansatte=0, resultat=7_000_000), v(48, ansatte=None), v(49, klasse="IFRS", koncern=1)] + [v(50 + i, b="alle", branche="Andet", reklamebeskyttet=int(i in (7, 8))) for i in range(9)] + [v(70 + i, b="banker", branche="Pengeinstitut") for i in range(3)]
 mdr = [f"{a}-{x:02}" for a in (2023, 2024, 2025, 2026) for x in range(1, 13)][11:]
 omr = lambda n: {"nye": [n + i for i in range(37)], "luk": [n - 100 + i for i in range(37)], "b": {"46-47": [500, 400, 300, 200]}, "f": {}, "s": {"konkurs": [60, 50]}}
 puls = {"dato": "2026-12-31", "mdr": mdr, "o": {"dk": omr(5001), "k-PRØVE-BY": omr(200), "r-midtjylland": omr(900)}}
 raekker = [dict(zip(F, x), soli=40) for x in virk]
 tom = {"s": [], "o": {}}
-b.MINDST, b.hent = 1, lambda n: {"brancher.json": [["it", "IT"], ["banker", "Banker"], ["byggeri", "Byggeri"], ["alle", "Alle"]], "puls.json": puls}.get(n, tom)
+top = lambda c, titel, **x: {"form": "top", "titel": titel, "maal": "Egenkapital", "enhed": "t.DKK", "ord": "egenkapital", "afgr": "Kun prøver.", "linje": None, "raekker": [[90000000 + i, f"Prøve {i} ApS", "København K", f"{9 - n}.000"] for n, i in enumerate(c)], "kilde": "Kilde: Prøve.", "dag": "2027-01-05"} | x
+trin = lambda c: {"form": "trin", "titel": f"Prøvelektion {c}", "ord": "koncern", "cvr": [90000000 + i for i in c], "sider": [{"stor": "Hvem?", "liste": [["A", "Prøve 1"], ["B", "Prøve 2"]]}, {"stor": "Hint", "tekst": "Et hint."}, {"top": [["Prøve 2", "", "5"], ["Prøve 1", "", "4"]], "note": "Note."}, {"stor": "Prøv", "tekst": "Igen."}], "kilde": "Kilde: Prøve.", "dag": "2027-01-06"}
+art = {"historier": [["2027-01-06", "Quiz", "laer", "/skole/quiz-a"], ["2027-01-05", "Liste", "national", "/erhvervspulsen/liste-a"], ["2027-01-04", "Nyt", "nyhed", "/virksomhed/11111111"]],
+       "sider": {"/erhvervspulsen/liste-a": top((1, 2, 3, 4, 57), "Liste A"), "/erhvervspulsen/liste-b": top((57, 58, 1, 2), "Liste B"), "/skole/quiz-a": trin((1, 2)), "/skole/quiz-b": trin((1, 57)),
+                 "/erhvervspulsen/aar-a": {"form": "aar", "titel": "År A", "ord": "egenkapital", "afgr": "Kun prøver.", "aar": ["2024", "2025"], "raekker": [[90000001, "Prøve 1 ApS", 10, 30], [90000002, "Prøve 2 ApS", 20, 25], [90000003, "Prøve 3 ApS", 5, 6]], "kilde": "Kilde: Prøve.", "dag": "2027-01-05"}}}
+b.MINDST, b.hent = 1, lambda n: {"brancher.json": [["it", "IT"], ["banker", "Banker"], ["byggeri", "Byggeri"], ["alle", "Alle"]], "puls.json": puls, "artikler.json": art}.get(n, tom)
 b.BYG = set()
 with tempfile.TemporaryDirectory() as t:
     (Path(t) / "d.json").write_text(json.dumps({"felter": F, "v": virk}))
@@ -53,6 +58,14 @@ with tempfile.TemporaryDirectory() as t:
     assert sk.resultat() == {"brutto": 1800, "ebitda": 500, "ebit": 400, "foer": 360, "skat": 79, "res": 281, "og": 100 * 400 / 6000} and sk.penge() == {"drift": 50, "i_alt": -150, "slut": 70}
     assert (lambda x: (x["soli"], x["likv"]))(sk.styrke(2000, 5000, 2400, 1600)) == (40, 150) and (lambda x: (x["soli"], x["likv"]))(sk.styrke(3000, 20000, 6000, 7500)) == (15, 80)
     assert side("skole/fra-salg-til-overskud").count("<details>") == 6 and "<loc>https://regnskabskompasset.dk/skole</loc>" in kort and 'href=/skole' in (ud / "index.html").read_text().replace('"', "")
+    # Erhvervspulsen: samme tal som opslaget, fast adresse, kilde, links begge veje. Nye reklamebeskyttede ryger af listen
+    l = side("erhvervspulsen/liste-a")
+    assert "9.000 t.DKK" in l and "Kilde: Prøve." in l and "Udgivet 05.01.2027" in l and "/virksomhed/90000001" in l and "/ordbog/egenkapital" in l and "Prøve 57" not in l and "1 virksomhed er taget af listen" in l and "4 af de 4 har adresse i København" in l
+    assert "noindex" in side("erhvervspulsen/liste-b") and "9.000" not in side("erhvervspulsen/liste-b") and "/erhvervspulsen/liste-b<" not in kort and "/erhvervspulsen/liste-a</loc><lastmod>2027-01-05" in kort
+    assert "Prøve 1 ApS har den største egenkapital" not in side("erhvervspulsen/aar-a") and "Den har den største stigning i procent siden 2024: 200" in side("erhvervspulsen/aar-a")
+    assert "Se svaret" in side("skole/quiz-a") and "noindex" in side("skole/quiz-b") and "Med i Erhvervspulsen" in firma(1) and "/erhvervspulsen/liste-a" in firma(1) and "Med i Erhvervspulsen" not in firma(5)
+    o = side("erhvervspulsen"); assert "/skole/quiz-a" in o and "/virksomhed/11111111" not in o and "/analyse/nye-virksomheder" in o and "Lær med rigtige virksomheder" in side("skole") and "Se det med rigtige tal" in side("ordbog/egenkapital")
+    import pulsen, unittest.mock as um; assert all((Path(b.__file__).parent / "deling" / (k + ".png")).exists() for k in pulsen.BILLED) and pulsen.billede("/erhvervspulsen/noget-nyt") == "deling/pulsen.png"
     assert "&quot;x=y&quot; &amp; &lt;b&gt;" in firma(43)
     assert "Ikke oplyst" in firma(41) and "<th>Omsætning<td>Ikke oplyst" in firma(0)
     assert "noindex" in side("liste/alle-proeve-by") and "noindex" in side("liste/banker-proeve-by") and "noindex" not in side("liste/it-proeve-by")

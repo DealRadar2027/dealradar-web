@@ -8,6 +8,7 @@ from pathlib import Path
 
 import byg_sider as b
 import ordbog
+import pulsen
 
 brancher = b.hent("brancher.json")
 kommuner = sorted({r[2:] for r in b.hent("alle.json")["o"] if r.startswith("k-")})
@@ -15,7 +16,8 @@ B = [("forside", "Find og forstå danske virksomhedsregnskaber", "Gratis og uden
      ("danmark", "Danske virksomheder", "Toplister, brancher og kommuner"), ("analyse", "Analyser af dansk erhvervsliv", "Tal, som alle må citere"), ("ordbog", "Regnskabsordbog", "Svære ord forklaret enkelt")] \
     + [("kommune-" + b.adresse(k), "Virksomheder i " + b.pynt(k), "Overskud, brancher og nye virksomheder") for k in kommuner] \
     + [("region-" + g[2:], "Virksomheder i " + n, "Overskud, brancher og nye virksomheder") for g, n in b.REGION.items()] \
-    + [("branche-" + x[0], x[1], "Toplister og typiske regnskaber") for x in brancher if x[0] != "alle"] + [("ordbog-" + o[0], o[1], "Forklaret enkelt i Regnskabsordbogen") for o in ordbog.ORD]
+    + [("branche-" + x[0], x[1], "Toplister og typiske regnskaber") for x in brancher if x[0] != "alle"] + [("ordbog-" + o[0], o[1], "Forklaret enkelt i Regnskabsordbogen") for o in ordbog.ORD] \
+    + [(k, n, "Med rigtige tal fra årsrapporter" if k.startswith("skole") else "Historier om danske virksomheder" if k == "pulsen" else "Erhvervspulsen. Se listen og kilden") for k, n in pulsen.BILLED.items()]
 JS = """const {chromium}=require('playwright'),fs=require('fs');(async()=>{const [f,ud]=process.argv.slice(2),B=JSON.parse(fs.readFileSync(f+'/b.json')),b=await chromium.launch(),e=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const L=fs.readFileSync(f+'/logo.svg','utf8'),I=fs.readFileSync('inter.woff2').toString('base64');
 await Promise.all([0,1,2,3].map(async n=>{const p=await b.newPage({viewport:{width:1200,height:630}});await p.setContent(`<style>@font-face{font-family:I;src:url(data:font/woff2;base64,${I});font-weight:100 900}*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;background:#101F35;color:#fff;font-family:I;padding:70px 80px;position:relative;overflow:hidden}.l{display:flex;align-items:center;gap:20px;font-size:38px;font-weight:700}.l svg{width:62px;height:62px}.l b{color:#D8C3A0;font-weight:700}h1{position:absolute;left:80px;right:80px;top:210px;font-size:84px;line-height:1.08;letter-spacing:-.025em;overflow-wrap:break-word}p{position:absolute;left:80px;bottom:66px;font-size:36px;color:#D8C3A0}i{position:absolute;left:0;bottom:0;width:100%;height:14px;background:#D8C3A0}</style><div class=l>${L}<span>Regnskabs<b>kompasset</b></span></div><h1></h1><p></p><i></i>`);await p.evaluate(()=>document.fonts.ready);

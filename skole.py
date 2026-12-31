@@ -53,11 +53,13 @@ def sager():
     ]
 
 
-def byg(skriv):
+def byg(skriv, art):
+    rigtige = "".join(f'<li><a href="{sti}">{b.e(s["titel"])}</a></li>' for sti, s in sorted((art.get("sider") or {}).items()) if sti.startswith("/skole/"))   # fra Erhvervspulsens historier
+    rigtige = f"<h2>Lær med rigtige virksomheder</h2><ul>{rigtige}</ul>" if rigtige else ""
     sag = sager()
     punkt = "".join(f'<li><a href="/skole/{x[0]}">{x[1]}</a><br>{x[2]}</li>' for x in sag)
     skriv("/skole", b.side("/skole", "Regnskabsskolen: lær at læse et regnskab med opgaver", "Gratis opgaver i at læse et regnskab, med opdigtede tal, regnestykker og facit. Til undervisning og til dig, der vil lære det selv.",
-          f"""<h1>Regnskabsskolen</h1><p>Lær at læse et regnskab med små opgaver. Hver opgave tager cirka 10 minutter. Tallene er opdigtede, og der er facit til det hele.</p><h2>Opgaver</h2><ol>{punkt}</ol>
+          f"""<h1>Regnskabsskolen</h1><p>Lær at læse et regnskab med små opgaver. Hver opgave tager cirka 10 minutter. Tallene er opdigtede, og der er facit til det hele.</p><h2>Opgaver</h2><ol>{punkt}</ol>{rigtige}
 <h2>Prøv bagefter med et rigtigt regnskab</h2><p>Find en virksomhed, du kender. Se, om du kan genkende tallene.</p><p><a class="k" href="/#soeg">Find en virksomhed</a></p>
 <h2>Til undervisere</h2><p>Du må gerne bruge opgaverne i undervisning. Skriv: <b>Kilde: Regnskabskompasset.dk</b>. Ordene bliver forklaret i <a href="/ordbog">Regnskabsordbogen</a>.</p>""", billede="deling/skole.png"))
     for nr, (slug, navn, kort, start, tabeller, spm, laer, ekstra, svar) in enumerate(sag):

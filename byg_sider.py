@@ -25,6 +25,7 @@ import ordbog
 
 sys.modules.setdefault("byg_sider", sys.modules[__name__])   # medie bruger de samme funktioner som her
 import medie
+import pulsen as historier
 import skole
 
 BASE = "https://dczaokqolbcdsktqnjzk.supabase.co/storage/v1/object/public/toplister/"
@@ -137,7 +138,7 @@ def hel_side(sti, titel, tekst, krop, ekstra, billede):
 <link rel="icon" href="/kompas.png"><link rel="stylesheet" href="/side.css">{ekstra}</head><body>
 <header><div class="w"><a href="/"><img src="/logo.svg" alt="" width="32" height="32"><span><i>R</i>egnskabskompasset</span></a></div></header>
 <main class="w">{SLUT.sub("", krop)}</main>
-<footer><div class="w">Data fra CVR og offentliggjorte regnskaber · <a href="/virksomheder">Alle områder</a> · <a href="/ordbog">Regnskabsordbog</a> · <a href="/analyse">Analyser</a> · <a href="/persondata.html">Persondata</a><br>Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data. Vi er ikke en del af Erhvervsstyrelsen.</div></footer>
+<footer><div class="w">Data fra CVR og offentliggjorte regnskaber · <a href="/virksomheder">Alle områder</a> · <a href="/ordbog">Regnskabsordbog</a> · <a href="/erhvervspulsen">Erhvervspulsen</a> · <a href="/persondata.html">Persondata</a><br>Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data. Vi er ikke en del af Erhvervsstyrelsen.</div></footer>
 </body></html>
 """
 
@@ -235,7 +236,7 @@ def pulsen(puls, omraade):
     return f'<h2>Nye og lukkede</h2><div class="boks"><table><tr><th>Nye virksomheder</th><td>{tal(nye)}</td></tr><tr><th>Lukkede virksomheder</th><td>{tal(luk)}</td></tr></table></div><p class="m">Fra {md(puls["mdr"][-13])} til {md(puls["mdr"][-2])}. Alle virksomhedsformer er talt med. Kilde: CVR.</p>'
 
 
-def ordbogen(skriv):
+def ordbogen(skriv, art={}):
     li = "".join(f'<li><a href="/ordbog/{o[0]}">{e(o[1])}</a></li>' for o in sorted(ordbog.ORD, key=lambda o: adresse(o[1])))
     saet = {"@context": "https://schema.org", "@type": "DefinedTermSet", "@id": URL + "/ordbog", "name": "Regnskabsordbog", "inLanguage": "da", "hasDefinedTerm": [{"@type": "DefinedTerm", "name": o[1], "url": f"{URL}/ordbog/{o[0]}"} for o in ordbog.ORD]}
     skriv("/ordbog", side("/ordbog", "Regnskabsordbog: ord i et regnskab forklaret enkelt", f"{len(ordbog.ORD)} ord fra regnskaber, forklaret på almindeligt dansk med regnestykke og eksempel. Gratis.",
@@ -243,8 +244,8 @@ def ordbogen(skriv):
     for slug, navn, kort, regn, eks, ikke, andre in ordbog.ORD:
         sti = "/ordbog/" + slug
         krop = f'<nav><a href="/ordbog">Regnskabsordbog</a></nav><h1>{e(navn)}</h1><p>{e(kort)}</p>' + (f'<h2>Sådan regner man</h2><div class="boks"><p><b>{e(regn)}</b></p></div>' if regn else "") \
-            + f'<h2>Eksempel</h2><p>{e(eks)}</p><h2>Vær opmærksom på</h2><p>{e(ikke)}</p><h2>Læs også</h2><ul>' + "".join(f"<li>{ordlink(e(ordbog.NAVN[a]), a)}</li>" for a in andre) \
-            + '</ul><p><a class="k" href="/#soeg">Find en virksomhed, og se tallet</a></p><p class="m">Tallene i eksemplet er opdigtede. Teksten er en forklaring og ikke rådgivning.</p>'
+            + f'<h2>Eksempel</h2><p>{e(eks)}</p><h2>Vær opmærksom på</h2><p>{e(ikke)}</p><h2>Læs også</h2><ul>' + "".join(f"<li>{ordlink(e(ordbog.NAVN[a]), a)}</li>" for a in andre) + "</ul>" + historier.om_ord(art, slug) \
+            + '<p><a class="k" href="/#soeg">Find en virksomhed, og se tallet</a></p><p class="m">Tallene i eksemplet er opdigtede. Teksten er en forklaring og ikke rådgivning.</p>'
         ld = {"@context": "https://schema.org", "@type": "DefinedTerm", "name": navn, "description": kort, "url": URL + sti, "inDefinedTermSet": URL + "/ordbog"}
         skriv(sti, side(sti, f"{navn}: hvad betyder det i et regnskab?", kort if len(kort) < 156 else kort[:kort.rfind(". ", 0, 156) + 1] or kort[:152] + "…", krop, ldjson(ld) + krumme(("Regnskabsordbog", "/ordbog"), (navn, sti)), f"deling/ordbog-{slug}.png"))
 
@@ -316,6 +317,8 @@ def firma(r, brancher, naboer, har_liste, typ=None, google=True):
         krop += f'<h2>Det typiske i branchen</h2><p class="m">{e(r["branche"])}: {ordlink("medianen", "median")} af {tal(t[0])} selskaber med ansatte.</p>' + tabel([("Årets resultat", kr(t[1]))] + ([("Soliditetsgrad", tal(t[2], 1) + " %")] if t[2] is not None else []))
     if plads:
         krop += f'<h2>Placering</h2><p class="m">Blandt {e(hvad)}. Kun virksomheder med ansatte og med overskud eller positiv egenkapital er talt med.</p><div class="boks"><ul>{plads}</ul></div>'
+    if r.get("omtale"):
+        krop += '<h2>Med i Erhvervspulsen</h2><ul>' + "".join(f'<li><a href="{s}">{e(n)}</a></li>' for s, n in r["omtale"]) + "</ul>"
     krop += f"<h2>Om virksomheden</h2>{tabel(fakta)}"
     if naboer:
         krop += f'<h2>Andre i {e(kommune)}</h2><div class="boks"><ul class="l">' + "".join(
@@ -379,7 +382,7 @@ def main(ud, data=None):
     frisk = (date.today() - timedelta(days=HOEJST_DAGE)).isoformat()
     puls, toplister = hent("puls.json"), {b: hent(b + ".json") for b in brancher}
     shutil.rmtree(ud, ignore_errors=True)
-    for m in ("virksomhed", "liste", "kommune", "region", "branche", "ordbog", "analyse", "skole"):
+    for m in ("virksomhed", "liste", "kommune", "region", "branche", "ordbog", "analyse", "skole", "erhvervspulsen"):
         (ud / m).mkdir(parents=True)
     for f in FASTE:
         shutil.copy(f, ud / f)
@@ -388,7 +391,7 @@ def main(ud, data=None):
     s = (ud / "index.html").read_text()
     a = '<a href="persondata.html">Persondata</a>'
     assert s.count(a) == 1
-    (ud / "index.html").write_text(s.replace(a, '<a href="/virksomheder">Alle områder</a> · <a href="/ordbog">Regnskabsordbog</a> · <a href="/skole">Regnskabsskolen</a> · <a href="/analyse">Analyser</a> · <a href="/presse">Presse</a> · ' + a))
+    (ud / "index.html").write_text(s.replace(a, '<a href="/virksomheder">Alle områder</a> · <a href="/erhvervspulsen">Erhvervspulsen</a> · <a href="/skole">Regnskabsskolen</a> · <a href="/ordbog">Regnskabsordbog</a> · <a href="/presse">Presse</a> · ' + a))
     (ud / "side.css").write_text(CSS)
     (ud / "logo.svg").write_text(LOGO)
 
@@ -408,8 +411,12 @@ def main(ud, data=None):
         if google:
             adresser.append((sti, aendret))
 
-    ordbogen(skriv)
-    skole.byg(skriv)
+    art, firmaer = historier.hent(), {str(r["cvr"]): r["navn"] for r in sider}
+    omtale = historier.omtale(art)
+    ordbogen(skriv, art)
+    skole.byg(skriv, art)
+    historier.artikler(skriv, art, firmaer, {str(r["cvr"]) for r in sider if r["reklamebeskyttet"]})
+    (ud / "ordbog.json").write_text(json.dumps(ordbog.ORD, ensure_ascii=False))   # til ordene på sociale medier, så forklaringerne kun står ét sted
 
     listenavn = {**brancher, **LISTENAVN}
     for (k, b), x in samlet.items():
@@ -451,7 +458,8 @@ def main(ud, data=None):
     skriv("/virksomheder", side("/virksomheder", "Danske virksomheder: toplister, brancher og kommuner", "Se de største overskud i Danmark, det typiske regnskab, og find din kommune, region eller branche. Gratis.",
                                 f'<h1>Danske virksomheder</h1>{top10(toplister["alle"], "dk", med_side)}{fakta_om(alle, frisk)}{pulsen(puls, "dk")}<h2>Regioner</h2><ul class="g">' + "".join(f'<li><a href="/region/{g[2:]}">{n}</a></li>' for g, n in REGION.items())
                                 + '</ul><h2>Brancher</h2><ul class="g">' + "".join(f'<li><a href="/branche/{b}">{e(n)}</a></li>' for b, n in brancher.items() if b != "alle") + f"</ul><h2>Kommuner</h2>{kommuneliste(kommuner)}", billede="deling/danmark.png"))
-    medie.byg(ud, puls, alle, brancher, frisk, d.get("dato") or date.today().isoformat(), skriv)
+    analyser = medie.byg(ud, puls, alle, brancher, frisk, d.get("dato") or date.today().isoformat(), skriv)
+    historier.oversigt(skriv, art, analyser, lambda sti: sti.removeprefix("/virksomhed/") in firmaer or (ud / (sti[1:] + ".html")).exists())
     typ, gemt = typisk(alle, frisk), 0
     for x in grupper.values():
         x.sort(key=lambda r: (-r["resultat"], r["cvr"]))
@@ -465,7 +473,7 @@ def main(ud, data=None):
             fra = max(0, min(i - 3, len(g) - 7))
             naboer = [x for x in g[fra:fra + 7] if x is not r]
             har = r["b"] in kommuner.get(r["k"], ())
-        r["kside"] = r["k"] in kommuner
+        r["kside"], r["omtale"] = r["k"] in kommuner, omtale.get(str(r["cvr"]))
         vis = google_maa(r, date.today())
         gemt += not vis
         skriv(*firma(r, brancher, naboer, har, typ, vis), r.get("offentliggjort"), vis)
@@ -477,7 +485,7 @@ def main(ud, data=None):
     slags = {"omraader": [("/", None)], "brancher": [], "ordbog": [], "skole": [], "analyser": [], "lister": [], "virksomheder": []}
     for sti, dag in adresser:
         m = sti.split("/")[1]
-        slags[{"virksomhed": "virksomheder", "liste": "lister", "branche": "brancher", "ordbog": "ordbog", "skole": "skole", "analyse": "analyser", "presse": "analyser"}.get(m, "omraader")].append((sti, dag))
+        slags[{"virksomhed": "virksomheder", "liste": "lister", "branche": "brancher", "ordbog": "ordbog", "skole": "skole", "analyse": "analyser", "erhvervspulsen": "analyser", "presse": "analyser"}.get(m, "omraader")].append((sti, dag))
     filer = [(navn if len(x) <= 45_000 else f"{navn}-{i // 45_000 + 1}", x[i:i + 45_000]) for navn, x in slags.items() for i in range(0, len(x), 45_000)]
     ns = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
     for navn, x in filer:
