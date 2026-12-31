@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-cQBTd1LdCaJza/vNZBRAx0+tzCQs3KoNUjlt1sxJid4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-AGqmP6MOw+Ad7/Uy2PWJcwrJlbY2Wn4eOOdEs0I4VUo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -191,6 +191,7 @@ form.gs{position:static;background:none;border:0;box-shadow:none;display:flex;ga
 .paaliste:disabled{color:var(--muted);cursor:default}
 #logindSvar.sendt{padding:14px 16px;border-radius:var(--r2);font-weight:600;color:var(--up);background:var(--upbund)}
 .fortalt ul{margin:12px 0;padding-left:20px;display:grid;gap:8px;font-size:16px;line-height:1.5}
+.fortalt ul.kfk{list-style:none;padding:0;font-size:15px;gap:12px}
 .felter{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 0}
 .felter button{font:inherit;font-size:14px;line-height:1.3;color:inherit;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer}
 .felter b{display:block;font-size:24px}
@@ -1567,6 +1568,7 @@ const lignLi = r => `<li><span><a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "
 const erBank = r => /^(6419|6492[12])0+$/.test(r.branchekode || "");
 function kortFortalt(r, g, soli, likv){
   if (r.tjek_tal || r.resultat == null) return "";
+  const kilder = [], K = (navn, art, tekst) => kilder.push([navn, art, tekst]), aar = r.periode_slut ? `regnskab til ${dato(r.periode_slut)}` : "nyeste regnskab", bal = r.balance ?? g.balance;   // hver linje kan føres til en post og et år
   const u = [], nu = r.resultat, f = resultatFoer(r, g), ord = v => v < 0 ? "underskud" : "overskud";
   let t = nu === 0 ? "Virksomheden gik i nul." : `Virksomheden fik et ${ord(nu)} på <b>${esc(kr(Math.abs(nu)))}</b> efter skat.`;
   if (f != null){
@@ -1574,12 +1576,19 @@ function kortFortalt(r, g, soli, likv){
     else if (f) t += ` Året før var det et ${ord(f)} på ${esc(kr(Math.abs(f)))}`;
   }
   u.push(t);
+  K("Årets resultat", "Fra regnskabet", `${kr(nu)}. Posten “Årets resultat”, ${aar}`);
+  if (f) K("Året før", "Fra regnskabet", `${kr(f)}. Samme post og samme regnskab, kolonnen for året før`);
+  if (f > 0 && nu > 0) K("Ændring i resultatet", "Beregnet", `(${kr(nu)} − ${kr(f)}) delt med ${kr(f)}`);
   const v = r.brutto > 0 && !erBank(r) ? r.vaekst : null;
   if (v != null) u.push(`Bruttofortjenesten ${v ? `${v > 0 ? "steg" : "faldt"} med ${fmt(Math.abs(v))} % til` : "var næsten den samme som året før,"} <b>${esc(kr(r.brutto))}</b>`);
+  if (v != null){ K("Bruttofortjeneste", "Fra regnskabet", `${kr(r.brutto)}. Posten “Bruttofortjeneste”, ${aar}`); K("Ændring i bruttofortjenesten", "Beregnet", r.brutto_forrige > 0 ? `(${kr(r.brutto)} − ${kr(r.brutto_forrige)}) delt med ${kr(r.brutto_forrige)}` : "I forhold til året før i samme regnskab"); }
   if (soli != null) u.push(soli < 0 ? "Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ." : soli >= 99.5 && soli <= 100 ? "Næsten alt er virksomhedens eget. Den har stort set ingen gæld." : soli <= 100 ? `<b>${fmt(Math.round(soli))} %</b> af værdierne er virksomhedens egne. ${erBank(r) ? "Resten er mest kundernes penge og lån. Sådan er det hos banker, så tallet kan ikke sammenlignes med andre brancher." : "Resten er lån og anden gæld."}` : "");
+  if (soli != null && soli <= 100) K("Virksomhedens egen andel", "Beregnet", `Soliditetsgrad: egenkapital ${kr(r.egenkapital)} delt med aktiver i alt ${kr(bal)}, ${aar}`);
+  if (likv > 0 && likv <= 1000) K("Det, der snart skal betales", "Beregnet", `Likviditetsgrad: omsætningsaktiver delt med kortfristet gæld, ${aar}`);
+  if (r.ansatte > 0) K("Ansatte", "Fra CVR eller regnskabet", "Vi bruger tallet fra CVR. Mangler det, bruger vi tallet i det nyeste regnskab");
   if (likv > 0 && likv <= 1000) u.push(`Penge, varer og beløb, den har til gode, svarer til <b>${fmt(Math.round(likv))} %</b> af det, der snart skal betales.`);
   if (r.ansatte > 0) u.push(r.klasse === "IFRS" ? `Selve selskabet har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}. Datterselskaberne er ikke talt med.` : `Den har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}.`);
-  return `<h3>Kort fortalt</h3><div class="boks fortalt"><ul>${u.filter(Boolean).map(x => `<li>${x}</li>`).join("")}</ul>${v != null ? '<details><summary>Hvad er forskellen på resultat og bruttofortjeneste?</summary><p class="note"><b>Bruttofortjenesten</b> er det, der er tilbage af salget, når varer og andre udgifter ude af huset er betalt. Løn er ikke trukket fra endnu. <b>Årets resultat</b> er det, der er tilbage, når alt er betalt, også løn, renter og skat. Derfor kan de to vokse forskelligt.</p></details>' : ""}</div>`;
+  return `<h3>Kort fortalt</h3><div class="boks fortalt"><ul>${u.filter(Boolean).map(x => `<li>${x}</li>`).join("")}</ul>${v != null ? '<details><summary>Hvad er forskellen på resultat og bruttofortjeneste?</summary><p class="note"><b>Bruttofortjenesten</b> er det, der er tilbage af salget, når varer og andre udgifter ude af huset er betalt. Løn er ikke trukket fra endnu. <b>Årets resultat</b> er det, der er tilbage, når alt er betalt, også løn, renter og skat. Derfor kan de to vokse forskelligt.</p></details>' : ""}<details id="kfKilder"><summary>Hvor kommer tallene fra?</summary><ul class="kfk">${kilder.map(([a, b, c]) => `<li><b>${a}</b> <span class="kmrk">${b}</span><br>${esc(c)}</li>`).join("")}</ul><p class="note">${r.klasse === "IFRS" ? "Beløbene dækker hele koncernen. " : ""}${val(r) ? "Beløbene er regnet om til kroner. " : ""}Teksten bliver skrevet efter faste regler. Den er ikke en vurdering eller en kreditvurdering. Kilde: Erhvervsstyrelsen.</p></details></div>`;
 }
 // Har formen slet ikke et offentligt regnskab, er der intet at hente
 const intetOffentligt = r => !!UDEN_PLIGT[r.form] && r.form !== "Interessentskab" && r.form !== "Kommanditselskab";

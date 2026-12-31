@@ -449,6 +449,12 @@ T("Filtre: likviditetsgrad, afkastningsgrad, vækst i gæld og anlæg", {bredde:
   await d.p.fill("#minLikv", ""); await krav(d, "#minBankV", "61"); ok.deepEqual(await navne(), []); await d.p.evaluate(() => { document.getElementById("bankvVis").hidden = true; }); ok.equal(await d.p.isVisible("#minBankV"), false);
 });
 
+for (const bredde of [320, 1300]) T("Kort fortalt: hver linje har en kilde, bredde " + bredde, {bredde, tema:bredde === 320 ? "moerk" : "lys"}, async d => {
+  await d.gaa("#90000001"); await d.p.waitForSelector("#kfKilder"); ok.equal(await d.p.locator("#kfKilder ul").isVisible(), false); await d.p.click("#kfKilder summary"); const t = await d.tekst("#kfKilder");
+  ok.match(t, /Årets resultat Fra regnskabet\s*2\.500 t\.DKK\. Posten “Årets resultat”, regnskab til 31\.12\.2025/); ok.match(t, /Virksomhedens egen andel Beregnet\s*Soliditetsgrad: egenkapital [\d.]+ t\.DKK delt med aktiver i alt [\d.]+ t\.DKK/); ok.match(t, /ikke en vurdering eller en kreditvurdering/); ok.doesNotMatch(t, /NaN|undefined|null|Ikke oplyst/);
+  ok.ok(await d.bred() <= 0); if (process.env.BILLEDE) await d.p.locator(".fortalt").screenshot({path:`${process.env.BILLEDE}/kf${bredde}.png`});
+  const p = await d.p.evaluate(() => { const x = kortFortalt({resultat:-500, periode_slut:"2025-12-31", egenkapital:-100, balance:900, ansatte:0}, {}, -11.1, null); return [x.includes("Ændring i resultatet"), x.includes("Ansatte</b>"), x.includes("Likviditetsgrad"), x.includes("−100") || x.includes("-100")]; }); ok.deepEqual(p, [false, false, false, true], "en kilde kommer kun med, når linjen er der");
+});
 T("Branchesiden: typiske tal, vælg branche og find dem, der skiller sig ud", {bredde:320}, async d => {
   await d.gaa("#branche"); await d.p.waitForSelector("#bsGr"); await d.p.selectOption("#bsGr", "41-43"); await d.p.selectOption("#bsKode", "433200"); await d.p.waitForSelector("#brside .bench"); const t = await d.tekst("#brside");
   ok.match(t, /Midten i branchen, 2025/); ok.match(t, /Soliditetsgrad 30 %/); ok.match(t, /Halvdelen ligger mellem 400 t\.DKK og 700 t\.DKK/); ok.doesNotMatch(t, /Likviditetsgrad \d/, "tal, der ikke er regnet ud, må ikke vises"); ok.match(t, /ikke en kreditvurdering/); ok.ok(await d.bred() <= 0, "for bred");

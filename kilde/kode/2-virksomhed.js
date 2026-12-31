@@ -21,6 +21,7 @@ const lignLi = r => `<li><span><a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "
 const erBank = r => /^(6419|6492[12])0+$/.test(r.branchekode || "");
 function kortFortalt(r, g, soli, likv){
   if (r.tjek_tal || r.resultat == null) return "";
+  const kilder = [], K = (navn, art, tekst) => kilder.push([navn, art, tekst]), aar = r.periode_slut ? `regnskab til ${dato(r.periode_slut)}` : "nyeste regnskab", bal = r.balance ?? g.balance;   // hver linje kan føres til en post og et år
   const u = [], nu = r.resultat, f = resultatFoer(r, g), ord = v => v < 0 ? "underskud" : "overskud";
   let t = nu === 0 ? "Virksomheden gik i nul." : `Virksomheden fik et ${ord(nu)} på <b>${esc(kr(Math.abs(nu)))}</b> efter skat.`;
   if (f != null){
@@ -28,12 +29,19 @@ function kortFortalt(r, g, soli, likv){
     else if (f) t += ` Året før var det et ${ord(f)} på ${esc(kr(Math.abs(f)))}`;
   }
   u.push(t);
+  K("Årets resultat", "Fra regnskabet", `${kr(nu)}. Posten “Årets resultat”, ${aar}`);
+  if (f) K("Året før", "Fra regnskabet", `${kr(f)}. Samme post og samme regnskab, kolonnen for året før`);
+  if (f > 0 && nu > 0) K("Ændring i resultatet", "Beregnet", `(${kr(nu)} − ${kr(f)}) delt med ${kr(f)}`);
   const v = r.brutto > 0 && !erBank(r) ? r.vaekst : null;
   if (v != null) u.push(`Bruttofortjenesten ${v ? `${v > 0 ? "steg" : "faldt"} med ${fmt(Math.abs(v))} % til` : "var næsten den samme som året før,"} <b>${esc(kr(r.brutto))}</b>`);
+  if (v != null){ K("Bruttofortjeneste", "Fra regnskabet", `${kr(r.brutto)}. Posten “Bruttofortjeneste”, ${aar}`); K("Ændring i bruttofortjenesten", "Beregnet", r.brutto_forrige > 0 ? `(${kr(r.brutto)} − ${kr(r.brutto_forrige)}) delt med ${kr(r.brutto_forrige)}` : "I forhold til året før i samme regnskab"); }
   if (soli != null) u.push(soli < 0 ? "Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ." : soli >= 99.5 && soli <= 100 ? "Næsten alt er virksomhedens eget. Den har stort set ingen gæld." : soli <= 100 ? `<b>${fmt(Math.round(soli))} %</b> af værdierne er virksomhedens egne. ${erBank(r) ? "Resten er mest kundernes penge og lån. Sådan er det hos banker, så tallet kan ikke sammenlignes med andre brancher." : "Resten er lån og anden gæld."}` : "");
+  if (soli != null && soli <= 100) K("Virksomhedens egen andel", "Beregnet", `Soliditetsgrad: egenkapital ${kr(r.egenkapital)} delt med aktiver i alt ${kr(bal)}, ${aar}`);
+  if (likv > 0 && likv <= 1000) K("Det, der snart skal betales", "Beregnet", `Likviditetsgrad: omsætningsaktiver delt med kortfristet gæld, ${aar}`);
+  if (r.ansatte > 0) K("Ansatte", "Fra CVR eller regnskabet", "Vi bruger tallet fra CVR. Mangler det, bruger vi tallet i det nyeste regnskab");
   if (likv > 0 && likv <= 1000) u.push(`Penge, varer og beløb, den har til gode, svarer til <b>${fmt(Math.round(likv))} %</b> af det, der snart skal betales.`);
   if (r.ansatte > 0) u.push(r.klasse === "IFRS" ? `Selve selskabet har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}. Datterselskaberne er ikke talt med.` : `Den har <b>${fmt(r.ansatte)}</b> ansat${r.ansatte == 1 ? "" : "te"}.`);
-  return `<h3>Kort fortalt</h3><div class="boks fortalt"><ul>${u.filter(Boolean).map(x => `<li>${x}</li>`).join("")}</ul>${v != null ? '<details><summary>Hvad er forskellen på resultat og bruttofortjeneste?</summary><p class="note"><b>Bruttofortjenesten</b> er det, der er tilbage af salget, når varer og andre udgifter ude af huset er betalt. Løn er ikke trukket fra endnu. <b>Årets resultat</b> er det, der er tilbage, når alt er betalt, også løn, renter og skat. Derfor kan de to vokse forskelligt.</p></details>' : ""}</div>`;
+  return `<h3>Kort fortalt</h3><div class="boks fortalt"><ul>${u.filter(Boolean).map(x => `<li>${x}</li>`).join("")}</ul>${v != null ? '<details><summary>Hvad er forskellen på resultat og bruttofortjeneste?</summary><p class="note"><b>Bruttofortjenesten</b> er det, der er tilbage af salget, når varer og andre udgifter ude af huset er betalt. Løn er ikke trukket fra endnu. <b>Årets resultat</b> er det, der er tilbage, når alt er betalt, også løn, renter og skat. Derfor kan de to vokse forskelligt.</p></details>' : ""}<details id="kfKilder"><summary>Hvor kommer tallene fra?</summary><ul class="kfk">${kilder.map(([a, b, c]) => `<li><b>${a}</b> <span class="kmrk">${b}</span><br>${esc(c)}</li>`).join("")}</ul><p class="note">${r.klasse === "IFRS" ? "Beløbene dækker hele koncernen. " : ""}${val(r) ? "Beløbene er regnet om til kroner. " : ""}Teksten bliver skrevet efter faste regler. Den er ikke en vurdering eller en kreditvurdering. Kilde: Erhvervsstyrelsen.</p></details></div>`;
 }
 // Har formen slet ikke et offentligt regnskab, er der intet at hente
 const intetOffentligt = r => !!UDEN_PLIGT[r.form] && r.form !== "Interessentskab" && r.form !== "Kommanditselskab";
