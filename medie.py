@@ -67,7 +67,7 @@ def data_ld(slug, titel, tekst, dato):
 
 def typisk(x, frisk):
     """(antal, andel med overskud, typisk resultat, typisk soliditetsgrad) eller None ved for få. Uden koncerner"""
-    x = [r for r in x if r["periode_slut"] >= frisk and r["klasse"] != "IFRS"]
+    x = [r for r in x if b.sammenlign(r, frisk) and r["klasse"] != "IFRS"]
     if len(x) < b.MINDST_TAL:
         return None
     sol = [r["soli"] for r in x if r["soli"] is not None and r["b"] != "banker"]
@@ -156,7 +156,7 @@ def byg(ud, puls, alle, brancher, frisk, dag, skriv):
         lav("typisk-regnskab", "Hvad tjener en typisk dansk virksomhed? Tal for hver branche", "Se, hvor mange virksomheder der har overskud, det typiske årsresultat og den typiske soliditetsgrad i danske brancher. Gratis.", "Hvad tjener en typisk virksomhed?",
             f"<p>{b.tal(hele[1])} % af {b.tal(hele[0])} danske virksomheder med ansatte har overskud i deres nyeste regnskab. Det typiske årsresultat er {b.kr(hele[2])} efter skat" + (f", og den typiske {b.ordlink('soliditetsgrad', 'soliditetsgrad')} er {b.tal(hele[3], 1)} %" if hele[3] is not None else "") + ".</p>"
             + "<h2>Brancher</h2>" + tabel(["", "Virksomheder", "Har overskud", "Typisk årsresultat", "Typisk soliditetsgrad"], [(f'<a href="{a}">{b.e(n)}</a>', b.tal(t[0]), b.tal(t[1]) + "&nbsp;%", b.kr(t[2]).replace(" ", "&nbsp;"), "Ikke oplyst" if t[3] is None else b.tal(t[3], 1) + "&nbsp;%") for n, a, t in gr])
-            + f'<p class="m">Typisk er {b.ordlink("medianen", "median")}: Halvdelen ligger over, og halvdelen ligger under. Kun selskaber med ansatte og et regnskab, der sluttede tidligst {b.dato(frisk)}. Hele koncerner og personligt ejede virksomheder er ikke med.</p>',
+            + f'<p class="m">Typisk er {b.ordlink("medianen", "median")}: Halvdelen ligger over, og halvdelen ligger under. Kun selskaber med ansatte og et regnskab, der sluttede tidligst {b.dato(frisk)}. Regnskaber efter de internationale regler (IFRS) er ikke med, fordi de ofte gælder en hel koncern. Personligt ejede virksomheder og regnskabsår, der ikke er på cirka 12 måneder, er heller ikke med.</p>',
             ["branche", "virksomheder", "andel_med_overskud_pct", "typisk_aarsresultat_tdkk", "typisk_soliditetsgrad_pct"], [[n, t[0], round(t[1], 1), round(t[2]), "" if t[3] is None else round(t[3], 1)] for n, a, t in gr])
     kom = {}
     for r in alle:
@@ -171,7 +171,7 @@ def byg(ud, puls, alle, brancher, frisk, dag, skriv):
         lav("kommuner", "Danske kommuner sammenlignet: overskud og nye virksomheder", "Sammenlign virksomhederne i alle kommuner: hvor mange der har overskud, det typiske årsresultat og nye virksomheder. Gratis.", "Kommunerne i tal",
             "<p>Her kan du sammenligne virksomhederne i din kommune med resten af landet. Listen er i alfabetisk rækkefølge.</p>"
             + tabel(["", "Har overskud", "Typisk årsresultat", "Nye på 12 måneder", "I forhold til året før"], [(f'<a href="{a}">{b.e(n)}</a>', b.tal(t[1]) + "&nbsp;%", b.kr(t[2]).replace(" ", "&nbsp;"), "Ikke oplyst" if nye(k)[0] is None else b.tal(nye(k)[0]), aendring(*nye(k)) if nye(k)[0] is not None else "Ikke oplyst") for n, a, t, k in ko])
-            + f'<p class="m">Overskud og årsresultat: kun selskaber med ansatte og et regnskab, der sluttede tidligst {b.dato(frisk)}. Koncerner er ikke med. I små kommuner kan få virksomheder flytte tallet meget. {CVRNOTE}</p>',
+            + f'<p class="m">Overskud og årsresultat: kun selskaber med ansatte og et regnskab, der sluttede tidligst {b.dato(frisk)}. Regnskaber efter de internationale regler (IFRS) er ikke med, fordi de ofte gælder en hel koncern. I små kommuner kan få virksomheder flytte tallet meget. {CVRNOTE}</p>',
             ["kommune", "virksomheder", "andel_med_overskud_pct", "typisk_aarsresultat_tdkk", "nye_12_mdr", "nye_aaret_foer"], [[n, t[0], round(t[1], 1), round(t[2]), *("" if v is None else v for v in nye(k))] for n, a, t, k in ko])
     rap = [rapport(ud, puls, m, skriv) for m in reversed(puls["mdr"][:-1]) if m >= FOERSTE] if dk and len(dk["nye"]) >= 37 else []
     kort = lambda l: "".join(f'<li><a href="{s}"><b>{b.e(n)}</b></a><br><span class="m">{b.e(t)}</span></li>' for s, n, t in l)

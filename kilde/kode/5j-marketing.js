@@ -1,5 +1,5 @@
 // Marketingkompasset (#marketing): ugens tal om Google, sociale medier og siden selv. Databasen giver kun rapporten til ejeren
-const MKNAVN = {virksomhed:"Virksomheder", liste:"Branche i en kommune", kommune:"Kommuner", region:"Regioner", branche:"Brancher", ordbog:"Ordbog", analyse:"Analyser", presse:"Presse", virksomheder:"Hele Danmark"};
+const MKNAVN = {virksomhed:"Virksomheder", liste:"Branche i en kommune", kommune:"Kommuner", region:"Regioner", branche:"Brancher", ordbog:"Ordbog", skole:"Regnskabsskolen", analyse:"Analyser", presse:"Presse", virksomheder:"Hele Danmark"};
 let mkNr = 0;
 const mkTal = v => v == null ? '<span class="note">Ikke tilgængeligt</span>' : fmt(v);
 function mkTabel(hoved, r){ return `<div class="rul"><table class="aet dkt"><thead><tr>${hoved.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${r.map(([a, ...x]) => `<tr><th scope="row">${a}</th>${x.map(v => `<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }

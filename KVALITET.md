@@ -15,3 +15,11 @@
 - `lastmod` i sitemap er den dag, regnskabet blev offentliggjort. Andre sider har ingen dato.
 - Før hver udgivelse læser `kontrol()` alle siderne: én overskrift, rigtig canonical, egen titel, beskrivelse, links, der findes, og at sitemap og noindex passer sammen. Fejler én side, bliver den gamle hjemmeside liggende.
 - Antal og størrelse for hver slags ligger i `/sider.json`.
+
+## Regler fra 31. december 2026, anden runde
+- **Stabile adresser:** En virksomhed, der har haft en side, beholder den, så længe den er aktiv og har et regnskab. Det gælder også uden ansatte. Den er så ikke med i lister og typiske tal.
+- **Trang plads:** Sider, der allerede er ude, går forud for nye. Kan listen over dem ikke læses, stopper byggeriet.
+- **Lukkede virksomheder:** Siden forsvinder. Adressen svarer 404 til Google og sender mennesker videre til søgningen.
+- **Regnskabsår:** Er året ikke på cirka 12 måneder, er resultatet ikke med i lister og typiske tal. Siden skriver det.
+- **Koncern:** IFRS er kun et regelsæt. Siden skriver først "Koncernregnskab", når regnskabsfilen selv viser det. Alle IFRS-regnskaber er ude af de typiske tal.
+- **Regnskabsskolen:** Opdigtede tal. Facit bliver regnet ud i skole.py og prøvet i tests/sider_test.py. Ord bliver forklaret i ordbogen og ikke to steder.

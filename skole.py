@@ -1,0 +1,71 @@
+"""Regnskabsskolen: små opgaver med opdigtede tal og facit. Alle facit bliver regnet ud af tallene her, så de altid passer.
+Ordene bliver forklaret i Regnskabsordbogen (ordbog.py). Skriv ikke forklaringerne om igen her, men henvis til dem."""
+import byg_sider as b
+
+N = lambda v: b.tal(v)
+T = lambda v: b.tal(v) + "&nbsp;t.DKK"
+P = lambda v: b.tal(v) + "&nbsp;%"
+
+
+def resultat(omsaetning=6000, varer=2500, andre=1700, loen=1300, afskrivninger=100, renter=40):
+    ebitda = omsaetning - varer - andre - loen
+    ebit = ebitda - afskrivninger
+    foer = ebit - renter
+    skat = round(foer * .22)
+    return {"brutto": omsaetning - varer - andre, "ebitda": ebitda, "ebit": ebit, "foer": foer, "skat": skat, "res": foer - skat, "og": 100 * ebit / omsaetning}
+
+
+def styrke(egenkapital, aktiver, omsaetningsaktiver, kort):
+    return {"soli": 100 * egenkapital / aktiver, "likv": 100 * omsaetningsaktiver / kort, "gaeld": aktiver - egenkapital, "luft": omsaetningsaktiver - kort}
+
+
+def penge(res=600, afskrivninger=150, tilgode=500, lager=300, leverandoer=100, koeb=400, laan=200, start=220):
+    drift = res + afskrivninger - tilgode - lager + leverandoer
+    i_alt = drift - koeb + laan
+    return {"drift": drift, "i_alt": i_alt, "slut": start + i_alt}
+
+
+def sager():
+    r, a, s, p = resultat(), styrke(2000, 5000, 2400, 1600), styrke(3000, 20000, 6000, 7500), penge()
+    return [
+        ("fra-salg-til-overskud", "Fra salg til overskud", "Følg pengene ned gennem et regnskab, fra omsætning til årets resultat.",
+         "Café Prøve ApS har haft et almindeligt år. Den solgte for 6.000 t.DKK. Hvor meget er der tilbage, når alt er betalt?",
+         [(["Post", "t.DKK"], [("Omsætning", N(6000)), ("Varer til køkkenet", N(2500)), ("Husleje, el og andre udgifter", N(1700)), ("Løn", N(1300)), ("Afskrivninger", N(100)), ("Renter", N(40)), ("Skat af resultatet før skat", "22 %")])],
+         [("Hvad er bruttofortjenesten?", f"6.000 − 2.500 − 1.700 = <b>{T(r['brutto'])}</b>", "bruttofortjeneste"), ("Hvad er EBITDA?", f"1.800 − 1.300 = <b>{T(r['ebitda'])}</b>", "ebitda"), ("Hvad er EBIT?", f"500 − 100 = <b>{T(r['ebit'])}</b>", "ebit"),
+          ("Hvad er årets resultat?", f"Før skat er der 400 − 40 = {T(r['foer'])}. Skatten er {T(r['skat'])}. Årets resultat er <b>{T(r['res'])}</b>.", "aarets-resultat"), ("Hvad er overskudsgraden?", f"400 ÷ 6.000 × 100 = <b>{b.tal(r['og'], 1)}&nbsp;%</b>", "overskudsgrad")],
+         "Caféen solgte for 6.000 t.DKK, men kun 281 t.DKK blev til overskud. Et stort salg er altså ikke det samme som et stort overskud.",
+         "Hvad sker der med årets resultat, hvis lønnen stiger med 10 %?", f"Lønnen stiger med 130 t.DKK. Resultatet før skat bliver 230 t.DKK, og årets resultat bliver <b>{T(resultat(loen=1430)['res'])}</b>. En lille stigning i lønnen kan altså fjerne en stor del af overskuddet."),
+        ("hvem-staar-staerkest", "Hvem står stærkest?", "Sammenlign to virksomheder på soliditetsgrad og likviditetsgrad.",
+         "Lille Prøve ApS og Store Prøve A/S laver det samme. Den store har mest egenkapital. Er den også den stærkeste?",
+         [(["t.DKK ved årets slutning", "Lille Prøve", "Store Prøve"], [("Aktiver i alt", N(5000), N(20000)), ("Egenkapital", N(2000), N(3000)), ("Omsætningsaktiver", N(2400), N(6000)), ("Kortfristet gæld", N(1600), N(7500))])],
+         [("Hvad er soliditetsgraden i de to selskaber?", f"Lille Prøve: 2.000 ÷ 5.000 × 100 = <b>{P(a['soli'])}</b>. Store Prøve: 3.000 ÷ 20.000 × 100 = <b>{P(s['soli'])}</b>", "soliditetsgrad"),
+          ("Hvad er likviditetsgraden?", f"Lille Prøve: 2.400 ÷ 1.600 × 100 = <b>{P(a['likv'])}</b>. Store Prøve: 6.000 ÷ 7.500 × 100 = <b>{P(s['likv'])}</b>", "likviditetsgrad"),
+          ("Hvor meget skylder de?", f"Lille Prøve: 5.000 − 2.000 = <b>{T(a['gaeld'])}</b>. Store Prøve: 20.000 − 3.000 = <b>{T(s['gaeld'])}</b>. Hensatte forpligtelser er talt med.", "passiver")],
+         "Store Prøve har mest egenkapital i kroner. Men Lille Prøve har en større del af værdierne selv, og dens omsætningsaktiver er større end den kortfristede gæld. Målt på de to tal står den lille stærkest.",
+         "Kan man nu sige, at Store Prøve er på vej mod problemer?", "Nej. Tallene gælder kun én dag på året. Store Prøve kan have en kassekredit, som ikke er brugt, eller lån, der bliver forlænget. Det er gode spørgsmål at stille, men ikke et svar."),
+        ("overskud-uden-penge", "Overskud, men ingen penge", "Se, hvorfor en virksomhed kan tjene penge og alligevel mangle dem på kontoen.",
+         "Tømrer Prøve ApS har overskud og mange nye kunder. Alligevel er kontoen næsten tom. Hvor blev pengene af?",
+         [(["Post", "t.DKK"], [("Årets resultat", N(600)), ("Afskrivninger", N(150)), ("Kunderne skylder mere end sidste år", N(500)), ("Lageret er vokset", N(300)), ("Vi skylder leverandører mere end sidste år", N(100)), ("Ny varebil og maskiner", N(400)), ("Nyt lån i banken", N(200)), ("Penge på kontoen, da året begyndte", N(220))])],
+         [("Hvor mange penge kom der ind fra driften?", f"600 + 150 − 500 − 300 + 100 = <b>{T(p['drift'])}</b>. Afskrivninger bliver lagt til, fordi de ikke er betalt i år.", "pengestroemme"),
+          ("Hvor meget ændrede kontoen sig i alt?", f"50 − 400 + 200 = <b>{T(p['i_alt'])}</b>", "likvide-beholdninger"), ("Hvor mange penge er der ved årets slutning?", f"220 − 150 = <b>{T(p['slut'])}</b>", "likvide-beholdninger")],
+         "Virksomheden tjente 600 t.DKK. Men pengene står hos kunderne og på lageret. Når man vokser, skal man ofte betale, før man selv får penge.",
+         "Hvad var der sket, hvis kunderne ikke skyldte mere end året før?", f"Så var der kommet 500 t.DKK mere ind. Kontoen havde været på <b>{T(penge(tilgode=0)['slut'])}</b>."),
+    ]
+
+
+def byg(skriv):
+    sag = sager()
+    punkt = "".join(f'<li><a href="/skole/{x[0]}">{x[1]}</a><br>{x[2]}</li>' for x in sag)
+    skriv("/skole", b.side("/skole", "Regnskabsskolen: lær at læse et regnskab med opgaver", "Gratis opgaver i at læse et regnskab, med opdigtede tal, regnestykker og facit. Til undervisning og til dig, der vil lære det selv.",
+          f"""<h1>Regnskabsskolen</h1><p>Lær at læse et regnskab med små opgaver. Hver opgave tager cirka 10 minutter. Tallene er opdigtede, og der er facit til det hele.</p><h2>Opgaver</h2><ol>{punkt}</ol>
+<h2>Prøv bagefter med et rigtigt regnskab</h2><p>Find en virksomhed, du kender. Se, om du kan genkende tallene.</p><p><a class="k" href="/#soeg">Find en virksomhed</a></p>
+<h2>Til undervisere</h2><p>Du må gerne bruge opgaverne i undervisning. Skriv: <b>Kilde: Regnskabskompasset.dk</b>. Ordene bliver forklaret i <a href="/ordbog">Regnskabsordbogen</a>.</p>""", billede="deling/skole.png"))
+    for nr, (slug, navn, kort, start, tabeller, spm, laer, ekstra, svar) in enumerate(sag):
+        sti, naeste = "/skole/" + slug, sag[(nr + 1) % len(sag)]
+        tab = "".join('<div class="boks br"><table class="tb"><tr>' + "".join(f"<th>{h}</th>" for h in hoved) + "</tr>" + "".join(f"<tr><th>{r[0]}</th>" + "".join(f"<td>{c}</td>" for c in r[1:]) + "</tr>" for r in rk) + "</table></div>" for hoved, rk in tabeller)
+        li = "".join(f'<h3>{i}. {q}</h3><details><summary>Se svaret</summary><p>{f}</p><p class="m">Læs mere om {b.ordlink(b.ordbog.NAVN[o].lower() if o != "ebit" and o != "ebitda" else b.ordbog.NAVN[o], o)}.</p></details>' for i, (q, f, o) in enumerate(spm, 1))
+        ld = {"@context": "https://schema.org", "@type": "LearningResource", "name": navn, "description": kort, "url": b.URL + sti, "inLanguage": "da", "isAccessibleForFree": True, "learningResourceType": "Opgave med facit", "educationalLevel": "Begynder", "publisher": {"@type": "Organization", "name": "Regnskabskompasset", "url": b.URL}}
+        skriv(sti, b.side(sti, f"{navn}: opgave i at læse et regnskab, med facit", f"{kort} Gratis opgave med opdigtede tal, regnestykker og facit.",
+              f"""<nav><a href="/skole">Regnskabsskolen</a></nav><h1>{navn}</h1><p>{start}</p><h2>Tallene</h2>{tab}<h2>Opgaver</h2>{li}
+<h2>Det skal du huske</h2><div class="boks"><p>{laer}</p></div><h2>Tænk videre</h2><p>{ekstra}</p><details><summary>Se et svar</summary><p>{svar}</p></details>
+<p><a class="k" href="/skole/{naeste[0]}">Næste opgave: {naeste[1]}</a></p><p class="m">Virksomhederne og tallene er opdigtede. Opgaven er undervisning og ikke rådgivning.</p>""", b.ldjson(ld) + b.krumme(("Regnskabsskolen", "/skole"), (navn, sti)), "deling/skole.png"))

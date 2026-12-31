@@ -25,6 +25,7 @@ import ordbog
 
 sys.modules.setdefault("byg_sider", sys.modules[__name__])   # medie bruger de samme funktioner som her
 import medie
+import skole
 
 BASE = "https://dczaokqolbcdsktqnjzk.supabase.co/storage/v1/object/public/toplister/"
 URL = "https://regnskabskompasset.dk"
@@ -32,7 +33,7 @@ MINDST = 20_000   # færre virksomheder end det er en fejl, og så bliver den ga
 PLADS_MB = 900    # GitHub Pages har plads til 1.000 MB. Er der flere virksomheder end det, får dem med flest ansatte en side
 HOEJST_DAGE = 550 # lister bruger højst så gamle regnskaber, som resten af siden. Virksomhedens egen side bliver, selv om regnskabet er ældre
 GAMMEL_DAGE = 1095   # et regnskab, der er ældre end tre år, siger for lidt om virksomheden i dag til, at Google skal vise siden
-TYPNOTE = "Typisk er medianen. Kun selskaber med ansatte og nyere regnskaber, og kun hvor der er mindst 20. Koncerner er ikke med."
+TYPNOTE = "Typisk er medianen. Kun selskaber med ansatte og nyere regnskaber, med et regnskabsår på cirka 12 måneder, og kun hvor der er mindst 20. Regnskaber efter de internationale regler (IFRS) er ikke med, fordi de ofte gælder en hel koncern."
 KORT_LISTE = 5    # kortere lister er til at bladre i, men ikke noget, Google skal vise
 MINDST_TAL = 20   # typiske tal kræver mindst så mange selskaber
 FASTE = ["CNAME", "index.html", "persondata.html", "signatur.html", "kort.json", "kompas.png", "ikon.png", "robots.txt", "inter.woff2", "inter-licens.txt"]
@@ -100,7 +101,7 @@ a{color:var(--link)}nav,.m{color:var(--muted);font-size:14px}.boks{background:va
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child>*{border:0}th{font-weight:400;color:var(--muted);padding-right:14px}td{text-align:right;font-weight:600;overflow-wrap:break-word}
 ul,ol{margin:10px 0;padding-left:20px}li{padding:5px 0}.l li{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:10px 0}.l{list-style:none;padding:0}.l li:last-child{border:0}.l span:last-child{text-align:right;flex:none;max-width:48%}
 .k{display:inline-block;background:#D8C3A0;border:1px solid #A98349;color:#101F35;padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none;margin:18px 0 4px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 18px;list-style:none;padding:0}
-.br{overflow-x:auto}.tb tr:first-child th{font-size:13px;vertical-align:bottom}.tb tr:first-child th:not(:first-child){text-align:right;padding-right:0}.tb td,.tb th{padding-left:12px}.tb td:first-child,.tb th:first-child{padding-left:0}.tb td{white-space:nowrap}.an{list-style:none;padding:0}.an li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
+.br{overflow-x:auto}.tb tr:first-child th{font-size:13px;vertical-align:bottom}.tb tr:first-child th:not(:first-child){text-align:right;padding-right:0}.tb td,.tb th{padding-left:12px}.tb td:first-child,.tb th:first-child{padding-left:0}.tb td{white-space:nowrap}h3{font-size:17px;margin:18px 0 4px}details{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 16px}summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--link)}.an{list-style:none;padding:0}.an li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
 @media(max-width:640px){.st tr:first-child{display:none}.st tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}.st tr:last-child{border:0}.st th,.st td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0!important}.st th{color:var(--ink);font-weight:600}.st td::before{content:attr(data-l);font-weight:400;color:var(--muted)}}
 .kurve{width:100%;height:auto}.kurve line{stroke:var(--line)}.kurve text{font-size:12px;fill:var(--muted)}.kurve polyline{fill:none;stroke-width:2.5;stroke-linejoin:round}.l1{stroke:#101F35}.l2{stroke:#A98349;stroke-dasharray:5 3}.kn,.kl{display:inline-block;width:18px;border-top:3px solid #101F35;vertical-align:middle}.kl{border-top:3px dashed #A98349;margin-left:10px}
 @media(max-width:640px){.kurve text{font-size:20px}}
@@ -159,6 +160,20 @@ def ordlink(navn, slug):
     return f'<a href="/ordbog/{slug}">{navn}</a>'
 
 
+def sammenlign(r, frisk):
+    """Kan årets resultat stå ved siden af andres? Nyere regnskab og et regnskabsår på cirka 12 måneder. skaevt: 1 = året er kortere eller længere, 2 = kun året før"""
+    return r["periode_slut"] >= frisk and r.get("skaevt") != 1
+
+
+def ude_nu():
+    """CVR-numre på de virksomheder, der har en side på hjemmesiden lige nu. De må ikke miste den, når pladsen er trang."""
+    try:
+        laes = lambda u: urllib.request.urlopen(u, timeout=60).read().decode()
+        return {int(c) for f in re.findall(r"<loc>([^<]*virksomheder[^<]*)", laes(URL + "/sitemap.xml")) for c in re.findall(r"/virksomhed/(\d+)<", laes(f))}
+    except OSError as x:
+        sys.exit(f"STOP: Der er ikke plads til alle, og listen over de sider, der er ude nu, kan ikke læses ({type(x).__name__}). Den gamle hjemmeside bliver liggende.")
+
+
 def google_maa(r, idag):
     """Skal Google vise virksomhedens side? Siden findes altid, og alle links virker. Reglerne står i KVALITET.md"""
     if r["periode_slut"] < (idag - timedelta(days=GAMMEL_DAGE)).isoformat():
@@ -170,7 +185,7 @@ def typisk(alle, frisk):
     """Det typiske selskab i hver af CVR's egne brancher: (antal, årets resultat, soliditetsgrad). Uden koncerner og gamle regnskaber"""
     g = defaultdict(list)
     for r in alle:
-        if r["periode_slut"] >= frisk and r["klasse"] != "IFRS":
+        if sammenlign(r, frisk) and r["klasse"] != "IFRS":
             g[r["branche"]].append(r)
     ud = {}
     for b, x in g.items():
@@ -183,7 +198,7 @@ def typisk(alle, frisk):
 def fakta_om(x, frisk):
     """Tal om et område eller en branche. x: alle virksomheder med side. Kun nyere regnskaber, og ingen koncerner i de typiske tal, for så tæller de samme penge to gange."""
     nye = [r for r in x if r["periode_slut"] >= frisk]
-    egne = [r for r in nye if r["klasse"] != "IFRS"]
+    egne = [r for r in nye if sammenlign(r, frisk) and r["klasse"] != "IFRS"]
     if len(egne) < MINDST_TAL:
         return ""
     sol = [r["soli"] for r in egne if r["soli"] is not None and r["b"] != "banker"]
@@ -192,7 +207,7 @@ def fakta_om(x, frisk):
     if len(sol) >= MINDST_TAL:
         rk.append(("Typisk soliditetsgrad", tal(median(sol), 1) + " %"))
     return '<h2>Det typiske</h2><div class="boks"><table>' + "".join(f'<tr><th>{a}</th><td>{b.replace(" ", "&nbsp;")}</td></tr>' for a, b in rk) + f"""</table></div>
-<p class="m">Typisk betyder {ordlink("medianen", "median")}: Halvdelen ligger over, og halvdelen ligger under. Regnskaberne sluttede tidligst {dato(frisk)}. Hele koncerner er ikke med i de typiske tal.{" Holdingselskaber med ansatte er talt med." if any("holdingselskab" in (r.get("branche") or "").lower() for r in egne) else ""}</p>"""
+<p class="m">Typisk betyder {ordlink("medianen", "median")}: Halvdelen ligger over, og halvdelen ligger under. Regnskaberne sluttede tidligst {dato(frisk)}. Regnskaber efter de internationale regler (IFRS) er ikke med i de typiske tal, fordi de ofte gælder en hel koncern. Regnskabsår, der ikke er på cirka 12 måneder, er heller ikke med.{" Holdingselskaber med ansatte er talt med." if any("holdingselskab" in (r.get("branche") or "").lower() for r in egne) else ""}</p>"""
 
 
 def top10(fil, omraade, sider):
@@ -224,7 +239,7 @@ def ordbogen(skriv):
     li = "".join(f'<li><a href="/ordbog/{o[0]}">{e(o[1])}</a></li>' for o in sorted(ordbog.ORD, key=lambda o: adresse(o[1])))
     saet = {"@context": "https://schema.org", "@type": "DefinedTermSet", "@id": URL + "/ordbog", "name": "Regnskabsordbog", "inLanguage": "da", "hasDefinedTerm": [{"@type": "DefinedTerm", "name": o[1], "url": f"{URL}/ordbog/{o[0]}"} for o in ordbog.ORD]}
     skriv("/ordbog", side("/ordbog", "Regnskabsordbog: ord i et regnskab forklaret enkelt", f"{len(ordbog.ORD)} ord fra regnskaber, forklaret på almindeligt dansk med regnestykke og eksempel. Gratis.",
-                          f'<h1>Regnskabsordbog</h1><p>Ord fra regnskaber, forklaret på almindeligt dansk. Hvert ord har et eksempel med opdigtede tal.</p><ul class="g">{li}</ul>', ldjson(saet), "deling/ordbog.png"))
+                          f'<h1>Regnskabsordbog</h1><p>Ord fra regnskaber, forklaret på almindeligt dansk. Hvert ord har et eksempel med opdigtede tal.</p><p><a href="/skole">Øv dig med opgaver i Regnskabsskolen</a></p><ul class="g">{li}</ul>', ldjson(saet), "deling/ordbog.png"))
     for slug, navn, kort, regn, eks, ikke, andre in ordbog.ORD:
         sti = "/ordbog/" + slug
         krop = f'<nav><a href="/ordbog">Regnskabsordbog</a></nav><h1>{e(navn)}</h1><p>{e(kort)}</p>' + (f'<h2>Sådan regner man</h2><div class="boks"><p><b>{e(regn)}</b></p></div>' if regn else "") \
@@ -238,7 +253,11 @@ def kort_fortalt(r):
     nu, foer, u = r["resultat"], r["resultat_forrige"], []
     ord_ = lambda v: "underskud" if v < 0 else "overskud"
     t = "Virksomheden gik i nul." if nu == 0 else f"Virksomheden fik et {ord_(nu)} på {kr(abs(nu))} efter skat."
-    if foer is not None and foer > 0 and nu > 0:
+    if r.get("skaevt") == 1:
+        t += " Regnskabsåret er ikke på 12 måneder, så tallet kan ikke sammenlignes direkte med andre år."
+    elif r.get("skaevt"):
+        t += " Året før var ikke på 12 måneder, så de to år kan ikke sammenlignes direkte."
+    elif foer is not None and foer > 0 and nu > 0:
         p = round(100 * (nu - foer) / foer)
         t += " Det er næsten det samme som året før." if p == 0 else f" Året før var det {kr(foer)}" if p > 900 \
             else f" Det er {tal(abs(p))} % {'mere' if p > 0 else 'mindre'} end året før."
@@ -252,8 +271,9 @@ def kort_fortalt(r):
         u.append("Næsten alt er virksomhedens eget. Den har stort set ingen gæld." if s >= 99.5
                  else f"{tal(s)} % af værdierne er virksomhedens egne. " + ("Resten er mest kundernes penge og lån. Sådan er det hos banker." if r["b"] == "banker" else "Resten er lån og anden gæld."))
     n = r["ansatte"]
-    u.append(f"Selve selskabet har {tal(n)} ansat{'' if n == 1 else 'te'}. Datterselskaberne er ikke talt med." if r["klasse"] == "IFRS"
-             else f"Den har {tal(n)} ansat{'' if n == 1 else 'te'}.")
+    if n is not None:
+        u.append(f"Selve selskabet har {tal(n)} ansat{'' if n == 1 else 'te'}. Datterselskaber er ikke talt med." if r["klasse"] == "IFRS"
+                 else f"Den har {tal(n)} ansat{'' if n == 1 else 'te'}.")
     return u
 
 
@@ -269,7 +289,9 @@ def firma(r, brancher, naboer, har_liste, typ=None, google=True):
                *([] if r["b"] == "banker" else [("Bruttofortjeneste", kr(r["brutto"])), ("Omsætning", kr(r["omsaetning"]))])]
     noter = []
     if r["klasse"] == "IFRS":
-        noter.append("Koncernregnskab: Tallene dækker virksomheden og alle dens datterselskaber.")
+        # IFRS er kun et regelsæt. Først når filen selv viser en koncern, siger vi det
+        noter.append("Koncernregnskab: Tallene dækker virksomheden og alle dens datterselskaber." if r.get("koncern") == 1
+                     else "Regnskabet følger de internationale regnskabsregler (IFRS). " + ("Filen viser ikke tydeligt, om tallene er for hele koncernen. Se årsrapporten." if r.get("koncern") == 0 else "Tallene er ofte for en hel koncern. Se årsrapporten."))
     if r["valuta"] and r["valuta"] != "DKK":
         noter.append(f"Beløbene er omregnet fra {e(r['valuta'])} og er cirkatal.")
     hvor = lambda o: "hele landet" if o == "dk" else REGION[o] if o in REGION else f"{pynt(o[2:])} Kommune"
@@ -281,7 +303,7 @@ def firma(r, brancher, naboer, har_liste, typ=None, google=True):
     vej = '<a href="/virksomheder">Danmark</a>' + (f' › <a href="/kommune/{adresse(r["k"][2:])}">{e(kommune)}</a>' if r["k"] and r.get("kside", True) else "") \
         + (f' › <a href="{liste}">{e(branche)}</a>' if liste else "")
     fakta = [("CVR-nummer", r["cvr"]), ("Selskabsform", r["form"] or "Ikke oplyst"), ("Branche", r["branche"] or "Ikke oplyst"),
-             ("By", " ".join(x for x in (r["postnr"], by) if x) or "Ikke oplyst"), ("Startet", dato(r["startdato"])), ("Ansatte i selve selskabet" if r["klasse"] == "IFRS" else "Ansatte", tal(r["ansatte"]))]
+             ("By", " ".join(x for x in (r["postnr"], by) if x) or "Ikke oplyst"), ("Startet", dato(r["startdato"])), ("Ansatte i selve selskabet" if r["klasse"] == "IFRS" else "Ansatte", "Ikke oplyst" if r["ansatte"] is None else tal(r["ansatte"]))]
     tabel = lambda x: '<div class="boks"><table>' + "".join(f'<tr><th>{ordlink(a, OPSLAG[a]) if a in OPSLAG else e(a)}</th><td>{e(b)}</td></tr>' for a, b in x) + "</table></div>"
     fortalt = kort_fortalt(r)
     krop = f"""<nav>{vej}</nav><h1>{e(r['navn'])}</h1>
@@ -290,7 +312,7 @@ def firma(r, brancher, naboer, har_liste, typ=None, google=True):
 <a class="k" href="/#{r['cvr']}">Se årsrapporter, udvikling og ejere</a>
 <h2>Regnskab {e(aar)}</h2><p class="m">Regnskabsåret sluttede {dato(r['periode_slut'])}.{' Offentliggjort ' + dato(r['offentliggjort']) + '.' if r.get('offentliggjort') else ''} {' '.join(noter)}</p>{tabel(raekker)}"""
     t = (typ or {}).get(r["branche"])
-    if t and r["klasse"] != "IFRS":
+    if t and r["klasse"] != "IFRS" and r.get("skaevt") != 1:
         krop += f'<h2>Det typiske i branchen</h2><p class="m">{e(r["branche"])}: {ordlink("medianen", "median")} af {tal(t[0])} selskaber med ansatte.</p>' + tabel([("Årets resultat", kr(t[1]))] + ([("Soliditetsgrad", tal(t[2], 1) + " %")] if t[2] is not None else []))
     if plads:
         krop += f'<h2>Placering</h2><p class="m">Blandt {e(hvad)}. Kun virksomheder med ansatte og med overskud eller positiv egenkapital er talt med.</p><div class="boks"><ul>{plads}</ul></div>'
@@ -350,12 +372,14 @@ def main(ud, data=None):
     maks = int(PLADS_MB * 1e6 / pr_side)
     if len(alle) > maks:
         print(f"{len(alle) - maks} virksomheder får ikke en side, fordi der ikke er plads.")
-        alle = sorted(alle, key=lambda r: (-r["ansatte"], -(r["resultat"] or 0), r["cvr"]))[:maks]
-    med_side = {r["cvr"] for r in alle}
+        ude = ude_nu()   # en adresse, der er ude, går forud for en ny. Ellers giver den 404 hos Google
+        alle = sorted(alle, key=lambda r: (int(r["cvr"]) not in ude, -(r["ansatte"] or 0), -(r["resultat"] or 0), r["cvr"]))[:maks]
+    med_side, sider = {r["cvr"] for r in alle}, alle
+    alle = [r for r in sider if (r["ansatte"] or 0) >= 1]   # dem uden ansatte beholder deres side, men er ikke med i lister og typiske tal
     frisk = (date.today() - timedelta(days=HOEJST_DAGE)).isoformat()
     puls, toplister = hent("puls.json"), {b: hent(b + ".json") for b in brancher}
     shutil.rmtree(ud, ignore_errors=True)
-    for m in ("virksomhed", "liste", "kommune", "region", "branche", "ordbog", "analyse"):
+    for m in ("virksomhed", "liste", "kommune", "region", "branche", "ordbog", "analyse", "skole"):
         (ud / m).mkdir(parents=True)
     for f in FASTE:
         shutil.copy(f, ud / f)
@@ -364,7 +388,7 @@ def main(ud, data=None):
     s = (ud / "index.html").read_text()
     a = '<a href="persondata.html">Persondata</a>'
     assert s.count(a) == 1
-    (ud / "index.html").write_text(s.replace(a, '<a href="/virksomheder">Alle områder</a> · <a href="/ordbog">Regnskabsordbog</a> · <a href="/analyse">Analyser</a> · <a href="/presse">Presse</a> · ' + a))
+    (ud / "index.html").write_text(s.replace(a, '<a href="/virksomheder">Alle områder</a> · <a href="/ordbog">Regnskabsordbog</a> · <a href="/skole">Regnskabsskolen</a> · <a href="/analyse">Analyser</a> · <a href="/presse">Presse</a> · ' + a))
     (ud / "side.css").write_text(CSS)
     (ud / "logo.svg").write_text(LOGO)
 
@@ -385,10 +409,11 @@ def main(ud, data=None):
             adresser.append((sti, aendret))
 
     ordbogen(skriv)
+    skole.byg(skriv)
 
     listenavn = {**brancher, **LISTENAVN}
     for (k, b), x in samlet.items():
-        x = [r for r in x if r["periode_slut"] >= frisk]
+        x = [r for r in x if sammenlign(r, frisk)]
         x.sort(key=lambda r: (-r["resultat"], r["cvr"]))
         if len(x) >= 3:
             kommuner[k].add(b)
@@ -398,7 +423,7 @@ def main(ud, data=None):
             vis = len(x) >= KORT_LISTE and b != "alle"   # "Andre brancher" er en blandet restliste. Den er til at bladre i
             li = "".join(f'<li><span>{i}. <a href="/virksomhed/{r["cvr"]}">{e(r["navn"])}</a></span><span>{kr(r["resultat"])}</span></li>' for i, r in enumerate(top, 1))
             krop = f"""<nav><a href="/virksomheder">Danmark</a> › <a href="/kommune/{adresse(k[2:])}">{e(sted)}</a></nav><h1>{e(navn)} i {e(sted)}</h1>
-<p>{'De 100 med det største resultat ud af ' + tal(len(x)) if len(x) > 100 else 'Her er ' + tal(len(x))} virksomheder med ansatte og regnskab hos os. De er sorteret efter årets resultat.</p><div class="boks"><ol class="l">{li}</ol></div>"""
+<p>{'De 100 med det største resultat ud af ' + tal(len(x)) if len(x) > 100 else 'Her er ' + tal(len(x))} virksomheder med ansatte og regnskab hos os. De er sorteret efter årets resultat. Regnskabsår, der ikke er på cirka 12 måneder, er ikke med.</p><div class="boks"><ol class="l">{li}</ol></div>"""
             skriv(sti, side(sti, f"{navn} i {sted}: de største på årets resultat", f"{navn} i {sted}: {tal(len(top))} virksomheder sorteret efter årets resultat. Se overskud, egenkapital og regnskab for hver. Gratis.", krop,
                              krumme(("Danmark", "/virksomheder"), (sted, "/kommune/" + adresse(k[2:])), (navn, sti)) + ("" if vis else IKKE_GOOGLE), f"deling/kommune-{adresse(k[2:])}.png"), google=vis)
     for k, bs in sorted(kommuner.items()):
@@ -432,8 +457,8 @@ def main(ud, data=None):
         x.sort(key=lambda r: (-r["resultat"], r["cvr"]))
         for i, r in enumerate(x):
             r["i"] = i
-    for r in alle:
-        g = grupper[r["k"], r["b"]] if r["k"] else []
+    for r in sider:
+        g = grupper[r["k"], r["b"]] if r["k"] and "i" in r else []
         naboer, har = [], False
         if len(g) > 1:
             i = r["i"]
@@ -449,10 +474,10 @@ def main(ud, data=None):
         # Alle aktive selskaber findes i søgningen, også dem uden egen side. Så adressen fører stadig til det rette selskab
         '<script>{const c=/^\\/virksomhed\\/(\\d{8})(\\.html)?\\/?$/.exec(location.pathname);if(c)location.replace("/#"+c[1])}</script>', '<meta name="robots" content="noindex">'))
     # Et sitemap for hver slags side, så Google Search Console kan vise, hvor mange af hver der er fundet. Google læser højst 50.000 adresser pr. fil
-    slags = {"omraader": [("/", None)], "brancher": [], "ordbog": [], "analyser": [], "lister": [], "virksomheder": []}
+    slags = {"omraader": [("/", None)], "brancher": [], "ordbog": [], "skole": [], "analyser": [], "lister": [], "virksomheder": []}
     for sti, dag in adresser:
         m = sti.split("/")[1]
-        slags[{"virksomhed": "virksomheder", "liste": "lister", "branche": "brancher", "ordbog": "ordbog", "analyse": "analyser", "presse": "analyser"}.get(m, "omraader")].append((sti, dag))
+        slags[{"virksomhed": "virksomheder", "liste": "lister", "branche": "brancher", "ordbog": "ordbog", "skole": "skole", "analyse": "analyser", "presse": "analyser"}.get(m, "omraader")].append((sti, dag))
     filer = [(navn if len(x) <= 45_000 else f"{navn}-{i // 45_000 + 1}", x[i:i + 45_000]) for navn, x in slags.items() for i in range(0, len(x), 45_000)]
     ns = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
     for navn, x in filer:
@@ -467,7 +492,7 @@ def main(ud, data=None):
     mb = sum(f.stat().st_size for f in ud.rglob("*.*") if f.is_file()) / 1e6
     if mb > 950:
         sys.exit(f"STOP: siderne fylder {mb:.0f} MB. GitHub Pages har plads til 1.000.")
-    print(f"{len(alle)} virksomheder, {gemt} af dem uden for Google, {len(adresser)} adresser i {len(filer)} sitemaps, {mb:.0f} MB")
+    print(f"{len(sider)} virksomheder, {len(sider) - len(alle)} af dem uden ansatte, {gemt} af dem uden for Google, {len(adresser)} adresser i {len(filer)} sitemaps, {mb:.0f} MB")
 
 
 if __name__ == "__main__":

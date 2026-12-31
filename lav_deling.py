@@ -11,7 +11,7 @@ import ordbog
 
 brancher = b.hent("brancher.json")
 kommuner = sorted({r[2:] for r in b.hent("alle.json")["o"] if r.startswith("k-")})
-B = [("forside", "Find og forstå danske virksomhedsregnskaber", "Gratis og uden login"), ("firma", "Se regnskabet forklaret", "Årets resultat, egenkapital og nøgletal"),
+B = [("forside", "Find og forstå danske virksomhedsregnskaber", "Gratis og uden login"), ("skole", "Regnskabsskolen", "Lær at læse et regnskab med opgaver og facit"), ("firma", "Se regnskabet forklaret", "Årets resultat, egenkapital og nøgletal"),
      ("danmark", "Danske virksomheder", "Toplister, brancher og kommuner"), ("analyse", "Analyser af dansk erhvervsliv", "Tal, som alle må citere"), ("ordbog", "Regnskabsordbog", "Svære ord forklaret enkelt")] \
     + [("kommune-" + b.adresse(k), "Virksomheder i " + b.pynt(k), "Overskud, brancher og nye virksomheder") for k in kommuner] \
     + [("region-" + g[2:], "Virksomheder i " + n, "Overskud, brancher og nye virksomheder") for g, n in b.REGION.items()] \
