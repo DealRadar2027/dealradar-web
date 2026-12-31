@@ -1,8 +1,11 @@
-/* ---------- Regnskabsanalyse: otte emner med graf, nøgletal og faste regler for kommentarerne ----------
+/* ---------- Regnskabsanalyse: ni emner med graf, nøgletal og faste regler for kommentarerne ----------
    Bruger det regnskab, der allerede er hentet på fanen. Regnestykkerne er de samme som under Nøgletal.
    En kommentar kommer kun, når alle dens tal findes. Gæld i alt og rentebærende gæld er to forskellige tal og har hver sin linje. */
 const AN_DEB = "ShorttermTradeReceivables CurrentTradeReceivables", AN_LEV = "ShorttermTradePayables TradeAndOtherCurrentPayablesToTradeSuppliers", AN_LOEN = "EmployeeBenefitsExpense";
 const AN_GAELD = "LiabilitiesOtherThanProvisions Liabilities", AN_KAPEX = "PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", AN_CFO = "CashFlowsFromUsedInOperatingActivities", AN_UDB = "ProposedDividendRecognisedInEquity ProposedDividend";
+// Virksomhedens egen pengestrømsopgørelse. Den findes mest hos store selskaber. Nogle skriver betalinger med minus og andre uden, så de bliver vist, som de står, og omtalt uden fortegn
+const AN_CFI = "CashFlowsFromUsedInInvestingActivities", AN_CFF = "CashFlowsFromUsedInFinancingActivities", AN_NET = "IncreaseDecreaseInCashAndCashEquivalentsBeforeEffectOfExchangeRateChanges NetIncreaseDecreaseInCashAndCashEquivalents IncreaseDecreaseInCashAndCashEquivalents";
+const AN_BRENTE = "InterestPaidClassifiedAsOperatingActivities FinanceCostsPaidClassifiedAsOperatingActivities", AN_BUDB = "DividendPaidCashFlow DividendsPaidClassifiedAsFinancingActivities DividendsPaidToEquityHoldersOfParentClassifiedAsFinancingActivities";
 // post: [navn, navne i datafilen] eller et nøgletal ved navn. graf: det, søjlerne viser
 const ANALYSE = [
   {id:"indtjening", navn:"Indtjening", graf:HR_DRIFT, grafnavn:"Resultat af primær drift", l:[["Resultat af primær drift (EBIT)", HR_DRIFT], "EBITDA", ["Årets resultat", "ProfitLoss"], "Overskudsgrad", "Afkastningsgrad", "Egenkapitalens forrentning", "Personaleomkostninger af bruttofortjenesten"],
@@ -29,7 +32,17 @@ const ANALYSE = [
       if (o != null && k > 0) u.push(o < k ? `Den kortfristede gæld på ${a.kr(k)} er større end omsætningsaktiverne på ${a.kr(o)}.` : `Omsætningsaktiverne på ${a.kr(o)} er større end den kortfristede gæld på ${a.kr(k)}.`);
       if (c != null && r != null && c < 0 && r > 0) u.push(`Der er overskud, men driften har brugt ${a.kr(-c)} i penge.`);
       return u; }},
-  {id:"gaeld", navn:"Gæld og finansiering", graf:AN_GAELD, grafnavn:"Gæld i alt", l:[["Gæld i alt", AN_GAELD], "Rentebærende gæld", "Nettorentebærende gæld", "Nettogæld i forhold til EBITDA", "Rentedækning", ["Finansielle omkostninger", "OtherFinanceExpenses FinanceCosts"]],
+  {id:"pengestroem", navn:"Pengestrømme", kun:a => a.v(AN_CFO) != null && (a.v(AN_CFI) != null || a.v(AN_CFF) != null), graf:AN_CFO, grafnavn:"Pengestrømme fra driften", l:[["Penge fra driften", AN_CFO], ["Penge til og fra investeringer", AN_CFI], ["Penge til og fra ejere og långivere", AN_CFF], ["Ændring i likvider", AN_NET], ["Køb af materielle anlæg", AN_KAPEX], ["Betalte renter", AN_BRENTE], ["Betalt udbytte", AN_BUDB], ["Afdrag på leasing", "PaymentsOfLeaseLiabilitiesClassifiedAsFinancingActivities"]],
+    note:"Tallene står i virksomhedens egen pengestrømsopgørelse. Minus betyder som regel, at pengene er gået ud.",
+    kom:a => { const c = a.v(AN_CFO), i = a.v(AN_CFI), f = a.v(AN_CFF), n = a.v(AN_NET), k = a.v(AN_KAPEX), ud = a.v(AN_BUDB), u = [], tot = Math.max(...[c, i, f].map(x => Math.abs(x || 0)));
+      if (n != null && i != null && f != null && Math.abs(c + i + f - n) > .05 * tot) return ["Delene passer ikke med den samlede ændring. Derfor skriver vi ingen kommentarer."];
+      const [, c1] = a.to(AN_CFO); u.push(c > 0 ? `Driften gav ${a.kr(c)} i penge.${c1 != null ? ` Året før var det ${a.kr(c1)}.` : ""}` : c < 0 ? `Driften brugte ${a.kr(-c)} i penge.${c1 != null ? ` Året før var tallet ${a.kr(c1)}.` : ""}` : "Driften gav hverken penge eller kostede penge.");
+      if (k && c > 0) u.push(c >= Math.abs(k) ? `Efter køb af materielle anlæg for ${a.kr(Math.abs(k))} var der ${a.kr(c - Math.abs(k))} tilbage. Det har vi regnet ud.` : `Der blev købt materielle anlæg for ${a.kr(Math.abs(k))}. Det er mere, end driften gav.`);
+      if (i > 0) u.push(`Investeringer gav ${a.kr(i)}. Der er altså solgt for mere, end der er købt for.`); else if (i < 0) u.push(`Investeringer kostede i alt ${a.kr(-i)}.`);
+      if (f) u.push(f > 0 ? `Der kom ${a.kr(f)} mere ind fra ejere og långivere, end der gik ud til dem.` : `Der gik ${a.kr(-f)} mere ud til ejere og långivere, end der kom ind fra dem.`);
+      if (ud) u.push(`Der er betalt ${a.kr(Math.abs(ud))} i udbytte.`);
+      return u; }},
+  {id:"gaeld", navn:"Gæld og finansiering", graf:AN_GAELD, grafnavn:"Gæld i alt", l:[["Gæld i alt", AN_GAELD], "Rentebærende gæld", "Nettorentebærende gæld", "Nettogæld i forhold til EBITDA", "Rentedækning", ["Finansielle omkostninger", "OtherFinanceExpenses FinanceCosts"], ["Leasinggæld, langfristet", "LongtermLeaseCommitments NoncurrentLeaseLiabilities"], ["Leasinggæld, kortfristet", "ShorttermLeaseCommitments CurrentLeaseLiabilities"]],
     kom:a => { const [g, g1] = a.to(AN_GAELD), b = a.n("Rentebærende gæld"), n = a.n("Nettorentebærende gæld"), d = a.n("Rentedækning"), u = [];
       if (g1 != null) u.push(`Gælden i alt er ${a.vej(g1, g)}.`);
       if (g > 0) u.push(b == null ? "Regnskabet viser ikke, hvor meget af gælden der er lån med renter. Derfor regner vi ikke nettogæld ud." : b === 0 ? "Regnskabet viser ingen lån hos banker, realkredit eller leasing." : `${a.kr(b)} er lån hos banker, realkredit eller andre långivere. Det er ${a.pct(b / g)} af al gæld.`);
@@ -77,10 +90,10 @@ function anHistorik(s, a){
   return u;
 }
 function hrAnalyse(){
-  const s = hr.d.saet[hr.art], a = anTal(s), aaben = i => innerWidth >= 900 || i < 2, dele = ANALYSE.map(x => { const tal = anLinjer(s, a, x.l, true); return tal && {...x, tal, komm:x.kom(a), g:anGraf(s, a.raekke(x.graf), x.grafnavn)}; }).filter(Boolean), hist = s.aar.length > 2 ? anLinjer(s, a, AN_HIST) : "";
+  const s = hr.d.saet[hr.art], a = anTal(s), aaben = i => innerWidth >= 900 || i < 2, dele = ANALYSE.filter(x => !x.kun || x.kun(a)).map(x => { const tal = anLinjer(s, a, x.l, true); return tal && {...x, tal, komm:x.kom(a), g:anGraf(s, a.raekke(x.graf), x.grafnavn)}; }).filter(Boolean), hist = s.aar.length > 2 ? anLinjer(s, a, AN_HIST) : "";
   const adv = !s.aar[1] ? "Vi har kun ét år. Derfor er der ingen sammenligning." : !hrLige(s, 0) ? "De to nyeste år kan ikke sammenlignes direkte. De har ikke samme længde eller samme valuta. Derfor er der færre kommentarer." : "";
   return `<p class="note">Kommentarerne bliver skrevet efter faste regler og bygger kun på tallene i regnskabet. Tryk på en linje, og se regnestykket.</p>${adv ? `<p class="note"><b>${adv}</b></p>` : ""}
-    ${dele.map((x, i) => `<details class="anl" id="an-${x.id}" ${aaben(i) ? "open" : ""}><summary>${x.navn}</summary><div class="angr">${x.g}<div>${anKom(x.komm)}${x.tal}</div></div>${broBlok(s, x.id)}</details>`).join("")}
+    ${dele.map((x, i) => `<details class="anl" id="an-${x.id}" ${aaben(i) ? "open" : ""}><summary>${x.navn}</summary><div class="angr">${x.g}<div>${anKom(x.komm)}${x.tal}${x.note ? `<p class="note">${x.note}</p>` : ""}</div></div>${broBlok(s, x.id)}</details>`).join("")}
     ${hist ? `<details class="anl" id="an-historik" ${aaben(9) ? "open" : ""}><summary>Historisk udvikling</summary>${anKom(anHistorik(s, a))}${hist}</details>` : ""}
     <p class="note">Mangler et nøgletal, står tallene bag det ikke i regnskabet. Mange mindre virksomheder skal ikke oplyse omsætning og pengestrømme. Analysen er ikke en kreditvurdering.</p>`;
 }

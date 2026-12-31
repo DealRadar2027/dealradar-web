@@ -484,6 +484,18 @@ for (const bredde of [390, 1300]) T(`Analyse: regnestykker, manglende tal og de 
   await d.p.click('#an-gaeld button:text-is("Rentebærende gæld")'); ok.match(await d.tekst("#hrV"), /Langfristet bankgæld 4\.000/); await d.p.click("[data-luk]"); ok.ok(await d.bred() <= 0);
   if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/ana${bredde}.png`, fullPage:true});
 });
+for (const bredde of [320, 1300]) T(`Analyse: virksomhedens egne pengestrømme (${bredde})`, {bredde, tema:bredde === 320 ? "moerk" : undefined}, async d => {
+  const c = ([tag, navn, ...v]) => ({navn, niveau:0, celler:v.map(v => v == null ? null : {v:v * 1000, tag})}), faa = async (rk, id = "pengestroem") => {
+    d.aendr = D => { const x = JSON.parse(JSON.stringify(D)), a = x.saet.selskab.afsnit; a.pengestroem = rk.map(c); a.passiver.push(c(["LongtermLeaseCommitments", "Leasing", 300, 200, null])); return x; };
+    await d.gaa(""); await d.p.reload(); await d.gaa("#90000001"); await d.p.click("#pf-regnskab"); await d.p.click("[data-d=analyse]"); await d.p.waitForSelector("#an-gaeld"); await d.p.evaluate(() => document.querySelectorAll(".anl").forEach(x => x.open = true)); return await d.p.locator("#an-" + id).count() ? d.tekst("#an-" + id) : null; };
+  const O = "CashFlowsFromUsedInOperatingActivities", I = "CashFlowsFromUsedInInvestingActivities", F = "CashFlowsFromUsedInFinancingActivities", N = "NetIncreaseDecreaseInCashAndCashEquivalents", K = "PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities";
+  let t = await faa([[O, "a", 2000, 1500, null], [K, "b", 800, 700, null], [I, "c", -900, -700, null], [F, "d", -300, -200, null], [N, "e", 800, 600, null]]);
+  for (const x of [/Driften gav 2\.000 t\.DKK i penge\. Året før var det 1\.500/, /for 800 t\.DKK var der 1\.200 t\.DKK tilbage/, /Investeringer kostede i alt 900/, /gik 300 t\.DKK mere ud/, /betyder som regel/]) ok.match(t, x); ok.match(await d.tekst("#an-gaeld"), /Leasinggæld, langfristet 300 200/);
+  if (process.env.BILLEDE) await d.p.locator("#an-pengestroem").screenshot({path:`${process.env.BILLEDE}/ps${bredde}.png`}); ok.ok(await d.bred() <= 0);
+  t = await faa([[O, "a", 2000, 1500, null], [I, "c", -900, -700, null], [F, "d", -300, -200, null], [N, "e", 90, 600, null]]); ok.match(t, /passer ikke med den samlede/); ok.doesNotMatch(t, /Driften gav/);
+  t = await faa([[O, "a", -400, null, null], [F, "d", 500, null, null]]); ok.match(t, /Driften brugte 400 t\.DKK/); ok.match(t, /kom 500 t\.DKK mere ind/); ok.doesNotMatch(t, /Året før|Investeringer kostede|NaN|undefined/);
+  ok.equal(await faa([[O, "a", 2000, null, null]]), null, "kun ét tal er ikke en opgørelse"); ok.equal(await faa([]), null);
+});
 for (const bredde of [320, 1300]) T(`Mødeforberedelse: alt samlet, og hvert spørgsmål har en oplysning bag sig (${bredde})`, {inde:true, bredde}, async d => {
   d.nyheder = [{cvr:90000001, dato:dagen(-9), type:"ledelse", foer:null, efter:null}, {cvr:90000005, dato:dagen(-9), type:"ejere", foer:null, efter:null}];
   await d.gaa("#90000001"); await d.p.click('.ovl a[href^="#moede"]'); await d.p.waitForSelector("#moAn li"); const t = await d.tekst("#moede");
