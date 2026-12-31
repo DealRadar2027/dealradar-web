@@ -27,7 +27,7 @@ function tilbage(){   // giver adressen at gå til, og sætter søgningen, som d
 }
 // Rydder det, den forrige bruger har efterladt i browseren
 const SENEST = "dealradar_senest";   // de seneste virksomheder, man har set på. Kun i denne browser
-const glem = () => { for (const n of [RETUR, EJER, SET, SENEST, KSKJUL, "dealradar3"]) localStorage.removeItem(n); };
+const glem = () => { for (const n of [RETUR, EJER, SET, SENEST, KSKJUL, "opstart", "dealradar3"]) localStorage.removeItem(n); };
 const nytLogin = j => { const id = j.user?.id, foer = laes(EJER); if (foer && foer !== id){ glem(); writeForm({}); } gemLogin(j); localStorage.setItem(EJER, JSON.stringify(id)); };
 const gemLogin = j => localStorage.setItem(LOGIN, JSON.stringify({a:j.access_token, r:j.refresh_token, u:Date.now() + j.expires_in * 1000, mail:j.user?.email || ""}));
 const skriveFelt = x => x.matches?.("textarea,input:not([type=checkbox]):not([type=date])");

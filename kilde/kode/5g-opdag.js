@@ -57,25 +57,36 @@ async function hentOpdag(mere = false){
   }catch(e){ if (!her()) return; info.textContent = e.message === "OMR" ? "Vi kunne ikke finde det område. Vælg et andet." : "Listen kunne ikke hentes lige nu."; knap.hidden = knap.disabled = false; knap.textContent = "Prøv igen"; return; }
   knap.textContent = "Vis flere";
 }
+// Ens eget udgangspunkt. Det bliver kun gemt i browseren på den enhed, man bruger, og kan slettes igen
+const opTom = () => ({emne:"", mindst:"", omr:hjemO(), hoved:"", kode:"", ans:"", bal:"", aar:"", dage:""});
+function opStart(){ const t = opTom(), g = laes("opstart") || {}; for (const k in t) if (typeof g[k] === "string") t[k] = g[k]; return t; }
+function visOpStart(){
+  const g = laes("opstart"), ens = !!g && Object.keys(opTom()).every(k => g[k] === opd[k]);
+  $("opHusk").hidden = ens; $("opGlem").hidden = !g; $("opHuskTxt").textContent = ens ? "Du starter altid med disse valg på denne enhed." : g ? "Du har gemt nogle andre valg, som du starter med." : "";
+}
 async function tegnOpdag(){
   const O = $("opdag"); if (O.innerHTML) return; O.innerHTML = '<p role="status">Henter…</p>';
   try { await Promise.all([topKlar, listerKlar(), paaListe ? 0 : hentPaaListe()]); } catch { O.innerHTML = '<p>Siden kunne ikke hentes. Prøv igen om lidt.</p>'; return; }
-  if (!login()) return; opd ??= {emne:"", mindst:"", omr:hjemO(), hoved:"", kode:"", ans:"", bal:"", aar:"", dage:""};
+  if (!login()) return; opd ??= opStart();
   const aar = new Date().getFullYear(), v = (id, t, l) => `<label>${t}<select data-op2="${id}">${l.map(([a, b]) => `<option value="${esc(a)}">${esc(b)}</option>`).join("")}</select></label>`;
   O.innerHTML = `<p class="intro">Her finder du virksomheder, hvor der er sket noget i det nyeste regnskab eller i CVR.</p><div class="grid opf">${v("emne", "Hvad er der sket?", [["", "Alle ændringer"], ...Object.entries(OPD).filter(([k]) => !OPSENERE.includes(k) || opEmner.includes(k)).map(([k, x]) => [k, x[0]])])}<label>Område<select data-op2="omr">${$("tSted").innerHTML}</select></label>${v("hoved", "Branche", [["", "Alle brancher"], ...HOVED.filter(([k]) => !["64-66"].includes(k))])}<label id="opKode" hidden>Underbranche<select data-op2="kode"></select></label>${v("mindst", "Beløbet er mindst", [["", "Alle beløb"], ...[500, 1000, 5000, 10000, 50000].map(x => [x, kr(x)])])}</div>
     <details class="ark"><summary>Flere valg</summary><div class="grid opf">${v("ans", "Ansatte", [["", "Alle"], ["1-9", "1 til 9"], ["10-49", "10 til 49"], ["50-249", "50 til 249"], ["250", "250 eller flere"]])}${v("bal", "Balancesum", [["", "Alle"], ["0-5000", "Under 5.000 t.DKK"], ["5000-50000", "5.000 til 50.000 t.DKK"], ["50000-250000", "50.000 til 250.000 t.DKK"], ["250000", "250.000 t.DKK eller mere"]])}${v("aar", "Regnskabet slutter i", [["", "Alle år"], ...[aar, aar - 1, aar - 2].map(x => [x, x])])}${v("dage", "Dato", [["", "Alle datoer"], ["30", "De sidste 30 dage"], ["90", "De sidste 90 dage"], ["365", "Det sidste år"]])}</div></details>
+    <p class="ophusk"><button class="ghost" type="button" id="opHusk">Start altid med disse valg</button> <button class="link" type="button" id="opGlem" hidden>Slet mine gemte valg</button> <span class="note" id="opHuskTxt" role="status"></span></p>
     <p id="opInfo" role="status"></p><ul class="kompas" id="opL"></ul><p><button class="ghost" type="button" id="opMere" hidden>Vis flere</button></p>
     <details class="konto"><summary>Sådan virker det</summary><p>Vi sammenligner det nyeste regnskab med året før. En ændring skal være stor nok, før den kommer med:</p><ul>${Object.keys(REGLER.emner).filter(k => !OPSENERE.includes(k) || opEmner.includes(k)).map(k => `<li><b>${REGLER.emner[k].navn}:</b> ${regelTekst(k)}</li>`).join("")}</ul>
       <p>Med er almindelige driftsselskaber med to hele regnskabsår i danske kroner. Reklamebeskyttede er ikke med her. Det er banker, holdingselskaber og hele koncerner heller ikke.</p>${opEmner.includes("ledelse") ? "<p>Skift i ledelse og ejere er fra de sidste 90 dage. Vi gemmer kun datoen og ikke hvem. Navnene kan du se på virksomhedens egen side.</p>" : "<p>Ændringer i ledelse og ejere viser vi kun for virksomheder på din watchlist.</p>"}<p>En ændring viser ikke, at virksomheden mangler noget. Det er ikke en kreditvurdering.</p></details>`;
-  for (const s of O.querySelectorAll("[data-op2]")) if (s.dataset.op2 !== "kode") s.value = opd[s.dataset.op2]; opUnder(); hentOpdag();
+  for (const s of O.querySelectorAll("[data-op2]")) if (s.dataset.op2 !== "kode"){ s.value = opd[s.dataset.op2]; if (s.selectedIndex < 0) s.value = opd[s.dataset.op2] = s.options[0].value; }   // et gemt valg, der ikke findes mere, bliver sprunget over
+  opUnder(); visOpStart(); hentOpdag();
 }
 function opUnder(){
-  const K = $("opKode"), l = opd.hoved ? iHoved(opd.hoved) : []; K.hidden = l.length < 2; K.querySelector("select").innerHTML = `<option value="">Hele gruppen</option>${l.map(x => `<option value="${x.v}">${esc(x.navn)}</option>`).join("")}`; K.querySelector("select").value = opd.kode;
+  const K = $("opKode"), l = opd.hoved ? iHoved(opd.hoved) : []; K.hidden = l.length < 2; K.querySelector("select").innerHTML = `<option value="">Hele gruppen</option>${l.map(x => `<option value="${x.v}">${esc(x.navn)}</option>`).join("")}`; K.querySelector("select").value = opd.kode; if (K.querySelector("select").selectedIndex < 0) K.querySelector("select").value = opd.kode = "";
   $("opdag").querySelector("[data-op2=mindst]").closest("label").hidden = OPUDENBELOEB.includes(opd.emne);
 }
-$("opdag").addEventListener("change", e => { const k = e.target.dataset.op2; if (!k) return; opd[k] = e.target.value; if (k === "hoved") opd.kode = ""; opUnder(); hentOpdag(); });
+$("opdag").addEventListener("change", e => { const k = e.target.dataset.op2; if (!k) return; opd[k] = e.target.value; if (k === "hoved") opd.kode = ""; opUnder(); visOpStart(); hentOpdag(); });
 $("opdag").addEventListener("click", async e => {
   if (e.target.id === "opMere") return hentOpdag(opAntal > 0);
+  if (e.target.id === "opHusk"){ try { localStorage.setItem("opstart", JSON.stringify(opd)); } catch {} visOpStart(); $("opGlem").focus(); return; }
+  if (e.target.id === "opGlem"){ try { localStorage.removeItem("opstart"); } catch {} visOpStart(); $("opHuskTxt").textContent = "Dine gemte valg er slettet."; $("opHusk").focus(); return; }
   const k = e.target.closest("[data-gem]"), x = k && opListe.get(Number(k.dataset.gem)); if (!x) return;
   k.disabled = true; k.textContent = "Gemmer…";
   try { await gemPaaListe(x.r); } catch(f){ if (f.message !== "409"){ k.disabled = false; k.textContent = "Ikke gemt. Prøv igen"; return; } }

@@ -539,6 +539,12 @@ for (const bredde of [320, 1300]) T(`Opdag nye virksomheder: filtre, ingen duble
   await vaelg("omr", "k-AARHUS"); ok.deepEqual(await c(), [90000009]); await vaelg("omr", "dk"); await vaelg("hoved", "41-43"); await vaelg("kode", "433200"); ok.deepEqual((await c()).sort(), [90000001, 90000002]); await vaelg("hoved", "");
   await d.p.click("#opdag .ark summary"); await vaelg("dage", "30"); ok.deepEqual((await c()).sort(), [90000002, 90000009]); await vaelg("ans", "1-9"); ok.deepEqual(await c(), [90000002]); await vaelg("ans", ""); await vaelg("dage", "");
   await d.p.click('#opdag [data-gem="90000001"]'); await d.p.waitForSelector('#opdag [data-gem="90000001"]:text("★")'); ok.deepEqual(d.kunder.map(k => k.cvr), [90000001]); await d.p.click("[data-o=mine]"); await d.p.waitForSelector('#kompas [data-c="90000001"]');
+  // Eget udgangspunkt: gemmes i browseren, bruges næste gang, tåler et valg der ikke findes mere, og kan slettes
+  await d.p.click("[data-o=opdag]"); await vaelg("ans", "1-9"); await d.p.click("#opHusk"); ok.match(await d.tekst(".ophusk"), /Du starter altid med disse valg/); if (process.env.BILLEDE) await d.p.locator("#opdag").screenshot({path:`${process.env.BILLEDE}/ophusk.png`});
+  const frisk = async g => { if (g) await d.p.evaluate(g => localStorage.setItem("opstart", JSON.stringify(g)), g); await d.p.reload(); await d.p.click("[data-o=opdag]"); await d.p.waitForFunction(() => window.opInfo && !/Henter/.test(opInfo.textContent)); return d.p.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-op2]")].map(x => [x.dataset.op2, x.value]))); };
+  ok.equal((await frisk()).ans, "1-9"); ok.deepEqual(await c(), [90000002]);
+  const x = await frisk({emne:"findes-ikke", ans:"10-49", omr:"k-VÆK", bal:7, kode:"999999"}); ok.deepEqual([x.emne, x.ans, x.omr, x.bal, x.kode], ["", "10-49", "dk", "", ""], "et gemt valg, der ikke findes mere, bliver sprunget over");
+  await d.p.click("#opGlem"); ok.equal(await d.p.evaluate(() => localStorage.getItem("opstart")), null); ok.match(await d.tekst(".ophusk"), /slettet/); ok.equal((await frisk()).ans, ""); ok.ok(await d.bred() <= 0);
   await d.p.evaluate(() => lukLogin()); ok.equal(await d.p.evaluate(() => opdag.textContent), "");
 });
 T("Gemte søgninger: de nye viser, hvorfor de passer", {inde:true, bredde:320}, async d => {
