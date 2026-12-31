@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-XxOxzxGXGUmLH92SBi2wV2vBHP5vl3y4RVEAWRCgpPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-z/BxJ9EKSjWjWMHpEtfRlHh0o86a0AgcpTsGBRWAt/Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -594,6 +594,8 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 /* Marketingkompasset */
 #marketing .mkb{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:16px 0}#marketing .mkb h3{margin:0 0 10px}#marketing .rul{overflow-x:auto}#marketing li{overflow-wrap:anywhere;margin:6px 0}
 .mkd{display:flex;align-items:flex-end;gap:2px;height:110px;border-bottom:1px solid var(--line);margin:8px 0}.mkd i{flex:1;background:var(--champ);border-radius:3px 3px 0 0;min-width:0}
+.gsl{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}.gsl>li{overflow-wrap:anywhere}.gsl summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted)}
+.gsnye a::after{content:none}.gsl a{font-size:16px;text-decoration:underline}.gsl>li,.gsl .hvl li{box-shadow:none}
 </style>
 </head>
 <body>
@@ -4189,6 +4191,8 @@ function regelEmner(p){
   }
   return ud;
 }
+// "+1.200 t.DKK, +35 %". Procent kun, når tallet før var over nul. Ellers siger den ikke noget rigtigt
+function aendr(a, b, enhed = kr){ return a == null || b == null || a === b ? "" : ` (${b > a ? "+" : "−"}${enhed(Math.abs(b - a))}${a > 0 && b >= 0 ? `, ${b > a ? "+" : "−"}${fmt(Math.round(100 * Math.abs(b - a) / a))} %` : ""})`; }
 // Den samme grænse skrevet som tekst, så forklaringen altid passer med reglen
 function regelTekst(id){
   const r = REGLER.emner[id], p = fmt(100 * r.andel) + " %", m = id === "ansatte" ? `${r.mindst} personer` : `${fmt(r.mindst)} t.DKK`;
@@ -4204,25 +4208,31 @@ const SIGNALER = [
     if (P.resultat < 0 && P.resultat_f < 0) l.push(`Underskud to år i træk: ${P.kr(P.resultat_f)} og ${P.kr(P.resultat)}`);
     if (P.egenkapital < 0) l.push(`Egenkapitalen er negativ: ${P.kr(P.egenkapital)}`);
     if (P.omsaetningsaktiver != null && P.kortfristet_gaeld > 0 && P.omsaetningsaktiver < .8 * P.kortfristet_gaeld) l.push(`Den kortfristede gæld er større end omsætningsaktiverne: ${P.kr(P.kortfristet_gaeld)} mod ${P.kr(P.omsaetningsaktiver)}`);
-    if (P.brutto_f > 0 && P.brutto != null && P.brutto < .8 * P.brutto_f) l.push(`Bruttofortjenesten er faldet fra ${P.kr(P.brutto_f)} til ${P.kr(P.brutto)}`);
+    if (P.brutto_f > 0 && P.brutto != null && P.brutto < .8 * P.brutto_f) l.push(`Bruttofortjenesten er faldet fra ${P.kr(P.brutto_f)} til ${P.kr(P.brutto)}${aendr(P.brutto_f, P.brutto)}`);
     return l.length > 1 && l; }},
   {id:"likvid", navn:REGLER.emner.likvid.navn, f:P => P.R.likvid &&
     [`Likvide beholdninger er ${P.kr(P.likvider)}. Det er ${Math.round(100 * P.likvider / P.balance)} % af balancen og mere end den kortfristede gæld`]},
   {id:"gaeld", navn:"Gælden er steget", f:P => { const a = P.balance_f - P.egenkapital_f, b = P.balance - P.egenkapital; return P.har("balance", "egenkapital") && steget(a, b, .25, 500) &&
-    [`Gæld og hensættelser er steget fra ${P.kr(a)} til ${P.kr(b)}`, ...(P.har("bankgaeld") && P.bankgaeld > P.bankgaeld_f ? [`Heraf gæld til kreditinstitutter: fra ${P.kr(P.bankgaeld_f)} til ${P.kr(P.bankgaeld)}`] : [])]; }},
+    [`Gæld og hensættelser er steget fra ${P.kr(a)} til ${P.kr(b)}${aendr(a, b)}`, ...(P.har("bankgaeld") && P.bankgaeld > P.bankgaeld_f ? [`Heraf gæld til kreditinstitutter: fra ${P.kr(P.bankgaeld_f)} til ${P.kr(P.bankgaeld)}${aendr(P.bankgaeld_f, P.bankgaeld)}`] : [])]; }},
   {id:"bundet", navn:REGLER.emner.bundet.navn, f:P => { const n = ["varelager", "debitorer"].filter(k => P.har(k)), x = P.R.bundet; return x &&
-    [`${n.length > 1 ? "Varelager og penge til gode fra salg" : n[0] === "varelager" ? "Varelageret" : "Penge til gode fra salg"} er steget fra ${P.kr(x[0])} til ${P.kr(x[1])}`]; }},
+    [`${n.length > 1 ? "Varelager og penge til gode fra salg" : n[0] === "varelager" ? "Varelageret" : "Penge til gode fra salg"} er steget fra ${P.kr(x[0])} til ${P.kr(x[1])}${aendr(x[0], x[1])}`]; }},
   {id:"bank", navn:REGLER.emner.bank.navn, f:P => P.R.bank && !(P.har("balance", "egenkapital") && steget(P.balance_f - P.egenkapital_f, P.balance - P.egenkapital, .25, 500)) &&   // ellers står bankgælden allerede under "Gælden er steget"
-    [`Gæld til kreditinstitutter er steget fra ${P.kr(P.bankgaeld_f)} til ${P.kr(P.bankgaeld)}`]},
-  {id:"fald", navn:REGLER.emner.fald.navn, f:P => P.R.fald && [`Årets resultat er faldet fra ${P.kr(P.resultat_f)} til ${P.kr(P.resultat)}`]},
-  {id:"ansatte", navn:REGLER.emner.ansatte.navn, f:P => P.R.ansatte && [`Der er ${fmt(P.ansatte)} ansatte mod ${fmt(P.ansatte_f)} året før`]},
-  {id:"renter", navn:REGLER.emner.renter.navn, f:P => P.R.renter && [`Finansielle omkostninger er steget fra ${P.kr(P.renter_f)} til ${P.kr(P.renter)}`]},
-  {id:"invest", navn:REGLER.emner.invest.navn, f:P => P.R.invest && [`Materielle anlæg er steget fra ${P.kr(P.anlaeg_f)} til ${P.kr(P.anlaeg)}`]},
-  {id:"udbytte", navn:REGLER.emner.udbytte.navn, f:P => P.R.udbytte && [`Foreslået udbytte er ${P.kr(P.udbytte)}. Året før var det ${P.kr(P.udbytte_f)}`]},
+    [`Gæld til kreditinstitutter er steget fra ${P.kr(P.bankgaeld_f)} til ${P.kr(P.bankgaeld)}${aendr(P.bankgaeld_f, P.bankgaeld)}`]},
+  {id:"fald", navn:REGLER.emner.fald.navn, f:P => P.R.fald && [`Årets resultat er faldet fra ${P.kr(P.resultat_f)} til ${P.kr(P.resultat)}${aendr(P.resultat_f, P.resultat)}`]},
+  {id:"ansatte", navn:REGLER.emner.ansatte.navn, f:P => P.R.ansatte && [`Der er ${fmt(P.ansatte)} ansatte mod ${fmt(P.ansatte_f)} året før${aendr(P.ansatte_f, P.ansatte, fmt)}`]},
+  {id:"renter", navn:REGLER.emner.renter.navn, f:P => P.R.renter && [`Finansielle omkostninger er steget fra ${P.kr(P.renter_f)} til ${P.kr(P.renter)}${aendr(P.renter_f, P.renter)}`]},
+  {id:"invest", navn:REGLER.emner.invest.navn, f:P => P.R.invest && [`Materielle anlæg er steget fra ${P.kr(P.anlaeg_f)} til ${P.kr(P.anlaeg)}${aendr(P.anlaeg_f, P.anlaeg)}`]},
+  {id:"udbytte", navn:REGLER.emner.udbytte.navn, f:P => P.R.udbytte && [`Foreslået udbytte er ${P.kr(P.udbytte)}. Året før var det ${P.kr(P.udbytte_f)}${aendr(P.udbytte_f, P.udbytte)}`]},
   {id:"slid", navn:"Anlæggene bliver mindre værd", f:P => P.har("anlaeg") && P.afskrivninger >= 250 && P.anlaeg_f >= 1000 && P.anlaeg < .8 * P.anlaeg_f &&
-    [`Materielle anlæg er faldet fra ${P.kr(P.anlaeg_f)} til ${P.kr(P.anlaeg)}. Der er af- og nedskrevet ${P.kr(P.afskrivninger)}. Det kan også være salg`]},
+    [`Materielle anlæg er faldet fra ${P.kr(P.anlaeg_f)} til ${P.kr(P.anlaeg)}${aendr(P.anlaeg_f, P.anlaeg)}. Der er af- og nedskrevet ${P.kr(P.afskrivninger)}. Det kan også være salg`]},
   {id:"vaekst", navn:"Vækst, men færre likvide penge", f:P => P.brutto_f >= 1000 && P.brutto >= 1.1 * P.brutto_f && P.har("likvider") && P.likvider_f >= 500 && P.likvider < .75 * P.likvider_f &&
-    [`Bruttofortjenesten er steget ${Math.round(100 * (P.brutto / P.brutto_f - 1))} %`, `Likvide beholdninger er faldet fra ${P.kr(P.likvider_f)} til ${P.kr(P.likvider)}`]},
+    [`Bruttofortjenesten er steget ${Math.round(100 * (P.brutto / P.brutto_f - 1))} %`, `Likvide beholdninger er faldet fra ${P.kr(P.likvider_f)} til ${P.kr(P.likvider)}${aendr(P.likvider_f, P.likvider)}`]},
+  {id:"likvfald", navn:"Færre likvide penge", f:P => P.har("likvider") && P.likvider_f >= 1000 && P.likvider >= 0 && P.likvider <= .6 * P.likvider_f && P.likvider_f - P.likvider >= 500 && !(P.brutto_f >= 1000 && P.brutto >= 1.1 * P.brutto_f) &&   // ellers står det under "Vækst, men færre likvide penge"
+    [`Likvide beholdninger er faldet fra ${P.kr(P.likvider_f)} til ${P.kr(P.likvider)}${aendr(P.likvider_f, P.likvider)}. Pengene kan være brugt på investering, afdrag eller udbytte`]},
+  {id:"kort", navn:"Kortfristet gæld fylder mere end omsætningsaktiverne", f:P => P.omsaetningsaktiver != null && P.kortfristet_gaeld - P.omsaetningsaktiver >= 500 && P.omsaetningsaktiver < .8 * P.kortfristet_gaeld &&
+    [`Kortfristet gæld er ${P.kr(P.kortfristet_gaeld)}, og omsætningsaktiverne er ${P.kr(P.omsaetningsaktiver)}. Det kan være helt normalt, for eksempel i butikker, som får penge før de betaler`]},
+  {id:"vaekstek", navn:"Vækst uden mere egenkapital", f:P => P.R.vaekst && P.har("egenkapital") && P.egenkapital_f > 0 && P.egenkapital <= P.egenkapital_f &&
+    [`Bruttofortjenesten er steget fra ${P.kr(P.brutto_f)} til ${P.kr(P.brutto)}${aendr(P.brutto_f, P.brutto)}`, `Egenkapitalen er ${P.egenkapital === P.egenkapital_f ? `uændret ${P.kr(P.egenkapital)}` : `faldet fra ${P.kr(P.egenkapital_f)} til ${P.kr(P.egenkapital)}${aendr(P.egenkapital_f, P.egenkapital)}. Det kan skyldes udbytte`}`]},
 ];
 const DAG = 864e5;
 // r er rækken fra radar_alle. Giver [] uden noget at vise og null, når tallene ikke kan bruges
@@ -4232,7 +4242,8 @@ function signaler(r, p, aarsag){
   const dage = p.periode_start ? (Date.parse(p.periode_slut) - Date.parse(p.periode_start)) / DAG + 1 : 0; if (dage < 350 || dage > 380) return null;
   const mon = /^[A-Z]{3}$/.test(p.valuta || "") && p.valuta !== "DKK" ? p.valuta : ""; if (mon || p.valuta === "?") return null;   // beløb i anden valuta er ikke regnet om her
   const P = {...p, R:regelEmner(p), kr:v => kr(v), har:(...k) => k.every(x => p[x] != null && p[x + "_f"] != null)};
-  return SIGNALER.map(s => ({id:s.id, navn:s.navn, hvorfor:s.f(P)})).filter(s => s.hvorfor);
+  const ud = SIGNALER.map(s => ({id:s.id, navn:s.navn, hvorfor:s.f(P)})).filter(s => s.hvorfor);
+  return ud.some(s => s.id === "pres") ? ud.filter(s => s.id !== "kort") : ud;   // den korte gæld står allerede under "Flere tal peger ned"
 }
 let harPoster = null;   // null = ikke prøvet, false = visningen findes ikke, så siden ser ud som før
 async function hentPoster(cvr){
@@ -4248,9 +4259,9 @@ const sigHtml = (l, r) => `<div class="sig">${l.map(s => `<details><summary>${es
 const KSKJUL = "dealradar_kompas";   // det, man har skjult. Kun i denne browser og kun for netop det regnskab
 const EMNER = {
   invest:{navn:REGLER.emner.invest.navn, sig:["invest", "slid"], spm:"Er der planer om flere investeringer, og hvordan bliver de betalt?"},
-  drift:{navn:REGLER.emner.bundet.navn, sig:["bundet", "vaekst"], spm:"Hvor hurtigt betaler kunderne, og passer lageret til salget?"},
-  gaeld:{navn:"Gæld og renter", sig:["gaeld", "bank", "renter"], spm:"Hvad er gælden brugt til, og er vilkårene set efter for nylig?"},
-  likvid:{navn:REGLER.emner.likvid.navn, sig:["likvid", "udbytte"], spm:"Er der en plan for pengene, for eksempel investering, afdrag eller udbytte?"},
+  drift:{navn:REGLER.emner.bundet.navn, sig:["bundet", "vaekst", "vaekstek"], spm:"Hvor hurtigt betaler kunderne, og passer lageret til salget?"},
+  gaeld:{navn:"Gæld og renter", sig:["gaeld", "bank", "renter", "kort"], spm:"Hvad er gælden brugt til, og er vilkårene set efter for nylig?"},
+  likvid:{navn:"Likvide penge og udbytte", sig:["likvid", "likvfald", "udbytte"], spm:"Er der en plan for pengene, for eksempel investering, afdrag eller udbytte?"},
   frem:{navn:"Vækst og fremgang", regel:kFrem, spm:"Hvad ligger bag fremgangen, og hvad kræver det at fortsætte?"},
   fald:{navn:REGLER.emner.fald.navn, sig:["fald"], spm:"Er det noget, der går over, og hvad gør I ved det?"},
   pres:{navn:"Flere tal peger ned", sig:["pres"], spm:"Hvad er årsagen, og hvad er planen for det næste år?"},
@@ -4263,8 +4274,8 @@ const EMNER = {
 let kompasEmne = "alle", kompasSkjulte = false, kompasNyt = [], kompasB = null;
 function kFrem(x){
   const p = x.p; if (!p || !x.sig) return []; const l = [];
-  if (regelEmner(p).vaekst) l.push(`Bruttofortjenesten er steget fra ${kr(p.brutto_f)} til ${kr(p.brutto)}`);
-  if (p.resultat_f > 0 && p.resultat >= 1.25 * p.resultat_f && p.resultat - p.resultat_f >= 500) l.push(`Årets resultat er steget fra ${kr(p.resultat_f)} til ${kr(p.resultat)}`);
+  if (regelEmner(p).vaekst) l.push(`Bruttofortjenesten er steget fra ${kr(p.brutto_f)} til ${kr(p.brutto)}${aendr(p.brutto_f, p.brutto)}`);
+  if (p.resultat_f > 0 && p.resultat >= 1.25 * p.resultat_f && p.resultat - p.resultat_f >= 500) l.push(`Årets resultat er steget fra ${kr(p.resultat_f)} til ${kr(p.resultat)}${aendr(p.resultat_f, p.resultat)}`);
   if (p.resultat_f < 0 && p.resultat >= 100) l.push(`Fra underskud på ${kr(-p.resultat_f)} til overskud på ${kr(p.resultat)}`);
   return l;
 }
@@ -4395,17 +4406,17 @@ async function visMoede(cvr){
 /* Mulighedskompasset, "Opdag nye virksomheder". Rækkerne bliver fundet om natten (dealradar, muligheder.py) efter de samme regler (kilde/regler.json).
    Reklamebeskyttede og selskaber under lukning er aldrig med. Rækkefølgen er kun nyeste først. Der er ingen score. */
 // [navn, fakta ud fra rækken, hvorfor det kan være relevant]. Fakta og forklaring står hver for sig på siden
-const opPct = m => m.pct > 0 ? ` (+${fmt(m.pct)} %)` : "", opFra = (navn, m) => `${navn} er steget fra ${kr(m.foer)} til ${kr(m.nu)}${opPct(m)}`;
+const opFra = (navn, m) => `${navn} er steget fra ${kr(m.foer)} til ${kr(m.nu)}${aendr(m.foer, m.nu)}`;
 const OPD = {
   invest:[REGLER.emner.invest.navn, m => opFra("Materielle anlæg", m), "Nye maskiner, biler eller bygninger bliver ofte betalt over flere år."],
   bundet:[REGLER.emner.bundet.navn, m => opFra("Varelager og penge til gode fra salg", m), "Når lager og ubetalte regninger vokser, bliver der færre penge til den daglige drift."],
-  likvid:[REGLER.emner.likvid.navn, m => `Likvide beholdninger er ${kr(m.nu)}. Det er mere end den kortfristede gæld${m.foer == null ? "" : `. Året før var de ${kr(m.foer)}`}`, "Pengene kan bruges til for eksempel investering, afdrag eller udbytte."],
+  likvid:[REGLER.emner.likvid.navn, m => `Likvide beholdninger er ${kr(m.nu)}. Det er mere end den kortfristede gæld${m.foer == null ? "" : `. Året før var de ${kr(m.foer)}${aendr(m.foer, m.nu)}`}`, "Pengene kan bruges til for eksempel investering, afdrag eller udbytte."],
   bank:[REGLER.emner.bank.navn, m => opFra("Gæld til kreditinstitutter", m), "Større lån kan betyde nye planer eller behov for at se vilkårene efter."],
   renter:[REGLER.emner.renter.navn, m => opFra("Finansielle omkostninger", m), "Lånene fylder mere i regnskabet end året før."],
   vaekst:[REGLER.emner.vaekst.navn, m => opFra("Bruttofortjenesten", m), "Vækst kræver ofte flere folk, mere lager eller nye anlæg."],
-  fald:[REGLER.emner.fald.navn, m => `Årets resultat er faldet fra ${kr(m.foer)} til ${kr(m.nu)}`, "Der kan være en god grund, for eksempel en investering eller en engangsudgift."],
-  udbytte:[REGLER.emner.udbytte.navn, m => `Foreslået udbytte er ${kr(m.nu)}. Året før var det ${kr(m.foer)}`, "Udbytte viser, hvad ejerne vil med pengene. Det kan også hænge sammen med et ejerskifte eller en investering."],
-  ansatte:[REGLER.emner.ansatte.navn, m => `Der er ${fmt(m.nu)} ansatte mod ${fmt(m.foer)} året før`, "Flere folk kan kræve mere plads, udstyr og andre aftaler."],
+  fald:[REGLER.emner.fald.navn, m => `Årets resultat er faldet fra ${kr(m.foer)} til ${kr(m.nu)}${aendr(m.foer, m.nu)}`, "Der kan være en god grund, for eksempel en investering eller en engangsudgift."],
+  udbytte:[REGLER.emner.udbytte.navn, m => `Foreslået udbytte er ${kr(m.nu)}. Året før var det ${kr(m.foer)}${aendr(m.foer, m.nu)}`, "Udbytte viser, hvad ejerne vil med pengene. Det kan også hænge sammen med et ejerskifte eller en investering."],
+  ansatte:[REGLER.emner.ansatte.navn, m => `Der er ${fmt(m.nu)} ansatte mod ${fmt(m.foer)} året før${aendr(m.foer, m.nu, fmt)}`, "Flere folk kan kræve mere plads, udstyr og andre aftaler."],
   arb:["Nyt arbejdssted", m => `${m.nu === 1 ? "Ét nyt arbejdssted" : `${fmt(m.nu)} nye arbejdssteder`} i CVR det sidste halve år: ${m.tekst.split(", ").map(x => penKommune(x)).join(", ")}`, "Virksomheden er til stede et nyt sted. Det kan også være en flytning."],
   ledelse:["Skift i ledelsen", () => "Direktionen eller bestyrelsen er ændret", "En ny ledelse kan have nye planer. Det kan også være et almindeligt skifte på en generalforsamling."],
   ejere:["Skift i ejerkredsen", () => "En ejer er kommet til, er stoppet eller har fået en anden andel", "Nye ejere kan have nye planer. Det kan også være en flytning til ejerens eget holdingselskab."],
@@ -4706,12 +4717,18 @@ $("gsForm").onsubmit = async e => {
   }catch(e){ $("gsSvar").textContent = e.message === "400" ? "Du har allerede 20 søgninger. Slet en først." : "Det blev ikke gemt. Prøv igen."; }
   knap.disabled = false;
 };
+// De nyeste fund i en gemt søgning, og hvorfor de passer. Reklamebeskyttede og ukendte er ikke med her
+async function gsNye(x, li){
+  const c = Object.keys(x.nyt || {}).slice(0, 60); if (!c.length) return;
+  const alle = (await hent({select:"*", cvr_nummer:`in.(${c.join(",")})`, order:"offentliggjort.desc.nullslast"})).filter(r => r.reklamebeskyttet === false && !r.proces), l = alle.slice(0, 5), f = fuldForm(x.krav), D = li.querySelector(".gsnye"); if (!l.length || !li.isConnected) return;
+  D.innerHTML = `<ul class="gsl">${l.map(r => `<li><a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "CVR " + r.cvr_nummer)}</a> <span class="note">${x.nyt[r.cvr_nummer] === "Ny" ? "Ny på listen" : "Nyt regnskab"}</span><details><summary>Derfor passer den</summary><ul class="hvl">${passer(f, r)}</ul></details></li>`).join("")}</ul>${c.length > l.length ? '<p class="note">Tryk på "Vis kun nyt" for at se dem alle.</p>' : ""}`;
+}
 let soegninger = [];
 async function visSoegninger(){
   let l;
   try { l = await min("soegninger?select=id,navn,krav,kendt,set_den&order=oprettet.desc"); } catch { $("mineSoeg").hidden = true; return; }
   soegninger = l; $("mineSoeg").hidden = !l.length;
-  $("soegListe").innerHTML = l.map(x => `<li data-id="${x.id}"><b>${esc(x.navn)}</b><span class="meta">${esc(kravTekst(fuldForm(x.krav)))}</span><p class="nyt">Ser efter nyt…</p>
+  $("soegListe").innerHTML = l.map(x => `<li data-id="${x.id}"><b>${esc(x.navn)}</b><span class="meta">${esc(kravTekst(fuldForm(x.krav)))}</span><p class="nyt">Ser efter nyt…</p><div class="gsnye"></div>
     <div class="logknap"><button type="button" data-g="nye" hidden>Vis kun nyt</button><button type="button" data-g="alle">Åbn</button><button type="button" data-g="foelg" aria-pressed="false" hidden>Følg nye regnskaber</button><button type="button" data-g="slet">Slet</button></div></li>`).join("");
   visFoelg();
   for (const x of l){   // én ad gangen, så databasen ikke får det hele på én gang
@@ -4727,7 +4744,7 @@ async function visSoegninger(){
         : dele.length ? `<span class="maerke kunde">${dele.join(" og ")}</span> siden ${siden}` : `Intet nyt siden ${siden}`;
       if (li && dele.length) li.querySelector("[data-g=nye]").hidden = false;
     }catch{ t = "Kunne ikke se efter nyt lige nu."; }
-    if (li?.isConnected) li.querySelector(".nyt").innerHTML = t;
+    if (li?.isConnected){ li.querySelector(".nyt").innerHTML = t; await gsNye(x, li).catch(() => {}); }
   }
   if (login() && l.some(x => Object.keys(x.nyt || {}).length)) tegnMorgen();
 }
@@ -5738,6 +5755,9 @@ const HVNU = {   // det, virksomheden selv har. Vises ved siden af kravet
   fraAar:r => r.startdato ? dato(r.startdato) : "ikke oplyst", tilAar:r => r.startdato ? dato(r.startdato) : "ikke oplyst", klasse:r => r.klasse || "ikke oplyst", fra:r => r.periode_slut ? dato(r.periode_slut) : "intet regnskab",
   off:r => r.offentliggjort ? dato(r.offentliggjort) : "intet regnskab", syv:r => r.offentliggjort ? dato(r.offentliggjort) : "intet regnskab", tredive:r => r.offentliggjort ? dato(r.offentliggjort) : "intet regnskab",
   regnskab:() => "vi har ikke et regnskab", skjul:() => "den er reklamebeskyttet", gemte:() => "den er ikke gemt"};
+// Derfor passer den: kravet og virksomhedens eget tal ved siden af hinanden
+const HVJA = {regnskab:r => r.periode_slut ? "til " + dato(r.periode_slut) : "ja", skjul:() => "den er ikke reklamebeskyttet", gemte:() => "den er gemt", arb:() => "adresse eller arbejdssted passer", bib:r => r.branche || "ja"};
+const passer = (f, r) => kravDele(f).map(([id, t]) => { const k = id.split(":")[0]; return `<li><b>${esc(t)}</b><span>Virksomheden: ${esc((HVJA[k] || HVNU[k])?.(r) ?? "passer")}</span></li>`; }).join("");
 let hvNr = 0;
 async function hvorforIkke(cvr){
   const S = $("hvSvar"), nr = ++hvNr, f = readForm(), en = {cvr_nummer:"eq." + cvr}; S.innerHTML = '<p class="note">Undersøger…</p>';
@@ -5754,7 +5774,7 @@ async function hvorforIkke(cvr){
     if (nr !== hvNr) return;
     const nej = krav.filter((_, i) => !svar[i]), navn = `<a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "CVR " + r.cvr_nummer)}</a>`;
     S.innerHTML = nej.length ? `<p>${navn} er ikke med, fordi ${nej.length === 1 ? "ét krav" : nej.length + " krav"} ikke passer:</p><ul class="hvl">${nej.map(([id, t]) => `<li><b>${esc(t)}</b><span>Virksomheden: ${esc(HVNU[id.split(":")[0]]?.(r) ?? "passer ikke")}</span><button type="button" class="link" data-fjern="${esc(id)}">Fjern kravet</button></li>`).join("")}</ul>`
-      : kunNye ? `<p>${navn} passer til alle krav, men listen viser kun det, der er nyt siden sidst.</p>` : `<p>${navn} passer til alle dine krav, så den er på listen. Den kan ligge længere nede.</p>`;
+      : kunNye ? `<p>${navn} passer til alle krav, men listen viser kun det, der er nyt siden sidst.</p>` : `<p>${navn} passer til alle dine krav, så den er på listen. Den kan ligge længere nede.</p><ul class="hvl">${passer(f, r)}</ul>`;
   }catch{ if (nr === hvNr) S.innerHTML = "<p>Det kunne ikke undersøges lige nu. Prøv igen om lidt.</p>"; }
 }
 forslagTil($("hvQ"), r => { $("hvQ").value = r.navn || r.cvr; hvorforIkke(r.cvr); });

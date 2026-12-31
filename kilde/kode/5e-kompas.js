@@ -4,9 +4,9 @@
 const KSKJUL = "dealradar_kompas";   // det, man har skjult. Kun i denne browser og kun for netop det regnskab
 const EMNER = {
   invest:{navn:REGLER.emner.invest.navn, sig:["invest", "slid"], spm:"Er der planer om flere investeringer, og hvordan bliver de betalt?"},
-  drift:{navn:REGLER.emner.bundet.navn, sig:["bundet", "vaekst"], spm:"Hvor hurtigt betaler kunderne, og passer lageret til salget?"},
-  gaeld:{navn:"Gæld og renter", sig:["gaeld", "bank", "renter"], spm:"Hvad er gælden brugt til, og er vilkårene set efter for nylig?"},
-  likvid:{navn:REGLER.emner.likvid.navn, sig:["likvid", "udbytte"], spm:"Er der en plan for pengene, for eksempel investering, afdrag eller udbytte?"},
+  drift:{navn:REGLER.emner.bundet.navn, sig:["bundet", "vaekst", "vaekstek"], spm:"Hvor hurtigt betaler kunderne, og passer lageret til salget?"},
+  gaeld:{navn:"Gæld og renter", sig:["gaeld", "bank", "renter", "kort"], spm:"Hvad er gælden brugt til, og er vilkårene set efter for nylig?"},
+  likvid:{navn:"Likvide penge og udbytte", sig:["likvid", "likvfald", "udbytte"], spm:"Er der en plan for pengene, for eksempel investering, afdrag eller udbytte?"},
   frem:{navn:"Vækst og fremgang", regel:kFrem, spm:"Hvad ligger bag fremgangen, og hvad kræver det at fortsætte?"},
   fald:{navn:REGLER.emner.fald.navn, sig:["fald"], spm:"Er det noget, der går over, og hvad gør I ved det?"},
   pres:{navn:"Flere tal peger ned", sig:["pres"], spm:"Hvad er årsagen, og hvad er planen for det næste år?"},
@@ -19,8 +19,8 @@ const EMNER = {
 let kompasEmne = "alle", kompasSkjulte = false, kompasNyt = [], kompasB = null;
 function kFrem(x){
   const p = x.p; if (!p || !x.sig) return []; const l = [];
-  if (regelEmner(p).vaekst) l.push(`Bruttofortjenesten er steget fra ${kr(p.brutto_f)} til ${kr(p.brutto)}`);
-  if (p.resultat_f > 0 && p.resultat >= 1.25 * p.resultat_f && p.resultat - p.resultat_f >= 500) l.push(`Årets resultat er steget fra ${kr(p.resultat_f)} til ${kr(p.resultat)}`);
+  if (regelEmner(p).vaekst) l.push(`Bruttofortjenesten er steget fra ${kr(p.brutto_f)} til ${kr(p.brutto)}${aendr(p.brutto_f, p.brutto)}`);
+  if (p.resultat_f > 0 && p.resultat >= 1.25 * p.resultat_f && p.resultat - p.resultat_f >= 500) l.push(`Årets resultat er steget fra ${kr(p.resultat_f)} til ${kr(p.resultat)}${aendr(p.resultat_f, p.resultat)}`);
   if (p.resultat_f < 0 && p.resultat >= 100) l.push(`Fra underskud på ${kr(-p.resultat_f)} til overskud på ${kr(p.resultat)}`);
   return l;
 }

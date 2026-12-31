@@ -23,6 +23,8 @@ function regelEmner(p){
   }
   return ud;
 }
+// "+1.200 t.DKK, +35 %". Procent kun, når tallet før var over nul. Ellers siger den ikke noget rigtigt
+function aendr(a, b, enhed = kr){ return a == null || b == null || a === b ? "" : ` (${b > a ? "+" : "−"}${enhed(Math.abs(b - a))}${a > 0 && b >= 0 ? `, ${b > a ? "+" : "−"}${fmt(Math.round(100 * Math.abs(b - a) / a))} %` : ""})`; }
 // Den samme grænse skrevet som tekst, så forklaringen altid passer med reglen
 function regelTekst(id){
   const r = REGLER.emner[id], p = fmt(100 * r.andel) + " %", m = id === "ansatte" ? `${r.mindst} personer` : `${fmt(r.mindst)} t.DKK`;

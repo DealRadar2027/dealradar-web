@@ -1,17 +1,17 @@
 /* Mulighedskompasset, "Opdag nye virksomheder". Rækkerne bliver fundet om natten (dealradar, muligheder.py) efter de samme regler (kilde/regler.json).
    Reklamebeskyttede og selskaber under lukning er aldrig med. Rækkefølgen er kun nyeste først. Der er ingen score. */
 // [navn, fakta ud fra rækken, hvorfor det kan være relevant]. Fakta og forklaring står hver for sig på siden
-const opPct = m => m.pct > 0 ? ` (+${fmt(m.pct)} %)` : "", opFra = (navn, m) => `${navn} er steget fra ${kr(m.foer)} til ${kr(m.nu)}${opPct(m)}`;
+const opFra = (navn, m) => `${navn} er steget fra ${kr(m.foer)} til ${kr(m.nu)}${aendr(m.foer, m.nu)}`;
 const OPD = {
   invest:[REGLER.emner.invest.navn, m => opFra("Materielle anlæg", m), "Nye maskiner, biler eller bygninger bliver ofte betalt over flere år."],
   bundet:[REGLER.emner.bundet.navn, m => opFra("Varelager og penge til gode fra salg", m), "Når lager og ubetalte regninger vokser, bliver der færre penge til den daglige drift."],
-  likvid:[REGLER.emner.likvid.navn, m => `Likvide beholdninger er ${kr(m.nu)}. Det er mere end den kortfristede gæld${m.foer == null ? "" : `. Året før var de ${kr(m.foer)}`}`, "Pengene kan bruges til for eksempel investering, afdrag eller udbytte."],
+  likvid:[REGLER.emner.likvid.navn, m => `Likvide beholdninger er ${kr(m.nu)}. Det er mere end den kortfristede gæld${m.foer == null ? "" : `. Året før var de ${kr(m.foer)}${aendr(m.foer, m.nu)}`}`, "Pengene kan bruges til for eksempel investering, afdrag eller udbytte."],
   bank:[REGLER.emner.bank.navn, m => opFra("Gæld til kreditinstitutter", m), "Større lån kan betyde nye planer eller behov for at se vilkårene efter."],
   renter:[REGLER.emner.renter.navn, m => opFra("Finansielle omkostninger", m), "Lånene fylder mere i regnskabet end året før."],
   vaekst:[REGLER.emner.vaekst.navn, m => opFra("Bruttofortjenesten", m), "Vækst kræver ofte flere folk, mere lager eller nye anlæg."],
-  fald:[REGLER.emner.fald.navn, m => `Årets resultat er faldet fra ${kr(m.foer)} til ${kr(m.nu)}`, "Der kan være en god grund, for eksempel en investering eller en engangsudgift."],
-  udbytte:[REGLER.emner.udbytte.navn, m => `Foreslået udbytte er ${kr(m.nu)}. Året før var det ${kr(m.foer)}`, "Udbytte viser, hvad ejerne vil med pengene. Det kan også hænge sammen med et ejerskifte eller en investering."],
-  ansatte:[REGLER.emner.ansatte.navn, m => `Der er ${fmt(m.nu)} ansatte mod ${fmt(m.foer)} året før`, "Flere folk kan kræve mere plads, udstyr og andre aftaler."],
+  fald:[REGLER.emner.fald.navn, m => `Årets resultat er faldet fra ${kr(m.foer)} til ${kr(m.nu)}${aendr(m.foer, m.nu)}`, "Der kan være en god grund, for eksempel en investering eller en engangsudgift."],
+  udbytte:[REGLER.emner.udbytte.navn, m => `Foreslået udbytte er ${kr(m.nu)}. Året før var det ${kr(m.foer)}${aendr(m.foer, m.nu)}`, "Udbytte viser, hvad ejerne vil med pengene. Det kan også hænge sammen med et ejerskifte eller en investering."],
+  ansatte:[REGLER.emner.ansatte.navn, m => `Der er ${fmt(m.nu)} ansatte mod ${fmt(m.foer)} året før${aendr(m.foer, m.nu, fmt)}`, "Flere folk kan kræve mere plads, udstyr og andre aftaler."],
   arb:["Nyt arbejdssted", m => `${m.nu === 1 ? "Ét nyt arbejdssted" : `${fmt(m.nu)} nye arbejdssteder`} i CVR det sidste halve år: ${m.tekst.split(", ").map(x => penKommune(x)).join(", ")}`, "Virksomheden er til stede et nyt sted. Det kan også være en flytning."],
   ledelse:["Skift i ledelsen", () => "Direktionen eller bestyrelsen er ændret", "En ny ledelse kan have nye planer. Det kan også være et almindeligt skifte på en generalforsamling."],
   ejere:["Skift i ejerkredsen", () => "En ejer er kommet til, er stoppet eller har fået en anden andel", "Nye ejere kan have nye planer. Det kan også være en flytning til ejerens eget holdingselskab."],

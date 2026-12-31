@@ -11,6 +11,9 @@ const HVNU = {   // det, virksomheden selv har. Vises ved siden af kravet
   fraAar:r => r.startdato ? dato(r.startdato) : "ikke oplyst", tilAar:r => r.startdato ? dato(r.startdato) : "ikke oplyst", klasse:r => r.klasse || "ikke oplyst", fra:r => r.periode_slut ? dato(r.periode_slut) : "intet regnskab",
   off:r => r.offentliggjort ? dato(r.offentliggjort) : "intet regnskab", syv:r => r.offentliggjort ? dato(r.offentliggjort) : "intet regnskab", tredive:r => r.offentliggjort ? dato(r.offentliggjort) : "intet regnskab",
   regnskab:() => "vi har ikke et regnskab", skjul:() => "den er reklamebeskyttet", gemte:() => "den er ikke gemt"};
+// Derfor passer den: kravet og virksomhedens eget tal ved siden af hinanden
+const HVJA = {regnskab:r => r.periode_slut ? "til " + dato(r.periode_slut) : "ja", skjul:() => "den er ikke reklamebeskyttet", gemte:() => "den er gemt", arb:() => "adresse eller arbejdssted passer", bib:r => r.branche || "ja"};
+const passer = (f, r) => kravDele(f).map(([id, t]) => { const k = id.split(":")[0]; return `<li><b>${esc(t)}</b><span>Virksomheden: ${esc((HVJA[k] || HVNU[k])?.(r) ?? "passer")}</span></li>`; }).join("");
 let hvNr = 0;
 async function hvorforIkke(cvr){
   const S = $("hvSvar"), nr = ++hvNr, f = readForm(), en = {cvr_nummer:"eq." + cvr}; S.innerHTML = '<p class="note">Undersøger…</p>';
@@ -27,7 +30,7 @@ async function hvorforIkke(cvr){
     if (nr !== hvNr) return;
     const nej = krav.filter((_, i) => !svar[i]), navn = `<a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "CVR " + r.cvr_nummer)}</a>`;
     S.innerHTML = nej.length ? `<p>${navn} er ikke med, fordi ${nej.length === 1 ? "ét krav" : nej.length + " krav"} ikke passer:</p><ul class="hvl">${nej.map(([id, t]) => `<li><b>${esc(t)}</b><span>Virksomheden: ${esc(HVNU[id.split(":")[0]]?.(r) ?? "passer ikke")}</span><button type="button" class="link" data-fjern="${esc(id)}">Fjern kravet</button></li>`).join("")}</ul>`
-      : kunNye ? `<p>${navn} passer til alle krav, men listen viser kun det, der er nyt siden sidst.</p>` : `<p>${navn} passer til alle dine krav, så den er på listen. Den kan ligge længere nede.</p>`;
+      : kunNye ? `<p>${navn} passer til alle krav, men listen viser kun det, der er nyt siden sidst.</p>` : `<p>${navn} passer til alle dine krav, så den er på listen. Den kan ligge længere nede.</p><ul class="hvl">${passer(f, r)}</ul>`;
   }catch{ if (nr === hvNr) S.innerHTML = "<p>Det kunne ikke undersøges lige nu. Prøv igen om lidt.</p>"; }
 }
 forslagTil($("hvQ"), r => { $("hvQ").value = r.navn || r.cvr; hvorforIkke(r.cvr); });

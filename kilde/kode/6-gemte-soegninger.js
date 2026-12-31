@@ -36,12 +36,18 @@ $("gsForm").onsubmit = async e => {
   }catch(e){ $("gsSvar").textContent = e.message === "400" ? "Du har allerede 20 søgninger. Slet en først." : "Det blev ikke gemt. Prøv igen."; }
   knap.disabled = false;
 };
+// De nyeste fund i en gemt søgning, og hvorfor de passer. Reklamebeskyttede og ukendte er ikke med her
+async function gsNye(x, li){
+  const c = Object.keys(x.nyt || {}).slice(0, 60); if (!c.length) return;
+  const alle = (await hent({select:"*", cvr_nummer:`in.(${c.join(",")})`, order:"offentliggjort.desc.nullslast"})).filter(r => r.reklamebeskyttet === false && !r.proces), l = alle.slice(0, 5), f = fuldForm(x.krav), D = li.querySelector(".gsnye"); if (!l.length || !li.isConnected) return;
+  D.innerHTML = `<ul class="gsl">${l.map(r => `<li><a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "CVR " + r.cvr_nummer)}</a> <span class="note">${x.nyt[r.cvr_nummer] === "Ny" ? "Ny på listen" : "Nyt regnskab"}</span><details><summary>Derfor passer den</summary><ul class="hvl">${passer(f, r)}</ul></details></li>`).join("")}</ul>${c.length > l.length ? '<p class="note">Tryk på "Vis kun nyt" for at se dem alle.</p>' : ""}`;
+}
 let soegninger = [];
 async function visSoegninger(){
   let l;
   try { l = await min("soegninger?select=id,navn,krav,kendt,set_den&order=oprettet.desc"); } catch { $("mineSoeg").hidden = true; return; }
   soegninger = l; $("mineSoeg").hidden = !l.length;
-  $("soegListe").innerHTML = l.map(x => `<li data-id="${x.id}"><b>${esc(x.navn)}</b><span class="meta">${esc(kravTekst(fuldForm(x.krav)))}</span><p class="nyt">Ser efter nyt…</p>
+  $("soegListe").innerHTML = l.map(x => `<li data-id="${x.id}"><b>${esc(x.navn)}</b><span class="meta">${esc(kravTekst(fuldForm(x.krav)))}</span><p class="nyt">Ser efter nyt…</p><div class="gsnye"></div>
     <div class="logknap"><button type="button" data-g="nye" hidden>Vis kun nyt</button><button type="button" data-g="alle">Åbn</button><button type="button" data-g="foelg" aria-pressed="false" hidden>Følg nye regnskaber</button><button type="button" data-g="slet">Slet</button></div></li>`).join("");
   visFoelg();
   for (const x of l){   // én ad gangen, så databasen ikke får det hele på én gang
@@ -57,7 +63,7 @@ async function visSoegninger(){
         : dele.length ? `<span class="maerke kunde">${dele.join(" og ")}</span> siden ${siden}` : `Intet nyt siden ${siden}`;
       if (li && dele.length) li.querySelector("[data-g=nye]").hidden = false;
     }catch{ t = "Kunne ikke se efter nyt lige nu."; }
-    if (li?.isConnected) li.querySelector(".nyt").innerHTML = t;
+    if (li?.isConnected){ li.querySelector(".nyt").innerHTML = t; await gsNye(x, li).catch(() => {}); }
   }
   if (login() && l.some(x => Object.keys(x.nyt || {}).length)) tegnMorgen();
 }

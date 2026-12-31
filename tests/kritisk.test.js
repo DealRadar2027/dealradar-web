@@ -270,6 +270,15 @@ T("Værd at se på: reglerne", {}, async d => {
   for (const x of [{periode_start:"2025-07-01"}, {valuta:"EUR"}, {valuta:"?"}, {nye_poster:false}]) ok.equal(await s({balance:14000, ...x}), null, JSON.stringify(x));
 });
 
+T("Værd at se på: de nye ændringer, og beløb og procent på dem alle", {}, async d => {
+  await d.gaa(""); await d.p.waitForSelector("#tListe a"); const r = FIRMAER[0];
+  const s = x => d.p.evaluate(([r, p]) => signaler(r, p).map(s => s.id), [r, poster(90000001, x)]), tx = x => d.p.evaluate(([r, p]) => signaler(r, p).flatMap(s => s.hvorfor).join(" | "), [r, poster(90000001, x)]);
+  ok.deepEqual(await s({likvider:400, likvider_f:1000}), ["likvfald"]); ok.match(await tx({likvider:400, likvider_f:1000}), /fra 1\.000 t\.DKK til 400 t\.DKK \(−600 t\.DKK, −60 %\)/); ok.deepEqual(await s({likvider:null, likvider_f:1000}), []); ok.deepEqual(await s({likvider:400, likvider_f:null}), []);
+  ok.deepEqual(await s({omsaetningsaktiver:1000, kortfristet_gaeld:2000}), ["kort"]); ok.deepEqual(await s({omsaetningsaktiver:null, kortfristet_gaeld:2000}), []); ok.deepEqual(await s({omsaetningsaktiver:1000, kortfristet_gaeld:2000, resultat:-10, resultat_f:-20}), ["pres"], "det samme må ikke stå to gange");
+  const v = {brutto:6000, brutto_f:4000}; ok.deepEqual(await s({...v, egenkapital:3000, egenkapital_f:3000}), ["vaekstek"]); ok.deepEqual(await s({...v, egenkapital:3000, egenkapital_f:null}), []); ok.deepEqual(await s({...v, egenkapital:3500, egenkapital_f:3000}), []);
+  ok.deepEqual(await d.p.evaluate(() => [aendr(1000, 1250), aendr(-500, 200), aendr(0, 300), aendr(null, 3), aendr(5, 5), aendr(9, 12, String)]), [" (+250 t.DKK, +25 %)", " (+700 t.DKK)", " (+300 t.DKK)", "", "", " (+3, +33 %)"], "ingen procent, når tallet før ikke er over nul");
+});
+
 T("Værd at se på: vises i Watchlist med tal og forklaring, også på mobil", {inde:true, bredde:390}, async d => {
   for (const [i, c] of [90000001, 90000002, 90000005].entries()) d.kunder.push({id:900 + i, cvr:c, aarsag:c === 90000005 ? "overblik" : null, opfoelg:null, lister:[], oprettet:new Date().toISOString()});
   await d.gaa("#watchlist/virksomheder"); await d.p.waitForSelector("#mineListe .sigm"); ok.equal(await d.p.locator("#mineListe .sigm").count(), 1); ok.match(await d.tekst("#mineListe .sigm"), /Gælden er steget · Flere penge er bundet · Højere finansielle udgifter/);
@@ -501,7 +510,7 @@ T("Mødeforberedelse: kræver login", {}, async d => { await d.gaa("#moede/90000
 for (const bredde of [320, 1300]) T(`Opdag nye virksomheder: filtre, ingen dubletter, ingen reklamebeskyttede, og gem på listen (${bredde})`, {inde:true, bredde}, async d => {
   await d.gaa("#watchlist/muligheder"); await d.p.waitForSelector("#kompas .kfind"); d.langsom = 1; await d.p.click("[data-o=opdag]"); await d.p.waitForSelector("#opL > li");
   const c = () => d.p.$$eval("#opL > li", l => l.map(x => Number(x.dataset.c))), vaelg = async (k, v) => { await d.p.selectOption(`[data-op2=${k}]`, v); await d.p.waitForFunction(() => !/Henter/.test(opInfo.textContent)); };
-  ok.deepEqual((await c()).sort(), [90000001, 90000002, 90000009], "beskyttet, under lukning og gammelt regnskab må ikke være med"); let t = await d.tekst("#opdag"); ok.match(t, /Viser 3 virksomheder/); ok.match(t, /Materielle anlæg er steget fra 1\.000 t\.DKK til 3\.000 t\.DKK \(\+200 %\)/); ok.match(t, /faldet fra 900 t\.DKK til -100 t\.DKK/); ok.match(t, /arbejdssted i CVR det sidste halve år: Aarhus/);
+  ok.deepEqual((await c()).sort(), [90000001, 90000002, 90000009], "beskyttet, under lukning og gammelt regnskab må ikke være med"); let t = await d.tekst("#opdag"); ok.match(t, /Viser 3 virksomheder/); ok.match(t, /Materielle anlæg er steget fra 1\.000 t\.DKK til 3\.000 t\.DKK \(\+2\.000 t\.DKK, \+200 %\)/); ok.match(t, /faldet fra 900 t\.DKK til -100 t\.DKK/); ok.match(t, /arbejdssted i CVR det sidste halve år: Aarhus/);
   ok.equal(await d.p.locator('[data-c="90000001"] .kemne').count(), 3); ok.match(t, /Foreslået udbytte er 1\.500 t\.DKK\. Året før var det 0 t\.DKK/); ok.ok(await d.bred() <= 0, "for bred"); if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/op${bredde}.png`, fullPage:true});
   await vaelg("emne", "ledelse"); ok.deepEqual(await c(), [90000009]); ok.match(await d.tekst("#opL"), /Direktionen eller bestyrelsen er ændret.*Kilde: CVR\. Skiftet/); ok.ok(!await d.p.isVisible("[data-op2=mindst]"));
   await vaelg("emne", "ansatte"); ok.deepEqual(await c(), [90000009]); ok.ok(!await d.p.isVisible("[data-op2=mindst]")); await vaelg("emne", "");
@@ -510,6 +519,13 @@ for (const bredde of [320, 1300]) T(`Opdag nye virksomheder: filtre, ingen duble
   await d.p.click("#opdag .ark summary"); await vaelg("dage", "30"); ok.deepEqual((await c()).sort(), [90000002, 90000009]); await vaelg("ans", "1-9"); ok.deepEqual(await c(), [90000002]); await vaelg("ans", ""); await vaelg("dage", "");
   await d.p.click('#opdag [data-gem="90000001"]'); await d.p.waitForSelector('#opdag [data-gem="90000001"]:text("★")'); ok.deepEqual(d.kunder.map(k => k.cvr), [90000001]); await d.p.click("[data-o=mine]"); await d.p.waitForSelector('#kompas [data-c="90000001"]');
   await d.p.evaluate(() => lukLogin()); ok.equal(await d.p.evaluate(() => opdag.textContent), "");
+});
+T("Gemte søgninger: de nye viser, hvorfor de passer", {inde:true, bredde:320}, async d => {
+  const l = [{id:7, navn:"Med overskud", krav:{minRes:"100"}, kendt:{90000002:202012}, set_den:dagen(-5) + "T08:00:00Z", oprettet:dagen(-9)}];
+  await d.c.route("**/rest/v1/soegninger*", r => r.fulfill({status:200, headers:{"access-control-allow-origin":"*", "access-control-allow-headers":"*", "access-control-allow-methods":"*"}, contentType:"application/json", body:JSON.stringify(r.request().method() === "GET" ? l : [])}));
+  await d.gaa("#watchlist/soegninger"); await d.p.waitForSelector(".gsl > li"); await d.p.click('.gsl > li:has(a[href="#90000001"]) summary'); const t = await d.tekst('.gsl > li:has(a[href="#90000001"])');
+  ok.match(t, /Ny på listen/); ok.match(t, /Resultat fra 100 t\.DKK.*Virksomheden: 2\.500 t\.DKK/); ok.equal(await d.p.locator('.gsl a[href="#90000005"]').count(), 0, "reklamebeskyttede må ikke være med"); ok.ok(await d.p.locator(".gsl > li").count() <= 5); ok.ok(await d.bred() <= 0, "for bred");
+  if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/gs.png`, fullPage:true});
 });
 T("Muligheder: ledelse og ejere, nyt regnskab og faldende indtjening hos dem, man følger", {inde:true, bredde:390}, async d => {
   d.kunder.push({id:900, cvr:90000001, aarsag:null, opfoelg:null, lister:[], oprettet:new Date(0).toISOString()}); d.nyheder = [["ledelse", dagen(-2)], ["ledelse", dagen(-9)], ["ejere", dagen(-3)]].map(([type, dato]) => ({cvr:90000001, dato, type, foer:null, efter:null}));
