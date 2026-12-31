@@ -9,9 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="Regnskabskompasset">
 <meta name="theme-color" content="#101F35">
 <link rel="preconnect" href="https://dczaokqolbcdsktqnjzk.supabase.co" crossorigin>
-<title>Regnskabskompasset · Find danske virksomheder og deres regnskaber</title>
-<meta name="description" content="Søg i alle aktive danske selskaber på branche, sted og nyeste regnskab: årets resultat, egenkapital, vækst og ansatte.">
+<title>Regnskabskompasset: Find og forstå danske virksomhedsregnskaber</title>
+<meta name="description" content="Søg gratis i danske virksomheder. Se årets resultat, egenkapital, vækst og ejere, og få regnskabet forklaret på almindeligt dansk.">
 <link rel="canonical" href="https://regnskabskompasset.dk/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://regnskabskompasset.dk/#side","url":"https://regnskabskompasset.dk/","name":"Regnskabskompasset","inLanguage":"da","publisher":{"@id":"https://regnskabskompasset.dk/#os"}},{"@type":"Organization","@id":"https://regnskabskompasset.dk/#os","name":"Regnskabskompasset","url":"https://regnskabskompasset.dk/","logo":"https://regnskabskompasset.dk/kompas.png","email":"kontakt@regnskabskompasset.dk"}]}</script>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="da_DK">
 <meta property="og:site_name" content="Regnskabskompasset">
@@ -45,7 +46,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
   <button type="button" id="skufKnap" aria-haspopup="dialog" aria-label="Åbn menuen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg><span>Menu</span></button>
   <div class="wrap top">
     <div>
-      <h1><a class="logo" href="#" id="logo" aria-label="Regnskabskompasset, gå til forsiden"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#D8C3A0" stroke-linecap="round"><circle cx="24" cy="24" r="19.5" stroke-width="3"/><path d="M24 10v2.5M38 24h-2.5M24 38v-2.5M10 24h2.5" stroke-width="2.5" stroke-opacity=".6"/></g><path d="M36.5 11.5 28 28 20 20Z" fill="#fff"/><path d="M11.5 36.5 20 20 28 28Z" fill="#D8C3A0"/><circle cx="24" cy="24" r="2.4" fill="#101F35"/></svg><span class="ord"><svg class="rr" viewBox="0 0 31 36" aria-hidden="true"><path d="M3.5 36V3.5H16a8.4 8.4 0 0 1 0 16.8H3.5" fill="none" stroke="currentColor" stroke-width="7"/><path d="M10 18 23 19.5 27.5 27.5 18.5 30Z" fill="#fff"/><path d="M27.8 27.3 34 40 18.3 30.2Z" fill="#D8C3A0"/></svg>egnskabs<b>kompasset</b></span></a></h1>
+      <p class="logop"><a class="logo" href="#" id="logo" aria-label="Regnskabskompasset, gå til forsiden"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#D8C3A0" stroke-linecap="round"><circle cx="24" cy="24" r="19.5" stroke-width="3"/><path d="M24 10v2.5M38 24h-2.5M24 38v-2.5M10 24h2.5" stroke-width="2.5" stroke-opacity=".6"/></g><path d="M36.5 11.5 28 28 20 20Z" fill="#fff"/><path d="M11.5 36.5 20 20 28 28Z" fill="#D8C3A0"/><circle cx="24" cy="24" r="2.4" fill="#101F35"/></svg><span class="ord"><svg class="rr" viewBox="0 0 31 36" aria-hidden="true"><path d="M3.5 36V3.5H16a8.4 8.4 0 0 1 0 16.8H3.5" fill="none" stroke="currentColor" stroke-width="7"/><path d="M10 18 23 19.5 27.5 27.5 18.5 30Z" fill="#fff"/><path d="M27.8 27.3 34 40 18.3 30.2Z" fill="#D8C3A0"/></svg><i class="kunlyd">R</i>egnskabs<b>kompasset</b></span></a></p>
     </div>
     <a class="kontoknap" id="navM" href="#raadgiver">Log ind</a>
   </div>
@@ -60,7 +61,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
 
 <main class="wrap venter" id="forside" hidden>
   <section class="hero" id="hero"><div class="hetekst">
-    <h2>Find en virksomhed og se regnskabet</h2>
+    <h1>Find og forstå danske virksomhedsregnskaber</h1>
     <p class="hesub">Se, hvem der tjener penge i din by. Gratis og uden login.</p>
     <div class="fsoeg"><form class="find" id="find"><input id="findq" type="search" aria-label="Navn, CVR eller person" placeholder="Firma, CVR eller person"><button class="btn" type="submit">Søg</button></form>
     <a href="#soeg">Avanceret søgning</a><a href="#mod">Sammenlign virksomheder</a></div>

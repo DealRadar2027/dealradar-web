@@ -43,6 +43,16 @@ T("Tal: t.DKK, faktisk nul og manglende tal bliver ikke blandet sammen", {}, asy
   await d.gaa("#90000008"); await d.p.waitForSelector("#ovs"); const s = await d.tekst("#fi"); ok.match(s, /Skjult/); ok.doesNotMatch(s, /66\.666|77\.777|88\.888|99\.999/, "tal, vi ikke tror på, bliver vist");
 });
 
+test("Google-siderne: en hel bygning med opdigtede tal, noindex, sitemap og kontrol", () => {
+  ok.match(require("child_process").execFileSync("python3", ["-B", path.join(__dirname, "sider_test.py")]).toString(), /alt i orden/);
+});
+
+test("Forsiden har én overskrift, og logoet læses som Regnskabskompasset", () => {
+  const t = fs.readFileSync(path.join(ROD, "index.html"), "utf8"), h = [...t.matchAll(/<h1[^>]*>(.*?)<\/h1>/gs)];
+  ok.deepEqual(h.map(x => x[1]), ["Find og forstå danske virksomhedsregnskaber"]);
+  ok.equal(/id="logo".*?<\/a>/s.exec(t)[0].replace(/^[^>]*>|<[^>]*>/g, "").trim(), "Regnskabskompasset");
+});
+
 test("Google-siderne: ordbog, typiske tal, 550 dage og ingen personligt ejede på listen", () => {
   const ud = require("child_process").execFileSync("python3", ["-B", "-c", `
 import sys, json; sys.path.insert(0, sys.argv[1]); import byg_sider as b, ordbog
@@ -56,9 +66,9 @@ assert b.top10(liste, "k-FINDES IKKE", set()) == ""
 sider = {}; b.ordbogen(lambda sti, tekst: sider.update({sti: tekst})); assert len(sider) == len(ordbog.ORD) + 1
 import re
 for sti, tekst in sider.items():
-    for l in re.findall(r'href="(/ordbog[^"]*)"', tekst): assert l in sider, (sti, l)
+    for l in re.findall(r'href=(/ordbog[^ >]*)', tekst): assert l in sider, (sti, l)
     for l in re.findall(r'ld.json.>(.*?)</script>', tekst): json.loads(l)
-    d = re.search('name=.description. content=.([^>]*).>', tekst)[1]; assert 40 < len(d) < 165, (sti, len(d))
+    d = re.search('name=description content="([^"]*)"', tekst)[1]; assert 40 < len(d) < 165, (sti, len(d))
 print("OK")`, ROD], {encoding:"utf8"}); ok.match(ud, /OK/);
 });
 
