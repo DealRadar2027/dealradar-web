@@ -120,6 +120,11 @@ T("Regnskabets dele ligger nedad på telefonen, og ingen er gemt til højre", {b
   ok.ok(k.length > 3); ok.ok(k.every((x, i) => x[0] === k[0][0] && x[1] && (!i || x[2] > k[i - 1][2])));
 });
 
+T("Forsiden: søgeforslagene ligger over pilene", {bredde:390}, async d => {
+  await d.gaa(""); await d.p.waitForSelector("#findq"); await d.p.click("#findq");
+  const z = await d.p.evaluate(() => [getComputedStyle(document.querySelector(".hetekst")).zIndex, getComputedStyle(document.querySelector(".skpil")).zIndex].map(Number)); ok.ok(z[0] > z[1], String(z));
+});
+
 T("Store rapporter på telefonen: billeder bliver fjernet, mens filen hentes, og resten er urørt", {bredde:390}, async d => {
   await d.gaa("#90000001"); await d.p.waitForSelector("#ovs");
   const svar = await d.p.evaluate(async () => {
