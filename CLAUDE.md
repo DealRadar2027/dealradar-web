@@ -21,6 +21,7 @@ Kommunikér på dansk, kort og uden fagudtryk.
 | `2-virksomhed`, `2b-regnskab`, `2c-excel`, `2d-koncern` | Virksomhedens side, hele regnskabet, Excel, koncerndiagram |
 | `3-sammenlign`, `4-bladring` | Sammenligning, adresser (`#…`), bladring |
 | `5-watchlist`, `5b-lister`, `5c-hele-listen`, `6-gemte-soegninger` | Login, watchlist, noter, lister |
+| `5j-marketing` | Marketingkompasset, ejerens ugerapport |
 | `7g-hvorfor` | "Mangler der en virksomhed på listen?" |
 | `5i-morgen` | Morgenoverblik, regnskabskalender og egne grænser |
 | `5e-kompas`, `5g-opdag`, `5f-moede` | Muligheder, Opdag og Mødeforberedelse |
