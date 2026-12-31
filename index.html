@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-nTQz3r7SqFpTkBf+j4UWEn/Yd8WU8LkK/sVshkxu3ts='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-vXDOVmnPkhDWlhdiCErG2B7HQELE0pg3lK7qww1NPGI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -1718,7 +1718,7 @@ async function visFirma(cvr, skift = false){
       ${r.periode_slut ? t("Årets resultat", kb(r.resultat), r.resultat < 0 ? "neg" : "") + t("Egenkapital", kb(r.egenkapital), r.egenkapital < 0 ? "neg" : "")
         + (erBank(r) ? t("Balance", kb(r.balance)) : t("Vækst i bruttofortj.", pct(r.vaekst), fv(r.vaekst)) + t("Bruttofortjeneste", kb(r.brutto)) + t("Omsætning", kb(r.omsaetning))) : ""}
     </div>
-    ${r.periode_slut || !intetOffentligt(r) ? `<div id="helregn"${r.proces || r.lukket ? ' data-pr="1"' : ""} data-cvr="${esc(r.cvr_nummer)}" data-slut="${esc(r.periode_slut || "")}" data-off="${esc(off)}" data-navn="${esc(r.navn || "Ukendt")}"${erBank(r) || /^65/.test(r.branchekode || "") ? ' data-bank="1"' : ""} data-rb="${r.reklamebeskyttet === false ? "" : 1}"></div>
+    ${r.periode_slut || !intetOffentligt(r) ? `<div id="helregn" data-form="${esc(r.form || "")}"${r.proces || r.lukket ? ' data-pr="1"' : ""} data-cvr="${esc(r.cvr_nummer)}" data-slut="${esc(r.periode_slut || "")}" data-off="${esc(off)}" data-navn="${esc(r.navn || "Ukendt")}"${erBank(r) || /^65/.test(r.branchekode || "") ? ' data-bank="1"' : ""} data-rb="${r.reklamebeskyttet === false ? "" : 1}"></div>
     <h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
     <div id="femaar"></div>
@@ -2126,13 +2126,13 @@ async function hentRegnskab(){
     if (x.status === 404 || x.status === 401){ A.innerHTML = ""; return; }   // funktionen er ikke lagt ind i Supabase endnu
     if (!x.ok) throw 0;
     const d = await x.json(); if (!her()) return;
-    if (!d.dok.length){ A.innerHTML = ""; return; }
+    if (!d.dok.length){ A.innerHTML = UDEN_PLIGT[A.dataset.form] ? "" : cvrVej(cvr, "Vi har ikke fundet en årsrapport."); return; }
     for (const s of Object.values(d.saet)) for (const x of s.afsnit.andre || []) x.navn = HR_DANSK[x.celler.find(Boolean)?.tag] || x.navn;
     hr = {d, bank:!!A.dataset.bank, art:hrArt(d), del:Object.keys(d.saet).length ? "resultat" : "dok", q:"", nul:false, i:null};
     visLive(d); tegnRegnskab();
   }catch{
     if (!her()) return;
-    A.innerHTML = '<h3>Hele regnskabet</h3><p>Regnskabet kunne ikke hentes lige nu.</p><button class="ghost" type="button" id="hrIgen">Prøv igen</button>';
+    A.innerHTML = '<h3>Hele regnskabet</h3><p>Regnskabet kunne ikke hentes lige nu.</p><button class="ghost" type="button" id="hrIgen">Prøv igen</button>' + cvrVej(cvr, "Virker det stadig ikke?");
     $("hrIgen").onclick = () => { delete A.dataset.i; hentRegnskab(); };
   }
 }
@@ -2169,10 +2169,19 @@ function hrNoter(){
   u.push('– betyder "Ikke oplyst". 0 betyder, at selskabet har oplyst nul. Tal fra Erhvervsstyrelsen.');
   return u.map(x => `<p class="note">${x}</p>`).join("");
 }
+// Vi viser altid rapporten hos os selv. Kun når det ikke kan lade sig gøre, får man vejen til CVR
+const cvrVej = (cvr, t) => `<p class="note hrcvr">${t} <a href="https://datacvr.virk.dk/enhed/virksomhed/${encodeURIComponent(cvr)}" target="_blank" rel="noopener">Se regnskaberne i CVR</a></p>`;
+async function hrHent(x, knap){
+  const A = $("helregn"), navn = `${filNavn(A.dataset.navn)}-${A.dataset.cvr}-aarsrapport-${x.slut}`; if (A.dataset.rb || knap.disabled) return;
+  knap.disabled = true; knap.textContent = "Henter…";
+  try{ const r = await fetch(hrDok(x.pdf || x.web), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(90000)}); if (!r.ok) throw new Error(r.status); hentFilNed(await r.blob(), navn + (x.pdf ? ".pdf" : ".xhtml")); knap.textContent = "Filen er hentet"; }
+  catch(e){ console.error(e); knap.textContent = "Prøv igen om lidt"; }
+  knap.disabled = false;
+}
 function hrRapporter(){
   const l = hr.d.dok, z = $("helregn").dataset.rb ? 0 : hrTilZip().length;
-  return `${$("helregn").dataset.pr ? "" : hrNaesteLang(hrNaeste(l))}${z > 1 ? `<p><button type="button" class="ghost" id="hrZ">Hent de ${z} nyeste i én fil</button></p>` : ""}<div class="hrd">${l.map((x, i) => `<div><b>Årsrapport ${esc(x.slut.slice(0, 4))}${x.rettet ? ' <span class="rb ro">Rettet</span>' : ""}<small>${x.start ? esc(dato(x.start)) + " til " : "Slut "}${esc(dato(x.slut))}. Offentliggjort ${esc(dato(x.off.slice(0, 10)))}</small></b>${x.web || x.pdf ? `<button type="button" class="ghost" data-l="${i}">Læs rapporten</button>` : ""}${x.pdf ? `<a href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a>` : ""}</div>`).join("")}</div>
-    <p class="note">Det er de originale rapporter, som selskabet selv har sendt til Erhvervsstyrelsen.${l.some(x => !x.pdf) ? " De nyeste rapporter findes kun som webrapport og ikke som PDF." : ""}</p>`;
+  return `${$("helregn").dataset.pr ? "" : hrNaesteLang(hrNaeste(l))}${z > 1 ? `<p><button type="button" class="ghost" id="hrZ">Hent de ${z} nyeste i én fil</button></p>` : ""}<div class="hrd">${l.map((x, i) => `<div><b>Årsrapport ${esc(x.slut.slice(0, 4))}${x.rettet ? ' <span class="rb ro">Rettet</span>' : ""}<small>${x.start ? esc(dato(x.start)) + " til " : "Slut "}${esc(dato(x.slut))}. Offentliggjort ${esc(dato(x.off.slice(0, 10)))}</small></b>${x.web || x.pdf ? `<button type="button" class="ghost" data-l="${i}">Læs rapporten</button>` : ""}${x.pdf ? `<a href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a>` : ""}${$("helregn").dataset.rb || !(x.pdf || x.web && !(x.mb > RAP_MB)) ? "" : `<button type="button" class="ghost" data-h="${i}" aria-label="Hent årsrapport ${esc(x.slut.slice(0, 4))}">Hent</button>`}</div>`).join("")}</div>
+    <p class="note">Det er de originale rapporter, som selskabet selv har sendt til Erhvervsstyrelsen.${l.some(x => !x.pdf) ? " De nyeste rapporter findes kun som webrapport og ikke som PDF. En hentet webrapport åbner i din browser." : ""}</p>${l.some(x => x.mb > RAP_MB) ? cvrVej($("helregn").dataset.cvr, "En eller flere rapporter er for store til at hente her.") : ""}`;
 }
 function tegnRegnskab(fokus){
   const A = $("helregn"), {d} = hr, s = d.saet[hr.art]; if (!A) return;
@@ -2236,6 +2245,7 @@ $("firma").addEventListener("click", e => {
   if (!e.target.closest("#helregn")) return; const b = e.target.closest("button"), t = e.target.closest("tbody tr")?.querySelector("button"), k = b || t; if (!k) return;
   if (k.id === "hrX") return hrExcel(k);
   if (k.id === "hrZ") return hrZip(k);
+  if (k.dataset.h) return hrHent(hr.d.dok[k.dataset.h], k);
   if (k.id === "hrByt"){ hr.art = hr.art === "koncern" ? "selskab" : "koncern"; tegnRegnskab("#hrByt"); }
   else if (k.dataset.d){ hr.del = k.dataset.d; hr.q = ""; tegnRegnskab(`[data-d="${k.dataset.d}"]`); }
   else if (k.dataset.ap) hrPost(hrFind(hr.d.saet[hr.art], k.dataset.ap)); else if (k.dataset.r) hrPost(hr.d.saet[hr.art].afsnit[hr.del][k.dataset.r]); else if (k.dataset.n) hrRegnestykke(HR_NOEGLE[k.dataset.n]); else if (k.dataset.l) hrLaes(hr.d.dok[k.dataset.l]);

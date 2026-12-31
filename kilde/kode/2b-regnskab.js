@@ -101,13 +101,13 @@ async function hentRegnskab(){
     if (x.status === 404 || x.status === 401){ A.innerHTML = ""; return; }   // funktionen er ikke lagt ind i Supabase endnu
     if (!x.ok) throw 0;
     const d = await x.json(); if (!her()) return;
-    if (!d.dok.length){ A.innerHTML = ""; return; }
+    if (!d.dok.length){ A.innerHTML = UDEN_PLIGT[A.dataset.form] ? "" : cvrVej(cvr, "Vi har ikke fundet en årsrapport."); return; }
     for (const s of Object.values(d.saet)) for (const x of s.afsnit.andre || []) x.navn = HR_DANSK[x.celler.find(Boolean)?.tag] || x.navn;
     hr = {d, bank:!!A.dataset.bank, art:hrArt(d), del:Object.keys(d.saet).length ? "resultat" : "dok", q:"", nul:false, i:null};
     visLive(d); tegnRegnskab();
   }catch{
     if (!her()) return;
-    A.innerHTML = '<h3>Hele regnskabet</h3><p>Regnskabet kunne ikke hentes lige nu.</p><button class="ghost" type="button" id="hrIgen">Prøv igen</button>';
+    A.innerHTML = '<h3>Hele regnskabet</h3><p>Regnskabet kunne ikke hentes lige nu.</p><button class="ghost" type="button" id="hrIgen">Prøv igen</button>' + cvrVej(cvr, "Virker det stadig ikke?");
     $("hrIgen").onclick = () => { delete A.dataset.i; hentRegnskab(); };
   }
 }
@@ -144,10 +144,19 @@ function hrNoter(){
   u.push('– betyder "Ikke oplyst". 0 betyder, at selskabet har oplyst nul. Tal fra Erhvervsstyrelsen.');
   return u.map(x => `<p class="note">${x}</p>`).join("");
 }
+// Vi viser altid rapporten hos os selv. Kun når det ikke kan lade sig gøre, får man vejen til CVR
+const cvrVej = (cvr, t) => `<p class="note hrcvr">${t} <a href="https://datacvr.virk.dk/enhed/virksomhed/${encodeURIComponent(cvr)}" target="_blank" rel="noopener">Se regnskaberne i CVR</a></p>`;
+async function hrHent(x, knap){
+  const A = $("helregn"), navn = `${filNavn(A.dataset.navn)}-${A.dataset.cvr}-aarsrapport-${x.slut}`; if (A.dataset.rb || knap.disabled) return;
+  knap.disabled = true; knap.textContent = "Henter…";
+  try{ const r = await fetch(hrDok(x.pdf || x.web), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(90000)}); if (!r.ok) throw new Error(r.status); hentFilNed(await r.blob(), navn + (x.pdf ? ".pdf" : ".xhtml")); knap.textContent = "Filen er hentet"; }
+  catch(e){ console.error(e); knap.textContent = "Prøv igen om lidt"; }
+  knap.disabled = false;
+}
 function hrRapporter(){
   const l = hr.d.dok, z = $("helregn").dataset.rb ? 0 : hrTilZip().length;
-  return `${$("helregn").dataset.pr ? "" : hrNaesteLang(hrNaeste(l))}${z > 1 ? `<p><button type="button" class="ghost" id="hrZ">Hent de ${z} nyeste i én fil</button></p>` : ""}<div class="hrd">${l.map((x, i) => `<div><b>Årsrapport ${esc(x.slut.slice(0, 4))}${x.rettet ? ' <span class="rb ro">Rettet</span>' : ""}<small>${x.start ? esc(dato(x.start)) + " til " : "Slut "}${esc(dato(x.slut))}. Offentliggjort ${esc(dato(x.off.slice(0, 10)))}</small></b>${x.web || x.pdf ? `<button type="button" class="ghost" data-l="${i}">Læs rapporten</button>` : ""}${x.pdf ? `<a href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a>` : ""}</div>`).join("")}</div>
-    <p class="note">Det er de originale rapporter, som selskabet selv har sendt til Erhvervsstyrelsen.${l.some(x => !x.pdf) ? " De nyeste rapporter findes kun som webrapport og ikke som PDF." : ""}</p>`;
+  return `${$("helregn").dataset.pr ? "" : hrNaesteLang(hrNaeste(l))}${z > 1 ? `<p><button type="button" class="ghost" id="hrZ">Hent de ${z} nyeste i én fil</button></p>` : ""}<div class="hrd">${l.map((x, i) => `<div><b>Årsrapport ${esc(x.slut.slice(0, 4))}${x.rettet ? ' <span class="rb ro">Rettet</span>' : ""}<small>${x.start ? esc(dato(x.start)) + " til " : "Slut "}${esc(dato(x.slut))}. Offentliggjort ${esc(dato(x.off.slice(0, 10)))}</small></b>${x.web || x.pdf ? `<button type="button" class="ghost" data-l="${i}">Læs rapporten</button>` : ""}${x.pdf ? `<a href="${esc(hrDok(x.pdf))}" target="_blank" rel="noopener">Åbn PDF</a>` : ""}${$("helregn").dataset.rb || !(x.pdf || x.web && !(x.mb > RAP_MB)) ? "" : `<button type="button" class="ghost" data-h="${i}" aria-label="Hent årsrapport ${esc(x.slut.slice(0, 4))}">Hent</button>`}</div>`).join("")}</div>
+    <p class="note">Det er de originale rapporter, som selskabet selv har sendt til Erhvervsstyrelsen.${l.some(x => !x.pdf) ? " De nyeste rapporter findes kun som webrapport og ikke som PDF. En hentet webrapport åbner i din browser." : ""}</p>${l.some(x => x.mb > RAP_MB) ? cvrVej($("helregn").dataset.cvr, "En eller flere rapporter er for store til at hente her.") : ""}`;
 }
 function tegnRegnskab(fokus){
   const A = $("helregn"), {d} = hr, s = d.saet[hr.art]; if (!A) return;
@@ -211,6 +220,7 @@ $("firma").addEventListener("click", e => {
   if (!e.target.closest("#helregn")) return; const b = e.target.closest("button"), t = e.target.closest("tbody tr")?.querySelector("button"), k = b || t; if (!k) return;
   if (k.id === "hrX") return hrExcel(k);
   if (k.id === "hrZ") return hrZip(k);
+  if (k.dataset.h) return hrHent(hr.d.dok[k.dataset.h], k);
   if (k.id === "hrByt"){ hr.art = hr.art === "koncern" ? "selskab" : "koncern"; tegnRegnskab("#hrByt"); }
   else if (k.dataset.d){ hr.del = k.dataset.d; hr.q = ""; tegnRegnskab(`[data-d="${k.dataset.d}"]`); }
   else if (k.dataset.ap) hrPost(hrFind(hr.d.saet[hr.art], k.dataset.ap)); else if (k.dataset.r) hrPost(hr.d.saet[hr.art].afsnit[hr.del][k.dataset.r]); else if (k.dataset.n) hrRegnestykke(HR_NOEGLE[k.dataset.n]); else if (k.dataset.l) hrLaes(hr.d.dok[k.dataset.l]);
