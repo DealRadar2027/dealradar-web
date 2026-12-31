@@ -176,6 +176,7 @@ $("afmeldKnap").onclick = async () => {
   }catch{ $("afmeldTekst").textContent = "Det gik galt. Prøv igen om lidt, eller skriv til kontakt@regnskabskompasset.dk."; knap.disabled = false; }
 };
 async function visKonto(){   // vises først, når tabellen "profiler" findes i Supabase
+  mkLink();
   const hvem = login().mail;
   try{
     const felter = "profiler?select=navn,arbejdsgiver,rolle,nyhedsbrev";

@@ -43,6 +43,19 @@ T("Tal: t.DKK, faktisk nul og manglende tal bliver ikke blandet sammen", {}, asy
   await d.gaa("#90000008"); await d.p.waitForSelector("#ovs"); const s = await d.tekst("#fi"); ok.match(s, /Skjult/); ok.doesNotMatch(s, /66\.666|77\.777|88\.888|99\.999/, "tal, vi ikke tror på, bliver vist");
 });
 
+T("Marketingkompasset: kun for ejeren, og et tal, der mangler, bliver aldrig til nul", {inde:true}, async d => {
+  await d.gaa("#watchlist/konto"); await d.p.waitForTimeout(400); ok.equal(await d.p.locator("#mkVej").isVisible(), false, "andre brugere ser ikke linket");
+  await d.gaa("#marketing"); await d.p.waitForFunction(() => /ingen rapport/.test(document.querySelector("#marketing").textContent));
+  const k = (sendt, x = {}) => ({forbundet:true, sendt, i_koe:5, fejlet:0, engagement:null, ...x});
+  const data = (sendt, x) => ({google:{dato:dag(-3), kilde:"Aflæst", indekseret:11100, ikke_indekseret:910, visninger:null, klik:null}, sider:{slags:{ordbog:{sider:37, google:37, kb:3.1}}}, fejl_paa_siden:[], buffer:{kanaler:{facebook:k(sendt), linkedin:k(0, {forbundet:false, engagement:0})}, fejl:[], bedste:[{kanal:"facebook", dag:dag(-2), tekst:"<img src=x onerror=window.HUL=1>", engagement:7}]}, besoeg:null, andre:[{navn:"X", titel:"T", aendret:["titel"]}, {navn:"Y", fejl:"nede"}], mangler:{}, forslag:["Gør dette"], ...x});
+  d.rapport = [{dato:dag(0), data:data(9)}, {dato:dag(-28), data:data(4)}];
+  await d.gaa("#"); await d.gaa("#marketing"); await d.p.waitForSelector("#marketing .mkb"); const t = (await d.p.locator("#marketing").innerText()).replace(/\s+/g, " ");
+  ok.match(t, /Ikke tilgængeligt visninger/i); ok.match(t, /Facebook 9 \(4\) 5 0 Ikke tilgængeligt/); ok.match(t, /LinkedIn \(ikke forbundet\) 0 \(0\) 5 0 0/); ok.match(t, /Vi måler det ikke endnu/); ok.match(t, /Y: Kunne ikke læses/); ok.match(t, /Gør dette/);
+  ok.equal(await d.p.evaluate(() => window.HUL), undefined); ok.equal(await d.p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  d.rapport = [{dato:dag(0), data:data(9, {buffer:null, sider:null, fejl_paa_siden:null, mangler:{buffer:"x", sider:"y"}})}];
+  await d.gaa("#watchlist/konto"); await d.p.waitForSelector("#mkVej:not([hidden])"); await d.gaa("#marketing"); await d.p.waitForSelector("#marketing .mkb"); ok.match(await d.p.locator("#marketing").innerText(), /Kilden kunne ikke læses/);
+});
+
 test("Google-siderne: en hel bygning med opdigtede tal, noindex, sitemap og kontrol", () => {
   ok.match(require("child_process").execFileSync("python3", ["-B", path.join(__dirname, "sider_test.py")]).toString(), /alt i orden/);
 });

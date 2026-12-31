@@ -36,7 +36,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
 // Henter det første, siden skal bruge, mens resten af siden bliver læst. tidlig() giver svarene videre
 { let hj = ""; try { hj = localStorage.getItem("hjem") || ""; } catch {}
   const h = location.hash, T = SUPABASE_URL + "/storage/v1/object/public/toplister/", F = window.FORUD = {}, f = u => { (F[u] = fetch(u)).catch(() => {}); }, b = /^#(top|lister)\//.test(h) ? h.split("/")[1] : "alle";
-  if (!/^#(\d{8}|soeg|raadgiver|watchlist|om-watchlist|daekning|branche|menu|mod|afmeld)/.test(h)) for (const u of [T + "brancher.json", "kort.json", T + (b === "alle" && !/^#(top|lister)\//.test(h) && !/^k-/.test(hj) ? "start" : b) + ".json", T + (b === "alle" ? "nye" : "nye-" + b) + ".json"]) f(u); }
+  if (!/^#(\d{8}|soeg|raadgiver|watchlist|om-watchlist|daekning|marketing|branche|menu|mod|afmeld)/.test(h)) for (const u of [T + "brancher.json", "kort.json", T + (b === "alle" && !/^#(top|lister)\//.test(h) && !/^k-/.test(hj) ? "start" : b) + ".json", T + (b === "alle" ? "nye" : "nye-" + b) + ".json"]) f(u); }
 </script>
 <style>
 @@STIL
@@ -254,6 +254,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
         <p><a class="btn" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Lav en ny søgning</a></p>
       </div>
       <div data-fane="konto" hidden>
+    <p id="mkVej" hidden><a class="btn" href="#marketing">Marketingkompasset</a></p>
     <details class="konto" id="konto" hidden><summary>Mine oplysninger</summary>
       <p class="note">Alt her er frivilligt. Kun du og vi kan se det. Vi bruger det til at gøre siden bedre.</p>
       <form id="kForm">
@@ -420,6 +421,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
 </main>
 <main class="wrap" id="omwatch" hidden></main>
 <main class="wrap" id="daekning" hidden></main>
+<main class="wrap" id="marketing" hidden></main>
 <main class="wrap" id="brside" hidden></main>
 <main class="wrap" id="puside" hidden></main>
 <main class="wrap" id="moede" hidden></main>

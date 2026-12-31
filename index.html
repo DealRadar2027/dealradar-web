@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-J8oFeQU51G0cBUFLdJXdqVIb7hTpjc9jGx54CQ1sweg=' 'sha256-QmNb9xgzPmtNin8KRWY9TpRit+4nIUulO9X/YmiZWN8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-CscUUGqD4kCauXFmrh9s1+vIXjSCR78hr2GFUZT6ryA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -36,7 +36,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
 // Henter det første, siden skal bruge, mens resten af siden bliver læst. tidlig() giver svarene videre
 { let hj = ""; try { hj = localStorage.getItem("hjem") || ""; } catch {}
   const h = location.hash, T = SUPABASE_URL + "/storage/v1/object/public/toplister/", F = window.FORUD = {}, f = u => { (F[u] = fetch(u)).catch(() => {}); }, b = /^#(top|lister)\//.test(h) ? h.split("/")[1] : "alle";
-  if (!/^#(\d{8}|soeg|raadgiver|watchlist|om-watchlist|daekning|branche|menu|mod|afmeld)/.test(h)) for (const u of [T + "brancher.json", "kort.json", T + (b === "alle" && !/^#(top|lister)\//.test(h) && !/^k-/.test(hj) ? "start" : b) + ".json", T + (b === "alle" ? "nye" : "nye-" + b) + ".json"]) f(u); }
+  if (!/^#(\d{8}|soeg|raadgiver|watchlist|om-watchlist|daekning|marketing|branche|menu|mod|afmeld)/.test(h)) for (const u of [T + "brancher.json", "kort.json", T + (b === "alle" && !/^#(top|lister)\//.test(h) && !/^k-/.test(hj) ? "start" : b) + ".json", T + (b === "alle" ? "nye" : "nye-" + b) + ".json"]) f(u); }
 </script>
 <style>
 @font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -590,6 +590,8 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 @media(max-width:640px){.hrf{display:grid;gap:0;overflow:visible;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}.hrf button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0 14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-size:16px;text-align:left}.hrf button:first-child{border-radius:var(--r) var(--r) 0 0}.hrf button:last-child{border-bottom:0;border-radius:0 0 var(--r) var(--r)}.hrf button::after{content:"›";font-size:22px;color:var(--bronze)}.hrf button[aria-pressed=true]::after{content:"Vises";font-size:14px}}
 .hero .hetekst:focus-within{z-index:6}   /* søgeforslagene skal ligge over pilene */
 @media(max-width:360px){#forside .hero h1{font-size:22px}}   /* det lange ord skal kunne være der */
+/* Marketingkompasset */
+#marketing .mkb{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:16px 0}#marketing .mkb h3{margin:0 0 10px}#marketing .rul{overflow-x:auto}#marketing li{overflow-wrap:anywhere;margin:6px 0}
 </style>
 </head>
 <body>
@@ -804,6 +806,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
         <p><a class="btn" href="#soeg" style="display:inline-flex;align-items:center;min-height:46px;border-radius:var(--r2);text-decoration:none">Lav en ny søgning</a></p>
       </div>
       <div data-fane="konto" hidden>
+    <p id="mkVej" hidden><a class="btn" href="#marketing">Marketingkompasset</a></p>
     <details class="konto" id="konto" hidden><summary>Mine oplysninger</summary>
       <p class="note">Alt her er frivilligt. Kun du og vi kan se det. Vi bruger det til at gøre siden bedre.</p>
       <form id="kForm">
@@ -970,6 +973,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 </main>
 <main class="wrap" id="omwatch" hidden></main>
 <main class="wrap" id="daekning" hidden></main>
+<main class="wrap" id="marketing" hidden></main>
 <main class="wrap" id="brside" hidden></main>
 <main class="wrap" id="puside" hidden></main>
 <main class="wrap" id="moede" hidden></main>
@@ -3416,9 +3420,9 @@ async function fyldSted(){
 let hopTil = "";   // den del af forsiden, man har valgt i menuen
 function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen virker
   const h = decodeURIComponent(location.hash), cvr = /^#\d{8}$/.test(h) ? h.slice(1) : null;
-  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : /^#mod(\/\d{8}){0,5}$/.test(h) ? "mod" : /^#koncern\/\d{8}$/.test(h) ? "koncern" : FANE.test(h) ? "raadgiver" : h === "#menu" ? "menu" : h === "#om-watchlist" ? "omwatch" : h === "#daekning" ? "daekning" : BRANCHE.test(h) ? "brside" : PULS.test(h) ? "puside" : MOEDE.test(h) ? "moede" : LIGNENDE.test(h) ? "lignside" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
+  const side = cvr ? "firma" : h === "#soeg" ? "soeg" : /^#mod(\/\d{8}){0,5}$/.test(h) ? "mod" : /^#koncern\/\d{8}$/.test(h) ? "koncern" : FANE.test(h) ? "raadgiver" : h === "#menu" ? "menu" : h === "#om-watchlist" ? "omwatch" : h === "#daekning" ? "daekning" : h === "#marketing" ? "marketing" : BRANCHE.test(h) ? "brside" : PULS.test(h) ? "puside" : MOEDE.test(h) ? "moede" : LIGNENDE.test(h) ? "lignside" : /^#afmeld-[0-9a-f-]{36}$/.test(h) ? "afmeld" : "forside";
   $("firma").hidden = !cvr; $("oversigt").hidden = $("f").hidden = side !== "soeg";
-  $("forside").hidden = side !== "forside"; $("mod").hidden = side !== "mod"; $("koncern").hidden = side !== "koncern"; if (side !== "koncern") rydKoncern(); $("menu").hidden = side !== "menu"; $("omwatch").hidden = side !== "omwatch"; $("daekning").hidden = side !== "daekning"; $("brside").hidden = side !== "brside"; $("puside").hidden = side !== "puside"; $("moede").hidden = side !== "moede"; if (side !== "moede") $("moede").innerHTML = ""; $("lignside").hidden = side !== "lignside"; if (side !== "lignside"){ liNr++; $("lignside").innerHTML = ""; } $("raadgiver").hidden = side !== "raadgiver"; $("afmeld").hidden = side !== "afmeld";
+  $("forside").hidden = side !== "forside"; $("mod").hidden = side !== "mod"; $("koncern").hidden = side !== "koncern"; if (side !== "koncern") rydKoncern(); $("menu").hidden = side !== "menu"; $("omwatch").hidden = side !== "omwatch"; $("daekning").hidden = side !== "daekning"; $("marketing").hidden = side !== "marketing"; if (side !== "marketing") $("marketing").innerHTML = ""; $("brside").hidden = side !== "brside"; $("puside").hidden = side !== "puside"; $("moede").hidden = side !== "moede"; if (side !== "moede") $("moede").innerHTML = ""; $("lignside").hidden = side !== "lignside"; if (side !== "lignside"){ liNr++; $("lignside").innerHTML = ""; } $("raadgiver").hidden = side !== "raadgiver"; $("afmeld").hidden = side !== "afmeld";
   if (side === "afmeld") return;
   for (const a of document.querySelectorAll(".faner a")) if (a.dataset.side === side) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   const fane = side === "raadgiver" ? login() ? h.match(FANE)[1] || "nyt" : "konto" : null;
@@ -3445,6 +3449,7 @@ function vis(){   // skifter mellem fanerne og et selskab, så tilbage-knappen v
   } else if (side === "menu") scrollTo(0, 0);
   else if (side === "omwatch"){ $("navW").setAttribute("aria-current", "page"); visOmWatch(); scrollTo(0, 0); }
   else if (side === "daekning"){ visDaekning(); scrollTo(0, 0); }
+  else if (side === "marketing"){ visMarketing(); scrollTo(0, 0); }
   else if (side === "brside"){ const igen = brHer; visBranche(h.match(BRANCHE)[1]); if (!igen) scrollTo(0, 0); }
   else if (side === "puside"){ visPuls(h.match(PULS)[1]); scrollTo(0, 0); }
   else if (side === "moede"){ visMoede(h.match(MOEDE)[1]); scrollTo(0, 0); }
@@ -3637,6 +3642,7 @@ $("afmeldKnap").onclick = async () => {
   }catch{ $("afmeldTekst").textContent = "Det gik galt. Prøv igen om lidt, eller skriv til kontakt@regnskabskompasset.dk."; knap.disabled = false; }
 };
 async function visKonto(){   // vises først, når tabellen "profiler" findes i Supabase
+  mkLink();
   const hvem = login().mail;
   try{
     const felter = "profiler?select=navn,arbejdsgiver,rolle,nyhedsbrev";
@@ -4610,6 +4616,31 @@ function tegnMorgen(){
     <details class="konto"><summary>Sådan vælger vi</summary><p>Først dine møder i dag og i morgen og det, du selv har aftalt at følge op på. Så konkurs og lukning, dine egne grænser, nye regnskaber og til sidst andre ændringer i CVR. Det, der er nyt i dag, bliver stående til i morgen.</p></details>`;
   if ($("morgenMere")) $("morgenMere").onclick = () => { morgenAlle = true; tegnMorgen(); };
 }
+// Marketingkompasset (#marketing): ugens tal om Google, sociale medier og siden selv. Databasen giver kun rapporten til ejeren
+const MKNAVN = {virksomhed:"Virksomheder", liste:"Branche i en kommune", kommune:"Kommuner", region:"Regioner", branche:"Brancher", ordbog:"Ordbog", analyse:"Analyser", presse:"Presse", virksomheder:"Hele Danmark"};
+let mkNr = 0;
+const mkTal = v => v == null ? '<span class="note">Ikke tilgængeligt</span>' : fmt(v);
+function mkTabel(hoved, r){ return `<div class="rul"><table class="aet dkt"><thead><tr>${hoved.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${r.map(([a, ...x]) => `<tr><th scope="row">${a}</th>${x.map(v => `<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+async function visMarketing(){
+  const P = $("marketing"), top = "<h2>Marketingkompasset</h2>", nr = ++mkNr;
+  if (!login()){ P.innerHTML = `${top}<p>Log ind for at se siden.</p><p><a class="btn" href="#watchlist/konto">Log ind</a></p>`; return; }
+  P.innerHTML = `${top}<p role="status">Henter…</p>`;
+  let l; try{ l = await min("marketing_rapport?select=dato,data&order=dato.desc&limit=6"); }catch{ if (nr === mkNr) P.innerHTML = `${top}<p>Tallene kunne ikke hentes lige nu. Prøv igen om lidt.</p>`; return; }
+  if (nr !== mkNr) return;
+  if (!l.length){ P.innerHTML = `${top}<p>Der er ingen rapport at vise her.</p>`; return; }
+  const {dato:nu, data:d} = l[0], g = d.google, s = d.sider?.slags, b = d.buffer, foer = l.find(x => new Date(nu) - new Date(x.dato) >= 27 * 864e5), fk = foer?.data.buffer?.kanaler;
+  const sek = (t, x) => `<section class="mkb"><h3>${t}</h3>${x}</section>`, væk = n => `<p>Ikke tilgængeligt. ${esc(d.mangler?.[n] ? "Kilden kunne ikke læses, da rapporten blev lavet." : "Vi måler det ikke endnu.")}</p>`;
+  P.innerHTML = `${top}<p class="intro">Rapport fra ${esc(dato(nu))}. Den bliver lavet hver mandag. Kun du kan se den.</p>
+    ${sek("Det kan du gøre nu", d.forslag?.length ? `<ol class="gv">${d.forslag.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : "<p>Der er ikke noget, du skal gøre.</p>")}
+    ${sek("Google", g ? `<div class="dkg"><div><b>${mkTal(g.indekseret)}</b><span>sider er med i Google</span></div><div><b>${mkTal(g.ikke_indekseret)}</b><span>sider er fundet, men ikke med</span></div><div><b>${mkTal(g.visninger)}</b><span>visninger</span></div><div><b>${mkTal(g.klik)}</b><span>klik</span></div></div><p class="note">${esc(g.kilde)} den ${esc(dato(g.dato))}. Søgeord og landingssider er ikke tilgængelige endnu.</p>` : væk("google"))}
+    ${sek("Sider, som Google må vise", s ? mkTabel(["Slags", "Sider", "Må vises", "Størrelse"], Object.entries(s).map(([k, x]) => [esc(MKNAVN[k] || k), mkTal(x.sider), mkTal(x.google), `${x.kb.toLocaleString("da-DK")} KB`])) + `<p class="note">${d.fejl_paa_siden == null ? "Adresserne kunne ikke tjekkes." : d.fejl_paa_siden.length ? `<b>Fejl:</b> ${d.fejl_paa_siden.map(esc).join(". ")}` : "De vigtigste adresser virker."}</p>` : væk("sider"))}
+    ${sek("Sociale medier, 30 dage", b ? mkTabel(["Kanal", "Sendt", "I kø", "Fejlet", "Engagement"], Object.entries(b.kanaler).map(([k, x]) => [esc({facebook:"Facebook", instagram:"Instagram", linkedin:"LinkedIn"}[k] || k) + (x.forbundet ? "" : " (ikke forbundet)"), mkTal(x.sendt) + (fk?.[k] ? ` <span class="note">(${fmt(fk[k].sendt)})</span>` : ""), mkTal(x.i_koe), mkTal(x.fejlet), mkTal(x.engagement)]))
+      + (foer ? `<p class="note">I parentes: rapporten fra ${esc(dato(foer.dato))}.</p>` : "") + (b.fejl.length ? `<p><b>Fejl:</b> ${b.fejl.map(esc).join(". ")}</p>` : "") + (b.bedste.length ? `<h4>Bedste opslag</h4><ol class="gv">${b.bedste.map(x => `<li>${esc(x.tekst)} <span class="note">${esc(x.kanal)}, ${esc(dato(x.dag))}: ${fmt(x.engagement)}</span></li>`).join("")}</ol>` : "") + '<p class="note">Engagement er reaktioner, kommentarer, delinger og klik. Følgere er ikke tilgængelige.</p>' : væk("buffer"))}
+    ${sek("Besøg på hjemmesiden", væk("besoeg"))}
+    ${sek("De andre", `<ul class="gv">${(d.andre || []).map(x => `<li><b>${esc(x.navn)}</b>: ${x.fejl ? "Kunne ikke læses." : `${esc(x.titel || "Ingen titel")}${x.beskrivelse ? `<br><span class="note">${esc(x.beskrivelse)}</span>` : ""}${x.aendret?.length ? `<br><b>Ændret siden sidst:</b> ${x.aendret.map(esc).join(", ")}` : ""}`}</li>`).join("")}</ul><p class="note">Kun overskrift og beskrivelse på deres forside. Vi henter ikke deres data.</p>`)}`;
+}
+// Linket under Min konto kommer kun frem, når der er en rapport at se
+async function mkLink(){ const a = $("mkVej"); a.hidden = true; try { if ((await min("marketing_rapport?select=dato&limit=1")).length && login()) a.hidden = false; } catch {} }
 /* ---------- Gemte søgninger ---------- */
 const kravUden = f => Object.fromEntries(Object.entries(f).filter(([k, v]) => v && k !== "gemte"));   // "Kun mine gemte" ligger i browseren
 const fuldForm = k => Object.fromEntries(FIELDS.map(id => [id, k[id] ?? ($(id).type === "checkbox" ? false : "")]));

@@ -135,6 +135,7 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
       if (m === "DELETE"){ d.graenser = d.graenser.filter(g => "eq." + g.id !== u.searchParams.get("id")); return sv(r, 200, []); }
       return sv(r, 200, d.graenser);
     }
+    if (navn === "marketing_rapport") return sv(r, 200, d.rapport || []);   // databasen svarer med ingenting til alle andre end ejeren
     if (navn === "nyheder") return sv(r, 200, d.nyheder || []);
     if (navn === "profiler") return sv(r, m === "POST" ? 201 : 200, m === "POST" ? [krop()] : []);
     if (navn === "kunder"){
