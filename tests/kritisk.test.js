@@ -56,6 +56,14 @@ T("Marketingkompasset: kun for ejeren, og et tal, der mangler, bliver aldrig til
   await d.gaa("#watchlist/konto"); await d.p.waitForSelector("#mkVej:not([hidden])"); await d.gaa("#marketing"); await d.p.waitForSelector("#marketing .mkb"); ok.match(await d.p.locator("#marketing").innerText(), /Kilden kunne ikke læses/);
 });
 
+T("Drift: siden siger til, når noget er forsinket eller mangler", {inde:true, bredde:320}, async d => {
+  d.rapport = [{dato:dag(0), data:{google:null, sider:null, fejl_paa_siden:[], buffer:null, andre:[], mangler:{}, forslag:[]}}]; const nu = Date.now(), t = h => new Date(nu - h * 36e5).toISOString();
+  d.drift = {nu:t(0), plads_mb:985, kilder:{regnskaber:t(12), historik:t(9000)}, filer:{"daekning.json":t(9), "puls.json":t(50), "sider.json":t(9), "rapportpdf.json":t(2)}, pdf:{antal:300, mb:900}, marketing:dag(-3), regnskaber:{}, laest:{ialt:1000, fejl:3, sidst:t(9)}, versioner:{3:900, 7:97}};
+  await d.gaa("#marketing"); await d.p.waitForSelector("#marketing .mkb"); const x = await d.tekst("#marketing");
+  ok.match(x, /2 ting er forsinket eller mangler/); ok.match(x, /Nye regnskaber .{5,30} I orden/); ok.match(x, /Erhvervspulsen .{5,30} Forsinket/); ok.match(x, /Historier til artikler og opslag Ikke tilgængeligt Mangler/, "et tidspunkt, der mangler, må ikke være i orden");
+  ok.match(x, /985 af 8\.000 MB \(12 %\)/); ok.match(x, /9,7 % er læst med den nyeste læser/i); ok.ok(await d.bred() <= 0, "for bred"); if (process.env.BILLEDE) await d.p.locator("#marketing").screenshot({path:`${process.env.BILLEDE}/dr.png`});
+});
+
 T("Sidevisninger: panelet viser tallene, og dage uden måling bliver ikke til nul", {inde:true}, async d => {
   d.rapport = [{dato:dag(0), data:{google:null, sider:null, fejl_paa_siden:[], buffer:null, andre:[], mangler:{}, forslag:[]}}]; const g = Object.fromEntries([["google", 7], ["linkedin", 2]]);
   d.besoeg = {fra:dag(-9), dage:[[dag(-9), 4], [dag(-1), 5]], uger:[[dag(-9), 9]], maaneder:[[dag(-9), 9, g]], kilder:g, virksomheder:[["/virksomhed/90000001", 5, "<img src=x onerror=window.HUL=1>"]], steder:[["/kommune/aeroe", 3]], artikler:[["/ordbog/ebit", 1]], opslag:[[dag(-1), "linkedin", 2]]};

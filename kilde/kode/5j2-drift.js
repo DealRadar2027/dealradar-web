@@ -1,0 +1,27 @@
+/* Drift, en del af Marketingkompasset. Tidspunkterne kommer fra databasen (drift_tal, kun til ejeren). Et tidspunkt, der mangler, er aldrig "i orden". */
+// [navn, hvor tidspunktet står, hvor mange timer der højst må gå, hvad det betyder, når den er forsinket]
+const DRIFT = [
+  ["Nye regnskaber", d => d.kilder?.regnskaber, 36, "Nye regnskaber mangler på siden."],
+  ["CVR og toplister", d => d.filer?.["daekning.json"], 36, "Oplysninger fra CVR kan være gamle."],
+  ["Erhvervspulsen", d => d.filer?.["puls.json"], 36, "Tallene i Erhvervspulsen er gamle."],
+  ["Data til Google-siderne", d => d.filer?.["sider.json"], 36, "Siderne til Google viser gamle tal."],
+  ["Historier til artikler og opslag", d => d.filer?.["artikler.json"], 36, "Der kommer ikke nye historier."],
+  ["Årsrapporter som PDF", d => d.filer?.["rapportpdf.json"], 36, "Nogle store årsrapporter kan ikke hentes som PDF."],
+  ["Marketingrapporten", d => d.marketing, 24 * 9, "Tallene øverst på siden er gamle."],
+];
+const DRPLADS = 8000;   // MB, der er med i vores aftale med Supabase
+const DRSKJULT = {mulig:"Opdag nye virksomheder", traek:"Overskud flere år i træk", noegle:"Søg på nøgletal", penge:"Søg på likvide midler", papir:"Søg på værdipapirer", bib:"Bibrancher"};
+function driftLinjer(d){
+  return DRIFT.map(([navn, f, timer, foelge]) => { const t = f(d), h = t ? (Date.parse(d.nu) - Date.parse(t)) / 36e5 : null; return {navn, t:t || null, ok:h != null && h <= timer, foelge}; });
+}
+function mkDrift(d, dk){
+  if (!d) return "<p>Ikke tilgængeligt. Tallene kunne ikke hentes.</p>";
+  const l = driftLinjer(d), sen = l.filter(x => !x.ok), v = Object.entries(d.versioner || {}).map(([k, n]) => [Number(k), n]), ialt = v.reduce((s, x) => s + x[1], 0), top = Math.max(0, ...v.map(x => x[0])), nye = v.filter(x => x[0] === top).reduce((s, x) => s + x[1], 0);
+  const naar = t => new Date(t).toLocaleString("da-DK", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Copenhagen"}), skjult = dk ? Object.entries(DRSKJULT).filter(([k]) => !dk[k]).map(x => x[1]) : null;
+  return `<p>${sen.length ? `<b>${sen.length === 1 ? "Én ting er forsinket" : `${fmt(sen.length)} ting er forsinket`} eller mangler.</b>` : "<b>Alt har kørt til tiden.</b>"}</p>
+    ${mkTabel(["Kørsel", "Sidst klar", "Status"], l.map(x => [esc(x.navn), x.t ? esc(naar(x.t)) : '<span class="note">Ikke tilgængeligt</span>', x.ok ? "I orden" : `<b>${x.t ? "Forsinket" : "Mangler"}.</b> ${esc(x.foelge)}`]))}
+    <h4>Regnskaber</h4><div class="dkg"><div><b>${mkTal(d.laest?.ialt)}</b><span>regnskaber er læst</span></div><div><b>${mkTal(d.laest?.fejl)}</b><span>kunne ikke læses</span></div><div><b>${ialt ? (100 * nye / ialt).toLocaleString("da-DK", {maximumFractionDigits:1}) + " %" : mkTal(null)}</b><span>er læst med den nyeste læser</span></div></div>
+    <h4>Plads i Supabase</h4><p>${d.plads_mb == null ? mkTal(null) : `Databasen fylder ${fmt(d.plads_mb)} af ${fmt(DRPLADS)} MB (${fmt(Math.round(100 * d.plads_mb / DRPLADS))} %).${d.plads_mb > .85 * DRPLADS ? " <b>Der er snart ikke mere plads.</b>" : ""}`}${d.pdf ? ` Årsrapporter som PDF: ${fmt(d.pdf.antal)} filer, ${fmt(d.pdf.mb)} MB.` : ""}</p>
+    <h4>Skjult, til tallene er klar</h4><p>${skjult == null ? mkTal(null) : skjult.length ? esc(skjult.join(", ")) + "." : "Intet er skjult."}</p>
+    <p class="note">Minutter i GitHub er ikke tilgængelige her. Dem kan vi ikke læse automatisk.</p>`;
+}

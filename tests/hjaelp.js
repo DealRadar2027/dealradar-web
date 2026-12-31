@@ -137,6 +137,7 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
       return sv(r, 200, d.graenser);
     }
     if (navn === "rpc/besoeg_tal") return d.besoeg ? sv(r, 200, d.besoeg) : sv(r, 404, {code:"PGRST202"});
+    if (navn === "rpc/drift_tal") return d.drift ? sv(r, 200, d.drift) : sv(r, 404, {code:"PGRST202"});
     if (navn === "marketing_rapport") return sv(r, 200, d.rapport || []);   // databasen svarer med ingenting til alle andre end ejeren
     if (navn === "nyheder") return sv(r, 200, d.nyheder || []);
     if (navn === "profiler") return sv(r, m === "POST" ? 201 : 200, m === "POST" ? [krop()] : []);
