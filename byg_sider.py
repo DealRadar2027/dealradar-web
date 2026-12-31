@@ -29,7 +29,7 @@ import medie
 BASE = "https://dczaokqolbcdsktqnjzk.supabase.co/storage/v1/object/public/toplister/"
 URL = "https://regnskabskompasset.dk"
 MINDST = 20_000   # færre virksomheder end det er en fejl, og så bliver den gamle side liggende
-PLADS_MB = 915    # GitHub Pages har plads til 1.000 MB. Er der flere virksomheder end det, får dem med flest ansatte en side
+PLADS_MB = 900    # GitHub Pages har plads til 1.000 MB. Er der flere virksomheder end det, får dem med flest ansatte en side
 HOEJST_DAGE = 550 # lister bruger højst så gamle regnskaber, som resten af siden. Virksomhedens egen side bliver, selv om regnskabet er ældre
 GAMMEL_DAGE = 1095   # et regnskab, der er ældre end tre år, siger for lidt om virksomheden i dag til, at Google skal vise siden
 TYPNOTE = "Typisk er medianen. Kun selskaber med ansatte og nyere regnskaber, og kun hvor der er mindst 20. Koncerner er ikke med."
@@ -132,7 +132,7 @@ def hel_side(sti, titel, tekst, krop, ekstra, billede):
     return f"""<!DOCTYPE html>
 <html lang="da"><head><meta charset="utf-8">{regler(krop)}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titel)}</title><meta name="description" content="{e(tekst)}"><link rel="canonical" href="{URL}{sti}">
-<meta property="og:image" content="{URL}/{billede}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="{URL}/{billede}">{STORT_BILLEDE if billede != "deling/firma.png" else ""}
 <link rel="icon" href="/kompas.png"><link rel="stylesheet" href="/side.css">{ekstra}</head><body>
 <header><div class="w"><a href="/"><img src="/logo.svg" alt="" width="32" height="32"><span><i>R</i>egnskabskompasset</span></a></div></header>
 <main class="w">{SLUT.sub("", krop)}</main>
@@ -141,6 +141,7 @@ def hel_side(sti, titel, tekst, krop, ekstra, billede):
 """
 
 
+STORT_BILLEDE = '<meta name="twitter:card" content="summary_large_image">'   # ikke på virksomhederne. Det ville fylde 10 MB
 IKKE_GOOGLE = '<meta name="robots" content="noindex,follow">'
 
 
