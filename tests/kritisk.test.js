@@ -522,7 +522,7 @@ for (const klar of [true, false]) T(`Filtre: likvide midler og værdipapirer, ta
 });
 T("Filtre: likviditetsgrad, afkastningsgrad, vækst i gæld og anlæg", {bredde:390}, async d => {
   await d.gaa("#soeg"); await d.p.click("#mere"); await d.p.click("#noegleVis summary"); const navne = () => d.p.evaluate(() => [...new Set([...document.querySelectorAll('#rows a[href^="#9"]')].map(a => Number(a.hash.slice(1))))]);
-  for (const [id, v, kol] of [["minLikv", "150", "likv"], ["minAfk", "30", "afk"], ["minGaeldV", "25", "gaeld_vaekst"], ["minAnlV", "0", "anlaeg_vaekst"], ["minBankV", "60", "bank_vaekst"]]){
+  for (const [id, v, kol] of [["minLikv", "150", "likv"], ["minAfk", "30", "afk"], ["minGaeldV", "25", "gaeld_vaekst"], ["minAnlV", "0", "anlaeg_vaekst"], ["minBankV", "60", "bank_vaekst"], ["minLagerV", "45", "lager_vaekst"]]){
     await krav(d, "#" + id, v).then(k => ok.ok(k.some(x => x.includes(`${kol}=gte.${v}`)), kol + " blev ikke sendt")); ok.deepEqual(await navne(), [90000001], id); ok.match(await d.tekst("#krav"), new RegExp("fra " + v + " %")); await d.p.fill("#" + id, ""); }
   await krav(d, "#minLikv", "151"); ok.deepEqual(await navne(), []); ok.ok(await d.bred() <= 0, "for bred");
   await d.p.fill("#minLikv", ""); await krav(d, "#minBankV", "61"); ok.deepEqual(await navne(), []); await d.p.evaluate(() => { document.getElementById("bankvVis").hidden = true; }); ok.equal(await d.p.isVisible("#minBankV"), false);
@@ -685,6 +685,7 @@ T("Søg med dine egne ord: sætninger bliver til de rigtige filtre", {}, async d
   for (const [t, f] of [["virksomheder i Silkeborg med likvide midler over 5 mio. kr.", {minLikvider:"5000", sted:"Silkeborg"}], ["over 2 mio i værdipapirer", {minPapir:"2000"}], ["mange værdipapirer og høj likviditet", {minPapir:"1000", minLikv:"150"}]]) ok.deepEqual((await L(t)).f, f, t);
   { const y = await L("likvide midler over 5 mio og mange værdipapirer", {penge:false, papir:false}); ok.deepEqual(y.f, {}); ok.equal(y.kanIkke.length, 2); }
   ok.deepEqual((await L("virksomheder med stigende gæld")).f, {minGaeldV:"10"}); let x = await L("virksomheder med stigende bankgæld", {bankv:false}); ok.deepEqual(x.f, {minGaeldV:"10"}); ok.match(x.kanIkke.join(), /Bankgæld for sig/);
+  ok.equal((await L("virksomheder med voksende varelager i Silkeborg")).f.minLagerV, "10"); x = await L("virksomheder med stigende varelager", {lagerv:false}); ok.deepEqual(x.f, {}); ok.match(x.kanIkke.join(), /varelager kan ikke søges endnu/);
   x = await L("virksomheder med stigende bankgæld og høj likviditet", {noegle:false, bankv:false, traek:true}); ok.deepEqual(x.f, {}); ok.equal(x.kanIkke.length, 2, "tal, der ikke er klar, må ikke blive søgt på");
   x = await L("tømrere inden for 20 km fra Silkeborg med omsætning over 5 mio"); ok.equal(x.kanIkke.length, 2); ok.deepEqual([x.f.sted, x.f.branche, x.f.minRes], [undefined, "433200", undefined]); ok.deepEqual(x.ukendt, ["silkeborg"]);
   x = await L("tømrere på Fyn, men ikke i Jylland"); ok.deepEqual([x.f.omr, x.kanIkke.length], ["fyn", 1], "et fravalgt sted må aldrig blive søgt på"); ok.deepEqual((await L("ikke i Silkeborg")).f, {}); ok.equal((await L("dyrlæger på Bornholm")).f.omr, "k-BORNHOLM");

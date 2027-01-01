@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-eyLl5DjZc0DMe6fMxuoVDi0+SABF1UttAbrfI0KPhns='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-/FC/+/POKZ+7yeYyTtDxAWVY/jhI4EaQ6tyoDboyZnM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -906,7 +906,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
           <div class="grid"><label>Likvide midler fra · t.DKK<input id="minLikvider" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minLikviderH" aria-live="polite"></small></label><label id="papirVis" hidden>Værdipapirer fra · t.DKK<input id="minPapir" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minPapirH" aria-live="polite"></small></label></div>
           <p class="note">Likvide midler er penge i banken og i kassen på regnskabets sidste dag. Værdipapirer er fx aktier og obligationer under omsætningsaktiverne. Ejerandele i egne selskaber er ikke med. Beløbene kan have ændret sig siden.</p></details>
         <details id="noegleVis" hidden><summary>Nøgletal, gæld og investering</summary>
-          <div class="grid"><label>Likviditetsgrad fra · %<input id="minLikv" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Afkastningsgrad fra · %<input id="minAfk" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Vækst i gæld fra · %<input id="minGaeldV" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Vækst i materielle anlæg fra · %<input id="minAnlV" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label id="bankvVis" hidden>Vækst i bankgæld fra · %<input id="minBankV" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
+          <div class="grid"><label>Likviditetsgrad fra · %<input id="minLikv" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Afkastningsgrad fra · %<input id="minAfk" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Vækst i gæld fra · %<input id="minGaeldV" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label>Vækst i materielle anlæg fra · %<input id="minAnlV" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label id="bankvVis" hidden>Vækst i bankgæld fra · %<input id="minBankV" type="number" inputmode="numeric" placeholder="Ingen grænse"></label><label id="lagervVis" hidden>Vækst i varelager fra · %<input id="minLagerV" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
           <p class="note">Likviditetsgrad er omsætningsaktiver delt med kortfristet gæld. Afkastningsgrad er resultat af primær drift delt med alle aktiver. Vækst er fra året før og kræver mindst 500 t.DKK at vokse fra. Bankgæld er gæld til banker og andre kreditinstitutter, men ikke realkredit. Den er kun med, når den står for sig i regnskabet begge år. Mangler et tal, kommer virksomheden ikke med.</p></details>
         <details><summary>Flere regnskabstal</summary>
           <div class="grid"><label>Bruttofortjeneste fra · t.DKK<input id="minBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="minBruttoH" aria-live="polite"></small></label><label>Bruttofortjeneste til · t.DKK<input id="maxBrutto" class="kroner" type="text" inputmode="numeric" maxlength="22" placeholder="Ingen grænse"><small id="maxBruttoH" aria-live="polite"></small></label><label>Vækst i bruttofortjeneste fra · %<input id="minVaekst" type="number" inputmode="numeric" placeholder="Ingen grænse"></label></div>
@@ -1047,7 +1047,7 @@ const BELOEB = ["resultat","egenkapital","brutto","omsaetning"];
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte,proces";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","alder","rAar","fra","off","syv","tredive","positiv","traek","minResV","minLikv","minAfk","minGaeldV","minAnlV","minBankV","minLikvider","minPapir","bib","gemte"];
+const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","alder","rAar","fra","off","syv","tredive","positiv","traek","minResV","minLikv","minAfk","minGaeldV","minAnlV","minBankV","minLagerV","minLikvider","minPapir","bib","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -1194,7 +1194,7 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   if (f.tredive) k.push(["tredive", "Nyt regnskab de sidste 30 dage"]);
   if (f.positiv) k.push(["positiv", "Kun overskud"]);
   if (f.traek) k.push(["traek", `Overskud mindst ${f.traek} år i træk`]); n("minResV","Vækst i årets resultat fra"," %");
-  n("minLikv","Likviditetsgrad fra"," %"); n("minAfk","Afkastningsgrad fra"," %"); n("minGaeldV","Vækst i gæld fra"," %"); n("minAnlV","Vækst i anlæg fra"," %"); n("minBankV","Vækst i bankgæld fra"," %"); n("minLikvider","Likvide midler fra"); n("minPapir","Værdipapirer fra");
+  n("minLikv","Likviditetsgrad fra"," %"); n("minAfk","Afkastningsgrad fra"," %"); n("minGaeldV","Vækst i gæld fra"," %"); n("minAnlV","Vækst i anlæg fra"," %"); n("minBankV","Vækst i bankgæld fra"," %"); n("minLagerV","Vækst i varelager fra"," %"); n("minLikvider","Likvide midler fra"); n("minPapir","Værdipapirer fra");
   if (f.regnskab) k.push(["regnskab", "Kun med regnskab"]);
   if (f.skjul) k.push(["skjul", "Reklamebeskyttede skjult"]);
   if (f.gemte) k.push(["gemte", "Kun mine gemte"]);
@@ -1284,7 +1284,7 @@ function buildQuery(f, udenNye = false){
   if (f.tredive) p.append("offentliggjort","gte."+dageSiden(30));
   if (f.positiv) p.append("resultat","gt.0");
   num("traek","overskud_aar","gte"); num("minResV","res_vaekst","gte");
-  num("minLikv","likv","gte"); num("minAfk","afk","gte"); num("minGaeldV","gaeld_vaekst","gte"); num("minAnlV","anlaeg_vaekst","gte"); num("minBankV","bank_vaekst","gte"); num("minLikvider","likvider","gte"); num("minPapir","papirer","gte");
+  num("minLikv","likv","gte"); num("minAfk","afk","gte"); num("minGaeldV","gaeld_vaekst","gte"); num("minAnlV","anlaeg_vaekst","gte"); num("minBankV","bank_vaekst","gte"); num("minLagerV","lager_vaekst","gte"); num("minLikvider","likvider","gte"); num("minPapir","papirer","gte");
   if (f.regnskab) p.append("periode_slut","not.is.null");
   if (f.skjul) p.append("reklamebeskyttet","is.false");
   if (f.gemte) p.append("cvr_nummer", `in.(${[...new Set([...gemte(), ...(paaListe || [])])].join(",") || 0})`);
@@ -1484,7 +1484,7 @@ const DAMAAL = [   // [ord, felt fra, felt til, enhed, det vi kalder højt, hvad
 const DATAL = {to:2, tre:3, fire:4, fem:5}, DAFYLD = new Set("find findes vis mig alle virksomhed virksomheder virksomheden selskab selskaber firma firmaer med og der som har haft er i en et de den det danske dansk gerne jeg vi leder efter søger søg fx samt på af hvor kan vil se også deres mit min nogle nogen inden for indenfor branchen brancher ligger bor hører til hele landet danmark kommune kommunen by byen lige nu året årene seneste sidste kun aktive, lokale lokal lister liste over men".split(" "));
 const DAREG = {hovedstaden:"r-hovedstaden", "region sjælland":"r-sjaelland", midtjylland:"r-midtjylland", nordjylland:"r-nordjylland", syddanmark:"r-syddanmark", jylland:"jylland", fyn:"fyn", sjælland:"sjaelland", bornholm:"k-BORNHOLM"};
 const daEsc = s => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&"), DAW = "(?<![\\p{L}\\d])", DAS = "(?![\\p{L}\\d])";
-function laesDansk(tekst, {noegle = true, traek = true, penge = true, papir = true, bankv = true} = {}){
+function laesDansk(tekst, {noegle = true, traek = true, penge = true, papir = true, bankv = true, lagerv = true} = {}){
   let t = " " + tekst.toLowerCase().normalize("NFC").replace(/[!?;:"“”]/g, " ").replace(/[.,](?=\s|$)/g, " ").replace(/\s+/g, " ").trim() + " "; const f = {}, valgt = [], kanIkke = [], brug = (re, g) => { let ramt = false; t = t.replace(new RegExp(re, "u"), (...x) => { const v = g(...x); if (v === false) return x[0]; ramt = true; return " | "; }); return ramt; };
   const tal = s => Number(s.replace(/\.(?=\d{3}(?!\d))/g, "").replace(",", ".")), T = "(\\d[\\d.]*(?:,\\d+)?)", E = "\\s*(mia\\.?|milliard(?:er)?|mio\\.?|million(?:er)?|t\\.?\\s?dkk|t\\.?\\s?kr\\.?|tkr\\.?|tusind(?:e)?|kr\\.?|kroner|dkk|%|procent|pct\\.?)?(?:\\s*(?:kr\\.?|kroner|dkk))?";
   const kroner = (v, e = "") => Math.round(tal(v) * (/^mia|^mill?iard/.test(e) ? 1e6 : /^mio|^million/.test(e) ? 1e3 : /^(kr|dkk)/.test(e) ? 1e-3 : 1));   // uden enhed er det t.DKK, som resten af siden
@@ -1509,6 +1509,8 @@ function laesDansk(tekst, {noegle = true, traek = true, penge = true, papir = tr
   vaekst("anlægs?investeringer|investeringer|materielle anlæg(?:saktiver)?|anlæg", "minAnlV", "Vækst i anlæg", true);
   if (bankv) vaekst("bankgæld(?:en)?|gæld(?:en)? til banken", "minBankV", "Vækst i bankgæld");
   else if (vaekst("bankgæld(?:en)?", "minGaeldV", "Vækst i gæld", true) && f.minGaeldV) kanIkke.push("Bankgæld for sig. Vi har brugt den samlede gæld");
+  if (lagerv) vaekst("varelag(?:er|re)(?:et)?|lager(?:et)?|varebeholdning(?:er|en)?", "minLagerV", "Vækst i varelager");
+  else brug(DAW + `${OP} (?:varelag(?:er|re)(?:et)?|lager(?:et)?|varebeholdning(?:er|en)?)` + DAS, () => { kanIkke.push("Vækst i varelager kan ikke søges endnu. Tallene er på vej"); });
   vaekst("gæld(?:en)?", "minGaeldV", "Vækst i gæld", true); vaekst("bruttofortjenesten?|bruttoresultat", "minVaekst", "Vækst i bruttofortjeneste");
   if (traek) vaekst("resultat(?:et)?|overskud(?:det)?|indtjening(?:en)?", "minResV", "Vækst i årets resultat");
   // Beløb og procenter
@@ -1546,7 +1548,7 @@ function laesDansk(tekst, {noegle = true, traek = true, penge = true, papir = tr
   }
   return {f, valgt, kanIkke, ukendt:[...new Set(ukendt)]};
 }
-const daMulig = {noegle:false, traek:false, penge:false, papir:false, bankv:false};   // sættes af daekning.json, når tallene er klar
+const daMulig = {noegle:false, traek:false, penge:false, papir:false, bankv:false, lagerv:false};   // sættes af daekning.json, når tallene er klar
 $("daForm").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "daQ"){ e.preventDefault(); daSoeg(); } });
 $("daForm").addEventListener("click", e => { const b = e.target.closest("[data-da]"); if (b){ $("daQ").value = b.textContent.trim(); daSoeg(); } else if (e.target.id === "daKnap") daSoeg(); });
 async function daSoeg(){
@@ -4879,7 +4881,7 @@ const DRIFT = [
   ["Marketingrapporten", d => d.marketing, 24 * 9, "Tallene øverst på siden er gamle."],
 ];
 const DRPLADS = 8000;   // MB, der er med i vores aftale med Supabase
-const DRSKJULT = {mulig:"Opdag nye virksomheder", traek:"Overskud flere år i træk", noegle:"Søg på nøgletal", bankv:"Søg på vækst i bankgæld", penge:"Søg på likvide midler", papir:"Søg på værdipapirer", bib:"Bibrancher"};
+const DRSKJULT = {mulig:"Opdag nye virksomheder", traek:"Overskud flere år i træk", noegle:"Søg på nøgletal", bankv:"Søg på vækst i bankgæld", lagerv:"Søg på vækst i varelager", penge:"Søg på likvide midler", papir:"Søg på værdipapirer", bib:"Bibrancher"};
 function driftLinjer(d){
   return DRIFT.map(([navn, f, timer, foelge]) => { const t = f(d), h = t ? (Date.parse(d.nu) - Date.parse(t)) / 36e5 : null; return {navn, t:t || null, ok:h != null && h <= timer, foelge}; });
 }
@@ -5294,7 +5296,7 @@ function mereTekst(){
   $("mere").textContent = ($("ekstra").hidden ? "Flere filtre" : "Færre filtre") + (n ? ` (${n})` : "");
 }
 // Kravene til tal står fremme på computeren og er foldet sammen på telefonen. Listen følger med, når et krav bliver ændret
-hentTop("daekning").then(d => { if (d.mulig) $("kOmr").hidden = false; opEmner = d.emner || []; if (d.traek){ $("traekVis").hidden = false; daMulig.traek = true; } if (d.bib) $("bibVis").hidden = false; if (d.noegle){ $("noegleVis").hidden = false; daMulig.noegle = true; } if (d.bankv){ $("bankvVis").hidden = false; daMulig.bankv = true; } if (d.penge){ $("pengeVis").hidden = false; daMulig.penge = true; } if (d.papir){ $("papirVis").hidden = false; daMulig.papir = true; } }).catch(() => {});   // felterne vises først, når databasen har tallene
+hentTop("daekning").then(d => { if (d.mulig) $("kOmr").hidden = false; opEmner = d.emner || []; if (d.traek){ $("traekVis").hidden = false; daMulig.traek = true; } if (d.bib) $("bibVis").hidden = false; if (d.noegle){ $("noegleVis").hidden = false; daMulig.noegle = true; } if (d.bankv){ $("bankvVis").hidden = false; daMulig.bankv = true; } if (d.lagerv){ $("lagervVis").hidden = false; daMulig.lagerv = true; } if (d.penge){ $("pengeVis").hidden = false; daMulig.penge = true; } if (d.papir){ $("papirVis").hidden = false; daMulig.papir = true; } }).catch(() => {});   // felterne vises først, når databasen har tallene
 $("ebitVis").hidden = !EBIT_KLAR; $("kravBoks").open = matchMedia("(min-width:760px)").matches;
 $("kravBoks").addEventListener("change", () => { nyt = null; kunNye = false; setTimeout(() => load(true)); });   // efter at feltet har skrevet tallet pænt
 $("sorter").addEventListener("change", e => { const [col, dir] = e.target.value.split("."); sort = {col, dir}; load(true); });
@@ -5992,7 +5994,7 @@ const HVNU = {   // det, virksomheden selv har. Vises ved siden af kravet
   sted:r => [r.postnr, r.bynavn].filter(Boolean).join(" ") || "ikke oplyst", omr:r => r.kommune ? penKommune(r.kommune) : "ikke oplyst",
   minBrutto:HVTAL("brutto"), maxBrutto:HVTAL("brutto"), minRes:HVTAL("resultat"), maxRes:HVTAL("resultat"), positiv:HVTAL("resultat"), minEk:HVTAL("egenkapital"), minBal:HVTAL("balance"), maxBal:HVTAL("balance"), minEbit:HVTAL("ebit"), minLikvider:HVTAL("likvider"), minPapir:HVTAL("papirer"),
   minSol:r => HVPROC(r.soliditet), minVaekst:r => HVPROC(r.vaekst), minResV:r => r.res_vaekst == null ? "årene kan ikke sammenlignes" : HVPROC(r.res_vaekst), traek:r => r.overskud_aar == null ? "årene kan ikke sammenlignes" : `${r.overskud_aar} år, som vi kan se`,
-  minLikv:r => HVPROC(r.likv), minAfk:r => HVPROC(r.afk), minGaeldV:r => r.gaeld_vaekst == null ? "årene kan ikke sammenlignes" : HVPROC(r.gaeld_vaekst), minAnlV:r => r.anlaeg_vaekst == null ? "årene kan ikke sammenlignes" : HVPROC(r.anlaeg_vaekst), minBankV:r => r.bank_vaekst == null ? "årene kan ikke sammenlignes" : HVPROC(r.bank_vaekst),
+  minLikv:r => HVPROC(r.likv), minAfk:r => HVPROC(r.afk), minGaeldV:r => r.gaeld_vaekst == null ? "årene kan ikke sammenlignes" : HVPROC(r.gaeld_vaekst), minAnlV:r => r.anlaeg_vaekst == null ? "årene kan ikke sammenlignes" : HVPROC(r.anlaeg_vaekst), minBankV:r => r.bank_vaekst == null ? "årene kan ikke sammenlignes" : HVPROC(r.bank_vaekst), minLagerV:r => r.lager_vaekst == null ? "årene kan ikke sammenlignes" : HVPROC(r.lager_vaekst),
   minAns:r => r.ansatte == null ? "ikke oplyst" : fmt(r.ansatte), maxAns:r => r.ansatte == null ? "ikke oplyst" : fmt(r.ansatte), bank:r => r.bank?.length ? r.bank.join(", ") : "ingen bank fundet i årsrapporten",
   fraAar:r => r.startdato ? dato(r.startdato) : "ikke oplyst", tilAar:r => r.startdato ? dato(r.startdato) : "ikke oplyst", klasse:r => r.klasse || "ikke oplyst", fra:r => r.periode_slut ? dato(r.periode_slut) : "intet regnskab",
   off:r => r.offentliggjort ? dato(r.offentliggjort) : "intet regnskab", syv:r => r.offentliggjort ? dato(r.offentliggjort) : "intet regnskab", tredive:r => r.offentliggjort ? dato(r.offentliggjort) : "intet regnskab",
