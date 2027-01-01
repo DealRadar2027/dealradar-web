@@ -21,9 +21,10 @@ function regelEmner(p){
   for (const [id, r] of Object.entries(REGLER.emner)){
     const k = r.poster.filter(x => p[x] != null && p[x + "_f"] != null), sum = e => k.reduce((s, x) => s + p[x + e], 0), a = k.length ? sum("_f") : null, b = k.length ? sum("") : null;
     let ja = false;
+    if (r.type === "steget" && k.length !== r.poster.length) continue; // summen kræver alle poster i begge år
     if (r.type === "steget"){
       ja = steget(a, b, r.andel, r.mindst) && a >= (r.fra || 0);
-      if (ja && r.over_brutto != null) ja = b / a - 1 > (p.brutto_f > 0 && p.brutto != null ? p.brutto / p.brutto_f - 1 : 0) + r.over_brutto;
+      if (ja && r.over_brutto != null) ja = p.brutto_f > 0 && p.brutto != null && b / a - 1 > p.brutto / p.brutto_f - 1 + r.over_brutto;
     } else if (r.type === "faldet") ja = a > 0 && a >= (r.fra || 0) && b != null && b >= (r.gulv ?? -Infinity) && b <= (1 - r.andel) * a && a - b >= r.mindst;
     else if (r.type === "aendret") ja = a != null && Math.min(a, b) >= 0 && Math.abs(b - a) >= Math.max(r.mindst, r.andel * a);
     else if (r.type === "likvid"){   // mere end den kortfristede gæld og en stor del af balancen. Mere end hele balancen kan ikke passe
