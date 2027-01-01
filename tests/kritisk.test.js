@@ -122,6 +122,29 @@ T("Tælleren sender kun side, kilde og opslagets dato, og aldrig personer eller 
   ok.deepEqual(await d.c.cookies(), []); ok.doesNotMatch(await d.p.evaluate(() => JSON.stringify({...localStorage, ...sessionStorage})), /2027-02-01|linkedin/);
 });
 
+T("Fejltælleren sender kun slags, sted i koden og slags side, og aldrig det, man søgte på", {}, async d => {
+  await d.c.addInitScript(() => { window.PROEVE = 1; });
+  await d.p.route("**/rest/v1/proeve_tabel**", r => r.fulfill({status:503, headers:{"access-control-allow-origin":"*"}, body:"Hans Prøve"}));
+  await d.p.goto(d.U + "?utm_source=linkedin#90000001"); await d.p.waitForSelector("#ovs"); await d.p.waitForTimeout(200); ok.equal(d.fejlTalt, undefined, "uden fejl skal der ikke sendes noget");
+  const base = await d.p.evaluate(() => SUPABASE_URL); ok.ok(base);
+  // En lille fil på vores egen adresse, der går i stykker. Fejlens tekst har noget, der ikke må sendes
+  await d.p.route("**/fejlproeve.js", r => r.fulfill({contentType:"text/javascript", body:"function proeveKnap(){\n  throw new TypeError('hemmelig Hans Prøve 90000001');\n}\nproeveKnap();"}));
+  await d.p.evaluate(async b => {
+    const s = document.createElement("script"); s.src = "/fejlproeve.js"; document.head.append(s); await new Promise(r => { s.onload = s.onerror = r; });
+    await new Promise(r => setTimeout(r, 50)); await fetch(b + "/rest/v1/proeve_tabel?navn=eq.Hans%20Pr%C3%B8ve").catch(() => {});
+  }, base); await d.p.waitForTimeout(300);
+  const l = d.fejlTalt || []; ok.deepEqual(l.map(x => [x.p_slags, x.p_sted, x.p_side]).sort(), [["TypeError", "proeveKnap:2", "/virksomhed"], ["svar", "proeve_tabel.503", "/virksomhed"]], JSON.stringify(l));
+  for (const x of l) ok.deepEqual(Object.keys(x).filter(k => k !== "hoveder").sort(), ["p_side", "p_slags", "p_sted"]); ok.doesNotMatch(JSON.stringify(l), /Hans|90000001|hemmelig|cookie|authorization|referer/i); d.fejl.length = 0;
+});
+
+T("Drift: fejl hos besøgende vises med antal, og ingen tal bliver ikke til nul fejl", {inde:true, bredde:320}, async d => {
+  d.rapport = [{dato:dag(0), data:{google:null, sider:null, fejl_paa_siden:[], buffer:null, andre:[], mangler:{}, forslag:[]}}]; d.drift = {nu:new Date().toISOString(), kilder:{}, filer:{}};
+  const se = async () => { await d.gaa("#"); await d.gaa("#marketing"); await d.p.waitForSelector("#marketing .mkb"); return d.tekst("#marketing"); };
+  ok.match(await se(), /Fejl hos besøgende Ikke tilgængeligt/i); d.fejlTal = {antal:0, visninger:0, linjer:[]}; ok.match(await se(), /heller ikke talt visninger/); d.fejlTal = {antal:0, visninger:900, linjer:[]}; ok.match(await se(), /Ingen fejl på 14 dage/);
+  d.fejlTal = {antal:1200, visninger:5000, linjer:[["svar", "radar_alle.500", "/soeg", 1100, "2027-01-02"], ["TypeError", "visVirksomhed:812", "/virksomhed", 100, "2027-01-01"]]};
+  const t = await se(); ok.match(t, /1\.200 fejl på 14 dage og 5\.000 sidevisninger/); ok.match(t, /Databasen svarede ikke radar_alle\.500 soeg 1\.100 2\. jan/i); ok.ok(await d.bred() <= 0, "for bred");
+});
+
 T("Tælleren sender intet, når man har sagt nej tak i browseren", {}, async d => {
   await d.c.addInitScript(() => { window.PROEVE = 1; Object.defineProperty(navigator, "globalPrivacyControl", {value:true}); });
   await d.gaa(""); await d.p.waitForSelector("#tListe a"); await d.p.waitForTimeout(300); ok.equal(d.talt, undefined);

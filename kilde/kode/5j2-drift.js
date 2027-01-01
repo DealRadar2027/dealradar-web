@@ -22,7 +22,13 @@ function mkMinutter(l){
     ${mangler.length ? `<p class="note">Ikke målt: ${mangler.length === 1 ? "ét arkiv" : `${fmt(mangler.length)} arkiver`}. Det rigtige tal er altså højere.</p>` : ""}
     ${mkTabel(["Kørsel", "Faste", "Ekstra"], Object.entries(navne).sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1]).slice(0, 8).map(([k, [f, a]]) => [esc(k), fmt(f), fmt(a)]))}`;
 }
-function mkDrift(d, dk, mi){
+// Fejl, som besøgende har mødt de sidste 14 dage. Der er ingen oplysninger om, hvem det var
+function mkFejl(f){
+  if (!f) return `<p>${mkTal(null)}</p>`; if (!f.antal) return `<p>${f.visninger ? "Ingen fejl på 14 dage." : "Ingen fejl, men der er heller ikke talt visninger endnu."}</p>`;
+  return `<p><b>${fmt(f.antal)}</b> fejl på 14 dage og ${fmt(f.visninger)} sidevisninger.</p>
+    ${mkTabel(["Hvad og hvor", "Side", "Antal", "Sidst"], f.linjer.map(([slags, sted, side, n, dag]) => [`${slags === "svar" ? "Databasen svarede ikke" : slags === "anden" ? "Fejl" : esc(slags)}<br><span class="note">${esc(sted)}</span>`, esc(side === "/" ? "forsiden" : side.slice(1)), fmt(n), esc(new Date(dag + "T12:00").toLocaleDateString("da-DK", {day:"numeric", month:"short"}))]))}`;
+}
+function mkDrift(d, dk, mi, fe){
   if (!d) return "<p>Ikke tilgængeligt. Tallene kunne ikke hentes.</p>";
   const l = driftLinjer(d), sen = l.filter(x => !x.ok), v = Object.entries(d.versioner || {}).map(([k, n]) => [Number(k), n]), ialt = v.reduce((s, x) => s + x[1], 0), top = Math.max(0, ...v.map(x => x[0])), nye = v.filter(x => x[0] === top).reduce((s, x) => s + x[1], 0);
   const naar = t => new Date(t).toLocaleString("da-DK", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Copenhagen"}), skjult = dk ? Object.entries(DRSKJULT).filter(([k]) => !dk[k]).map(x => x[1]) : null;
@@ -31,5 +37,6 @@ function mkDrift(d, dk, mi){
     <h4>Regnskaber</h4><div class="dkg"><div><b>${mkTal(d.laest?.ialt)}</b><span>regnskaber er læst</span></div><div><b>${mkTal(d.laest?.fejl)}</b><span>kunne ikke læses</span></div><div><b>${ialt ? (100 * nye / ialt).toLocaleString("da-DK", {maximumFractionDigits:1}) + " %" : mkTal(null)}</b><span>er læst med den nyeste læser</span></div></div>
     <h4>Plads i Supabase</h4><p>${d.plads_mb == null ? mkTal(null) : `Databasen fylder ${fmt(d.plads_mb)} af ${fmt(DRPLADS)} MB (${fmt(Math.round(100 * d.plads_mb / DRPLADS))} %).${d.plads_mb > .85 * DRPLADS ? " <b>Der er snart ikke mere plads.</b>" : ""}`}${d.pdf ? ` Årsrapporter som PDF: ${fmt(d.pdf.antal)} filer, ${fmt(d.pdf.mb)} MB.` : ""}</p>
     <h4>Skjult, til tallene er klar</h4><p>${skjult == null ? mkTal(null) : skjult.length ? esc(skjult.join(", ")) + "." : "Intet er skjult."}</p>
+    <h4>Fejl hos besøgende</h4>${mkFejl(fe)}
     <h4>Minutter i GitHub</h4>${mkMinutter(mi)}`;
 }
