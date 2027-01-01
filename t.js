@@ -6,7 +6,9 @@
   const STEDER = [["google", /(^|\.)google\.[a-z.]+$/], ["bing", /(^|\.)bing\.com$/], ["facebook", /(^|\.)(facebook|fb)\.com$/], ["instagram", /(^|\.)instagram\.com$/], ["linkedin", /(^|\.)linkedin\.com$|^lnkd\.in$/]];
   const q = new URLSearchParams(location.search), mrk = q.get("utm_source"), dag = q.get("utm_campaign") || "";
   let kilde = "direkte", opslag = "";
-  try { const v = new URL(document.referrer).hostname; kilde = v === location.hostname ? "intern" : (STEDER.find(x => x[1].test(v)) || ["anden"])[0]; } catch {}
+  // Apps på Android melder sig med appens navn i stedet for en adresse
+  const APPS = {"com.google.android.googlequicksearchbox":"google", "com.facebook.katana":"facebook", "com.instagram.android":"instagram", "com.linkedin.android":"linkedin"};
+  try { const v = new URL(document.referrer).hostname; kilde = v === location.hostname ? "intern" : APPS[v] || (STEDER.find(x => x[1].test(v)) || ["anden"])[0]; } catch {}
   if (["facebook", "instagram", "linkedin"].includes(mrk)){ kilde = mrk; if (/^\d{4}-\d\d-\d\d$/.test(dag)) opslag = dag; }
   // Mærket fra opslaget bliver fjernet fra adressen, så det ikke følger med, når man deler siden
   if (mrk){ for (const k of [...q.keys()]) if (k.startsWith("utm_")) q.delete(k); history.replaceState(history.state, "", location.pathname + (q.size ? "?" + q : "") + location.hash); }

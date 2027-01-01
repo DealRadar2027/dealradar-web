@@ -79,6 +79,19 @@ T("Sidevisninger: panelet viser tallene, og dage uden måling bliver ikke til nu
   ok.match(t, /5 de sidste 7 dage/i); ok.match(t, /Ikke tilgængeligt de sidste 30 dage/i); ok.match(t, /Google 7 7/); ok.match(t, /Ærø kommune: 3/); ok.match(t, /LinkedIn 2/); ok.match(t, /ikke antal personer/); ok.equal(await d.p.evaluate(() => window.HUL), undefined); ok.ok(await d.bred() <= 0);
 });
 
+T("Tælleren kender Google og apps på Android", {}, async d => {
+  for (const [fra, kilde] of [["https://www.google.dk/", "google"], ["android-app://com.google.android.googlequicksearchbox/", "google"], ["android-app://com.linkedin.android/", "linkedin"], ["https://google.com.snyd.dk/", "anden"], ["", "direkte"]]){
+    const p = await d.c.newPage(); d.talt = []; await p.addInitScript(x => { window.PROEVE = 1; Object.defineProperty(document, "referrer", {get:() => x}); }, fra);
+    await p.goto(d.U); await p.waitForTimeout(300); ok.equal(d.talt[0]?.p_kilde, kilde, fra); await p.close();
+  }
+});
+
+T("Google-tal i Marketingkompasset: perioden står ved tallene", {inde:true, bredde:320}, async d => {
+  d.rapport = [{dato:dag(0), data:{google:{dato:"2026-12-28", kilde:"Aflæst", indekseret:11100, ikke_indekseret:910, visninger:1510, klik:18, soeg:{fra:"2026-12-26", til:"2026-12-30", aflaest:"2027-01-01", placering:16, soegninger:320}}, sider:null, fejl_paa_siden:[], buffer:null, andre:[], mangler:{}, forslag:[]}}];
+  await d.gaa("#marketing"); await d.p.waitForSelector("#marketing .mkb"); const t = await d.tekst("#marketing");
+  ok.match(t, /1\.510 visninger 18 klik/i); ok.match(t, /er fra 26\.12\.2026 til 30\.12\.2026, aflæst den 01\.01\.2027\. Vi blev vist på 320 forskellige søgninger/); ok.ok(await d.bred() <= 0);
+});
+
 T("Tælleren sender kun side, kilde og opslagets dato, og aldrig personer eller søgeord", {}, async d => {
   await d.c.addInitScript(() => { window.PROEVE = 1; });
   await d.p.goto(d.U + "?utm_source=linkedin&utm_medium=social&utm_campaign=2027-02-01&utm_term=hemmelig#90000001"); await d.p.waitForSelector("#ovs"); await d.p.waitForTimeout(300);
