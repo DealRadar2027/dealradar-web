@@ -401,6 +401,25 @@ T("Sammenligning med branchen: fire nøgletal, og manglende tal bliver udeladt",
   for (const c of [90000004, 90000008]){ await d.gaa("#" + c); await d.p.waitForSelector("#pf-overblik"); await d.p.waitForTimeout(400); ok.equal(await d.p.locator("#sammen .bench").count(), 0); }
 });
 
+test("Robottjek ved login: kun med en nøgle, kun når nogen logger ind, og svaret følger med", async () => {
+  const fil = path.join(fs.mkdtempSync(path.join(require("os").tmpdir(), "robot-")), "index.html"); ok.doesNotMatch(fs.readFileSync(path.join(ROD, "index.html"), "utf8").match(/Content-Security-Policy[^>]*/)[0], /cloudflare/);
+  require("child_process").execFileSync("python3", ["-B", path.join(ROD, "byg_index.py"), "--robot", fil]);
+  for (const virker of [true, false]){
+    const d = await aabn(b, {}); let hentet = 0, sendt = []; await d.p.setViewportSize({width:390, height:844});
+    await d.c.addInitScript(() => { window.CSP = []; addEventListener("securitypolicyviolation", e => CSP.push(e.violatedDirective + " " + e.blockedURI)); });
+    await d.c.route(u => u.hostname === "regnskabskompasset.dk" && u.pathname === "/", r => r.fulfill({path:fil}));
+    await d.c.route("https://challenges.cloudflare.com/**", r => { hentet++; return virker ? r.fulfill({contentType:"text/javascript", body:"let n=0,t='';window.turnstile={ready:f=>f(),render:(s,o)=>{document.querySelector(s).textContent='tjek '+o.sitekey;setTimeout(()=>t='svar'+ ++n,300);return 1},getResponse:()=>t,reset:()=>{t='';setTimeout(()=>t='svar'+ ++n,300)}}"}) : r.abort(); });
+    d.p.on("request", q => { if (/auth\/v1\/token/.test(q.url())) sendt.push(JSON.parse(q.postData())); });
+    await d.gaa(""); await d.p.waitForTimeout(500); await d.gaa("#raadgiver"); await d.p.waitForSelector("#logind"); ok.equal(hentet, 0, "Cloudflare må ikke kontaktes, før nogen logger ind");
+    await d.p.fill("#mail", "a@example.com"); await d.p.fill("#adgang", "forkert"); await d.p.click("#logind button"); await d.p.waitForFunction(() => /forkert|robot/.test(document.querySelector("#logindSvar").textContent));
+    if (virker){
+      await d.p.fill("#adgang", "rigtig-proeve-kode"); await d.p.click("#logind button"); await d.p.waitForSelector("#mine:not([hidden])");
+      ok.deepEqual(sendt.map(x => x.gotrue_meta_security.captcha_token), ["svar1", "svar2"]); ok.equal(hentet, 1); ok.deepEqual(await d.p.evaluate(() => CSP), []);
+    } else { ok.match(await d.tekst("#logindSvar"), /ikke er en robot. Genindlæs/); ok.equal(sendt.length, 0); }
+    await d.c.close();
+  }
+});
+
 test("Alle sider har CSP, og deres egne scripts passer til den", async () => {
   const ud = fs.mkdtempSync(path.join(require("os").tmpdir(), "csp-"));
   fs.writeFileSync(path.join(ud, "404.html"), require("child_process").execFileSync("python3", ["-B", "-c", 'import sys;sys.path.insert(0,sys.argv[1]);import byg_sider as b;print(b.side("/x","T","B","<h1>x</h1><script>window.OK=1</script>",\'<script type="application/ld+json">{}</script>\'))', ROD]));

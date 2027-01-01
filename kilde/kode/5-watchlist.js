@@ -7,9 +7,29 @@ const LOG = {forsoegt:"Forsøgt kontakt", talt:"Talt sammen", moede:"Møde booke
 const iDag = () => new Date().toLocaleDateString("sv-SE");   // åååå-mm-dd
 const logMaerke = t => t ? `<span class="maerke ${t === "kunde" ? "kunde" : ""}">${LOG[t]}</span>` : "";
 const opfMaerke = d => d ? `<span class="maerke ${d <= iDag() ? "nu" : ""}">Følg op ${esc(dato(d))}</span>` : "";
+// Tjek mod robotter ved login (Cloudflare Turnstile). Slået fra, så længe nøglen er tom. Nøglen her er offentlig. Den hemmelige står kun i Supabase.
+// Cloudflare bliver først kontaktet, når nogen går i gang med at skrive i login-feltet
+const TURNSTILE = "";
+let robot = null;
+function robotKlar(){
+  if (!TURNSTILE || robot) return robot;
+  return robot = new Promise((ok, nej) => {
+    const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    s.onload = () => turnstile.ready(() => ok(turnstile.render("#robot", {sitekey:TURNSTILE, language:"da", theme:document.documentElement.dataset.tema === "moerk" ? "dark" : "light"})));
+    s.onerror = () => { robot = null; s.remove(); nej(new Error("robot")); }; document.head.append(s);
+  });
+}
+async function robotSvar(){
+  const nej = () => Object.assign(new Error("robot"), {tekst:"Vi kunne ikke tjekke, at du ikke er en robot. Genindlæs siden, og prøv igen."});
+  const id = await robotKlar().catch(() => { throw nej(); });
+  for (let i = 0; i < 75; i++){ const t = turnstile.getResponse(id); if (t){ turnstile.reset(id); return t; } await new Promise(r => setTimeout(r, 200)); }   // et svar kan kun bruges én gang
+  throw nej();
+}
 async function auth(sti, body, extra = {}){
+  if (TURNSTILE && !/grant_type=(refresh_token|pkce)/.test(sti)) body = {...body, gotrue_meta_security:{captcha_token:await robotSvar()}};
   const r = await fetch(`${SUPABASE_URL}/auth/v1/${sti}`, {method:"POST", headers:{apikey:SUPABASE_KEY, "Content-Type":"application/json", ...extra}, body:JSON.stringify(body)});
   const j = await r.json().catch(() => ({}));
+  if (!r.ok && /captcha/i.test(j.msg || "")) throw Object.assign(new Error("robot"), {tekst:"Tjekket mod robotter gik ikke igennem. Prøv igen."});
   if (!r.ok) throw Object.assign(new Error(j.msg || j.message || "fejl"), {status:r.status});
   return j;
 }
@@ -90,6 +110,7 @@ const CPR_NEJ = "Det ligner et CPR-nummer. Fjern det, så kan du gemme noten.";
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const NYKODE = "dealradar_nykode";   // har bedt om et link, fordi koden mangler
 const mailSendt = "Vi har sendt dig en mail fra login@regnskabskompasset.dk. Tryk på knappen i den, og åbn den i den samme browser som nu. Kan du ikke finde den? Så kig i spam eller uønsket post.";
+if (TURNSTILE) $("logind").parentNode.addEventListener("focusin", () => robotKlar()?.catch(() => {}));
 let nyBruger = false;
 function logindVis(ny){
   nyBruger = ny;

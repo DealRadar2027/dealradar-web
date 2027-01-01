@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-oSy3G4JKc/bUWlCHvpeGufDVwoST+JU2zu6FX38cxIo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-obymQx5DncXIaGfsV0DOkBOP4yLcsM4hxluW6MKWXp4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -861,6 +861,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
       <label class="visk"><input id="visKode" type="checkbox"> Vis koden</label>
       <button class="btn" type="submit">Log ind</button>
     </form>
+    <div id="robot"></div>
     <p id="glemtLinje" style="margin:10px 0 0"><button class="link" type="button" id="glemt">Glemt kode, eller har du ingen? Få et link på mail</button></p>
     <p id="logindSvar" role="status" style="margin:10px 0 0"></p>
     <p class="note" style="margin:10px 0 0">Vi gemmer din mail og det, du selv gemmer. <a href="persondata.html">Læs om persondata</a>. Skriv ikke følsomme eller fortrolige oplysninger i noterne.</p>
@@ -3732,9 +3733,29 @@ const LOG = {forsoegt:"Forsøgt kontakt", talt:"Talt sammen", moede:"Møde booke
 const iDag = () => new Date().toLocaleDateString("sv-SE");   // åååå-mm-dd
 const logMaerke = t => t ? `<span class="maerke ${t === "kunde" ? "kunde" : ""}">${LOG[t]}</span>` : "";
 const opfMaerke = d => d ? `<span class="maerke ${d <= iDag() ? "nu" : ""}">Følg op ${esc(dato(d))}</span>` : "";
+// Tjek mod robotter ved login (Cloudflare Turnstile). Slået fra, så længe nøglen er tom. Nøglen her er offentlig. Den hemmelige står kun i Supabase.
+// Cloudflare bliver først kontaktet, når nogen går i gang med at skrive i login-feltet
+const TURNSTILE = "";
+let robot = null;
+function robotKlar(){
+  if (!TURNSTILE || robot) return robot;
+  return robot = new Promise((ok, nej) => {
+    const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    s.onload = () => turnstile.ready(() => ok(turnstile.render("#robot", {sitekey:TURNSTILE, language:"da", theme:document.documentElement.dataset.tema === "moerk" ? "dark" : "light"})));
+    s.onerror = () => { robot = null; s.remove(); nej(new Error("robot")); }; document.head.append(s);
+  });
+}
+async function robotSvar(){
+  const nej = () => Object.assign(new Error("robot"), {tekst:"Vi kunne ikke tjekke, at du ikke er en robot. Genindlæs siden, og prøv igen."});
+  const id = await robotKlar().catch(() => { throw nej(); });
+  for (let i = 0; i < 75; i++){ const t = turnstile.getResponse(id); if (t){ turnstile.reset(id); return t; } await new Promise(r => setTimeout(r, 200)); }   // et svar kan kun bruges én gang
+  throw nej();
+}
 async function auth(sti, body, extra = {}){
+  if (TURNSTILE && !/grant_type=(refresh_token|pkce)/.test(sti)) body = {...body, gotrue_meta_security:{captcha_token:await robotSvar()}};
   const r = await fetch(`${SUPABASE_URL}/auth/v1/${sti}`, {method:"POST", headers:{apikey:SUPABASE_KEY, "Content-Type":"application/json", ...extra}, body:JSON.stringify(body)});
   const j = await r.json().catch(() => ({}));
+  if (!r.ok && /captcha/i.test(j.msg || "")) throw Object.assign(new Error("robot"), {tekst:"Tjekket mod robotter gik ikke igennem. Prøv igen."});
   if (!r.ok) throw Object.assign(new Error(j.msg || j.message || "fejl"), {status:r.status});
   return j;
 }
@@ -3815,6 +3836,7 @@ const CPR_NEJ = "Det ligner et CPR-nummer. Fjern det, så kan du gemme noten.";
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const NYKODE = "dealradar_nykode";   // har bedt om et link, fordi koden mangler
 const mailSendt = "Vi har sendt dig en mail fra login@regnskabskompasset.dk. Tryk på knappen i den, og åbn den i den samme browser som nu. Kan du ikke finde den? Så kig i spam eller uønsket post.";
+if (TURNSTILE) $("logind").parentNode.addEventListener("focusin", () => robotKlar()?.catch(() => {}));
 let nyBruger = false;
 function logindVis(ny){
   nyBruger = ny;
