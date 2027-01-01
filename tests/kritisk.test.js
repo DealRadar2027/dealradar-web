@@ -314,7 +314,7 @@ T("Excel og CSV kan hentes", {}, async d => {
 });
 
 test("Der ligger ingen hemmelige nøgler i filerne", () => {
-  const filer = ["index.html", "persondata.html", "signatur.html", "byg_sider.py", "byg_index.py"].map(f => path.join(ROD, f)).filter(fs.existsSync);
+  const filer = ["index.html", "persondata.html", "vilkaar.html", "signatur.html", "byg_sider.py", "byg_index.py"].map(f => path.join(ROD, f)).filter(fs.existsSync);
   for (const f of filer){ const t = fs.readFileSync(f, "utf8"); ok.doesNotMatch(t, /sb_secret_|sbp_[a-z0-9]{8}|postgres(ql)?:\/\/|-----BEGIN|gh[pousr]_[A-Za-z0-9]{20}|github_pat_/, f);
     for (const x of t.match(/eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+/g) || []) ok.equal(JSON.parse(Buffer.from(x.split(".")[1], "base64url")).role, "anon", "nøgle, der ikke er den offentlige: " + f); }
 });
@@ -423,7 +423,7 @@ test("Robottjek ved login: kun med en nøgle, kun når nogen logger ind, og svar
 test("Alle sider har CSP, og deres egne scripts passer til den", async () => {
   const ud = fs.mkdtempSync(path.join(require("os").tmpdir(), "csp-"));
   fs.writeFileSync(path.join(ud, "404.html"), require("child_process").execFileSync("python3", ["-B", "-c", 'import sys;sys.path.insert(0,sys.argv[1]);import byg_sider as b;print(b.side("/x","T","B","<h1>x</h1><script>window.OK=1</script>",\'<script type="application/ld+json">{}</script>\'))', ROD]));
-  for (const f of ["persondata.html", "signatur.html"].map(x => path.join(ROD, x)).concat(path.join(ud, "404.html"))){
+  for (const f of ["persondata.html", "vilkaar.html", "signatur.html"].map(x => path.join(ROD, x)).concat(path.join(ud, "404.html"))){
     const c = await b.newContext(), p = await c.newPage();
     await c.addInitScript(() => { window.CSP = []; addEventListener("securitypolicyviolation", e => CSP.push(e.violatedDirective)); });
     await c.route("**/*", r => r.request().url() === "https://prove.test/" ? r.fulfill({contentType:"text/html", body:fs.readFileSync(f, "utf8")}) : r.fulfill({status:204, body:""}));

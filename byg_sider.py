@@ -37,7 +37,7 @@ GAMMEL_DAGE = 1095   # et regnskab, der er ældre end tre år, siger for lidt om
 TYPNOTE = "Typisk er medianen. Kun selskaber med ansatte og nyere regnskaber, med et regnskabsår på cirka 12 måneder, og kun hvor der er mindst 20. Regnskaber efter de internationale regler (IFRS) er ikke med, fordi de ofte gælder en hel koncern."
 KORT_LISTE = 5    # kortere lister er til at bladre i, men ikke noget, Google skal vise
 MINDST_TAL = 20   # typiske tal kræver mindst så mange selskaber
-FASTE = ["CNAME", "t.js", "index.html", "persondata.html", "signatur.html", "kort.json", "postnr.json", "kompas.png", "ikon.png", "robots.txt", "inter.woff2", "inter-licens.txt"]
+FASTE = ["CNAME", "t.js", "index.html", "persondata.html", "vilkaar.html", "signatur.html", "kort.json", "postnr.json", "kompas.png", "ikon.png", "robots.txt", "inter.woff2", "inter-licens.txt"]
 REGION = {"r-hovedstaden": "Region Hovedstaden", "r-sjaelland": "Region Sjælland", "r-syddanmark": "Region Syddanmark",
           "r-midtjylland": "Region Midtjylland", "r-nordjylland": "Region Nordjylland"}
 # Brancher, der er samlet af flere. Håndværkerne er også med på byggelisten
@@ -141,7 +141,7 @@ def hel_side(sti, titel, tekst, krop, ekstra, billede):
 <link rel="icon" href="/kompas.png"><link rel="stylesheet" href="/side.css"><script src="/t.js" defer></script>{ekstra}</head><body>
 <header><div class="w"><a href="/"><img src="/logo.svg" alt="" width="32" height="32"><span><i>R</i>egnskabskompasset</span></a></div></header>
 <main class="w">{SLUT.sub("", krop)}</main>
-<footer><div class="w">Data fra CVR og offentliggjorte regnskaber · <a href="/virksomheder">Alle områder</a> · <a href="/ordbog">Regnskabsordbog</a> · <a href="/erhvervspulsen">Erhvervspulsen</a> · <a href="/persondata.html">Persondata</a><br>Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data. Vi er ikke en del af Erhvervsstyrelsen.</div></footer>
+<footer><div class="w">Data fra CVR og offentliggjorte regnskaber · <a href="/virksomheder">Alle områder</a> · <a href="/ordbog">Regnskabsordbog</a> · <a href="/erhvervspulsen">Erhvervspulsen</a> · <a href="/vilkaar.html">Vilkår</a> · <a href="/persondata.html">Persondata</a><br>Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data. Vi er ikke en del af Erhvervsstyrelsen.</div></footer>
 </body></html>
 """
 
@@ -343,7 +343,7 @@ def kontrol(ud):
     findes = {"/" + str(f.relative_to(ud))[:-5] for f in ud.rglob("*.html")} | {"/" + str(f.relative_to(ud)) for m in (".", "analyse", "deling") for f in (ud / m).glob("*.*") if f.suffix != ".html" or m == "."} | {"/"}
     for f in ud.rglob("*.html"):
         sti = "/" + str(f.relative_to(ud))[:-5]
-        if sti in ("/index", "/persondata", "/signatur", "/404"):
+        if sti in ("/index", "/persondata", "/vilkaar", "/signatur", "/404"):
             continue
         t, x = f.read_text(), slags[sti.split("/")[1]]
         skjult = "noindex" in t
