@@ -742,6 +742,14 @@ for (const bredde of [320, 1300]) T("Erhvervspulsen: kapitalforhøjelser, bredde
   await d.p.selectOption("#puSted", "k-AARHUS"); await d.p.waitForFunction(() => /Aarhus/.test(document.querySelector("#puside .intro")?.textContent)); ok.equal(await d.p.locator("#puKapital").count(), 0);
 });
 
+for (const bredde of [320, 1300]) T("Erhvervspulsen: skift i ledelse og ejere, bredde " + bredde, {bredde, tema:bredde === 320 ? "moerk" : "lys"}, async d => {
+  await d.gaa("#puls/k-SILKEBORG"); await d.p.waitForSelector("#puSkift"); let t = await d.tekst("#puSkift");
+  ok.match(t, /fra 03\.10\.2026 til 01\.01\.2027/); ok.match(t, /Skift i ledelsen 90 3,0 % af selskaberne\. Hele landet: 2,5 %/i); ok.match(t, /Skift i ejerne 30 1,0 %/i); ok.match(t, /Handel 5,0 % 30 0,8 % 5 Bygge og anlæg 2,0 % 10/); ok.doesNotMatch(t, /NaN|undefined|Størst andel/);
+  ok.ok(await d.bred() <= 0, "for bred"); if (process.env.BILLEDE) await d.p.locator("#puSkift").screenshot({path:`${process.env.BILLEDE}/sk${bredde}.png`});
+  await d.p.selectOption("#puSted", "dk"); await d.p.waitForFunction(() => /hele Danmark/.test(document.querySelector("#puSkift .note")?.textContent)); t = await d.tekst("#puSkift");
+  ok.match(t, /Størst andel Silkeborg 3,0 %/); ok.match(t, /Mindst andel Aarhus 0,5 %/); ok.doesNotMatch(t, /Læsø|Hele landet:/, "små kommuner er ikke med i rækkefølgen");
+});
+
 T("Erhvervspulsen: uden tal for ansatte vises resten stadig", {}, async d => {
   await d.p.route("**/beskaeftigelse.json*", r => r.fulfill({status:400, body:"{}"})); await d.gaa("#puls/k-SILKEBORG"); await d.p.waitForSelector("#puKurve"); ok.equal(await d.p.locator("#puAnsatte").count(), 0); ok.equal(await d.p.locator("#puFrem").count(), 1);
 });
