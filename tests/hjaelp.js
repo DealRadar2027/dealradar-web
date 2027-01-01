@@ -151,6 +151,10 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
     if (navn === "rpc/drift_tal") return d.drift ? sv(r, 200, d.drift) : sv(r, 404, {code:"PGRST202"});
     if (navn === "marketing_rapport") return sv(r, 200, d.rapport || []);   // databasen svarer med ingenting til alle andre end ejeren
     if (navn === "nyheder") return sv(r, 200, d.nyheder || []);
+    if (navn === "profiler" && (m === "POST" ? "opstart" in krop() : /opstart/.test(u.search))){   // d.opstart er undefined, til kolonnen findes
+      if (d.opstart === undefined) return sv(r, 400, {code:"42703"}); if (m === "POST"){ d.opstart = krop().opstart; return r.fulfill({status:201, headers:H}); }
+      return sv(r, 200, [{opstart:d.opstart}]);
+    }
     if (navn === "profiler") return sv(r, m === "POST" ? 201 : 200, m === "POST" ? [krop()] : []);
     if (navn === "kunder"){
       if (m === "POST"){ const nye = [krop()].flat().map(k => ({id:d.id++, aarsag:null, opfoelg:null, lister:[], ...k, oprettet:new Date().toISOString()})); d.kunder.push(...nye); return sv(r, 201, nye); }

@@ -57,17 +57,25 @@ async function hentOpdag(mere = false){
   }catch(e){ if (!her()) return; info.textContent = e.message === "OMR" ? "Vi kunne ikke finde det område. Vælg et andet." : "Listen kunne ikke hentes lige nu."; knap.hidden = knap.disabled = false; knap.textContent = "Prøv igen"; return; }
   knap.textContent = "Vis flere";
 }
-// Ens eget udgangspunkt. Det bliver kun gemt i browseren på den enhed, man bruger, og kan slettes igen
+// Ens eget udgangspunkt. Det ligger i browseren og følger med ens login til andre enheder, når kolonnen "opstart" findes i Supabase (58_opstart.sql)
+// "opsynk" betyder, at valgene i browseren også er gemt på ens login
+const opSaet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+async function opFraLogin(){
+  const hvem = login()?.mail; let l; try { l = await min("profiler?select=opstart"); } catch { return; }   // kan det ikke hentes, gælder valgene på enheden
+  if (!hvem || login()?.mail !== hvem) return; const g = l?.[0]?.opstart;
+  if (g && typeof g === "object"){ opSaet("opstart", g); opSaet("opsynk", 1); } else if (laes("opsynk")){ opSaet("opstart"); opSaet("opsynk"); }   // slettet på en anden enhed
+}
+async function opTilLogin(g){ try { await min("profiler?on_conflict=bruger", "POST", {opstart:g}, "resolution=merge-duplicates,return=minimal"); return true; } catch { return false; } }
 const opTom = () => ({emne:"", mindst:"", omr:hjemO(), hoved:"", kode:"", ans:"", bal:"", aar:"", dage:""});
 function opStart(){ const t = opTom(), g = laes("opstart") || {}; for (const k in t) if (typeof g[k] === "string") t[k] = g[k]; return t; }
 function visOpStart(){
   const g = laes("opstart"), ens = !!g && Object.keys(opTom()).every(k => g[k] === opd[k]);
-  $("opHusk").hidden = ens; $("opGlem").hidden = !g; $("opHuskTxt").textContent = ens ? "Du starter altid med disse valg på denne enhed." : g ? "Du har gemt nogle andre valg, som du starter med." : "";
+  $("opHusk").hidden = ens; $("opGlem").hidden = !g; $("opHuskTxt").textContent = ens ? laes("opsynk") ? "Du starter altid med disse valg, også på dine andre enheder." : "Du starter altid med disse valg på denne enhed." : g ? "Du har gemt nogle andre valg, som du starter med." : "";
 }
 async function tegnOpdag(){
   const O = $("opdag"); if (O.innerHTML) return; O.innerHTML = '<p role="status">Henter…</p>';
   try { await Promise.all([topKlar, listerKlar(), paaListe ? 0 : hentPaaListe()]); } catch { O.innerHTML = '<p>Siden kunne ikke hentes. Prøv igen om lidt.</p>'; return; }
-  if (!login()) return; opd ??= opStart();
+  if (!login()) return; if (!opd) await opFraLogin(); if (!login()) return; opd ??= opStart();
   const aar = new Date().getFullYear(), v = (id, t, l) => `<label>${t}<select data-op2="${id}">${l.map(([a, b]) => `<option value="${esc(a)}">${esc(b)}</option>`).join("")}</select></label>`;
   O.innerHTML = `<p class="intro">Her finder du virksomheder, hvor der er sket noget i det nyeste regnskab eller i CVR.</p><div class="grid opf">${v("emne", "Hvad er der sket?", [["", "Alle ændringer"], ...Object.entries(OPD).filter(([k]) => !OPSENERE.includes(k) || opEmner.includes(k)).map(([k, x]) => [k, x[0]])])}<label>Område<select data-op2="omr">${$("tSted").innerHTML}</select></label>${v("hoved", "Branche", [["", "Alle brancher"], ...HOVED.filter(([k]) => !["64-66"].includes(k))])}<label id="opKode" hidden>Underbranche<select data-op2="kode"></select></label>${v("mindst", "Beløbet er mindst", [["", "Alle beløb"], ...[500, 1000, 5000, 10000, 50000].map(x => [x, kr(x)])])}</div>
     <details class="ark"><summary>Flere valg</summary><div class="grid opf">${v("ans", "Ansatte", [["", "Alle"], ["1-9", "1 til 9"], ["10-49", "10 til 49"], ["50-249", "50 til 249"], ["250", "250 eller flere"]])}${v("bal", "Balancesum", [["", "Alle"], ["0-5000", "Under 5.000 t.DKK"], ["5000-50000", "5.000 til 50.000 t.DKK"], ["50000-250000", "50.000 til 250.000 t.DKK"], ["250000", "250.000 t.DKK eller mere"]])}${v("aar", "Regnskabet slutter i", [["", "Alle år"], ...[aar, aar - 1, aar - 2].map(x => [x, x])])}${v("dage", "Dato", [["", "Alle datoer"], ["30", "De sidste 30 dage"], ["90", "De sidste 90 dage"], ["365", "Det sidste år"]])}</div></details>
@@ -85,8 +93,8 @@ function opUnder(){
 $("opdag").addEventListener("change", e => { const k = e.target.dataset.op2; if (!k) return; opd[k] = e.target.value; if (k === "hoved") opd.kode = ""; opUnder(); visOpStart(); hentOpdag(); });
 $("opdag").addEventListener("click", async e => {
   if (e.target.id === "opMere") return hentOpdag(opAntal > 0);
-  if (e.target.id === "opHusk"){ try { localStorage.setItem("opstart", JSON.stringify(opd)); } catch {} visOpStart(); $("opGlem").focus(); return; }
-  if (e.target.id === "opGlem"){ try { localStorage.removeItem("opstart"); } catch {} visOpStart(); $("opHuskTxt").textContent = "Dine gemte valg er slettet."; $("opHusk").focus(); return; }
+  if (e.target.id === "opHusk"){ const g = {...opd}, hvem = login()?.mail; e.target.disabled = true; $("opHuskTxt").textContent = "Gemmer…"; const ok = await opTilLogin(g); e.target.disabled = false; if (!hvem || login()?.mail !== hvem) return; opSaet("opstart", g); opSaet("opsynk", ok ? 1 : null); visOpStart(); $("opGlem").focus(); return; }
+  if (e.target.id === "opGlem"){ if (laes("opsynk")){ e.target.disabled = true; const ok = await opTilLogin(null); e.target.disabled = false; if (!login()) return; if (!ok){ $("opHuskTxt").textContent = "Valgene blev ikke slettet. Prøv igen om lidt."; return; } } opSaet("opstart"); opSaet("opsynk"); visOpStart(); $("opHuskTxt").textContent = "Dine gemte valg er slettet."; $("opHusk").focus(); return; }
   const k = e.target.closest("[data-gem]"), x = k && opListe.get(Number(k.dataset.gem)); if (!x) return;
   k.disabled = true; k.textContent = "Gemmer…";
   try { await gemPaaListe(x.r); } catch(f){ if (f.message !== "409"){ k.disabled = false; k.textContent = "Ikke gemt. Prøv igen"; return; } }
