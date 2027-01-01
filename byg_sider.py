@@ -241,7 +241,8 @@ def pulsen(puls, omraade):
     return f'<h2>Nye og lukkede</h2><div class="boks"><table><tr><th>Nye virksomheder</th><td>{tal(nye)}</td></tr><tr><th>Lukkede virksomheder</th><td>{tal(luk)}</td></tr></table></div><p class="m">Fra {md(puls["mdr"][-13])} til {md(puls["mdr"][-2])}. Alle virksomhedsformer er talt med. Kilde: CVR.</p>'
 
 
-def ordbogen(skriv, art={}):
+def ordbogen(skriv, art={}, mere={}):
+    """mere: {ord: (titel, beskrivelse, html)} er et ekstra afsnit med rigtige tal"""
     li = "".join(f'<li><a href="/ordbog/{o[0]}">{e(o[1])}</a></li>' for o in sorted(ordbog.ORD, key=lambda o: adresse(o[1])))
     saet = {"@context": "https://schema.org", "@type": "DefinedTermSet", "@id": URL + "/ordbog", "name": "Regnskabsordbog", "inLanguage": "da", "hasDefinedTerm": [{"@type": "DefinedTerm", "name": o[1], "url": f"{URL}/ordbog/{o[0]}"} for o in ordbog.ORD]}
     skriv("/ordbog", side("/ordbog", "Regnskabsordbog: ord i et regnskab forklaret enkelt", f"{len(ordbog.ORD)} ord fra regnskaber, forklaret på almindeligt dansk med regnestykke og eksempel. Gratis.",
@@ -249,10 +250,10 @@ def ordbogen(skriv, art={}):
     for slug, navn, kort, regn, eks, ikke, andre in ordbog.ORD:
         sti = "/ordbog/" + slug
         krop = f'<nav><a href="/ordbog">Regnskabsordbog</a></nav><h1>Hvad er {e(ordbog.spoerg(slug, navn))}?</h1><p>{e(kort)}{" " + ordbog.OGSAA[slug] if slug in ordbog.OGSAA else ""}</p>' + (f'<h2>Sådan regner man</h2><div class="boks"><p><b>{e(regn)}</b></p></div>' if regn else "") \
-            + f'<h2>Eksempel</h2><p>{e(eks)}</p><h2>Vær opmærksom på</h2><p>{e(ikke)}</p><h2>Læs også</h2><ul>' + "".join(f"<li>{ordlink(e(ordbog.NAVN[a]), a)}</li>" for a in andre) + "</ul>" + historier.om_ord(art, slug) \
+            + f'<h2>Eksempel</h2><p>{e(eks)}</p><h2>Vær opmærksom på</h2><p>{e(ikke)}</p>{mere[slug][2] if slug in mere else ""}<h2>Læs også</h2><ul>' + "".join(f"<li>{ordlink(e(ordbog.NAVN[a]), a)}</li>" for a in andre) + "</ul>" + historier.om_ord(art, slug) \
             + '<p><a class="k" href="/#soeg">Find en virksomhed, og se tallet</a></p><p class="m">Tallene i eksemplet er opdigtede. Teksten er en forklaring og ikke rådgivning.</p>'
         ld = {"@context": "https://schema.org", "@type": "DefinedTerm", "name": navn, "description": kort, "url": URL + sti, "inDefinedTermSet": URL + "/ordbog"}
-        skriv(sti, side(sti, f"Hvad er {ordbog.spoerg(slug, navn)}? Forklaring og eksempel", kort if len(kort) < 156 else kort[:kort.rfind(". ", 0, 156) + 1] or kort[:152] + "…", krop, ldjson(ld) + krumme(("Regnskabsordbog", "/ordbog"), (navn, sti)), f"deling/ordbog-{slug}.png"))
+        skriv(sti, side(sti, mere[slug][0] if slug in mere else f"Hvad er {ordbog.spoerg(slug, navn)}? Forklaring og eksempel", mere[slug][1] if slug in mere else kort if len(kort) < 156 else kort[:kort.rfind(". ", 0, 156) + 1] or kort[:152] + "…", krop, ldjson(ld) + krumme(("Regnskabsordbog", "/ordbog"), (navn, sti)), f"deling/ordbog-{slug}.png"))
 
 
 def kort_fortalt(r):
@@ -423,7 +424,6 @@ def main(ud, data=None):
 
     art, firmaer = historier.hent(), {str(r["cvr"]): r["navn"] for r in sider}
     omtale = historier.omtale(art)
-    ordbogen(skriv, art)
     skole.byg(skriv, art)
     historier.artikler(skriv, art, firmaer, {str(r["cvr"]) for r in sider if r["reklamebeskyttet"]})
     (ud / "ordbog.json").write_text(json.dumps(ordbog.ORD, ensure_ascii=False))   # til ordene på sociale medier, så forklaringerne kun står ét sted
@@ -470,6 +470,7 @@ def main(ud, data=None):
                                 + '</ul><h2>Brancher</h2><ul class="g">' + "".join(f'<li><a href="/branche/{b}">{e(n)}</a></li>' for b, n in brancher.items() if b != "alle") + f"</ul><h2>Kommuner</h2>{kommuneliste(kommuner)}", billede="deling/danmark.png"))
     steder = {f"/region/{g[2:]}" for g in REGION} | {f"/kommune/{adresse(k[2:])}" for k in kommuner} | {f"/ordbog/{o[0]}" for o in ordbog.ORD}
     artikler = redaktion.byg(ud, redaktion.hent(), {str(r["cvr"]) for r in sider if r["reklamebeskyttet"]}, lambda u: u in steder or u.startswith("/virksomhed/") and u[12:] in firmaer, skriv)
+    ordbogen(skriv, art, medie.god_soliditet(alle, brancher, frisk))
     analyser = medie.byg(ud, puls, alle, brancher, frisk, d.get("dato") or date.today().isoformat(), skriv, artikler)
     historier.oversigt(skriv, art, analyser, lambda sti: sti.removeprefix("/virksomhed/") in firmaer or (ud / (sti[1:] + ".html")).exists())
     typ, gemt = typisk(alle, frisk), 0

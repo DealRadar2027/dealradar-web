@@ -2,7 +2,8 @@
 Bruges af byg_sider.py. Hver analyse har en fast adresse, en tabel, en fil til regneark, kilde og metode."""
 import csv
 import io
-from statistics import median
+import re
+from statistics import median, quantiles
 
 import byg_sider as b
 
@@ -72,6 +73,21 @@ def typisk(x, frisk):
         return None
     sol = [r["soli"] for r in x if r["soli"] is not None and r["b"] != "banker"]
     return len(x), 100 * sum(r["resultat"] > 0 for r in x) / len(x), median(r["resultat"] for r in x), median(sol) if len(sol) >= b.MINDST_TAL else None
+
+
+def god_soliditet(alle, brancher, frisk):
+    """Svar på "Hvad er en god soliditetsgrad?" med rigtige tal. Viser, hvordan det ser ud, og siger aldrig, hvad en bestemt virksomhed er værd"""
+    u = [r for r in alle if b.sammenlign(r, frisk) and r["klasse"] != "IFRS" and r["soli"] is not None and r["b"] != "banker" and not re.search("holding|hovedsæde", r["branche"] or "", re.I)]   # samme udvalg som artiklerne
+    gr = [(navn, k, [r["soli"] for r in u if r["b"] in (b.BYG | {"byggeri"} if k == "byggeri" else {k})]) for k, navn in brancher.items() if k not in ("alle", "banker")]
+    gr = sorted(((n, k, median(x)) for n, k, x in gr if len(x) >= 100), key=lambda x: -x[2])
+    if len(u) < 1000 or len(gr) < 3:   # for få tal: så er siden den almindelige
+        return {}
+    lav, midt, hoej = quantiles([r["soli"] for r in u], n=4)
+    p = lambda x: b.tal(x, 1) + "&nbsp;%"
+    return {"soliditetsgrad": ("Hvad er en god soliditetsgrad? Tal fra danske brancher", f"Den typiske soliditetsgrad i danske selskaber med ansatte er {b.tal(midt, 1)} %. Se tallet for hver branche, og lær at vurdere soliditeten.",
+        f"""<h2>Hvad er en god soliditetsgrad?</h2><p>Der er ikke ét rigtigt tal. Den typiske soliditetsgrad er {p(midt)} blandt {b.tal(len(u))} danske selskaber med ansatte. Halvdelen af dem ligger mellem {p(lav)} og {p(hoej)}. Brancherne er forskellige, så sammenlign helst med den samme branche.</p>
+<h3>Typisk soliditetsgrad i brancherne</h3>""" + tabel(["", "Typisk soliditetsgrad"], [(f'<a href="/branche/{k}">{b.e(n)}</a>', p(m)) for n, k, m in gr]) + f"""<h2>Sådan vurderer du en virksomheds soliditet</h2><ol><li>Find soliditetsgraden, og sammenlign med branchen.</li><li>Se på flere år. Går den op eller ned?</li><li>Se også på {b.ordlink("egenkapitalen", "egenkapital")} i kroner. En lille virksomhed kan have en høj procent og stadig ikke ret mange penge at stå imod med.</li><li>Se på {b.ordlink("likviditetsgraden", "likviditetsgrad")}. En solid virksomhed kan godt mangle penge lige nu.</li><li>Er tallet under nul, er gælden større end det, virksomheden ejer. Læs om {b.ordlink("kapitaltab", "kapitaltab")}.</li></ol>
+<p class="m">Typisk er {b.ordlink("medianen", "median")}. Kun selskaber med ansatte og et regnskab, der sluttede tidligst {b.dato(frisk)}. Banker, holdingselskaber, hovedsæder og regnskaber efter de internationale regler (IFRS) er ikke med. Brancher med under 100 selskaber er ikke vist. Tallet er ikke en kreditvurdering.</p>""")}
 
 
 def fordelt(titel, note, raekker):
@@ -157,8 +173,9 @@ def byg(ud, puls, alle, brancher, frisk, dag, skriv, artikler=()):
         if dk.get("s"):
             r = sorted(((AARSAG[k], *v) for k, v in dk["s"].items() if k in AARSAG), key=lambda x: -x[1])
             konk = dk["s"].get("konkurs")
-            lav("hvorfor-lukker-virksomheder", "Konkurser og lukkede virksomheder i Danmark: tal og årsager", "Hvor mange danske virksomheder lukker efter konkurs, og hvor mange lukker frivilligt? Se tallene for et år og året før.", "Hvorfor lukker virksomheder?",
+            lav("hvorfor-lukker-virksomheder", "Konkurser og lukkede virksomheder i Danmark: tal og årsager", "Hvor mange virksomheder går konkurs i Danmark, og hvor mange lukker frivilligt? Se tallene for et år og året før.", "Hvorfor lukker virksomheder?",
                 f"<p>Fra {til} lukkede {b.tal(lnu)} virksomheder i Danmark. " + (f"{b.tal(konk[0])} af dem lukkede efter en konkurs. Året før var det {b.tal(konk[1])}." if konk else "") + "</p>"
+                + (f"<h2>Hvor mange virksomheder går konkurs i Danmark?</h2><p>{b.tal(konk[0])} virksomheder lukkede efter en konkurs på 12 måneder. Det er cirka {b.tal(round(konk[0] / 12))} om måneden og {b.tal(100 * konk[0] / lnu, 1)} % af alle, der lukkede.</p><h2>Alle årsager</h2>" if konk and lnu else "")
                 + tabel(["Årsag", "12 måneder", "Året før", "Ændring"], [(a, b.tal(x), b.tal(y), aendring(x, y)) for a, x, y in r])
                 + f"<p>De øvrige har ikke en af disse årsager i CVR. Mange af dem er enkeltmandsvirksomheder.</p><p class='m'>Tallet for konkurs er virksomheder, der er helt lukket efter en konkurs. Det er ikke det samme som antallet af nye konkurser i perioden. {CVRNOTE}</p>".replace("class='m'", 'class="m"'),
                 ["aarsag", "12_maaneder", "aaret_foer"], [list(x) for x in r])

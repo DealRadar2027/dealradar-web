@@ -68,8 +68,14 @@ with tempfile.TemporaryDirectory() as t:
     assert (lambda x: (x["soli"], x["likv"]))(sk.styrke(2000, 5000, 2400, 1600)) == (40, 150) and (lambda x: (x["soli"], x["likv"]))(sk.styrke(3000, 20000, 6000, 7500)) == (15, 80)
     g, h = side("skole/laes-et-regnskab"), side("skole/overskud-uden-penge")
     assert g.count("<h2>") == 6 and "/skole/laes-et-regnskab" in side("skole") and "/skole/laes-et-regnskab<" in kort and "vokset med 2.400&nbsp;t.DKK" in h and "600&nbsp;t.DKK mindre" in h and "<title>Hvorfor er overskud" in h
-    for s in ("find-regnskaber-gratis", "undersoeg-en-virksomheds-oekonomi"):   # svarer på det, folk spørger om, og nævner den officielle kilde
+    for s in ("find-regnskaber-gratis", "undersoeg-en-virksomheds-oekonomi", "find-oplysninger-om-en-virksomhed"):   # svarer på det, folk spørger om, og nævner den officielle kilde
         x = side("skole/" + s); assert "Erhvervsstyrelsen" in x and "/skole/" + s + "<" in kort and "/skole/" + s in side("skole") and "noindex" not in x, s
+    assert "Danmarks Statistik" in side("skole/find-brancheanalyser") and "går konkurs i Danmark?" in side("analyse/hvorfor-lukker-virksomheder")
+    import medie as me   # god soliditet: rigtige tal, og intet uden nok selskaber
+    R = [{"b": ("a1", "b1", "c1", "banker")[i % 4], "soli": i % 100, "klasse": "B", "branche": "Drift af holdingselskab" if i % 40 == 0 else "Byg"} for i in range(4000)]; gem, me.b.sammenlign = me.b.sammenlign, lambda r, f: True
+    g = me.god_soliditet(R, {"a1": "Å & co", "b1": "B", "c1": "C", "banker": "Bank"}, "2025-07-01")["soliditetsgrad"]; me.b.sammenlign = gem
+    assert "2.900 danske selskaber" in g[2] and "Å &amp; co" in g[2] and "/branche/banker" not in g[2] and len(g[0]) <= 60 and len(g[1]) <= 160 and "ikke en kreditvurdering" in g[2], g
+    assert me.god_soliditet([], {}, "2025-07-01") == {} and "god soliditetsgrad" not in side("ordbog/soliditetsgrad")
     assert side("skole/fra-salg-til-overskud").count("<details>") == 6 and "<loc>https://regnskabskompasset.dk/skole</loc>" in kort and 'href=/skole' in (ud / "index.html").read_text().replace('"', "")
     # Erhvervspulsen: samme tal som opslaget, fast adresse, kilde, links begge veje. Nye reklamebeskyttede ryger af listen
     l = side("erhvervspulsen/liste-a")
