@@ -310,9 +310,11 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
       <label class="wide">Firma, CVR eller person<input id="q" type="search" placeholder="Fx stål eller Lars Hansen"></label>
       <label class="wide">Branche<input id="branche" type="search" placeholder="Fx tømrer eller 4332"></label>
       <label class="wide">By eller kommune<input id="sted" type="search" placeholder="Fx Aarhus"></label>
+      <label class="wide" id="kmVis" hidden>Afstand<select id="km"><option value="">Kun stedet</option><option value="5">Inden for 5 km</option><option value="10">Inden for 10 km</option><option value="20">Inden for 20 km</option><option value="30">Inden for 30 km</option><option value="50">Inden for 50 km</option></select></label>
       <button class="btn" type="submit">Søg</button>
     </div>
     <p class="note" id="stedNote" hidden>Vi starter i din egen kommune. Søger du på et navn, leder vi i hele landet.</p>
+    <p class="note" id="kmNote" hidden>Afstanden er i luftlinje mellem midten af postnumrene. Derfor kan en virksomhed ligge lidt tættere på eller længere væk. Kilde til postnumrene: GeoNames.</p>
     <input id="omr" type="hidden">
     <details class="kravboks" id="daForm"><summary>Søg med dine egne ord</summary>
       <label for="daQ">Skriv, hvad du leder efter</label><div class="dafelt"><input id="daQ" type="search" maxlength="200" enterkeyhint="search" placeholder="Fx tømrere i Silkeborg med overskud"><button class="btn" type="button" id="daKnap">Find dem</button></div>

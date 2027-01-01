@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-/FC/+/POKZ+7yeYyTtDxAWVY/jhI4EaQ6tyoDboyZnM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-dfKTOPPcJcwOSVzjayZJsTqpckLRisLGP0NeT6wq+44='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -600,6 +600,10 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 .gsl{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}.gsl>li{overflow-wrap:anywhere}.gsl summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted)}
 .gsnye a::after{content:none}.gsl a{font-size:16px;text-decoration:underline}.gsl>li,.gsl .hvl li{box-shadow:none}
 .pukap{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}.pukap>div{display:grid;gap:2px;align-content:start}
+#kmVis select{width:100%}
+@media(min-width:760px){#basis:has(#kmVis:not([hidden])){grid-template-columns:2fr 1.3fr 1.2fr 1.1fr auto}}
+@media(max-width:759px){#basis #kmVis{grid-column:1/-1}}
+.kravk{height:auto;min-height:42px;padding-top:8px;padding-bottom:8px;line-height:1.3;text-align:left;border-radius:21px}
 </style>
 </head>
 <body>
@@ -869,9 +873,11 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
       <label class="wide">Firma, CVR eller person<input id="q" type="search" placeholder="Fx stål eller Lars Hansen"></label>
       <label class="wide">Branche<input id="branche" type="search" placeholder="Fx tømrer eller 4332"></label>
       <label class="wide">By eller kommune<input id="sted" type="search" placeholder="Fx Aarhus"></label>
+      <label class="wide" id="kmVis" hidden>Afstand<select id="km"><option value="">Kun stedet</option><option value="5">Inden for 5 km</option><option value="10">Inden for 10 km</option><option value="20">Inden for 20 km</option><option value="30">Inden for 30 km</option><option value="50">Inden for 50 km</option></select></label>
       <button class="btn" type="submit">Søg</button>
     </div>
     <p class="note" id="stedNote" hidden>Vi starter i din egen kommune. Søger du på et navn, leder vi i hele landet.</p>
+    <p class="note" id="kmNote" hidden>Afstanden er i luftlinje mellem midten af postnumrene. Derfor kan en virksomhed ligge lidt tættere på eller længere væk. Kilde til postnumrene: GeoNames.</p>
     <input id="omr" type="hidden">
     <details class="kravboks" id="daForm"><summary>Søg med dine egne ord</summary>
       <label for="daQ">Skriv, hvad du leder efter</label><div class="dafelt"><input id="daQ" type="search" maxlength="200" enterkeyhint="search" placeholder="Fx tømrere i Silkeborg med overskud"><button class="btn" type="button" id="daKnap">Find dem</button></div>
@@ -1047,7 +1053,7 @@ const BELOEB = ["resultat","egenkapital","brutto","omsaetning"];
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte,proces";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","alder","rAar","fra","off","syv","tredive","positiv","traek","minResV","minLikv","minAfk","minGaeldV","minAnlV","minBankV","minLagerV","minLikvider","minPapir","bib","gemte"];
+const FIELDS = ["q","branche","sted","km","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","alder","rAar","fra","off","syv","tredive","positiv","traek","minResV","minLikv","minAfk","minGaeldV","minAnlV","minBankV","minLagerV","minLikvider","minPapir","bib","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -1086,7 +1092,7 @@ function writeForm(o){
 const rens = s => s.replace(/[*,()"\\%]/g," ").trim();   // tegn med særlig betydning i søgningen
 
 // Lister over brancher og steder. Så slår Supabase op i stedet for at læse alle selskaber igennem.
-let brancher = null, steder = null;
+let brancher = null, steder = null, punkter = null;   // punkter: midten af hvert postnummer, fra postnr.json
 const tal = s => /^\d+$/.test(s);
 const ens = s => String(s || "").toLowerCase().replace(/å/g, "aa");   // Århus og Aarhus er det samme
 const har = (s, t) => ens(s).includes(ens(t));
@@ -1104,7 +1110,8 @@ async function hentListe(kilde, felter){
 let _lister;
 const listerKlar = () => _lister ??= Promise.all([
   hentListe("radar_brancher","branchekode,branche").then(x => brancher = x),
-  hentListe("radar_steder","kommune,postnr,bynavn").then(x => steder = x)
+  hentListe("radar_steder","kommune,postnr,bynavn").then(x => steder = x),
+  fetch("postnr.json").then(r => r.ok ? r.json() : null).then(x => punkter = x).catch(() => {})
 ]).catch(() => { _lister = null; });   // hentes igen ved næste søgning
 
 // De officielle 22 hovedgrupper (Dansk Branchekode 2025, A til V) med de to første cifre i branchekoden.
@@ -1132,6 +1139,16 @@ function stedOpslag(st){
   if (kun?.length) return {kom:kun.map(x => x.kommune), nr:[]};
   const s = k ? k[1] : st; return {kom:a.filter(x => har(x.kommune, s)).map(x => x.kommune), nr:a.filter(x => har(x.bynavn, s)).map(x => x.postnr), s};
 }
+// Postnumre inden for km fra det skrevne sted. Findes stedet flere gange (Nykøbing), tæller alle. Svaret er spænd af postnumre, så adressen ikke bliver for lang
+function kmKrav(st, km){
+  if (!steder || !punkter) throw new Error("Afstanden kan ikke bruges lige nu. Prøv igen om lidt.");
+  const o = stedOpslag(st), egne = new Set(o.kom), fra = [...new Set(o.nr.length ? o.nr : steder.filter(x => egne.has(x.kommune)).map(x => x.postnr))].map(n => punkter[n]).filter(Boolean); if (!fra.length) throw new Error("KM");
+  const R = Math.PI / 180, tal = Number(km), naer = ([b, l]) => fra.some(([b2, l2]) => 12742 * Math.asin(Math.sqrt(Math.sin((b - b2) * R / 2) ** 2 + Math.cos(b * R) * Math.cos(b2 * R) * Math.sin((l - l2) * R / 2) ** 2)) <= tal), spaend = []; let aaben = false;
+  for (const n of Object.keys(punkter).sort()) if (naer(punkter[n])){ if (aaben) spaend.at(-1)[1] = n; else spaend.push([n, n]); aaben = true; } else aaben = false;
+  return `(${spaend.map(([a, b]) => a === b ? `postnr.eq.${a}` : `and(postnr.gte.${a},postnr.lte.${b})`).join(",")})`;
+}
+const kmValgt = f => !!(f.km && f.sted);
+function visKm(){ const s = !!$("sted").value.trim(); $("kmVis").hidden = !s; if (!s) $("km").value = ""; $("kmNote").hidden = !$("km").value; }
 // Fravalg står som "6421,68-68" og "ENK,FOR"
 // Det, der står i CVR om konkurs og lukning. Kun selskaber (tabellen cvr_status)
 const PROCES = {konkurs:"Under konkurs", tvang:"Under tvangsopløsning", likvidation:"Under likvidation", rekonstruktion:"Under rekonstruktion", genaabnet:"Genoptaget"};
@@ -1174,10 +1191,10 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   const n = (id, foer, efter = "") => { if (er(id)) k.push([id, `${foer} ${KRONER.includes(id) ? kr(Number(f[id])) : fmt(f[id]) + efter}`]); };
   if (f.q) k.push(["q", `Navn/CVR "${f.q}"`]);
   if (f.branche) k.push(["branche", brTekst(f.branche)]);
-  if (f.sted) k.push(["sted", `Sted "${f.sted}"`]);
+  if (f.sted) k.push(["sted", f.km ? `Inden for ${f.km} km fra "${f.sted}"` : `Sted "${f.sted}"`]);
   if (f.omr) k.push(["omr", omrNavn(f.omr)]);
   if (f.bib && f.branche) k.push(["bib", "Også bibrancher"]);
-  if (f.arb && (f.sted || f.omr)) k.push(["arb", "Også med arbejdssted der"]);
+  if (f.arb && !kmValgt(f) && (f.sted || f.omr)) k.push(["arb", "Også med arbejdssted der"]);
   n("minRes","Resultat fra"); n("maxRes","Resultat til"); n("minEbit","Primært resultat fra"); n("minEk","Egenkapital fra"); n("minBal","Balance fra"); n("maxBal","Balance til");
   n("minSol","Soliditetsgrad fra"," %"); n("minBrutto","Bruttofortjeneste fra"); n("maxBrutto","Bruttofortjeneste til");
   n("minVaekst","Vækst i bruttofortjeneste fra"," %"); n("minAns","Ansatte fra"); n("maxAns","Ansatte til");
@@ -1253,7 +1270,8 @@ function buildQuery(f, udenNye = false){
     else if (SPAEND.test(b)) throw new Error("Listen over brancher mangler. Prøv igen om lidt.");
     else p.append("or", tal(b) ? `(branchekode.like.${b}*)` : `(branche.ilike."*${b}*")`);
   }
-  if (f.arb && (st || f.omr)) p.append("or", arbKrav(arbKommuner(f)));
+  if (kmValgt(f) && st) p.append("or", kmKrav(st, f.km));
+  else if (f.arb && (st || f.omr)) p.append("or", arbKrav(arbKommuner(f)));
   else if (st){
     const o = stedOpslag(st);
     if (!steder) p.append("or", o.tal ? `(postnr.like.${o.tal}*)` : `(kommune.ilike."*${o.s}*",bynavn.ilike."*${o.s}*")`);
@@ -1312,6 +1330,7 @@ let soegFejl = false, proevSelv = false;   // sidste søgning gik i stå på gru
 const igenSelv = () => { if (proevSelv && !document.hidden && navigator.onLine !== false && !$("oversigt").hidden) load(true); };
 addEventListener("online", igenSelv); document.addEventListener("visibilitychange", igenSelv);
 async function load(reset){
+  visKm();
   soegFejl = proevSelv = false;
   if (!SUPABASE_KEY.startsWith("sb_publishable_") && !SUPABASE_KEY.startsWith("eyJ")){
     showErr("Siden mangler den offentlige Supabase-nøgle. Indsæt den øverst i index.html (linjen SUPABASE_KEY).");
@@ -1345,7 +1364,7 @@ async function load(reset){
     if (e.name === "AbortError") return;
     if (min !== ctrl) return;
     if (reset){ total = 0; sidste = true; soegFejl = true; render(); fcNr++; $("flereCvr").hidden = true; $("kMedian").textContent = ""; $("tomt").hidden = true; }
-    $("oversigt").classList.remove("venter");     showErr(e.message === "OMR" ? "Vi kunne ikke finde det område, du havde valgt. Derfor viser vi ingen selskaber. Fjern området, eller vælg det igen på Overblik." : /timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : (proevSelv = e.message === "NEDE") ? "Vi kan ikke få fat i vores data lige nu. Tjek, om du har net. Dine krav er gemt på siden." : e instanceof TypeError ? "Noget gik galt på siden. Prøv igen." : "Kunne ikke hente data: " + e.message, e.message !== "OMR");
+    $("oversigt").classList.remove("venter");     showErr(e.message === "KM" ? "Vi kender ikke stedet, så afstanden kan ikke regnes ud. Vælg en by eller et postnummer fra forslagene." : e.message === "OMR" ? "Vi kunne ikke finde det område, du havde valgt. Derfor viser vi ingen selskaber. Fjern området, eller vælg det igen på Overblik." : /timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : (proevSelv = e.message === "NEDE") ? "Vi kan ikke få fat i vores data lige nu. Tjek, om du har net. Dine krav er gemt på siden." : e instanceof TypeError ? "Noget gik galt på siden. Prøv igen." : "Kunne ikke hente data: " + e.message, !["OMR", "KM"].includes(e.message));
     $("info").textContent = "";
   }
   finally { clearTimeout(venter); }
@@ -1489,8 +1508,8 @@ function laesDansk(tekst, {noegle = true, traek = true, penge = true, papir = tr
   const tal = s => Number(s.replace(/\.(?=\d{3}(?!\d))/g, "").replace(",", ".")), T = "(\\d[\\d.]*(?:,\\d+)?)", E = "\\s*(mia\\.?|milliard(?:er)?|mio\\.?|million(?:er)?|t\\.?\\s?dkk|t\\.?\\s?kr\\.?|tkr\\.?|tusind(?:e)?|kr\\.?|kroner|dkk|%|procent|pct\\.?)?(?:\\s*(?:kr\\.?|kroner|dkk))?";
   const kroner = (v, e = "") => Math.round(tal(v) * (/^mia|^mill?iard/.test(e) ? 1e6 : /^mio|^million/.test(e) ? 1e3 : /^(kr|dkk)/.test(e) ? 1e-3 : 1));   // uden enhed er det t.DKK, som resten af siden
   const FRA = "(?:over|mindst|min\\.?|minimum|mere end|flere end|større end|højere end|fra|på mindst|på over)", TIL = "(?:under|højst|max\\.?|maks\\.?|maksimalt|mindre end|færre end|lavere end|op til|på højst|på under)", OG = "(?:på |i |med )?";
-  // Ikke mulige
-  brug(DAW + "(?:inden for |indenfor |højst |max |under )?\\d+\\s*(?:km|kilometer)" + DAS + "(?:\\s+(?:fra|af|omkring|rundt om))?", () => { kanIkke.push("Afstand i kilometer. Vælg en by, kommune eller region i stedet"); });
+  let km = null;   // afstanden bliver brugt, når vi har fundet stedet
+  brug(DAW + "(?:inden for |indenfor |højst |max |under )?\\d+\\s*(?:km|kilometer)" + DAS + "(?:\\s+(?:fra|af|omkring|rundt om|i))?", x => { km = Number(x.match(/\d+/)[0]); });
   brug(DAW + "(?:(?:over|mindst|under|højst|stigende|voksende|høj|mere end)\\s+)?omsætning(?:en)?" + "(?:\\s+(?:over|på mindst|mindst|under|på over|fra|på)\\s+" + T + E + ")?" + DAS, () => { kanIkke.push("Omsætning. De fleste små selskaber oplyser den ikke. Prøv bruttofortjeneste"); });
   // Uden noget
   brug(DAW + "(?:uden|ikke|undtagen) (?:reklamebeskyttede?|reklamebeskyttelse)" + DAS, () => { f.skjul = true; });
@@ -1537,6 +1556,9 @@ function laesDansk(tekst, {noegle = true, traek = true, penge = true, papir = tr
   for (const [o, v] of Object.entries(DAREG)) if (!f.omr) brug(DAW + `(?:(?:i|på|fra|ved|hele) )?(?:region )?${o}` + DAS, x => { f.omr = o === "sjælland" && /region/.test(x) ? "r-sjaelland" : v; });
   if (!f.omr) brug(DAW + "(?:i|på|fra|ved|omkring|nær) (\\d{4})" + DAS, (_, nr) => { if (!(steder || []).some(x => x.postnr === nr)) return false; f.sted = nr; });
   if (!f.omr && !f.sted) for (const [l, n] of [...navne].sort((a, b) => b[0].length - a[0].length)) if (t.includes(l) && brug(DAW + `(?:i|på|fra|ved|omkring|nær) ${daEsc(l)}s?( kommune)?` + DAS, (_, k) => { f.sted = n + (k ? " Kommune" : ""); })) break;
+  if (km != null && !f.omr && !f.sted){ t = t.replace(/\s+/g, " "); const m = t.match(/\|\s+(\d{4})(?=\s)/); if (m && (steder || []).some(x => x.postnr === m[1])){ f.sted = m[1]; t = t.replace(m[0], "| "); }
+    else for (const [l, n] of [...navne].sort((a, b) => b[0].length - a[0].length)) if (t.includes("| " + l) && brug(`\\|\\s+${daEsc(l)}( kommune)?` + DAS, (_, k) => { f.sted = n + (k ? " Kommune" : ""); })) break; }
+  if (km != null){ const v = [5, 10, 20, 30, 50].find(x => x >= km); if (!f.sted) kanIkke.push("Afstand i kilometer uden en by eller et postnummer"); else if (!v) kanIkke.push("Mere end 50 km. Vælg en region i stedet"); else { f.km = String(v); if (v !== km) valgt.push(`Vi søger inden for ${v} km, det nærmeste vi kan vælge`); } }
   // Form og branche
   for (const [o, k] of DAFORM) if (!f.form) brug(DAW + `(?:${o})` + DAS, () => { f.form = k; });
   const V = "(?:s?-?(?:virksomhed(?:er)?|firma(?:er)?|selskab(?:er)?|branchen|mestre|mester|kontorer|kontor|bureauer|kæder))?(?:er|e|r|ne|s)?";
@@ -5275,14 +5297,16 @@ $("f").addEventListener("submit", e => { e.preventDefault(); nyt = null; kunNye 
 document.addEventListener("click", e => {
   const id = e.target.closest("[data-fjern]")?.dataset.fjern; if (!id) return;
   if (id === "kunNye") kunNye = false; else if (/^uden/.test(id)){ const [felt, v] = id.split(":"); $(felt).value = dele($(felt).value).filter(x => x !== v).join(","); }
-  else { const f = readForm(); f[id] = $(id).type === "checkbox" ? false : ""; if ((id === "sted" || id === "omr") && !f.sted && !f.omr) f.arb = false; writeForm(f); }
+  else { const f = readForm(); f[id] = $(id).type === "checkbox" ? false : ""; if (id === "sted") f.km = ""; if ((id === "sted" || id === "omr") && !f.sted && !f.omr) f.arb = false; writeForm(f); }
   load(true); $("krav").querySelector("button")?.focus({preventScroll:true});
 });
 for (const id of KRONER){
   $(id).addEventListener("input", () => visHjaelp(id));
   $(id).addEventListener("blur", () => { const v = tusinde(id); $(id).value = v === "" ? "" : fmt(v); visHjaelp(id); });
 }
-$("sted").addEventListener("input", () => { stedAuto = ""; $("stedNote").hidden = true; if ($("omr").value) $("omr").value = ""; });   // en ny by afløser området
+$("sted").addEventListener("input", () => { stedAuto = ""; $("stedNote").hidden = true; if ($("omr").value) $("omr").value = ""; visKm(); });
+$("km").addEventListener("change", () => { if ($("km").value) $("arb").checked = false; visKm(); nySoeg(); });   // arbejdssteder kendes kun pr. kommune, så de to kan ikke bruges sammen
+$("arb").addEventListener("change", () => { if ($("arb").checked){ $("km").value = ""; visKm(); } });   // en ny by afløser området
 $("krav").addEventListener("click", e => { if (e.target.id !== "nulstil") return; nyt = null; kunNye = false; writeForm({}); sort = {col:"resultat",dir:"desc"}; load(true); });
 $("logo").addEventListener("click", e => {   // forsiden: ingen krav, øverst på siden
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -6011,7 +6035,7 @@ async function hvorforIkke(cvr){
     if (!r){ S.innerHTML = "<p>Den er ikke aktiv i CVR, eller også findes nummeret ikke. Derfor er den ikke på listen.</p>"; return; }
     // Et arbejdssted kan kun prøves sammen med stedet
     const krav = kravDele(f).filter(([id]) => id !== "arb" && id !== "bib"), svar = await Promise.all(krav.map(async ([id]) => {
-      const [felt, del] = id.split(/:(.*)/s), kun = {[felt]:del ?? f[felt]}; if (["sted", "omr"].includes(felt)) kun.arb = f.arb; if (felt === "branche") kun.bib = f.bib;
+      const [felt, del] = id.split(/:(.*)/s), kun = {[felt]:del ?? f[felt]}; if (["sted", "omr"].includes(felt)){ kun.arb = f.arb; kun.km = felt === "sted" ? f.km : ""; } if (felt === "branche") kun.bib = f.bib;
       const p = buildQuery(fuldForm(kun), true); p.append("cvr_nummer", en.cvr_nummer); p.set("select", "cvr_nummer"); p.delete("order");
       return (await (await igen(() => api(p, {}, "radar_alle", null))).json()).length > 0;
     }));

@@ -279,14 +279,16 @@ $("f").addEventListener("submit", e => { e.preventDefault(); nyt = null; kunNye 
 document.addEventListener("click", e => {
   const id = e.target.closest("[data-fjern]")?.dataset.fjern; if (!id) return;
   if (id === "kunNye") kunNye = false; else if (/^uden/.test(id)){ const [felt, v] = id.split(":"); $(felt).value = dele($(felt).value).filter(x => x !== v).join(","); }
-  else { const f = readForm(); f[id] = $(id).type === "checkbox" ? false : ""; if ((id === "sted" || id === "omr") && !f.sted && !f.omr) f.arb = false; writeForm(f); }
+  else { const f = readForm(); f[id] = $(id).type === "checkbox" ? false : ""; if (id === "sted") f.km = ""; if ((id === "sted" || id === "omr") && !f.sted && !f.omr) f.arb = false; writeForm(f); }
   load(true); $("krav").querySelector("button")?.focus({preventScroll:true});
 });
 for (const id of KRONER){
   $(id).addEventListener("input", () => visHjaelp(id));
   $(id).addEventListener("blur", () => { const v = tusinde(id); $(id).value = v === "" ? "" : fmt(v); visHjaelp(id); });
 }
-$("sted").addEventListener("input", () => { stedAuto = ""; $("stedNote").hidden = true; if ($("omr").value) $("omr").value = ""; });   // en ny by afløser området
+$("sted").addEventListener("input", () => { stedAuto = ""; $("stedNote").hidden = true; if ($("omr").value) $("omr").value = ""; visKm(); });
+$("km").addEventListener("change", () => { if ($("km").value) $("arb").checked = false; visKm(); nySoeg(); });   // arbejdssteder kendes kun pr. kommune, så de to kan ikke bruges sammen
+$("arb").addEventListener("change", () => { if ($("arb").checked){ $("km").value = ""; visKm(); } });   // en ny by afløser området
 $("krav").addEventListener("click", e => { if (e.target.id !== "nulstil") return; nyt = null; kunNye = false; writeForm({}); sort = {col:"resultat",dir:"desc"}; load(true); });
 $("logo").addEventListener("click", e => {   // forsiden: ingen krav, øverst på siden
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;

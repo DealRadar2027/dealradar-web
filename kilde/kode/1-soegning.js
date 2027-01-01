@@ -8,7 +8,7 @@ const BELOEB = ["resultat","egenkapital","brutto","omsaetning"];
 const SELECT = "cvr_nummer,navn,form,klasse,branchekode,branche,postnr,bynavn,kommune,startdato,reklamebeskyttet,periode_slut,omsaetning,brutto,brutto_forrige,vaekst,resultat,egenkapital,ansatte,proces";
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const FIELDS = ["q","branche","sted","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","alder","rAar","fra","off","syv","tredive","positiv","traek","minResV","minLikv","minAfk","minGaeldV","minAnlV","minBankV","minLagerV","minLikvider","minPapir","bib","gemte"];
+const FIELDS = ["q","branche","sted","km","omr","arb","regnskab","skjul","minBrutto","maxBrutto","minVaekst","minAns","maxAns","minRes","maxRes","minEk","minBal","maxBal","minSol","minEbit","form","bank","uden","udenForm","fraAar","tilAar","klasse","alder","rAar","fra","off","syv","tredive","positiv","traek","minResV","minLikv","minAfk","minGaeldV","minAnlV","minBankV","minLagerV","minLikvider","minPapir","bib","gemte"];
 const PRESETS = {
   vaekst:{minBrutto:1000,minVaekst:20,minAns:5},
   generation:{minBrutto:5000,minRes:1000,minEk:5000,minAns:10,positiv:true},
@@ -47,7 +47,7 @@ function writeForm(o){
 const rens = s => s.replace(/[*,()"\\%]/g," ").trim();   // tegn med særlig betydning i søgningen
 
 // Lister over brancher og steder. Så slår Supabase op i stedet for at læse alle selskaber igennem.
-let brancher = null, steder = null;
+let brancher = null, steder = null, punkter = null;   // punkter: midten af hvert postnummer, fra postnr.json
 const tal = s => /^\d+$/.test(s);
 const ens = s => String(s || "").toLowerCase().replace(/å/g, "aa");   // Århus og Aarhus er det samme
 const har = (s, t) => ens(s).includes(ens(t));
@@ -65,7 +65,8 @@ async function hentListe(kilde, felter){
 let _lister;
 const listerKlar = () => _lister ??= Promise.all([
   hentListe("radar_brancher","branchekode,branche").then(x => brancher = x),
-  hentListe("radar_steder","kommune,postnr,bynavn").then(x => steder = x)
+  hentListe("radar_steder","kommune,postnr,bynavn").then(x => steder = x),
+  fetch("postnr.json").then(r => r.ok ? r.json() : null).then(x => punkter = x).catch(() => {})
 ]).catch(() => { _lister = null; });   // hentes igen ved næste søgning
 
 // De officielle 22 hovedgrupper (Dansk Branchekode 2025, A til V) med de to første cifre i branchekoden.
@@ -93,6 +94,16 @@ function stedOpslag(st){
   if (kun?.length) return {kom:kun.map(x => x.kommune), nr:[]};
   const s = k ? k[1] : st; return {kom:a.filter(x => har(x.kommune, s)).map(x => x.kommune), nr:a.filter(x => har(x.bynavn, s)).map(x => x.postnr), s};
 }
+// Postnumre inden for km fra det skrevne sted. Findes stedet flere gange (Nykøbing), tæller alle. Svaret er spænd af postnumre, så adressen ikke bliver for lang
+function kmKrav(st, km){
+  if (!steder || !punkter) throw new Error("Afstanden kan ikke bruges lige nu. Prøv igen om lidt.");
+  const o = stedOpslag(st), egne = new Set(o.kom), fra = [...new Set(o.nr.length ? o.nr : steder.filter(x => egne.has(x.kommune)).map(x => x.postnr))].map(n => punkter[n]).filter(Boolean); if (!fra.length) throw new Error("KM");
+  const R = Math.PI / 180, tal = Number(km), naer = ([b, l]) => fra.some(([b2, l2]) => 12742 * Math.asin(Math.sqrt(Math.sin((b - b2) * R / 2) ** 2 + Math.cos(b * R) * Math.cos(b2 * R) * Math.sin((l - l2) * R / 2) ** 2)) <= tal), spaend = []; let aaben = false;
+  for (const n of Object.keys(punkter).sort()) if (naer(punkter[n])){ if (aaben) spaend.at(-1)[1] = n; else spaend.push([n, n]); aaben = true; } else aaben = false;
+  return `(${spaend.map(([a, b]) => a === b ? `postnr.eq.${a}` : `and(postnr.gte.${a},postnr.lte.${b})`).join(",")})`;
+}
+const kmValgt = f => !!(f.km && f.sted);
+function visKm(){ const s = !!$("sted").value.trim(); $("kmVis").hidden = !s; if (!s) $("km").value = ""; $("kmNote").hidden = !$("km").value; }
 // Fravalg står som "6421,68-68" og "ENK,FOR"
 // Det, der står i CVR om konkurs og lukning. Kun selskaber (tabellen cvr_status)
 const PROCES = {konkurs:"Under konkurs", tvang:"Under tvangsopløsning", likvidation:"Under likvidation", rekonstruktion:"Under rekonstruktion", genaabnet:"Genoptaget"};
@@ -135,10 +146,10 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   const n = (id, foer, efter = "") => { if (er(id)) k.push([id, `${foer} ${KRONER.includes(id) ? kr(Number(f[id])) : fmt(f[id]) + efter}`]); };
   if (f.q) k.push(["q", `Navn/CVR "${f.q}"`]);
   if (f.branche) k.push(["branche", brTekst(f.branche)]);
-  if (f.sted) k.push(["sted", `Sted "${f.sted}"`]);
+  if (f.sted) k.push(["sted", f.km ? `Inden for ${f.km} km fra "${f.sted}"` : `Sted "${f.sted}"`]);
   if (f.omr) k.push(["omr", omrNavn(f.omr)]);
   if (f.bib && f.branche) k.push(["bib", "Også bibrancher"]);
-  if (f.arb && (f.sted || f.omr)) k.push(["arb", "Også med arbejdssted der"]);
+  if (f.arb && !kmValgt(f) && (f.sted || f.omr)) k.push(["arb", "Også med arbejdssted der"]);
   n("minRes","Resultat fra"); n("maxRes","Resultat til"); n("minEbit","Primært resultat fra"); n("minEk","Egenkapital fra"); n("minBal","Balance fra"); n("maxBal","Balance til");
   n("minSol","Soliditetsgrad fra"," %"); n("minBrutto","Bruttofortjeneste fra"); n("maxBrutto","Bruttofortjeneste til");
   n("minVaekst","Vækst i bruttofortjeneste fra"," %"); n("minAns","Ansatte fra"); n("maxAns","Ansatte til");
@@ -214,7 +225,8 @@ function buildQuery(f, udenNye = false){
     else if (SPAEND.test(b)) throw new Error("Listen over brancher mangler. Prøv igen om lidt.");
     else p.append("or", tal(b) ? `(branchekode.like.${b}*)` : `(branche.ilike."*${b}*")`);
   }
-  if (f.arb && (st || f.omr)) p.append("or", arbKrav(arbKommuner(f)));
+  if (kmValgt(f) && st) p.append("or", kmKrav(st, f.km));
+  else if (f.arb && (st || f.omr)) p.append("or", arbKrav(arbKommuner(f)));
   else if (st){
     const o = stedOpslag(st);
     if (!steder) p.append("or", o.tal ? `(postnr.like.${o.tal}*)` : `(kommune.ilike."*${o.s}*",bynavn.ilike."*${o.s}*")`);
@@ -273,6 +285,7 @@ let soegFejl = false, proevSelv = false;   // sidste søgning gik i stå på gru
 const igenSelv = () => { if (proevSelv && !document.hidden && navigator.onLine !== false && !$("oversigt").hidden) load(true); };
 addEventListener("online", igenSelv); document.addEventListener("visibilitychange", igenSelv);
 async function load(reset){
+  visKm();
   soegFejl = proevSelv = false;
   if (!SUPABASE_KEY.startsWith("sb_publishable_") && !SUPABASE_KEY.startsWith("eyJ")){
     showErr("Siden mangler den offentlige Supabase-nøgle. Indsæt den øverst i index.html (linjen SUPABASE_KEY).");
@@ -306,7 +319,7 @@ async function load(reset){
     if (e.name === "AbortError") return;
     if (min !== ctrl) return;
     if (reset){ total = 0; sidste = true; soegFejl = true; render(); fcNr++; $("flereCvr").hidden = true; $("kMedian").textContent = ""; $("tomt").hidden = true; }
-    $("oversigt").classList.remove("venter");     showErr(e.message === "OMR" ? "Vi kunne ikke finde det område, du havde valgt. Derfor viser vi ingen selskaber. Fjern området, eller vælg det igen på Overblik." : /timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : (proevSelv = e.message === "NEDE") ? "Vi kan ikke få fat i vores data lige nu. Tjek, om du har net. Dine krav er gemt på siden." : e instanceof TypeError ? "Noget gik galt på siden. Prøv igen." : "Kunne ikke hente data: " + e.message, e.message !== "OMR");
+    $("oversigt").classList.remove("venter");     showErr(e.message === "KM" ? "Vi kender ikke stedet, så afstanden kan ikke regnes ud. Vælg en by eller et postnummer fra forslagene." : e.message === "OMR" ? "Vi kunne ikke finde det område, du havde valgt. Derfor viser vi ingen selskaber. Fjern området, eller vælg det igen på Overblik." : /timeout/i.test(e.message) ? "Søgningen tog for lang tid. Prøv igen, eller gør den smallere med branche eller sted." : (proevSelv = e.message === "NEDE") ? "Vi kan ikke få fat i vores data lige nu. Tjek, om du har net. Dine krav er gemt på siden." : e instanceof TypeError ? "Noget gik galt på siden. Prøv igen." : "Kunne ikke hente data: " + e.message, !["OMR", "KM"].includes(e.message));
     $("info").textContent = "";
   }
   finally { clearTimeout(venter); }

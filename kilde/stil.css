@@ -558,3 +558,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 .gsl{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}.gsl>li{overflow-wrap:anywhere}.gsl summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted)}
 .gsnye a::after{content:none}.gsl a{font-size:16px;text-decoration:underline}.gsl>li,.gsl .hvl li{box-shadow:none}
 .pukap{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}.pukap>div{display:grid;gap:2px;align-content:start}
+#kmVis select{width:100%}
+@media(min-width:760px){#basis:has(#kmVis:not([hidden])){grid-template-columns:2fr 1.3fr 1.2fr 1.1fr auto}}
+@media(max-width:759px){#basis #kmVis{grid-column:1/-1}}
+.kravk{height:auto;min-height:42px;padding-top:8px;padding-bottom:8px;line-height:1.3;text-align:left;border-radius:21px}

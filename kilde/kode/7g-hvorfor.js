@@ -23,7 +23,7 @@ async function hvorforIkke(cvr){
     if (!r){ S.innerHTML = "<p>Den er ikke aktiv i CVR, eller også findes nummeret ikke. Derfor er den ikke på listen.</p>"; return; }
     // Et arbejdssted kan kun prøves sammen med stedet
     const krav = kravDele(f).filter(([id]) => id !== "arb" && id !== "bib"), svar = await Promise.all(krav.map(async ([id]) => {
-      const [felt, del] = id.split(/:(.*)/s), kun = {[felt]:del ?? f[felt]}; if (["sted", "omr"].includes(felt)) kun.arb = f.arb; if (felt === "branche") kun.bib = f.bib;
+      const [felt, del] = id.split(/:(.*)/s), kun = {[felt]:del ?? f[felt]}; if (["sted", "omr"].includes(felt)){ kun.arb = f.arb; kun.km = felt === "sted" ? f.km : ""; } if (felt === "branche") kun.bib = f.bib;
       const p = buildQuery(fuldForm(kun), true); p.append("cvr_nummer", en.cvr_nummer); p.set("select", "cvr_nummer"); p.delete("order");
       return (await (await igen(() => api(p, {}, "radar_alle", null))).json()).length > 0;
     }));

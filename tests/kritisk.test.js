@@ -491,6 +491,18 @@ T("Min liste i tal: midten, og manglende tal er ikke nul", {inde:true, bredde:32
   ok.match(t, /Årets resultat, midten *Regnet på 4 virksomheder 260 t\.DKK/, "midten af -400, 0, 520 og 2.500"); ok.match(t, /Med underskud *Regnet på 4 virksomheder 1 af 4/); ok.match(t, /2 virksomheder på listen har ikke tal/); ok.ok(await d.bred() <= 0);
   await d.p.evaluate(() => lukLogin()); ok.equal(await d.p.evaluate(() => listeTalI.textContent), "", "tallene skal væk, når man logger ud");
 });
+for (const bredde of [320, 1300]) T("Søg inden for en afstand, bredde " + bredde, {bredde}, async d => {
+  await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); const navne = () => d.p.evaluate(() => [...new Set([...document.querySelectorAll('#rows a[href^="#9"]')].map(a => a.hash))]), sidst = () => d.kald.filter(x => /radar_alle\?/.test(x) && /postnr/.test(x)).at(-1);
+  await d.p.fill("#sted", ""); ok.equal(await d.p.isVisible("#km"), false, "først når der er et sted"); await d.p.fill("#sted", "8600 Silkeborg"); ok.ok(await d.p.isVisible("#km"));
+  const vaelg = async v => { await d.p.selectOption("#km", v); await d.p.waitForTimeout(600); };
+  await vaelg("20"); ok.match(sidst(), /postnr\.gte\.\d{4},postnr\.lte\.\d{4}/); ok.ok((await navne()).includes("#90000001")); ok.ok(!(await navne()).includes("#90000009"), "Aarhus ligger over 30 km væk"); ok.match(await d.tekst("#krav"), /Inden for 20 km fra "8600 Silkeborg"/); ok.match(await d.tekst("#kmNote"), /luftlinje.*GeoNames/);
+  ok.ok(await d.bred() <= 0, "for bred"); if (process.env.BILLEDE) await d.p.locator("#f").screenshot({path:`${process.env.BILLEDE}/km${bredde}.png`});
+  await vaelg("50"); ok.ok((await navne()).includes("#90000009")); ok.ok(sidst().length < 3000, "adressen må ikke blive for lang");
+  const r = await d.p.evaluate(() => { const i = (st, km) => { const t = kmKrav(st, km); return n => [...t.matchAll(/gte\.(\d+),postnr\.lte\.(\d+)|eq\.(\d+)/g)].some(m => m[3] ? m[3] === n : n >= m[1] && n <= m[2]); }; const a = i("8600", 20), b = i("8000", 5); return [a("8620"), a("8680"), a("7400"), a("8000"), b("8200"), b("8600")]; });
+  ok.deepEqual(r, [true, true, false, false, true, false], "Kjellerup og Ry ligger cirka 15 km fra Silkeborg, Herning 36 og Aarhus 40");
+  await d.p.locator('#krav [data-fjern="sted"]').click(); await d.p.waitForTimeout(400); ok.equal(await d.p.inputValue("#km"), ""); ok.equal(await d.p.isVisible("#km"), false);
+  await d.p.route("**/postnr.json", r => r.fulfill({status:404, body:""})); await d.p.reload(); await d.p.waitForSelector("#rows a"); await d.p.fill("#sted", "8600"); await vaelg("10"); ok.match(await d.tekst("#fejl"), /Afstanden kan ikke bruges lige nu/, "må ikke vise hele landet i stedet"); ok.deepEqual(await navne(), []);
+});
 T("Bibrancher: slås til i søgningen og vises på listen og hos virksomheden", {bredde:390}, async d => {
   await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); const navne = () => d.p.evaluate(() => [...new Set([...document.querySelectorAll('#rows a[href^="#9"]')].map(a => a.hash))]);
   const saet = async x => { await d.p.evaluate(x => { sted.value = ""; branche.value = "433200"; document.querySelector("#bib").checked = x; document.querySelector("#f").requestSubmit(); }, x); await d.p.waitForTimeout(500); };
@@ -687,7 +699,9 @@ T("Søg med dine egne ord: sætninger bliver til de rigtige filtre", {}, async d
   ok.deepEqual((await L("virksomheder med stigende gæld")).f, {minGaeldV:"10"}); let x = await L("virksomheder med stigende bankgæld", {bankv:false}); ok.deepEqual(x.f, {minGaeldV:"10"}); ok.match(x.kanIkke.join(), /Bankgæld for sig/);
   ok.equal((await L("virksomheder med voksende varelager i Silkeborg")).f.minLagerV, "10"); x = await L("virksomheder med stigende varelager", {lagerv:false}); ok.deepEqual(x.f, {}); ok.match(x.kanIkke.join(), /varelager kan ikke søges endnu/);
   x = await L("virksomheder med stigende bankgæld og høj likviditet", {noegle:false, bankv:false, traek:true}); ok.deepEqual(x.f, {}); ok.equal(x.kanIkke.length, 2, "tal, der ikke er klar, må ikke blive søgt på");
-  x = await L("tømrere inden for 20 km fra Silkeborg med omsætning over 5 mio"); ok.equal(x.kanIkke.length, 2); ok.deepEqual([x.f.sted, x.f.branche, x.f.minRes], [undefined, "433200", undefined]); ok.deepEqual(x.ukendt, ["silkeborg"]);
+  x = await L("tømrere inden for 20 km fra Silkeborg med omsætning over 5 mio"); ok.equal(x.kanIkke.length, 1); ok.deepEqual([x.f.sted, x.f.km, x.f.branche, x.f.minRes], ["Silkeborg", "20", "433200", undefined]); ok.deepEqual(x.ukendt, []);
+  x = await L("virksomheder højst 15 km fra 8600"); ok.deepEqual(x.f, {sted:"8600", km:"20"}); ok.match(x.valgt.join(), /inden for 20 km/); x = await L("virksomheder inden for 80 km af Silkeborg"); ok.deepEqual(x.f, {sted:"Silkeborg"}); ok.match(x.kanIkke.join(), /Mere end 50 km/);
+  x = await L("virksomheder inden for 20 km"); ok.deepEqual(x.f, {}); ok.match(x.kanIkke.join(), /uden en by/);
   x = await L("tømrere på Fyn, men ikke i Jylland"); ok.deepEqual([x.f.omr, x.kanIkke.length], ["fyn", 1], "et fravalgt sted må aldrig blive søgt på"); ok.deepEqual((await L("ikke i Silkeborg")).f, {}); ok.equal((await L("dyrlæger på Bornholm")).f.omr, "k-BORNHOLM");
   x = await L("sjove tømrere der ikke vil have lån"); ok.deepEqual(x.ukendt, ["sjove", "ikke", "have", "lån"], "det, vi ikke forstår, bliver sagt højt"); ok.deepEqual((await L("<b>blabla</b>")).f, {});
 });

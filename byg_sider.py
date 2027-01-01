@@ -37,7 +37,7 @@ GAMMEL_DAGE = 1095   # et regnskab, der er ældre end tre år, siger for lidt om
 TYPNOTE = "Typisk er medianen. Kun selskaber med ansatte og nyere regnskaber, med et regnskabsår på cirka 12 måneder, og kun hvor der er mindst 20. Regnskaber efter de internationale regler (IFRS) er ikke med, fordi de ofte gælder en hel koncern."
 KORT_LISTE = 5    # kortere lister er til at bladre i, men ikke noget, Google skal vise
 MINDST_TAL = 20   # typiske tal kræver mindst så mange selskaber
-FASTE = ["CNAME", "t.js", "index.html", "persondata.html", "signatur.html", "kort.json", "kompas.png", "ikon.png", "robots.txt", "inter.woff2", "inter-licens.txt"]
+FASTE = ["CNAME", "t.js", "index.html", "persondata.html", "signatur.html", "kort.json", "postnr.json", "kompas.png", "ikon.png", "robots.txt", "inter.woff2", "inter-licens.txt"]
 REGION = {"r-hovedstaden": "Region Hovedstaden", "r-sjaelland": "Region Sjælland", "r-syddanmark": "Region Syddanmark",
           "r-midtjylland": "Region Midtjylland", "r-nordjylland": "Region Nordjylland"}
 # Brancher, der er samlet af flere. Håndværkerne er også med på byggelisten

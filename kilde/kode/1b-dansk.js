@@ -17,8 +17,8 @@ function laesDansk(tekst, {noegle = true, traek = true, penge = true, papir = tr
   const tal = s => Number(s.replace(/\.(?=\d{3}(?!\d))/g, "").replace(",", ".")), T = "(\\d[\\d.]*(?:,\\d+)?)", E = "\\s*(mia\\.?|milliard(?:er)?|mio\\.?|million(?:er)?|t\\.?\\s?dkk|t\\.?\\s?kr\\.?|tkr\\.?|tusind(?:e)?|kr\\.?|kroner|dkk|%|procent|pct\\.?)?(?:\\s*(?:kr\\.?|kroner|dkk))?";
   const kroner = (v, e = "") => Math.round(tal(v) * (/^mia|^mill?iard/.test(e) ? 1e6 : /^mio|^million/.test(e) ? 1e3 : /^(kr|dkk)/.test(e) ? 1e-3 : 1));   // uden enhed er det t.DKK, som resten af siden
   const FRA = "(?:over|mindst|min\\.?|minimum|mere end|flere end|større end|højere end|fra|på mindst|på over)", TIL = "(?:under|højst|max\\.?|maks\\.?|maksimalt|mindre end|færre end|lavere end|op til|på højst|på under)", OG = "(?:på |i |med )?";
-  // Ikke mulige
-  brug(DAW + "(?:inden for |indenfor |højst |max |under )?\\d+\\s*(?:km|kilometer)" + DAS + "(?:\\s+(?:fra|af|omkring|rundt om))?", () => { kanIkke.push("Afstand i kilometer. Vælg en by, kommune eller region i stedet"); });
+  let km = null;   // afstanden bliver brugt, når vi har fundet stedet
+  brug(DAW + "(?:inden for |indenfor |højst |max |under )?\\d+\\s*(?:km|kilometer)" + DAS + "(?:\\s+(?:fra|af|omkring|rundt om|i))?", x => { km = Number(x.match(/\d+/)[0]); });
   brug(DAW + "(?:(?:over|mindst|under|højst|stigende|voksende|høj|mere end)\\s+)?omsætning(?:en)?" + "(?:\\s+(?:over|på mindst|mindst|under|på over|fra|på)\\s+" + T + E + ")?" + DAS, () => { kanIkke.push("Omsætning. De fleste små selskaber oplyser den ikke. Prøv bruttofortjeneste"); });
   // Uden noget
   brug(DAW + "(?:uden|ikke|undtagen) (?:reklamebeskyttede?|reklamebeskyttelse)" + DAS, () => { f.skjul = true; });
@@ -65,6 +65,9 @@ function laesDansk(tekst, {noegle = true, traek = true, penge = true, papir = tr
   for (const [o, v] of Object.entries(DAREG)) if (!f.omr) brug(DAW + `(?:(?:i|på|fra|ved|hele) )?(?:region )?${o}` + DAS, x => { f.omr = o === "sjælland" && /region/.test(x) ? "r-sjaelland" : v; });
   if (!f.omr) brug(DAW + "(?:i|på|fra|ved|omkring|nær) (\\d{4})" + DAS, (_, nr) => { if (!(steder || []).some(x => x.postnr === nr)) return false; f.sted = nr; });
   if (!f.omr && !f.sted) for (const [l, n] of [...navne].sort((a, b) => b[0].length - a[0].length)) if (t.includes(l) && brug(DAW + `(?:i|på|fra|ved|omkring|nær) ${daEsc(l)}s?( kommune)?` + DAS, (_, k) => { f.sted = n + (k ? " Kommune" : ""); })) break;
+  if (km != null && !f.omr && !f.sted){ t = t.replace(/\s+/g, " "); const m = t.match(/\|\s+(\d{4})(?=\s)/); if (m && (steder || []).some(x => x.postnr === m[1])){ f.sted = m[1]; t = t.replace(m[0], "| "); }
+    else for (const [l, n] of [...navne].sort((a, b) => b[0].length - a[0].length)) if (t.includes("| " + l) && brug(`\\|\\s+${daEsc(l)}( kommune)?` + DAS, (_, k) => { f.sted = n + (k ? " Kommune" : ""); })) break; }
+  if (km != null){ const v = [5, 10, 20, 30, 50].find(x => x >= km); if (!f.sted) kanIkke.push("Afstand i kilometer uden en by eller et postnummer"); else if (!v) kanIkke.push("Mere end 50 km. Vælg en region i stedet"); else { f.km = String(v); if (v !== km) valgt.push(`Vi søger inden for ${v} km, det nærmeste vi kan vælge`); } }
   // Form og branche
   for (const [o, k] of DAFORM) if (!f.form) brug(DAW + `(?:${o})` + DAS, () => { f.form = k; });
   const V = "(?:s?-?(?:virksomhed(?:er)?|firma(?:er)?|selskab(?:er)?|branchen|mestre|mester|kontorer|kontor|bureauer|kæder))?(?:er|e|r|ne|s)?";
