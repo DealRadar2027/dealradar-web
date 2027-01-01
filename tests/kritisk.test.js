@@ -79,6 +79,26 @@ T("Sidevisninger: panelet viser tallene, og dage uden måling bliver ikke til nu
   ok.match(t, /5 de sidste 7 dage/i); ok.match(t, /Ikke tilgængeligt de sidste 30 dage/i); ok.match(t, /Google 7 7/); ok.match(t, /Ærø kommune: 3/); ok.match(t, /LinkedIn 2/); ok.match(t, /ikke antal personer/); ok.equal(await d.p.evaluate(() => window.HUL), undefined); ok.ok(await d.bred() <= 0);
 });
 
+T("Første besøg: boksen forklarer hvorfor, og telefonen spørger først efter et ja", {bredde:390}, async d => {
+  const side = async (svar, lov = "prompt") => {
+    const p = await d.c.newPage(); await p.addInitScript(([svar, lov]) => {
+      if (!sessionStorage.nyt){ sessionStorage.nyt = 1; localStorage.removeItem("hjem"); localStorage.removeItem("hjemAuto"); } else if (sessionStorage.husk) localStorage.hjemAuto = "1"; else localStorage.removeItem("hjemAuto");
+      window.SPURGT = 0; Object.defineProperty(navigator, "permissions", {value:{query:async () => ({state:lov})}});
+      Object.defineProperty(navigator, "geolocation", {value:{getCurrentPosition:(ja, nej) => { window.SPURGT++; typeof svar === "number" ? nej({code:svar}) : ja({coords:{latitude:svar[0], longitude:svar[1]}}); }}});
+    }, [svar, lov]);
+    await p.goto(d.U); await p.waitForTimeout(2200); return p;
+  };
+  const S = [56.17, 9.55]; let p = await side(S);
+  ok.ok(await p.locator("#hilsen").isVisible()); ok.equal(await p.evaluate(() => window.SPURGT), 0, "browseren må ikke spørge af sig selv"); ok.match(await p.locator("#hilsen").innerText(), /nye regnskaber, toplister og virksomheder fra din egen kommune/i);
+  ok.ok(await p.evaluate(() => { const r = document.getElementById("hilsen").getBoundingClientRect(); return r.bottom <= innerHeight && r.right <= innerWidth && r.height < innerHeight * .6; }), "boksen må ikke fylde det hele");
+  if (process.env.BILLEDE) await p.screenshot({path:`${process.env.BILLEDE}/hilsen.png`});
+  await p.click("#hilsenJa"); await p.waitForTimeout(400); ok.equal(await p.locator("#hilsen").isVisible(), false); ok.equal(await p.evaluate(() => localStorage.hjem), "k-SILKEBORG"); ok.equal(await p.locator("#tSted").inputValue(), "k-SILKEBORG"); await p.close();
+  p = await side(1); await p.click("#hilsenJa"); ok.match(await p.locator("#hilsenTekst").innerText(), /giver ikke lov/); await p.selectOption("#hilsenValg", "k-SILKEBORG"); ok.equal(await p.evaluate(() => localStorage.hjem), "k-SILKEBORG"); await p.close();
+  p = await side(S); await p.click("#hilsenNej"); await p.evaluate(() => { sessionStorage.husk = 1; }); await p.reload(); await p.waitForTimeout(2200); ok.equal(await p.locator("#hilsen").isVisible(), false, "et nej bliver husket"); await p.close();
+  p = await side(S, "granted"); ok.equal(await p.locator("#hilsen").isVisible(), false); ok.equal(await p.evaluate(() => localStorage.hjem), "k-SILKEBORG", "har browseren lov, finder vi kommunen selv"); await p.close();
+  p = await side(1, "denied"); ok.ok(await p.locator("#hilsen").isVisible()); ok.equal(await p.locator("#hilsenJa").isVisible(), false); await p.close();
+});
+
 T("Tælleren kender Google og apps på Android", {}, async d => {
   for (const [fra, kilde] of [["https://www.google.dk/", "google"], ["android-app://com.google.android.googlequicksearchbox/", "google"], ["android-app://com.linkedin.android/", "linkedin"], ["https://google.com.snyd.dk/", "anden"], ["", "direkte"]]){
     const p = await d.c.newPage(); d.talt = []; await p.addInitScript(x => { window.PROEVE = 1; Object.defineProperty(document, "referrer", {get:() => x}); }, fra);

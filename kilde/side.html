@@ -89,7 +89,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
       <p class="note" style="margin:8px 0 0">Tryk på din kommune på kortet.</p>
   </div>
   <section class="hjem kt" id="hjem" aria-labelledby="hjemT" hidden>
-    <div><h3 id="hjemT">Start i din egen kommune</h3><p class="note" id="hjemTekst" role="status">Så ser du først de virksomheder, du kender.</p></div>
+    <div><h3 id="hjemT">Start i din egen kommune</h3><p class="note" id="hjemTekst" role="status">Få nye regnskaber, toplister og virksomheder fra der, hvor du bor.</p></div>
     <div class="knapper"><button class="btn" type="button" id="hjemFind">Find min kommune</button><label class="hjemv"><select id="hjemValg" aria-label="Vælg din kommune"></select></label><button class="ghost" type="button" id="hjemNej">Vis hele Danmark</button></div>
   </section>
   <p class="hjemlinje kt" id="hjemLinje" hidden><span id="hjemNavn"></span><button type="button" class="link" id="hjemSkift"></button></p>
@@ -204,7 +204,7 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
     <details><summary>Sådan tæller vi</summary><p class="note">Ét point i hver runde. Tallene er fra det nyeste regnskab. Du kan vælge blandt de 10 virksomheder i branchen, der har størst overskud i området.</p><p class="note">Egenkapitalen er fra virksomhedens eget regnskab. Mange ejere har også penge i et holdingselskab bag. Dem tæller vi ikke med.</p><p class="note">Det er for sjov og ikke en kreditvurdering.</p></details>
   </section>
   <details class="kt"><summary>Sådan laver vi listerne</summary>
-    <p class="note">Listerne bygger på hver virksomheds nyeste regnskab hos Erhvervsstyrelsen. Kun virksomheder med mindst 1 ansat er med. Holdingselskaber er ikke med. Under "Alle brancher" er banker, finansselskaber og ejendomsselskaber heller ikke med. Banker og sparekasser har deres egen liste.</p>
+    <p class="note">Listerne bygger på hver virksomheds nyeste regnskab hos Erhvervsstyrelsen. Kun virksomheder med mindst 1 ansat er med. Holdingselskaber er ikke med, men et stort moderselskab med mindst 50 ansatte kan stå under "Alle brancher". Under "Alle brancher" er banker, finansselskaber og ejendomsselskaber heller ikke med. Banker og sparekasser har deres egen liste.</p>
     <p class="note"><b>Banker og sparekasser:</b> Tallene er læst fra bankernes egne rapporter for 2025. Hos Danske Bank, Jyske Bank, AL Sydbank, Realkredit Danmark og Saxo Bank er de fra delårsrapporten i 2026, hvor hele 2025 også står. Danske afdelinger af udenlandske banker er ikke med.</p>
     <p class="note"><b>Hele koncernen</b> betyder, at tallene dækker virksomheden og alle dens datterselskaber. En koncern står kun én gang på hver liste. Er LEGO A/S med, er LEGO System A/S det ikke, for overskuddet er allerede talt med. Datterselskabet kan stadig stå på en liste, hvor moderselskabet ikke er med, fx i sin egen kommune eller branche.</p>
     <p class="note">Vi følger ejerskabet i CVR. Det gælder kun koncerner, hvor vi ved, at regnskabet dækker det hele. Derfor kan der stadig være enkelte gengangere.</p>
@@ -453,6 +453,13 @@ const SUPABASE_KEY = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";   // star
 </nav>
 
 <dialog id="hrV" aria-label="Regnskab"></dialog>
+<section class="hilsen" id="hilsen" aria-labelledby="hilsenT" hidden>
+  <button type="button" class="stluk" id="hilsenNej" aria-label="Luk">✕</button>
+  <h2 id="hilsenT">Se erhvervslivet, hvor du bor</h2>
+  <p id="hilsenTekst" role="status">Få nye regnskaber, toplister og virksomheder fra din egen kommune. Tryk ja her, og sig ja igen, når du bliver spurgt om din placering.</p>
+  <div class="knapper"><button class="btn" type="button" id="hilsenJa">Ja, find min kommune</button><select id="hilsenValg" aria-label="Vælg selv din kommune"></select></div>
+  <p class="note">Din placering bliver kun brugt her på din egen telefon eller computer. Vi får den ikke at se.</p>
+</section>
 <dialog id="skuffe" aria-labelledby="skufT">
   <div class="skuftop"><h2 id="skufT">Menu</h2><button type="button" id="skufLuk" aria-label="Luk menuen">✕</button></div>
   <h3>Sider</h3>

@@ -28,23 +28,35 @@ function visHjem(){
 $("hjemSkift").onclick = () => { const h = hjemO(); if (h !== "dk" && valg.o === h || h === "dk" && !valg.o.startsWith("k-")){ $("hjemLinje").hidden = true; $("hjem").hidden = false; $("hjemValg").value = ""; $("hjemTekst").textContent = "Hvilken kommune vil du starte i?"; } else if (valg.o.startsWith("k-")) saetHjem(valg.o); else vaelg({o:h}); };
 $("hjemNej").onclick = () => saetHjem("dk");
 $("hjemValg").onchange = e => { if (e.target.value) saetHjem(e.target.value); };
-$("hjemFind").onclick = () => {
-  const T = $("hjemTekst"), F = $("hjemFind"); F.disabled = true; T.textContent = "Finder din kommune…";
-  navigator.geolocation.getCurrentPosition(p => { F.disabled = false; const o = kommuneVed(p.coords.latitude, p.coords.longitude); if (o){ T.textContent = "Så ser du først de virksomheder, du kender."; saetHjem(o); } else T.textContent = "Du ser ikke ud til at være i Danmark. Vælg din kommune på listen."; },
-    () => { F.disabled = false; T.textContent = "Vi kunne ikke finde dig. Vælg din kommune på listen."; }, {timeout:12000, maximumAge:6e5});
-};
-// Første besøg på forsiden: spørg selv om placeringen, én gang. Svaret bliver husket, så man ikke bliver spurgt igen og igen.
-// Er man gået videre imens, husker vi kun kommunen og flytter ikke rundt på det, man ser
-const autoSet = () => { try { return !!localStorage.getItem("hjemAuto"); } catch { return true; } }, forFra = () => !location.hash && !$("forside").hidden && valg.o === "dk";
-topKlar.then(() => setTimeout(() => {
-  if (!navigator.geolocation || autoSet() || hjemO() !== "dk" || !forFra()) return;
-  const husk = () => { try { localStorage.setItem("hjemAuto", "1"); } catch {} }, T = $("hjemTekst"), foer = hjemNu;
-  T.textContent = "Må vi se, hvor du er? Så starter du i din egen kommune.";
+// Siger telefonen selv nej, hjælper det ikke at prøve igen. Så fortæller vi, hvor det bliver slået til
+const STEDNEJ = () => "Din telefon eller browser giver ikke lov til at bruge placering. Vælg din kommune på listen." + (/iPhone|iPad/.test(navigator.userAgent) ? " Vil du slå det til? Åbn Indstillinger, Anonymitet og sikkerhed, Lokalitetstjenester og så Safari-websteder." : "");
+function findKommune(T, knap, faerdig){
+  knap.disabled = true; T.textContent = "Finder din kommune…";
   navigator.geolocation.getCurrentPosition(p => {
-    husk(); if (hjemNu !== foer) return; const o = kommuneVed(p.coords.latitude, p.coords.longitude);
-    if (!o){ T.textContent = "Du ser ikke ud til at være i Danmark. Vælg din kommune på listen."; return; }
-    if (forFra()) saetHjem(o); else { try { localStorage.setItem("hjem", o); } catch {} hjemNu = o; visHjem(); }
-  }, e => { if (e.code === 1) husk(); T.textContent = "Vælg din kommune på listen. Så ser du først de virksomheder, du kender."; }, {timeout:20000, maximumAge:6e5});
+    knap.disabled = false; const o = kommuneVed(p.coords.latitude, p.coords.longitude);
+    if (o) faerdig(o); else T.textContent = "Du ser ikke ud til at være i Danmark. Vælg din kommune på listen.";
+  }, e => { knap.disabled = false; T.textContent = e.code === 1 ? STEDNEJ() : "Vi kunne ikke finde dig lige nu. Prøv igen, eller vælg din kommune på listen."; }, {timeout:12000, maximumAge:6e5});
+}
+$("hjemFind").onclick = () => findKommune($("hjemTekst"), $("hjemFind"), saetHjem);
+// Første besøg på forsiden: fortæl hvorfor, og spørg om placeringen, når man har trykket ja. Har browseren allerede fået lov, finder vi kommunen uden at spørge.
+// Svaret bliver husket, så boksen kun kommer én gang
+const autoSet = () => { try { return !!localStorage.getItem("hjemAuto"); } catch { return true; } }, forFra = () => !location.hash && !$("forside").hidden && valg.o === "dk";
+const stedLuk = () => { try { localStorage.setItem("hjemAuto", "1"); } catch {} $("hilsen").hidden = true; };
+// Er man gået videre imens, husker vi kun kommunen og flytter ikke rundt på det, man ser
+const stedSat = o => { stedLuk(); if (forFra()) return saetHjem(o); try { localStorage.setItem("hjem", o); } catch {} hjemNu = o; visHjem(); };
+$("hilsenJa").onclick = () => findKommune($("hilsenTekst"), $("hilsenJa"), stedSat);
+$("hilsenValg").onchange = e => { if (e.target.value) stedSat(e.target.value); };
+$("hilsenNej").onclick = stedLuk;
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("hilsen").hidden) stedLuk(); });
+addEventListener("hashchange", () => { $("hilsen").hidden = true; });
+topKlar.then(() => setTimeout(async () => {
+  const klar = () => !autoSet() && !hjemNu && hjemO() === "dk" && forFra(); if (!klar()) return;
+  let lov = "prompt"; try { lov = (await navigator.permissions.query({name:"geolocation"})).state; } catch {}
+  if (!klar()) return;
+  if (lov === "granted") return navigator.geolocation.getCurrentPosition(p => { const o = kommuneVed(p.coords.latitude, p.coords.longitude); if (o && !autoSet() && !hjemNu) stedSat(o); }, () => {}, {timeout:20000, maximumAge:6e5});
+  $("hilsenValg").innerHTML = `<option value="">Vælg selv på listen</option>` + kommuner.map(k => `<option value="${esc(k[0])}">${esc(k[1])}</option>`).join("");
+  if (!navigator.geolocation || lov === "denied"){ $("hilsenJa").hidden = true; $("hilsenTekst").textContent = "Få nye regnskaber, toplister og virksomheder fra din egen kommune. Vælg den på listen."; }
+  $("hilsen").hidden = false;
 }, 1200)).catch(() => {});
 
 // Ejer et andet selskab mindst halvdelen, siger vi til, at der kan være flere penge dér. Vi blander ikke de to selskabers tal

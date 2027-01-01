@@ -227,7 +227,7 @@ def top10(fil, omraade, sider):
         kon |= bool(k)
         navn = f'<a href="/virksomhed/{s[0]}">{e(s[1])}</a>'
         li += f'<li><span>{i}. {navn}{" *" if k else ""}</span><span>{kr(v)}</span></li>'
-    return f'<h2>{"Top 10" if len(t) == 10 else f"De {len(t)} øverste"}: Årets resultat</h2><div class="boks"><ol class="l">{li}</ol></div><p class="m">Kun virksomheder med ansatte og et regnskab, der er højst {HOEJST_DAGE} dage gammelt. Holdingselskaber er ikke med.{" * Tallet dækker hele koncernen." if kon else ""}</p>'
+    return f'<h2>{"Top 10" if len(t) == 10 else f"De {len(t)} øverste"}: Årets resultat</h2><div class="boks"><ol class="l">{li}</ol></div><p class="m">Kun virksomheder med ansatte og et regnskab, der er højst {HOEJST_DAGE} dage gammelt. Holdingselskaber er kun med, når de selv har mindst 50 ansatte.{" * Tallet dækker hele koncernen." if kon else ""}</p>'
 
 
 def pulsen(puls, omraade):
