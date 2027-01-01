@@ -8,14 +8,14 @@ async function visMarketing(){
   if (!login()){ P.innerHTML = `${top}<p>Log ind for at se siden.</p><p><a class="btn" href="#watchlist/konto">Log ind</a></p>`; return; }
   P.innerHTML = `${top}<p role="status">Henter…</p>`;
   let l; try{ l = await min("marketing_rapport?select=dato,data&order=dato.desc&limit=6"); }catch{ if (nr === mkNr) P.innerHTML = `${top}<p>Tallene kunne ikke hentes lige nu. Prøv igen om lidt.</p>`; return; }
-  const [tal, dr, dk] = l.length ? await Promise.all([min("rpc/besoeg_tal"), min("rpc/drift_tal"), hentTop("daekning")].map(x => x.catch(() => null))) : [];
+  const [tal, dr, dk, mi] = l.length ? await Promise.all([min("rpc/besoeg_tal"), min("rpc/drift_tal"), hentTop("daekning"), min("rpc/drift_minutter")].map(x => x.catch(() => null))) : [];
   if (nr !== mkNr) return;
   if (!l.length){ P.innerHTML = `${top}<p>Der er ingen rapport at vise her.</p>`; return; }
   const {dato:nu, data:d} = l[0], g = d.google, s = d.sider?.slags, b = d.buffer, foer = l.find(x => new Date(nu) - new Date(x.dato) >= 27 * 864e5), fk = foer?.data.buffer?.kanaler;
   const sek = (t, x) => `<section class="mkb"><h3>${t}</h3>${x}</section>`, væk = n => `<p>Ikke tilgængeligt. ${esc(d.mangler?.[n] ? "Kilden kunne ikke læses, da rapporten blev lavet." : "Vi måler det ikke endnu.")}</p>`;
   P.innerHTML = `${top}<p class="intro">Rapport fra ${esc(dato(nu))}. Den bliver lavet hver mandag. Kun du kan se den.</p>
     ${sek("Det kan du gøre nu", d.forslag?.length ? `<ol class="gv">${d.forslag.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : "<p>Der er ikke noget, du skal gøre.</p>")}
-    ${sek("Drift", mkDrift(dr, dk))}
+    ${sek("Drift", mkDrift(dr, dk, mi))}
     ${sek("Google", g ? `<div class="dkg"><div><b>${mkTal(g.indekseret)}</b><span>sider er med i Google</span></div><div><b>${mkTal(g.ikke_indekseret)}</b><span>sider er fundet, men ikke med</span></div><div><b>${mkTal(g.visninger)}</b><span>visninger</span></div><div><b>${mkTal(g.klik)}</b><span>klik</span></div></div><p class="note">${esc(g.kilde)} den ${esc(dato(g.dato))}. Søgeord og landingssider er ikke tilgængelige endnu.</p>` : væk("google"))}
     ${sek("Sider, som Google må vise", s ? mkTabel(["Slags", "Sider", "Må vises", "Størrelse"], Object.entries(s).map(([k, x]) => [esc(MKNAVN[k] || k), mkTal(x.sider), mkTal(x.google), `${x.kb.toLocaleString("da-DK")} KB`])) + `<p class="note">${d.fejl_paa_siden == null ? "Adresserne kunne ikke tjekkes." : d.fejl_paa_siden.length ? `<b>Fejl:</b> ${d.fejl_paa_siden.map(esc).join(". ")}` : "De vigtigste adresser virker."}</p>` : væk("sider"))}
     ${sek("Sociale medier, 30 dage", b ? mkTabel(["Kanal", "Sendt", "I kø", "Fejl", "Reaktioner"], Object.entries(b.kanaler).map(([k, x]) => [esc({facebook:"Facebook", instagram:"Instagram", linkedin:"LinkedIn"}[k] || k) + (x.forbundet ? "" : " (ikke forbundet)"), mkTal(x.sendt) + (fk?.[k] ? ` <span class="note">(${fmt(fk[k].sendt)})</span>` : ""), mkTal(x.i_koe), mkTal(x.fejlet), x.engagement == null ? '<span class="note">Ikke målt</span>' : fmt(x.engagement)]))

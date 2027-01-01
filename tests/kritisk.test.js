@@ -64,6 +64,14 @@ T("Drift: siden siger til, når noget er forsinket eller mangler", {inde:true, b
   ok.match(x, /985 af 8\.000 MB \(12 %\)/); ok.match(x, /9,7 % er læst med den nyeste læser/i); ok.ok(await d.bred() <= 0, "for bred"); if (process.env.BILLEDE) await d.p.locator("#marketing").screenshot({path:`${process.env.BILLEDE}/dr.png`});
 });
 
+T("Drift: minutter i GitHub, og et arkiv uden måling bliver ikke til nul", {inde:true, bredde:320}, async d => {
+  d.rapport = [{dato:dag(0), data:{google:null, sider:null, fejl_paa_siden:[], buffer:null, andre:[], mangler:{}, forslag:[]}}]; d.drift = {nu:new Date().toISOString(), kilder:{}, filer:{}};
+  const se = async () => { await d.gaa("#"); await d.gaa("#marketing"); await d.p.waitForSelector("#marketing .mkb"); return d.tekst("#marketing"); };
+  ok.match(await se(), /Minutter i GitHub Ikke tilgængeligt/i);
+  d.minutter = [{arkiv:"a", maaned:"2027-01-01", minutter:1100, faste:1000, navne:{"Nat <b>":[1000, 100]}, samlet:{brugt:1560, loft:2000, skoen:2100, mangler:["hemmeligt-navn"]}}, {arkiv:"b", maaned:"2027-01-01", minutter:460, faste:400, navne:{"Regnskaber":[400, 60]}}, {arkiv:"b", maaned:"2026-12-01", minutter:9, faste:9, navne:{"Gammel":[9, 0]}}];
+  const t = await se(); ok.match(t, /januar 2027 har vi brugt 1\.560 af 2\.000 gratis minutter \(78 %\)\. Vi er over 75 %\. Skøn for hele måneden: 2\.100\. Det er for mange/); ok.match(t, /Ikke målt: ét arkiv/); ok.match(t, /Nat <b> 1\.000 100 Regnskaber 400 60/); ok.doesNotMatch(t, /Gammel|hemmeligt-navn/); ok.ok(await d.bred() <= 0);
+});
+
 T("Sidevisninger: panelet viser tallene, og dage uden måling bliver ikke til nul", {inde:true}, async d => {
   d.rapport = [{dato:dag(0), data:{google:null, sider:null, fejl_paa_siden:[], buffer:null, andre:[], mangler:{}, forslag:[]}}]; const g = Object.fromEntries([["google", 7], ["linkedin", 2]]);
   d.besoeg = {fra:dag(-9), dage:[[dag(-9), 4], [dag(-1), 5]], uger:[[dag(-9), 9]], maaneder:[[dag(-9), 9, g]], kilder:g, virksomheder:[["/virksomhed/90000001", 5, "<img src=x onerror=window.HUL=1>"]], steder:[["/kommune/aeroe", 3]], artikler:[["/ordbog/ebit", 1]], opslag:[[dag(-1), "linkedin", 2]]};

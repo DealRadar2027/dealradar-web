@@ -14,7 +14,15 @@ const DRSKJULT = {mulig:"Opdag nye virksomheder", traek:"Overskud flere år i tr
 function driftLinjer(d){
   return DRIFT.map(([navn, f, timer, foelge]) => { const t = f(d), h = t ? (Date.parse(d.nu) - Date.parse(t)) / 36e5 : null; return {navn, t:t || null, ok:h != null && h <= timer, foelge}; });
 }
-function mkDrift(d, dk){
+// Gratis minutter i GitHub. Et arkiv, der ikke melder ind, står som "Ikke målt" og aldrig som nul
+function mkMinutter(l){
+  const s = l?.find(x => x.samlet); if (!s) return `<p>${mkTal(null)}</p>`; const {brugt, loft, skoen, mangler = []} = s.samlet, mdr = x => new Date(x.maaned + "T12:00").toLocaleDateString("da-DK", {month:"long", year:"numeric"}), nu = l.filter(x => x.maaned === s.maaned), pct = Math.round(100 * brugt / loft), navne = {};
+  for (const x of nu) for (const [k, [f, a]] of Object.entries(x.navne || {})){ const n = navne[k] ??= [0, 0]; n[0] += f; n[1] += a; }
+  return `<p>I ${esc(mdr(s))} har vi brugt <b>${fmt(brugt)} af ${fmt(loft)}</b> gratis minutter (${fmt(pct)} %).${pct >= 50 ? ` <b>Vi er over ${pct >= 90 ? 90 : pct >= 75 ? 75 : 50} %.</b>` : ""} ${skoen == null ? "Et skøn for hele måneden kommer i morgen." : `Skøn for hele måneden: ${fmt(skoen)}.${skoen > loft ? " <b>Det er for mange.</b>" : ""}`}</p>
+    ${mangler.length ? `<p class="note">Ikke målt: ${mangler.length === 1 ? "ét arkiv" : `${fmt(mangler.length)} arkiver`}. Det rigtige tal er altså højere.</p>` : ""}
+    ${mkTabel(["Kørsel", "Faste", "Ekstra"], Object.entries(navne).sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1]).slice(0, 8).map(([k, [f, a]]) => [esc(k), fmt(f), fmt(a)]))}`;
+}
+function mkDrift(d, dk, mi){
   if (!d) return "<p>Ikke tilgængeligt. Tallene kunne ikke hentes.</p>";
   const l = driftLinjer(d), sen = l.filter(x => !x.ok), v = Object.entries(d.versioner || {}).map(([k, n]) => [Number(k), n]), ialt = v.reduce((s, x) => s + x[1], 0), top = Math.max(0, ...v.map(x => x[0])), nye = v.filter(x => x[0] === top).reduce((s, x) => s + x[1], 0);
   const naar = t => new Date(t).toLocaleString("da-DK", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Copenhagen"}), skjult = dk ? Object.entries(DRSKJULT).filter(([k]) => !dk[k]).map(x => x[1]) : null;
@@ -23,5 +31,5 @@ function mkDrift(d, dk){
     <h4>Regnskaber</h4><div class="dkg"><div><b>${mkTal(d.laest?.ialt)}</b><span>regnskaber er læst</span></div><div><b>${mkTal(d.laest?.fejl)}</b><span>kunne ikke læses</span></div><div><b>${ialt ? (100 * nye / ialt).toLocaleString("da-DK", {maximumFractionDigits:1}) + " %" : mkTal(null)}</b><span>er læst med den nyeste læser</span></div></div>
     <h4>Plads i Supabase</h4><p>${d.plads_mb == null ? mkTal(null) : `Databasen fylder ${fmt(d.plads_mb)} af ${fmt(DRPLADS)} MB (${fmt(Math.round(100 * d.plads_mb / DRPLADS))} %).${d.plads_mb > .85 * DRPLADS ? " <b>Der er snart ikke mere plads.</b>" : ""}`}${d.pdf ? ` Årsrapporter som PDF: ${fmt(d.pdf.antal)} filer, ${fmt(d.pdf.mb)} MB.` : ""}</p>
     <h4>Skjult, til tallene er klar</h4><p>${skjult == null ? mkTal(null) : skjult.length ? esc(skjult.join(", ")) + "." : "Intet er skjult."}</p>
-    <p class="note">Minutter i GitHub er ikke tilgængelige her. Dem kan vi ikke læse automatisk.</p>`;
+    <h4>Minutter i GitHub</h4>${mkMinutter(mi)}`;
 }

@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-4Xe2r36ttfrwf8XYKSvJosZn12RN3IBmhKZbacdWsDQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-YfyniqmZlH0fZ5PgwbkOrd75Q+aP7t1nMhhfIsUCC/U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -4763,14 +4763,14 @@ async function visMarketing(){
   if (!login()){ P.innerHTML = `${top}<p>Log ind for at se siden.</p><p><a class="btn" href="#watchlist/konto">Log ind</a></p>`; return; }
   P.innerHTML = `${top}<p role="status">Henter…</p>`;
   let l; try{ l = await min("marketing_rapport?select=dato,data&order=dato.desc&limit=6"); }catch{ if (nr === mkNr) P.innerHTML = `${top}<p>Tallene kunne ikke hentes lige nu. Prøv igen om lidt.</p>`; return; }
-  const [tal, dr, dk] = l.length ? await Promise.all([min("rpc/besoeg_tal"), min("rpc/drift_tal"), hentTop("daekning")].map(x => x.catch(() => null))) : [];
+  const [tal, dr, dk, mi] = l.length ? await Promise.all([min("rpc/besoeg_tal"), min("rpc/drift_tal"), hentTop("daekning"), min("rpc/drift_minutter")].map(x => x.catch(() => null))) : [];
   if (nr !== mkNr) return;
   if (!l.length){ P.innerHTML = `${top}<p>Der er ingen rapport at vise her.</p>`; return; }
   const {dato:nu, data:d} = l[0], g = d.google, s = d.sider?.slags, b = d.buffer, foer = l.find(x => new Date(nu) - new Date(x.dato) >= 27 * 864e5), fk = foer?.data.buffer?.kanaler;
   const sek = (t, x) => `<section class="mkb"><h3>${t}</h3>${x}</section>`, væk = n => `<p>Ikke tilgængeligt. ${esc(d.mangler?.[n] ? "Kilden kunne ikke læses, da rapporten blev lavet." : "Vi måler det ikke endnu.")}</p>`;
   P.innerHTML = `${top}<p class="intro">Rapport fra ${esc(dato(nu))}. Den bliver lavet hver mandag. Kun du kan se den.</p>
     ${sek("Det kan du gøre nu", d.forslag?.length ? `<ol class="gv">${d.forslag.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : "<p>Der er ikke noget, du skal gøre.</p>")}
-    ${sek("Drift", mkDrift(dr, dk))}
+    ${sek("Drift", mkDrift(dr, dk, mi))}
     ${sek("Google", g ? `<div class="dkg"><div><b>${mkTal(g.indekseret)}</b><span>sider er med i Google</span></div><div><b>${mkTal(g.ikke_indekseret)}</b><span>sider er fundet, men ikke med</span></div><div><b>${mkTal(g.visninger)}</b><span>visninger</span></div><div><b>${mkTal(g.klik)}</b><span>klik</span></div></div><p class="note">${esc(g.kilde)} den ${esc(dato(g.dato))}. Søgeord og landingssider er ikke tilgængelige endnu.</p>` : væk("google"))}
     ${sek("Sider, som Google må vise", s ? mkTabel(["Slags", "Sider", "Må vises", "Størrelse"], Object.entries(s).map(([k, x]) => [esc(MKNAVN[k] || k), mkTal(x.sider), mkTal(x.google), `${x.kb.toLocaleString("da-DK")} KB`])) + `<p class="note">${d.fejl_paa_siden == null ? "Adresserne kunne ikke tjekkes." : d.fejl_paa_siden.length ? `<b>Fejl:</b> ${d.fejl_paa_siden.map(esc).join(". ")}` : "De vigtigste adresser virker."}</p>` : væk("sider"))}
     ${sek("Sociale medier, 30 dage", b ? mkTabel(["Kanal", "Sendt", "I kø", "Fejl", "Reaktioner"], Object.entries(b.kanaler).map(([k, x]) => [esc({facebook:"Facebook", instagram:"Instagram", linkedin:"LinkedIn"}[k] || k) + (x.forbundet ? "" : " (ikke forbundet)"), mkTal(x.sendt) + (fk?.[k] ? ` <span class="note">(${fmt(fk[k].sendt)})</span>` : ""), mkTal(x.i_koe), mkTal(x.fejlet), x.engagement == null ? '<span class="note">Ikke målt</span>' : fmt(x.engagement)]))
@@ -4819,7 +4819,15 @@ const DRSKJULT = {mulig:"Opdag nye virksomheder", traek:"Overskud flere år i tr
 function driftLinjer(d){
   return DRIFT.map(([navn, f, timer, foelge]) => { const t = f(d), h = t ? (Date.parse(d.nu) - Date.parse(t)) / 36e5 : null; return {navn, t:t || null, ok:h != null && h <= timer, foelge}; });
 }
-function mkDrift(d, dk){
+// Gratis minutter i GitHub. Et arkiv, der ikke melder ind, står som "Ikke målt" og aldrig som nul
+function mkMinutter(l){
+  const s = l?.find(x => x.samlet); if (!s) return `<p>${mkTal(null)}</p>`; const {brugt, loft, skoen, mangler = []} = s.samlet, mdr = x => new Date(x.maaned + "T12:00").toLocaleDateString("da-DK", {month:"long", year:"numeric"}), nu = l.filter(x => x.maaned === s.maaned), pct = Math.round(100 * brugt / loft), navne = {};
+  for (const x of nu) for (const [k, [f, a]] of Object.entries(x.navne || {})){ const n = navne[k] ??= [0, 0]; n[0] += f; n[1] += a; }
+  return `<p>I ${esc(mdr(s))} har vi brugt <b>${fmt(brugt)} af ${fmt(loft)}</b> gratis minutter (${fmt(pct)} %).${pct >= 50 ? ` <b>Vi er over ${pct >= 90 ? 90 : pct >= 75 ? 75 : 50} %.</b>` : ""} ${skoen == null ? "Et skøn for hele måneden kommer i morgen." : `Skøn for hele måneden: ${fmt(skoen)}.${skoen > loft ? " <b>Det er for mange.</b>" : ""}`}</p>
+    ${mangler.length ? `<p class="note">Ikke målt: ${mangler.length === 1 ? "ét arkiv" : `${fmt(mangler.length)} arkiver`}. Det rigtige tal er altså højere.</p>` : ""}
+    ${mkTabel(["Kørsel", "Faste", "Ekstra"], Object.entries(navne).sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1]).slice(0, 8).map(([k, [f, a]]) => [esc(k), fmt(f), fmt(a)]))}`;
+}
+function mkDrift(d, dk, mi){
   if (!d) return "<p>Ikke tilgængeligt. Tallene kunne ikke hentes.</p>";
   const l = driftLinjer(d), sen = l.filter(x => !x.ok), v = Object.entries(d.versioner || {}).map(([k, n]) => [Number(k), n]), ialt = v.reduce((s, x) => s + x[1], 0), top = Math.max(0, ...v.map(x => x[0])), nye = v.filter(x => x[0] === top).reduce((s, x) => s + x[1], 0);
   const naar = t => new Date(t).toLocaleString("da-DK", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Copenhagen"}), skjult = dk ? Object.entries(DRSKJULT).filter(([k]) => !dk[k]).map(x => x[1]) : null;
@@ -4828,7 +4836,7 @@ function mkDrift(d, dk){
     <h4>Regnskaber</h4><div class="dkg"><div><b>${mkTal(d.laest?.ialt)}</b><span>regnskaber er læst</span></div><div><b>${mkTal(d.laest?.fejl)}</b><span>kunne ikke læses</span></div><div><b>${ialt ? (100 * nye / ialt).toLocaleString("da-DK", {maximumFractionDigits:1}) + " %" : mkTal(null)}</b><span>er læst med den nyeste læser</span></div></div>
     <h4>Plads i Supabase</h4><p>${d.plads_mb == null ? mkTal(null) : `Databasen fylder ${fmt(d.plads_mb)} af ${fmt(DRPLADS)} MB (${fmt(Math.round(100 * d.plads_mb / DRPLADS))} %).${d.plads_mb > .85 * DRPLADS ? " <b>Der er snart ikke mere plads.</b>" : ""}`}${d.pdf ? ` Årsrapporter som PDF: ${fmt(d.pdf.antal)} filer, ${fmt(d.pdf.mb)} MB.` : ""}</p>
     <h4>Skjult, til tallene er klar</h4><p>${skjult == null ? mkTal(null) : skjult.length ? esc(skjult.join(", ")) + "." : "Intet er skjult."}</p>
-    <p class="note">Minutter i GitHub er ikke tilgængelige her. Dem kan vi ikke læse automatisk.</p>`;
+    <h4>Minutter i GitHub</h4>${mkMinutter(mi)}`;
 }
 /* ---------- Gemte søgninger ---------- */
 const kravUden = f => Object.fromEntries(Object.entries(f).filter(([k, v]) => v && k !== "gemte"));   // "Kun mine gemte" ligger i browseren
