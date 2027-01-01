@@ -704,6 +704,15 @@ T("Søgningen siger til, når den er langsom, og kan prøves igen", {}, async d 
   await d.p.fill("#q", "Prøve"); await d.p.press("#q", "Enter"); await d.p.waitForFunction(() => /længere lige nu/.test(info.textContent)); await d.p.waitForSelector("#soegIgen", {timeout:20000}); nede = false; await d.p.click("#soegIgen"); await d.p.waitForSelector("#rows a"); ok.equal(await d.p.locator("#soegIgen").count(), 0);
 });
 
+T("Søg med egne ord: hverdagssprog bliver ikke gættet forkert", {bredde:390}, async d => {
+  await soeg(d); const sig = async t => { await d.p.fill("#daQ", t); await d.p.click("#daKnap"); await d.p.waitForFunction(() => !/Læser/.test(document.getElementById("daSvar").textContent)); return d.tekst("#daSvar"); }; await sig("tømrere i Silkeborg");
+  const L = t => d.p.evaluate(t => laesDansk(t), t);
+  for (const [t, f, so] of [["firmaer uden gæld", {minSol:"90"}], ["virksomheder der vokser hurtigt", {minVaekst:"0"}, "vaekst"], ["de største arbejdsgivere i Silkeborg", {sted:"Silkeborg"}, "ansatte"], ["bedste virksomheder i Silkeborg", {sted:"Silkeborg"}, "resultat"], ["overskud over en halv million", {minRes:"500"}], ["overskud på 2 mio", {minRes:"2000"}], ["ansatte over 50", {minAns:"51"}], ["50 ansatte", {minAns:"50"}], ["virksomheder uden ansatte", {maxAns:"0"}],
+    ["kunder hos Jyske Bank", {bank:"Jyske Bank"}], ["fra før 1980", {tilAar:"1979"}], ["virksomheder der har tabt penge", {maxRes:"-1"}], ["tømrere i Silkeborg uden konkurs", {udenForm:"PROC", sted:"Silkeborg", branche:"433200"}], ["pizzeria", {branche:"56"}], ["banker i Silkeborg", {sted:"Silkeborg", branche:"641900"}], ["solide virksomheder i Silkeborg", {minSol:"40", sted:"Silkeborg"}], ["mindre virksomheder i Silkeborg", {minAns:"10", maxAns:"49", sted:"Silkeborg"}]]){ const x = await L(t); ok.deepEqual(x.f, f, t); ok.equal(x.sorter?.col, so, t); ok.deepEqual(x.ukendt, [], t); }
+  for (const [t, re] of [["virksomheder med faldende overskud", /ikke på fald/], ["konkursramte virksomheder", /Konkurser/], ["negativ egenkapital", /Negativ egenkapital/], ["virksomheder nær mig", /Nær mig/], ["virksomheder i Nordsjælland", /Nordsjælland/], ["landbrug med stor gæld", /Stor gæld/], ["udbytte over 1 mio", /Udbytte/]]){ const x = await L(t); ok.match(x.kanIkke.join(), re, t); ok.ok(!x.f.positiv && !x.f.maxRes, t); }
+  let x = await L("virksomheder i Silkeborg og Aarhus"); ok.equal(x.f.sted, "Silkeborg"); ok.match(x.kanIkke.join(), /ikke i Aarhus/);
+  ok.match(await sig("flest ansatte i Silkeborg"), /Øverst står dem med flest ansatte/); await d.p.waitForTimeout(400); ok.ok(d.kald.some(x => /order=ansatte\.desc/.test(decodeURIComponent(x)))); ok.match(await sig("flest ansatte"), /Rækkefølgen\. Den kræver/); ok.ok(await d.bred() <= 0);
+});
 T("Søg med dine egne ord: sætninger bliver til de rigtige filtre", {}, async d => {
   await soeg(d); const L = (t, o) => d.p.evaluate(([t, o]) => { const x = laesDansk(t, o); return x; }, [t, o]);
   for (const [t, f] of [
