@@ -3,7 +3,7 @@
 (() => {
   const n = navigator, SIDST = {}, B = "https://dczaokqolbcdsktqnjzk.supabase.co/rest/v1/rpc/tael_side", K = "sb_publishable_FAJiCtREWmau1bIzPJGy7Q_hj_AfUg2";
   if (n.globalPrivacyControl || n.doNotTrack === "1" || n.webdriver && !window.PROEVE || /bot|crawl|spider|slurp|preview|lighthouse/i.test(n.userAgent) || location.hostname !== "regnskabskompasset.dk") return;
-  const STEDER = [["google", /(^|\.)google\.[a-z.]+$/], ["bing", /(^|\.)bing\.com$/], ["facebook", /(^|\.)(facebook|fb)\.com$/], ["instagram", /(^|\.)instagram\.com$/], ["linkedin", /(^|\.)linkedin\.com$|^lnkd\.in$/]];
+  const STEDER = [["google", /(^|\.)google\.(com|[a-z]{2}|(com|co)\.[a-z]{2})$/], ["bing", /(^|\.)bing\.com$/], ["facebook", /(^|\.)(facebook|fb)\.com$/], ["instagram", /(^|\.)instagram\.com$/], ["linkedin", /(^|\.)linkedin\.com$|^lnkd\.in$/]];
   const q = new URLSearchParams(location.search), mrk = q.get("utm_source"), dag = q.get("utm_campaign") || "";
   let kilde = "direkte", opslag = "";
   // Apps på Android melder sig med appens navn i stedet for en adresse
