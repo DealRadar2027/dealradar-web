@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-dfKTOPPcJcwOSVzjayZJsTqpckLRisLGP0NeT6wq+44='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-CedZg+RG8o9BZhl/S7W1W5ZHGBkJaTMJfFIkc0mhOgU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -604,6 +604,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 @media(min-width:760px){#basis:has(#kmVis:not([hidden])){grid-template-columns:2fr 1.3fr 1.2fr 1.1fr auto}}
 @media(max-width:759px){#basis #kmVis{grid-column:1/-1}}
 .kravk{height:auto;min-height:42px;padding-top:8px;padding-bottom:8px;line-height:1.3;text-align:left;border-radius:21px}
+.tiaar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:12px 0 4px}.tiaar p{margin:0}
 </style>
 </head>
 <body>
@@ -1883,12 +1884,12 @@ function femAar(r, g, h, her){
   while (rk.length && rk[0].v.every(v => v == null) && !start) rk.shift();
   const NAVN = ["Årets resultat", "Egenkapital", "Soliditetsgrad"], tx = (i, v) => v == null ? "Ikke oplyst" : i === 2 ? v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %" : kr(v);
   const tegn = (i, v) => i === 2 && v != null ? Math.max(-100, Math.min(100, v)) : v;   // en næsten tom balance giver vilde procenter
-  const dia = i => {
+  const dia = (i, rk) => {
     const B = 280, H = 120, n = rk.length, w = B / n, b = Math.min(30, w * .6), tal = rk.map(x => tegn(i, x.v[i])), hoej = Math.max(0, ...tal), lav = Math.min(0, ...tal), sp = hoej - lav || 1, y = v => 4 + H * (hoej - v) / sp;
     return `<svg viewBox="0 0 ${B} ${H + 30}" role="img" aria-label="${esc(NAVN[i] + ": " + rk.map(x => x.y + " " + tx(i, x.v[i])).join(", "))}">${rk.map((x, j) => {
       const v = tal[j], m = w * j + w / 2, t = v == null ? "" : Math.max(2, Math.abs(y(v) - y(0)));
       const q = Math.min(4, t), a = m - b / 2, z = y(0), r2 = v < 0 ? 1 : -1;
-      return `<g><title>${x.y}: ${esc(tx(i, x.v[i]))}</title><rect x="${w * j}" y="0" width="${w}" height="${H + 30}" fill="transparent"/>${v == null ? `<text x="${m}" y="${z + (hoej > 0 ? -8 : 16)}" text-anchor="middle">?</text>` : `<path class="${j === n - 1 ? "s1" : "s0"}" d="M${a} ${z}v${r2 * (t - q)}q0 ${r2 * q} ${q} ${r2 * q}h${b - 2 * q}q${q} 0 ${q} ${-r2 * q}v${-r2 * (t - q)}z"/>`}<text x="${m}" y="${H + 24}" text-anchor="middle">${x.y}</text></g>`; }).join("")}<line class="nul" x1="0" x2="${B}" y1="${y(0)}" y2="${y(0)}"/></svg>`;
+      return `<g><title>${x.y}: ${esc(tx(i, x.v[i]))}</title><rect x="${w * j}" y="0" width="${w}" height="${H + 30}" fill="transparent"/>${v == null ? `<text x="${m}" y="${z + (hoej > 0 ? -8 : 16)}" text-anchor="middle">?</text>` : `<path class="${j === n - 1 ? "s1" : "s0"}" d="M${a} ${z}v${r2 * (t - q)}q0 ${r2 * q} ${q} ${r2 * q}h${b - 2 * q}q${q} 0 ${q} ${-r2 * q}v${-r2 * (t - q)}z"/>`}<text x="${m}" y="${H + 24}" text-anchor="middle">${n > 6 ? "’" + String(x.y).slice(2) : x.y}</text></g>`; }).join("")}<line class="nul" x1="0" x2="${B}" y1="${y(0)}" y2="${y(0)}"/></svg>`;
   };
   const noter = [], af = rk.filter(x => x.v[2] < -100).map(x => x.y); if (af.length) noter.push(`Søjlen for soliditet i ${af.join(" og ")} er gjort kortere, fordi tallet er under -100 %.`);
   const kort = rk.filter(x => x.md && Math.abs(x.md - 12) > 1); if (kort.length) noter.push(kort.map(x => `Regnskabet for ${x.y} dækker ${x.md} måneder`).join(". ") + ". Vær varsom med at sammenligne.");
@@ -1898,12 +1899,29 @@ function femAar(r, g, h, her){
   if (rk.some(x => x.v.some(v => v == null))) noter.push("Ikke oplyst betyder, at vi ikke har et regnskab, vi kan læse, eller at tallet mangler i det.");
   const plus = rk.length === 5 && rk.every((x, i) => x.v[0] > 0 && (i === 4 || Math.abs((x.md || 0) - 12) <= 1)) && new Set(rk.map(x => x.k)).size === 1;
   if (plus){ r.mFem = {fem:true, trin:3, titel:"OVERSKUD FEM ÅR I TRÆK", stort:`Overskud fem år i træk`, aar:`${rk[0].y} til ${sidst}`}; visMaerkeKnap(r); }
-  A.innerHTML = `<h3>Udviklingen over ${rk.length} år</h3>${plus ? '<p><span class="pille op">Overskud fem år i træk</span></p>' : ""}<div class="vaelg" role="group" aria-label="Vælg tal">${["Resultat", "Egenkapital", "Soliditet"].map((x, i) => `<button type="button" aria-pressed="${i === 0}">${x}</button>`).join("")}</div>
-    <div class="dia">${NAVN.map((x, i) => `<figure${i ? "" : ' class="vis"'}><figcaption>${x} ${sidst}<b>${esc(tx(i, rk.at(-1).v[i]))}</b></figcaption>${dia(i)}</figure>`).join("")}</div>
+  const vis = (rk, noter, pille, knap) => { A.innerHTML = `<h3>Udviklingen over ${rk.length} år</h3>${pille ? `<p><span class="pille op">${pille}</span></p>` : ""}<div class="vaelg" role="group" aria-label="Vælg tal">${["Resultat", "Egenkapital", "Soliditet"].map((x, i) => `<button type="button" aria-pressed="${i === 0}">${x}</button>`).join("")}</div>
+    <div class="dia">${NAVN.map((x, i) => `<figure${i ? "" : ' class="vis"'}><figcaption>${x} ${sidst}<b>${esc(tx(i, rk.at(-1).v[i]))}</b></figcaption>${dia(i, rk)}</figure>`).join("")}</div>${knap ? `<div class="tiaar">${knap}<p class="note" id="tiStatus" role="status"></p></div>` : ""}
     <table><thead><tr><th scope="col">År</th><th scope="col">Resultat</th><th scope="col">Egenkapital</th><th scope="col">Soliditet</th></tr></thead><tbody>${[...rk].reverse().map(x => `<tr><th scope="row">${x.y}</th>${x.v.map((v, i) => `<td class="${v < 0 ? "neg" : ""}">${esc(tx(i, v))}</td>`).join("")}</tr>`).join("")}</tbody></table>
     ${noter.map(x => `<p class="note">${esc(x)}</p>`).join("")}`;
   const kn = [...A.querySelectorAll(".vaelg button")], fg = A.querySelectorAll("figure");
   kn.forEach((x, i) => x.onclick = () => kn.forEach((z, j) => { z.setAttribute("aria-pressed", i === j); fg[j].classList.toggle("vis", i === j); }));
+  };
+  const kanTi = !h.valuta && !val(r) && (!start || start < sidst - 4), fem = () => { vis(rk, noter, plus ? "Overskud fem år i træk" : "", kanTi ? '<button class="ghost" type="button" id="tiKnap">Vis op til ti år</button>' : ""); if (kanTi) $("tiKnap").onclick = ti; };
+  async function ti(){
+    const K = $("tiKnap"), S = $("tiStatus"); K.disabled = true; S.textContent = "Henter de tidligere regnskaber…";
+    let t; try { t = hrTiAar(r, await hrHentTal(r.cvr_nummer)); } catch { if (her()){ K.disabled = false; S.textContent = "De tidligere år kunne ikke hentes lige nu. Prøv igen om lidt."; } return; }
+    if (!her()) return;
+    if (!t){ K.remove(); S.textContent = "Vi har ikke flere år, der kan sammenlignes med de fem."; return; }
+    const no = ["De ældste år kommer direkte fra regnskaberne, som de er indsendt til Erhvervsstyrelsen."], l = t.rk.map(x => { const k = rk.find(y => y.y === x.y); return k && k.v.some(v => v != null) ? k : x; }), aeldre = a => a.filter(y => l.some(x => x.y === y && !rk.includes(x))), /* de fem år, vi har i forvejen, står uændret */ kort = l.filter(x => x.md && Math.abs(x.md - 12) > 1), tomt = l.filter(x => x.v.every(v => v == null)).map(x => x.y), lav = l.filter(x => x.v[2] < -100).map(x => x.y);
+    if (kort.length) no.push(kort.map(x => `Regnskabet for ${x.y} dækker ${x.md} måneder`).join(". ") + ". Vær varsom med at sammenligne.");
+    if (lav.length) no.push(`Søjlen for soliditet i ${lav.join(" og ")} er gjort kortere, fordi tallet er under -100 %.`);
+    if (tomt.length) no.push(`Ikke oplyst i ${tomt.join(", ")} betyder, at vi ikke har et regnskab, vi kan læse.`);
+    if (aeldre(t.rettet).length) no.push(`Selskabet har senere rettet tal for ${aeldre(t.rettet).join(", ")}. Her står de oprindelige.`);
+    if (aeldre(t.tjek).length) no.push(`En sum i regnskabet for ${aeldre(t.tjek).join(", ")} stemmer ikke med delene. Se årsrapporten.`);
+    vis(l, no, l.length === 10 && !kort.length && l.every(x => x.v[0] > 0) ? "Overskud ti år i træk" : plus ? "Overskud fem år i træk" : "", '<button class="ghost" type="button" id="tiKnap">Vis kun fem år</button>');
+    $("tiKnap").onclick = () => { fem(); $("tiKnap").focus({preventScroll:true}); }; $("tiKnap").focus({preventScroll:true});
+  }
+  fem();
 }
 async function arbejdssteder(r, her){
   if (!ARB_KLAR) return;
@@ -2185,16 +2203,40 @@ function hrSoejler(v, W, H, tekst, aar){
       + (aar ? `<text x="${m}" y="${H + 62}" text-anchor="middle">${esc(aar[aar.length - 1 - i])}</text>` : ""); }).join("") + `<line x1="0" x2="${W}" y1="${y0}" y2="${y0}"/>`;
 }
 
+// Det hentede regnskab for den virksomhed, man ser på, så det kun bliver hentet én gang
+let hrLager = null;
+function hrHentTal(cvr){
+  if (hrLager?.cvr !== String(cvr)){ const x = hrLager = {cvr:String(cvr)}; x.p = fetch(`${HR_URL}?cvr=${cvr}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(40000)}).then(async s => { if (!s.ok && s.status !== 404 && s.status !== 401) throw 0; return s.ok ? s.json() : null; }); x.p.catch(() => { if (hrLager === x) hrLager = null; }); }
+  return hrLager.p;
+}
+/* Ti år på virksomhedens side. Tallene kommer fra hele regnskabet hos Erhvervsstyrelsen og bliver ikke gemt hos os.
+   Kun når det nyeste år er præcis det samme tal, som vi viser i forvejen. Så blander vi aldrig koncern og selskab. Svarer null, når der ikke er flere år end de fem */
+function hrTiAar(r, d){
+  const ens = (a, b) => a != null && b != null && Math.abs(a - b) <= 1, sidst = +r.periode_slut.slice(0, 4), K = v => v == null ? null : Math.round(v / 1000);
+  for (const s of Object.values(d?.saet || {})){
+    const res = i => hrG(s, "ProfitLoss", i), ek = i => hrG(s, "Equity", i), bal = i => hrG(s, "Assets EquityAndLiabilities", i);
+    if (s.aar[0]?.slut !== r.periode_slut || s.aar[0].valuta !== "DKK" || !ens(K(res(0)), r.resultat) || !ens(K(ek(0)), r.egenkapital)) continue;
+    const rk = [], tjek = [], rettet = [], ny = (t, i) => { const c = hrFind(s, t)?.celler[i]; return c && c.rettet != null && !ens(K(c.rettet), K(c.v)); };
+    for (let y = sidst - 9; y <= sidst; y++){
+      const i = s.aar.map((a, j) => [a, j]).filter(([a]) => +a.slut.slice(0, 4) === y && a.valuta === "DKK").sort((a, b) => (b[0].dage || 365) - (a[0].dage || 365))[0]?.[1];
+      if (i == null){ if (rk.length) rk.push({y, v:[null, null, null]}); continue; }
+      if (s.aar[i].tjek.some(t => !t.ok)) tjek.push(y);
+      if (["ProfitLoss", "Equity", "Assets EquityAndLiabilities"].some(t => ny(t, i))) rettet.push(y);
+      const e = ek(i), b = bal(i); rk.push({y, md:Math.round((s.aar[i].dage || 365) / 30.4), v:[K(res(i)), K(e), b > 0 && e != null ? 100 * e / b : null]});
+    }
+    return rk.length > 5 ? {rk, tjek, rettet} : null;
+  }
+  return null;
+}
+
 async function hentRegnskab(){
   const A = $("helregn"); if (!A || A.dataset.i) return;
   A.dataset.i = 1; const cvr = A.dataset.cvr, her = () => $("helregn") === A;
   A.innerHTML = '<p class="note" role="status">Henter hele regnskabet…</p>';
   try{
-    const x = await fetch(`${HR_URL}?cvr=${cvr}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(40000)});
-    if (!her()) return;
-    if (x.status === 404 || x.status === 401){ A.innerHTML = ""; return; }   // funktionen er ikke lagt ind i Supabase endnu
-    if (!x.ok) throw 0;
-    const d = await x.json(); await hrEgnePdf(d.dok, cvr); if (!her()) return;
+    const d = await hrHentTal(cvr); if (!her()) return;
+    if (!d){ A.innerHTML = ""; return; }   // funktionen er ikke lagt ind i Supabase endnu
+    await hrEgnePdf(d.dok, cvr); if (!her()) return;
     if (!d.dok.length){ A.innerHTML = UDEN_PLIGT[A.dataset.form] ? "" : cvrVej(cvr, "Vi har ikke fundet en årsrapport."); return; }
     for (const s of Object.values(d.saet)) for (const x of s.afsnit.andre || []) x.navn = HR_DANSK[x.celler.find(Boolean)?.tag] || x.navn;
     hr = {d, bank:!!A.dataset.bank, art:hrArt(d), del:Object.keys(d.saet).length ? "resultat" : "dok", q:"", nul:false, i:null};

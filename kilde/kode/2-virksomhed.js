@@ -302,12 +302,12 @@ function femAar(r, g, h, her){
   while (rk.length && rk[0].v.every(v => v == null) && !start) rk.shift();
   const NAVN = ["Årets resultat", "Egenkapital", "Soliditetsgrad"], tx = (i, v) => v == null ? "Ikke oplyst" : i === 2 ? v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %" : kr(v);
   const tegn = (i, v) => i === 2 && v != null ? Math.max(-100, Math.min(100, v)) : v;   // en næsten tom balance giver vilde procenter
-  const dia = i => {
+  const dia = (i, rk) => {
     const B = 280, H = 120, n = rk.length, w = B / n, b = Math.min(30, w * .6), tal = rk.map(x => tegn(i, x.v[i])), hoej = Math.max(0, ...tal), lav = Math.min(0, ...tal), sp = hoej - lav || 1, y = v => 4 + H * (hoej - v) / sp;
     return `<svg viewBox="0 0 ${B} ${H + 30}" role="img" aria-label="${esc(NAVN[i] + ": " + rk.map(x => x.y + " " + tx(i, x.v[i])).join(", "))}">${rk.map((x, j) => {
       const v = tal[j], m = w * j + w / 2, t = v == null ? "" : Math.max(2, Math.abs(y(v) - y(0)));
       const q = Math.min(4, t), a = m - b / 2, z = y(0), r2 = v < 0 ? 1 : -1;
-      return `<g><title>${x.y}: ${esc(tx(i, x.v[i]))}</title><rect x="${w * j}" y="0" width="${w}" height="${H + 30}" fill="transparent"/>${v == null ? `<text x="${m}" y="${z + (hoej > 0 ? -8 : 16)}" text-anchor="middle">?</text>` : `<path class="${j === n - 1 ? "s1" : "s0"}" d="M${a} ${z}v${r2 * (t - q)}q0 ${r2 * q} ${q} ${r2 * q}h${b - 2 * q}q${q} 0 ${q} ${-r2 * q}v${-r2 * (t - q)}z"/>`}<text x="${m}" y="${H + 24}" text-anchor="middle">${x.y}</text></g>`; }).join("")}<line class="nul" x1="0" x2="${B}" y1="${y(0)}" y2="${y(0)}"/></svg>`;
+      return `<g><title>${x.y}: ${esc(tx(i, x.v[i]))}</title><rect x="${w * j}" y="0" width="${w}" height="${H + 30}" fill="transparent"/>${v == null ? `<text x="${m}" y="${z + (hoej > 0 ? -8 : 16)}" text-anchor="middle">?</text>` : `<path class="${j === n - 1 ? "s1" : "s0"}" d="M${a} ${z}v${r2 * (t - q)}q0 ${r2 * q} ${q} ${r2 * q}h${b - 2 * q}q${q} 0 ${q} ${-r2 * q}v${-r2 * (t - q)}z"/>`}<text x="${m}" y="${H + 24}" text-anchor="middle">${n > 6 ? "’" + String(x.y).slice(2) : x.y}</text></g>`; }).join("")}<line class="nul" x1="0" x2="${B}" y1="${y(0)}" y2="${y(0)}"/></svg>`;
   };
   const noter = [], af = rk.filter(x => x.v[2] < -100).map(x => x.y); if (af.length) noter.push(`Søjlen for soliditet i ${af.join(" og ")} er gjort kortere, fordi tallet er under -100 %.`);
   const kort = rk.filter(x => x.md && Math.abs(x.md - 12) > 1); if (kort.length) noter.push(kort.map(x => `Regnskabet for ${x.y} dækker ${x.md} måneder`).join(". ") + ". Vær varsom med at sammenligne.");
@@ -317,12 +317,29 @@ function femAar(r, g, h, her){
   if (rk.some(x => x.v.some(v => v == null))) noter.push("Ikke oplyst betyder, at vi ikke har et regnskab, vi kan læse, eller at tallet mangler i det.");
   const plus = rk.length === 5 && rk.every((x, i) => x.v[0] > 0 && (i === 4 || Math.abs((x.md || 0) - 12) <= 1)) && new Set(rk.map(x => x.k)).size === 1;
   if (plus){ r.mFem = {fem:true, trin:3, titel:"OVERSKUD FEM ÅR I TRÆK", stort:`Overskud fem år i træk`, aar:`${rk[0].y} til ${sidst}`}; visMaerkeKnap(r); }
-  A.innerHTML = `<h3>Udviklingen over ${rk.length} år</h3>${plus ? '<p><span class="pille op">Overskud fem år i træk</span></p>' : ""}<div class="vaelg" role="group" aria-label="Vælg tal">${["Resultat", "Egenkapital", "Soliditet"].map((x, i) => `<button type="button" aria-pressed="${i === 0}">${x}</button>`).join("")}</div>
-    <div class="dia">${NAVN.map((x, i) => `<figure${i ? "" : ' class="vis"'}><figcaption>${x} ${sidst}<b>${esc(tx(i, rk.at(-1).v[i]))}</b></figcaption>${dia(i)}</figure>`).join("")}</div>
+  const vis = (rk, noter, pille, knap) => { A.innerHTML = `<h3>Udviklingen over ${rk.length} år</h3>${pille ? `<p><span class="pille op">${pille}</span></p>` : ""}<div class="vaelg" role="group" aria-label="Vælg tal">${["Resultat", "Egenkapital", "Soliditet"].map((x, i) => `<button type="button" aria-pressed="${i === 0}">${x}</button>`).join("")}</div>
+    <div class="dia">${NAVN.map((x, i) => `<figure${i ? "" : ' class="vis"'}><figcaption>${x} ${sidst}<b>${esc(tx(i, rk.at(-1).v[i]))}</b></figcaption>${dia(i, rk)}</figure>`).join("")}</div>${knap ? `<div class="tiaar">${knap}<p class="note" id="tiStatus" role="status"></p></div>` : ""}
     <table><thead><tr><th scope="col">År</th><th scope="col">Resultat</th><th scope="col">Egenkapital</th><th scope="col">Soliditet</th></tr></thead><tbody>${[...rk].reverse().map(x => `<tr><th scope="row">${x.y}</th>${x.v.map((v, i) => `<td class="${v < 0 ? "neg" : ""}">${esc(tx(i, v))}</td>`).join("")}</tr>`).join("")}</tbody></table>
     ${noter.map(x => `<p class="note">${esc(x)}</p>`).join("")}`;
   const kn = [...A.querySelectorAll(".vaelg button")], fg = A.querySelectorAll("figure");
   kn.forEach((x, i) => x.onclick = () => kn.forEach((z, j) => { z.setAttribute("aria-pressed", i === j); fg[j].classList.toggle("vis", i === j); }));
+  };
+  const kanTi = !h.valuta && !val(r) && (!start || start < sidst - 4), fem = () => { vis(rk, noter, plus ? "Overskud fem år i træk" : "", kanTi ? '<button class="ghost" type="button" id="tiKnap">Vis op til ti år</button>' : ""); if (kanTi) $("tiKnap").onclick = ti; };
+  async function ti(){
+    const K = $("tiKnap"), S = $("tiStatus"); K.disabled = true; S.textContent = "Henter de tidligere regnskaber…";
+    let t; try { t = hrTiAar(r, await hrHentTal(r.cvr_nummer)); } catch { if (her()){ K.disabled = false; S.textContent = "De tidligere år kunne ikke hentes lige nu. Prøv igen om lidt."; } return; }
+    if (!her()) return;
+    if (!t){ K.remove(); S.textContent = "Vi har ikke flere år, der kan sammenlignes med de fem."; return; }
+    const no = ["De ældste år kommer direkte fra regnskaberne, som de er indsendt til Erhvervsstyrelsen."], l = t.rk.map(x => { const k = rk.find(y => y.y === x.y); return k && k.v.some(v => v != null) ? k : x; }), aeldre = a => a.filter(y => l.some(x => x.y === y && !rk.includes(x))), /* de fem år, vi har i forvejen, står uændret */ kort = l.filter(x => x.md && Math.abs(x.md - 12) > 1), tomt = l.filter(x => x.v.every(v => v == null)).map(x => x.y), lav = l.filter(x => x.v[2] < -100).map(x => x.y);
+    if (kort.length) no.push(kort.map(x => `Regnskabet for ${x.y} dækker ${x.md} måneder`).join(". ") + ". Vær varsom med at sammenligne.");
+    if (lav.length) no.push(`Søjlen for soliditet i ${lav.join(" og ")} er gjort kortere, fordi tallet er under -100 %.`);
+    if (tomt.length) no.push(`Ikke oplyst i ${tomt.join(", ")} betyder, at vi ikke har et regnskab, vi kan læse.`);
+    if (aeldre(t.rettet).length) no.push(`Selskabet har senere rettet tal for ${aeldre(t.rettet).join(", ")}. Her står de oprindelige.`);
+    if (aeldre(t.tjek).length) no.push(`En sum i regnskabet for ${aeldre(t.tjek).join(", ")} stemmer ikke med delene. Se årsrapporten.`);
+    vis(l, no, l.length === 10 && !kort.length && l.every(x => x.v[0] > 0) ? "Overskud ti år i træk" : plus ? "Overskud fem år i træk" : "", '<button class="ghost" type="button" id="tiKnap">Vis kun fem år</button>');
+    $("tiKnap").onclick = () => { fem(); $("tiKnap").focus({preventScroll:true}); }; $("tiKnap").focus({preventScroll:true});
+  }
+  fem();
 }
 async function arbejdssteder(r, her){
   if (!ARB_KLAR) return;

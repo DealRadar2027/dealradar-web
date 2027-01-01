@@ -503,6 +503,19 @@ for (const bredde of [320, 1300]) T("Søg inden for en afstand, bredde " + bredd
   await d.p.locator('#krav [data-fjern="sted"]').click(); await d.p.waitForTimeout(400); ok.equal(await d.p.inputValue("#km"), ""); ok.equal(await d.p.isVisible("#km"), false);
   await d.p.route("**/postnr.json", r => r.fulfill({status:404, body:""})); await d.p.reload(); await d.p.waitForSelector("#rows a"); await d.p.fill("#sted", "8600"); await vaelg("10"); ok.match(await d.tekst("#fejl"), /Afstanden kan ikke bruges lige nu/, "må ikke vise hele landet i stedet"); ok.deepEqual(await navne(), []);
 });
+const tiAar = (x0, foer = {}) => { const x = structuredClone(x0), s = Object.values(x.saet)[0], n = 10, udvid = r => ({...r, celler:Array.from({length:n}, (_, i) => r.celler[i] ?? (r.celler[0] ? {tag:r.celler[0].tag, v:(5000 - 100 * i) * 1000, ...(i === 7 && r.celler[0].tag === "Assets" ? {rettet:9e6} : {})} : null))});
+  return {...x, saet:{selskab:{...s, aar:Array.from({length:n}, (_, i) => ({slut:`${2025 - i}-12-31`, start:`${2025 - i}-01-01`, dage:365, valuta:"DKK", tjek:[], offentliggjort:`${2026 - i}-05-01`, ...foer})), afsnit:Object.fromEntries(Object.entries(s.afsnit).map(([k, l]) => [k, l.map(udvid)]))}}}; };
+for (const bredde of [320, 1300]) T("Udviklingen: op til ti år, bredde " + bredde, {bredde}, async d => {
+  d.aendr = x => { const y = tiAar(x), a = y.saet.selskab.afsnit, saet = (l, t, v) => { l.find(r => r.celler[0]?.tag === t).celler[0].v = v * 1000; }; saet(a.resultat, "ProfitLoss", 520); saet(a.passiver, "Equity", 612); return y; }; d.live = ["90000002"];
+  await d.gaa("#90000002"); await d.p.waitForSelector("#tiKnap", {state:"attached"}); const fane = await d.p.evaluate(() => femaar.closest("[role=tabpanel]")?.getAttribute("aria-labelledby")); if (fane) await d.p.click("#" + fane);
+  const rk = () => d.p.evaluate(() => [...document.querySelectorAll("#femaar tbody tr")].map(x => [...x.children].map(y => y.textContent))), foer = await rk();
+  await d.p.click("#tiKnap"); await d.p.waitForFunction(() => /ti år|10 år/.test(document.querySelector("#femaar h3").textContent)); const nu = await rk(); ok.equal(nu.length, 10); ok.deepEqual(nu.slice(0, 2), foer.slice(0, 2), "de år, vi har, må ikke skifte"); ok.equal(nu[9][0], "2016"); ok.match(nu[9][1], /4\.100 t\.DKK/); ok.match(await d.tekst("#femaar"), /rettet tal for 2018/); ok.doesNotMatch(await d.tekst("#femaar"), /Overskud ti år/, "2023 var et underskud");
+  ok.ok(await d.bred() <= 0, "for bred"); if (process.env.BILLEDE) await d.p.locator("#femaar").screenshot({path:`${process.env.BILLEDE}/ti${bredde}.png`});
+  await d.p.click("#tiKnap"); ok.deepEqual(await rk(), foer); await d.p.click("#tiKnap"); await d.p.waitForFunction(() => /10 år/.test(document.querySelector("#femaar h3").textContent)); ok.equal(d.kald.filter(x => /regnskab\?cvr/.test(x)).length, 1, "kun hentet én gang");
+});
+T("Udviklingen: passer det nyeste år ikke, bliver de ti år ikke vist", {bredde:390}, async d => {
+  d.aendr = x => tiAar(x); d.live = ["90000002"]; await d.gaa("#90000002"); await d.p.waitForSelector("#tiKnap", {state:"attached"}); await d.p.evaluate(() => tiKnap.click()); await d.p.waitForFunction(() => /ikke flere/.test(document.getElementById("tiStatus").textContent)); ok.match(await d.p.textContent("#tiStatus"), /ikke flere år/); ok.match(await d.p.textContent("#femaar h3"), /[2-5] år/);
+});
 T("Bibrancher: slås til i søgningen og vises på listen og hos virksomheden", {bredde:390}, async d => {
   await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); const navne = () => d.p.evaluate(() => [...new Set([...document.querySelectorAll('#rows a[href^="#9"]')].map(a => a.hash))]);
   const saet = async x => { await d.p.evaluate(x => { sted.value = ""; branche.value = "433200"; document.querySelector("#bib").checked = x; document.querySelector("#f").requestSubmit(); }, x); await d.p.waitForTimeout(500); };

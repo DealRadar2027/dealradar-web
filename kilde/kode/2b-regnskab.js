@@ -100,16 +100,40 @@ function hrSoejler(v, W, H, tekst, aar){
       + (aar ? `<text x="${m}" y="${H + 62}" text-anchor="middle">${esc(aar[aar.length - 1 - i])}</text>` : ""); }).join("") + `<line x1="0" x2="${W}" y1="${y0}" y2="${y0}"/>`;
 }
 
+// Det hentede regnskab for den virksomhed, man ser på, så det kun bliver hentet én gang
+let hrLager = null;
+function hrHentTal(cvr){
+  if (hrLager?.cvr !== String(cvr)){ const x = hrLager = {cvr:String(cvr)}; x.p = fetch(`${HR_URL}?cvr=${cvr}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(40000)}).then(async s => { if (!s.ok && s.status !== 404 && s.status !== 401) throw 0; return s.ok ? s.json() : null; }); x.p.catch(() => { if (hrLager === x) hrLager = null; }); }
+  return hrLager.p;
+}
+/* Ti år på virksomhedens side. Tallene kommer fra hele regnskabet hos Erhvervsstyrelsen og bliver ikke gemt hos os.
+   Kun når det nyeste år er præcis det samme tal, som vi viser i forvejen. Så blander vi aldrig koncern og selskab. Svarer null, når der ikke er flere år end de fem */
+function hrTiAar(r, d){
+  const ens = (a, b) => a != null && b != null && Math.abs(a - b) <= 1, sidst = +r.periode_slut.slice(0, 4), K = v => v == null ? null : Math.round(v / 1000);
+  for (const s of Object.values(d?.saet || {})){
+    const res = i => hrG(s, "ProfitLoss", i), ek = i => hrG(s, "Equity", i), bal = i => hrG(s, "Assets EquityAndLiabilities", i);
+    if (s.aar[0]?.slut !== r.periode_slut || s.aar[0].valuta !== "DKK" || !ens(K(res(0)), r.resultat) || !ens(K(ek(0)), r.egenkapital)) continue;
+    const rk = [], tjek = [], rettet = [], ny = (t, i) => { const c = hrFind(s, t)?.celler[i]; return c && c.rettet != null && !ens(K(c.rettet), K(c.v)); };
+    for (let y = sidst - 9; y <= sidst; y++){
+      const i = s.aar.map((a, j) => [a, j]).filter(([a]) => +a.slut.slice(0, 4) === y && a.valuta === "DKK").sort((a, b) => (b[0].dage || 365) - (a[0].dage || 365))[0]?.[1];
+      if (i == null){ if (rk.length) rk.push({y, v:[null, null, null]}); continue; }
+      if (s.aar[i].tjek.some(t => !t.ok)) tjek.push(y);
+      if (["ProfitLoss", "Equity", "Assets EquityAndLiabilities"].some(t => ny(t, i))) rettet.push(y);
+      const e = ek(i), b = bal(i); rk.push({y, md:Math.round((s.aar[i].dage || 365) / 30.4), v:[K(res(i)), K(e), b > 0 && e != null ? 100 * e / b : null]});
+    }
+    return rk.length > 5 ? {rk, tjek, rettet} : null;
+  }
+  return null;
+}
+
 async function hentRegnskab(){
   const A = $("helregn"); if (!A || A.dataset.i) return;
   A.dataset.i = 1; const cvr = A.dataset.cvr, her = () => $("helregn") === A;
   A.innerHTML = '<p class="note" role="status">Henter hele regnskabet…</p>';
   try{
-    const x = await fetch(`${HR_URL}?cvr=${cvr}`, {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(40000)});
-    if (!her()) return;
-    if (x.status === 404 || x.status === 401){ A.innerHTML = ""; return; }   // funktionen er ikke lagt ind i Supabase endnu
-    if (!x.ok) throw 0;
-    const d = await x.json(); await hrEgnePdf(d.dok, cvr); if (!her()) return;
+    const d = await hrHentTal(cvr); if (!her()) return;
+    if (!d){ A.innerHTML = ""; return; }   // funktionen er ikke lagt ind i Supabase endnu
+    await hrEgnePdf(d.dok, cvr); if (!her()) return;
     if (!d.dok.length){ A.innerHTML = UDEN_PLIGT[A.dataset.form] ? "" : cvrVej(cvr, "Vi har ikke fundet en årsrapport."); return; }
     for (const s of Object.values(d.saet)) for (const x of s.afsnit.andre || []) x.navn = HR_DANSK[x.celler.find(Boolean)?.tag] || x.navn;
     hr = {d, bank:!!A.dataset.bank, art:hrArt(d), del:Object.keys(d.saet).length ? "resultat" : "dok", q:"", nul:false, i:null};
