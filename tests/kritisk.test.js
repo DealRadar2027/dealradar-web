@@ -726,6 +726,18 @@ for (const bredde of [320, 1300]) T("Erhvervspulsen: hvor går det frem, bredde 
   ok.equal(await d.p.locator('#puFrem a[href="#branche/433200"]').count(), 1); await d.p.click('#puFrem .puk a[href$="k-AARHUS"]'); await d.p.waitForFunction(() => /Aarhus/.test(document.querySelector("#puside .intro")?.textContent || "")); ok.match(await d.tekst("#puFrem"), /Nr\. 2 af 2/); ok.doesNotMatch(await d.tekst("#puFrem"), /Brancher/);
   await d.p.route(/toplister\/fremgang\.json/, r => r.fulfill({status:400, body:"{}"})); await d.p.reload(); await d.p.waitForSelector("#puKurve"); ok.equal(await d.p.locator("#puFrem").count(), 0, "mangler filen, vises resten");
 });
+for (const bredde of [320, 1300]) T("Erhvervspulsen: ansatte på arbejdspladserne, bredde " + bredde, {bredde, tema:bredde === 320 ? "moerk" : "lys"}, async d => {
+  await d.gaa("#puls/k-SILKEBORG"); await d.p.waitForSelector("#puAnsatte"); let t = await d.tekst("#puAnsatte");
+  for (const x of [/44\.000 ansatte i Silkeborg/, /i september 2026/, /\+10,0 % mod året før\. Det er cirka 4\.000 flere\. Nr\. 1 af 2 kommuner/, /juli, august og september/, /7\.600 −5,0 %/, /4\.400 \+10,0 %/, /September 2026: 44\.000 ansatte/]) ok.match(t, x);
+  ok.doesNotMatch(t, /NaN|undefined|Mest op/); ok.ok(await d.bred() <= 0, "for bred"); if (process.env.BILLEDE) await d.p.locator("#puAnsatte").screenshot({path:`${process.env.BILLEDE}/an${bredde}.png`});
+  const k = await d.p.locator("#paKurve").boundingBox(); await d.p.locator("#paKurve").scrollIntoViewIfNeeded(); await d.p.locator("#paKurve").hover({position:{x:1, y:k.height / 2}}); ok.match(await d.tekst("#paLaes"), /Oktober 2023: 40\.000/); ok.match(await d.tekst("#puLaes"), /nye og/);
+  await d.p.selectOption("#puSted", "dk"); await d.p.waitForFunction(() => /hele Danmark/.test(document.querySelector("#puAnsatte .brudv")?.textContent)); t = await d.tekst("#puAnsatte"); ok.match(t, /3\.030\.000 ansatte/); ok.match(t, /Mest op Silkeborg \+10,0 %/); ok.match(t, /Mest ned Aarhus −5,0 %/);
+});
+
+T("Erhvervspulsen: uden tal for ansatte vises resten stadig", {}, async d => {
+  await d.p.route("**/beskaeftigelse.json*", r => r.fulfill({status:400, body:"{}"})); await d.gaa("#puls/k-SILKEBORG"); await d.p.waitForSelector("#puKurve"); ok.equal(await d.p.locator("#puAnsatte").count(), 0); ok.equal(await d.p.locator("#puFrem").count(), 1);
+});
+
 T("Erhvervspulsen: siger til, når tallene mangler", {}, async d => {
   await d.p.route(/toplister\/puls\.json/, r => r.fulfill({status:400, contentType:"application/json", body:"{}"})); await d.gaa("#puls"); await d.p.waitForFunction(() => /ikke klar lige nu/.test(document.querySelector("#puside").textContent));
 });
