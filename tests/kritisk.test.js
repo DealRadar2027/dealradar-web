@@ -56,6 +56,46 @@ T("Marketingkompasset: kun for ejeren, og et tal, der mangler, bliver aldrig til
   await d.gaa("#watchlist/konto"); await d.p.waitForSelector("#mkVej:not([hidden])"); await d.gaa("#marketing"); await d.p.waitForSelector("#marketing .mkb"); ok.match(await d.p.locator("#marketing").innerText(), /Kilden kunne ikke læses/);
 });
 
+const HUL = "<img src=x onerror=window.HUL=1>";
+const mkKladde = (x = {}) => ({id:"artikel-proeve-2027-01-01", slags:"artikel", emne:"proeve", titel:"Prøveartikel " + HUL, status:"kladde", plan:null, aftryk:"a".repeat(16), lavet:dag(0), data:{ind:"64,3 % har overskud " + HUL, seo:"Seo", meta:"Meta", kilde:"Kilde: Prøve.", metode:["Metode " + HUL], graenser:["Grænse"], kontrol:{tal:17, dag:dag(0)},
+  dele:[{h:"Graf", graf:{enhed:"%", dec:1, p:[["Små", 64.3], ["Store", 80]]}}, {h:"Tabel", tabel:{hoved:["Selskab", "Tal"], r:[[{t:"Prøve " + HUL, u:"/virksomhed/90000001"}, "1.234"]]}}]}, ...x});
+const mkOpslagK = (x = {}) => ({...mkKladde(), id:"opslag-proeve-2027-01-01", slags:"opslag", titel:"Prøveopslag", data:{tid:"12:15", billede:{note:"Note.", kilde:"Kilde: CVR", raekker:[["Små", 64.3, "64,3 %"]]}, tekster:{facebook:"Hej " + HUL, linkedin:"L", instagram:"I"}}, ...x});
+const mkRap = (x = {}) => [{dato:dag(0), data:{google:null, sider:null, fejl_paa_siden:[], buffer:{kanaler:{facebook:{forbundet:true, sendt:3, i_koe:1, fejlet:0, engagement:0}}, fejl:[], bedste:[], kommer:[[dag(2) + "T06:30Z", "facebook", "Dagens " + HUL], [dag(2) + "T06:30Z", "linkedin", "Anden tekst"]]}, andre:[], mangler:{}, forslag:["Gammelt"],
+  forbedringer:[{id:"ctr-x", hvad:"Skriv en ny titel " + HUL, set:"Vist 200 gange.", hvorfor:"Fordi.", effekt:3, arbejde:1, point:3, klar:"", hvem:"claude"}], mail:{emne:"Ugens rapport", tekst:"Google\n- Klik: 3"}, soeg:null, fart:null, omtale:null, ...x}}];
+
+T("Marketingkompasset: du godkender præcis det, du har læst, og siden godkender aldrig selv", {inde:true, bredde:390}, async d => {
+  d.rapport = mkRap(); d.indhold = [mkKladde(), mkOpslagK()]; d.obs = []; d.brugere = {ialt:4, ikke_bekraeftet:1, nye:[1, 2, 3], nye_foer:[0, 1, 0], aktive:[2, 3, 4], igen:[1, 1, 2], foelger:2};
+  await d.gaa("#marketing"); await d.p.waitForSelector("#marketing .mkk"); let t = await d.tekst("#marketing");
+  ok.match(t, /2 nye brugere Perioden før: 1/i); ok.match(t, /4 brugere i alt/i); ok.match(t, /Ikke tilgængeligt sidevisninger/i); ok.match(t, /Ikke tilgængeligt klik fra Google/i); ok.match(t, /3 opslag sendt/i); ok.match(t, /Facebook, LinkedIn Planlagt/);
+  await d.p.click('#marketing [data-per="7"]'); t = await d.tekst("#marketing"); ok.match(t, /1 nye brugere Perioden før: 0/i); ok.match(t, /Ikke tilgængeligt opslag sendt/i);
+  ok.equal(d.skrevet.filter(x => /beslut|gem|klaret/.test(x[1])).length, 0, "intet må ske uden et tryk");
+  const A = d.p.locator('.mkk[data-id^="artikel"]'), O = d.p.locator('.mkk[data-id^="opslag"]');
+  await A.locator("summary").click(); ok.match(await A.innerText(), /17 tal er regnet ud to gange med samme svar/); ok.match(await A.innerText(), /64,3 %/); if (process.env.BILLEDE) await d.p.locator("#marketing").screenshot({path:`${process.env.BILLEDE}/mk.png`});
+  ok.ok(await d.bred() <= 0, "for bred"); ok.equal(await d.p.evaluate(() => window.HUL), undefined);
+  await O.locator("summary").click(); await O.locator("input[type=date]").fill(dag(0)); await O.locator('[data-til="godkendt"]').click(); ok.match(await O.innerText(), /Vælg en dag fra i morgen/); ok.equal(d.skrevet.filter(x => /beslut/.test(x[1])).length, 0);
+  await O.locator("input[type=date]").fill(dag(5)); await O.locator('[data-til="godkendt"]').click(); await d.p.waitForSelector('.mkrk[data-id^="opslag"]');
+  ok.deepEqual(d.skrevet.at(-1)[2], {p_id:"opslag-proeve-2027-01-01", p_status:"godkendt", p_aftryk:"a".repeat(16), p_plan:dag(5)}); ok.match(await d.tekst("#marketing"), /Alle tre Godkendt/); ok.match(await d.tekst("#marketing"), /Afsendelsen af de her opslag er slået fra/);
+  d.nejTak = true; await A.locator('[data-til="godkendt"]').click(); await d.p.waitForFunction(() => /blev ikke gemt/.test(document.querySelector('.mkk[data-id^="artikel"]').textContent)); ok.match(await A.locator("summary").innerText(), /Kladde/);
+  await d.p.click('[data-svar="gjort"]'); await d.p.waitForFunction(() => !document.querySelector("[data-svar]")); ok.deepEqual(d.skrevet.at(-1)[2], {p_forslag:"ctr-x", p_svar:"gjort"});
+});
+
+T("Marketingkompasset: dine egne prøver, de andre og filen fra Google", {inde:true, bredde:320}, async d => {
+  d.rapport = mkRap(); d.indhold = []; d.obs = [{id:1, dato:dag(-1), slags:"konkurrent", emne:"X " + HUL, kilde:"javascript:alert(1)", tekst:"", data:{hvad:"Beløbene er ændret.", foer:[100], nu:[200], slags:"mulighed", hvorfor:"H.", laere:"L.", goer:"G.", effekt:"lille"}}];
+  await d.gaa("#marketing"); await d.p.waitForSelector("#mkAi"); const t = await d.tekst("#marketing");
+  ok.match(t, /Før: 100 Nu: 200 Mulighed/); ok.equal(await d.p.locator('#marketing a[href^="javascript"]').count(), 0); ok.match(t, /Ikke prøvet/); ok.match(t, /Omtale Ikke tilgængeligt/); ok.match(t, /Mail er slået fra/); ok.ok(await d.bred() <= 0);
+  await d.p.click("#mkAi .btn"); ok.match(await d.tekst("#mkAi"), /Vælg, om vi blev nævnt/); await d.p.selectOption('#mkAi [name=n]', "0"); await d.p.click("#mkAi .btn"); await d.p.waitForFunction(() => /Ikke nævnt/.test(document.querySelector("#marketing .dkt td")?.closest("section") ? document.querySelector("#marketing").textContent : ""));
+  ok.deepEqual(d.skrevet.filter(x => /observation/.test(x[1])).at(-1)[2].p_data, {tjeneste:"ChatGPT", naevnt:false, andre:""});
+  await d.p.setInputFiles("#mkGfil", {name:"a.xlsx", mimeType:"application/octet-stream", buffer:Buffer.from("PK nej")}); await d.p.waitForFunction(() => /blev ikke gemt/.test(document.querySelector("#mkGsvar").textContent));
+  const C = (v, i, r) => typeof v === "number" ? `<c r="${"ABCDE"[i]}${r}" t="n"><v>${v}</v></c>` : `<c r="${"ABCDE"[i]}${r}" t="s"><v>${S.indexOf(v) < 0 ? S.push(v) - 1 : S.indexOf(v)}</v></c>`, S = [], ark = l => `<sheetData>${l.map((x, i) => `<row r="${i + 1}">${x.map((v, j) => C(v, j, i + 1)).join("")}</row>`).join("")}</sheetData>`;
+  const h = x => [x, "Klik", "Eksponeringer", "CTR", "Placering"], filer = {"xl/worksheets/sheet1.xml":ark([h("Dato"), ["2026-12-30", 2, 100, .02, 10], ["2026-12-31", 1, 300, .01, 20]]), "xl/worksheets/sheet2.xml":ark([h("Mest anvendte forespørgsler"), ["a & b", 1, 30, .1, 8.25]]).replace("&", "&amp;"), "xl/worksheets/sheet3.xml":ark([h("Mest populære sider"), ["https://regnskabskompasset.dk/ordbog/ebit", 1, 50, .1, 9]])};
+  filer["xl/sharedStrings.xml"] = `<sst>${S.map(x => `<si><t>${x.replace("&", "&amp;")}</t></si>`).join("")}</sst>`;
+  const u16 = n => { const b = Buffer.alloc(2); b.writeUInt16LE(n); return b; }, u32 = n => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; }; let krop = Buffer.alloc(0), reg = Buffer.alloc(0);
+  for (const [n, x] of Object.entries(filer)){ const b = Buffer.from(x), N = Buffer.from(n), o = krop.length, f = Buffer.concat([u16(0), u16(0), u16(0), u16(0), u32(0), u32(b.length), u32(b.length), u16(N.length), u16(0)]); krop = Buffer.concat([krop, u32(0x04034b50), u16(20), f, N, b]); reg = Buffer.concat([reg, u32(0x02014b50), u16(20), u16(20), f, u16(0), u16(0), u16(0), u32(0), u32(o), N]); }
+  await d.p.setInputFiles("#mkGfil", {name:"a.xlsx", mimeType:"application/octet-stream", buffer:Buffer.concat([krop, reg, u32(0x06054b50), u16(0), u16(0), u16(4), u16(4), u32(reg.length), u32(krop.length), u16(0)])}); await d.p.waitForFunction(() => /Filen er gemt/.test(document.querySelector("#mkGsvar").textContent));
+  const g = d.skrevet.at(-1)[2]; ok.equal(g.p_slags, "google"); ok.deepEqual([g.p_data.fra, g.p_data.til, g.p_data.klik, g.p_data.visninger, g.p_data.placering, g.p_data.soegeord, g.p_data.sider[0][0]], ["2026-12-30", "2026-12-31", 3, 400, 17.5, [["a & b", 1, 30, 8.3]], "https://regnskabskompasset.dk/ordbog/ebit"]);
+  ok.match(await d.tekst("#marketing"), /a & b 30 1 8,3/); ok.match(await d.tekst("#marketing"), /3 klik fra Google Kun talt siden 30\.12\.2026/i); ok.equal(await d.p.evaluate(() => window.HUL), undefined); ok.ok(await d.bred() <= 0);
+});
+
 T("Drift: siden siger til, når noget er forsinket eller mangler", {inde:true, bredde:320}, async d => {
   d.rapport = [{dato:dag(0), data:{google:null, sider:null, fejl_paa_siden:[], buffer:null, andre:[], mangler:{}, forslag:[]}}]; const nu = Date.now(), t = h => new Date(nu - h * 36e5).toISOString();
   d.drift = {nu:t(0), plads_mb:985, kilder:{regnskaber:t(12), historik:t(9000)}, filer:{"daekning.json":t(9), "puls.json":t(50), "sider.json":t(9), "rapportpdf.json":t(2)}, pdf:{antal:300, mb:900}, marketing:dag(-3), regnskaber:{}, laest:{ialt:1000, fejl:3, sidst:t(9)}, versioner:{3:900, 7:97}};

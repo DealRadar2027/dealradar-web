@@ -140,6 +140,11 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
       if (m === "DELETE"){ d.graenser = d.graenser.filter(g => "eq." + g.id !== u.searchParams.get("id")); return sv(r, 200, []); }
       return sv(r, 200, d.graenser);
     }
+    if (navn === "marketing_indhold" || navn === "marketing_observation"){ const x = d[navn === "marketing_indhold" ? "indhold" : "obs"]; return x ? sv(r, 200, x) : sv(r, 404, {code:"PGRST205"}); }
+    if (navn === "rpc/marketing_brugere") return d.brugere ? sv(r, 200, d.brugere) : sv(r, 404, {code:"PGRST202"});
+    if (navn === "rpc/indhold_beslut"){ const k = krop(), x = d.indhold.find(y => y.id === k.p_id); return x.aftryk === k.p_aftryk && !d.nejTak ? sv(r, 200, k.p_status) : sv(r, 409, {code:"40001"}); }
+    if (navn === "rpc/observation_gem"){ const k = krop(); d.obs.unshift({id:99, dato:dag(0), slags:k.p_slags, emne:k.p_emne, kilde:k.p_kilde, tekst:k.p_tekst, data:k.p_data}); return sv(r, 200, 99); }
+    if (navn === "rpc/forslag_klaret") return r.fulfill({status:204, headers:H});
     if (navn === "rpc/besoeg_tal") return d.besoeg ? sv(r, 200, d.besoeg) : sv(r, 404, {code:"PGRST202"});
     if (navn === "rpc/fejl_tal") return d.fejlTal ? sv(r, 200, d.fejlTal) : sv(r, 404, {code:"PGRST202"});
     if (navn === "rpc/drift_minutter") return d.minutter ? sv(r, 200, d.minutter) : sv(r, 404, {code:"PGRST202"});

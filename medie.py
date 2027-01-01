@@ -132,7 +132,7 @@ def rapport(ud, puls, m, skriv):
     return "/analyse/" + slug, f"Erhvervslivet i {navn}", saetning
 
 
-def byg(ud, puls, alle, brancher, frisk, dag, skriv):
+def byg(ud, puls, alle, brancher, frisk, dag, skriv, artikler=()):
     """Skriver analyserne og pressesiden. Mangler der tal til en analyse, bliver den udeladt."""
     (ud / "analyse").mkdir(exist_ok=True)
     liste, dk = [], (puls or {}).get("o", {}).get("dk")
@@ -190,9 +190,9 @@ def byg(ud, puls, alle, brancher, frisk, dag, skriv):
     rap = [rapport(ud, puls, m, skriv) for m in reversed(puls["mdr"][:-1]) if m >= FOERSTE] if dk and len(dk["nye"]) >= 37 else []
     kort = lambda l: "".join(f'<li><a href="{s}"><b>{b.e(n)}</b></a><br><span class="m">{b.e(t)}</span></li>' for s, n, t in l)
     skriv("/analyse", b.side("/analyse", "Analyser af dansk erhvervsliv: nye virksomheder, konkurser og regnskaber", "Gratis tal om danske virksomheder: nye og lukkede, konkurser, typiske regnskaber og kommuner. Du må gerne citere dem.",
-                             f'<h1>Analyser af dansk erhvervsliv</h1><p>Tal, som alle må bruge. De bliver regnet ud fra CVR og virksomhedernes egne regnskaber.</p><ul class="an">{kort(liste)}</ul>' + (f'<h2>Måned for måned</h2><ul class="an">{kort(rap)}</ul>' if rap else "") + '<p><a href="/presse">Presse og metode</a></p>', billede="deling/analyse.png"))
+                             f'<h1>Analyser af dansk erhvervsliv</h1><p>Tal, som alle må bruge. De bliver regnet ud fra CVR og virksomhedernes egne regnskaber.</p><ul class="an">{kort(liste)}</ul>' + (f'<h2>Artikler</h2><ul class="an">{kort(artikler)}</ul>' if artikler else "") + (f'<h2>Måned for måned</h2><ul class="an">{kort(rap)}</ul>' if rap else "") + '<p><a href="/presse">Presse og metode</a></p>', billede="deling/analyse.png"))
     presse(skriv, hele, len(alle))
-    return liste + rap
+    return list(artikler) + liste + rap
 
 
 def presse(skriv, hele, antal):

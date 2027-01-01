@@ -26,6 +26,7 @@ import ordbog
 sys.modules.setdefault("byg_sider", sys.modules[__name__])   # medie bruger de samme funktioner som her
 import medie
 import pulsen as historier
+import redaktion
 import skole
 
 BASE = "https://dczaokqolbcdsktqnjzk.supabase.co/storage/v1/object/public/toplister/"
@@ -106,6 +107,7 @@ ul,ol{margin:10px 0;padding-left:20px}li{padding:5px 0}.l li{display:flex;justif
 @media(max-width:640px){.st tr:first-child{display:none}.st tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}.st tr:last-child{border:0}.st th,.st td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0!important}.st th{color:var(--ink);font-weight:600}.st td::before{content:attr(data-l);font-weight:400;color:var(--muted)}}
 .kurve{width:100%;height:auto}.kurve line{stroke:var(--line)}.kurve text{font-size:12px;fill:var(--muted)}.kurve polyline{fill:none;stroke-width:2.5;stroke-linejoin:round}.l1{stroke:#101F35}.l2{stroke:#A98349;stroke-dasharray:5 3}.kn,.kl{display:inline-block;width:18px;border-top:3px solid #101F35;vertical-align:middle}.kl{border-top:3px dashed #A98349;margin-left:10px}
 @media(max-width:640px){.kurve text{font-size:20px}}
+.sj p{display:grid;grid-template-columns:minmax(0,30%) 1fr 74px;gap:12px;align-items:center;margin:9px 0;font-size:15px}.sj svg{display:block;width:100%;height:16px;background:var(--line);border-radius:0 4px 4px 0}.sj rect{fill:#A98349}.sj span:last-child{text-align:right;font-weight:600;white-space:nowrap}@media(max-width:640px){.sj p{grid-template-columns:1fr auto;gap:2px 10px}.sj svg{grid-column:1/3;grid-row:2}}
 .rb{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 10px;font-size:13px;color:var(--muted)}footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:18px 0 40px}
 """
 
@@ -466,7 +468,9 @@ def main(ud, data=None):
     skriv("/virksomheder", side("/virksomheder", "Danske virksomheder: toplister, brancher og kommuner", "Se de største overskud i Danmark, det typiske regnskab, og find din kommune, region eller branche. Gratis.",
                                 f'<h1>Danske virksomheder</h1>{top10(toplister["alle"], "dk", med_side)}{fakta_om(alle, frisk)}{medie.fremgang(frem, "dk", "i Danmark")}{pulsen(puls, "dk")}<h2>Regioner</h2><ul class="g">' + "".join(f'<li><a href="/region/{g[2:]}">{n}</a></li>' for g, n in REGION.items())
                                 + '</ul><h2>Brancher</h2><ul class="g">' + "".join(f'<li><a href="/branche/{b}">{e(n)}</a></li>' for b, n in brancher.items() if b != "alle") + f"</ul><h2>Kommuner</h2>{kommuneliste(kommuner)}", billede="deling/danmark.png"))
-    analyser = medie.byg(ud, puls, alle, brancher, frisk, d.get("dato") or date.today().isoformat(), skriv)
+    steder = {f"/region/{g[2:]}" for g in REGION} | {f"/kommune/{adresse(k[2:])}" for k in kommuner} | {f"/ordbog/{o[0]}" for o in ordbog.ORD}
+    artikler = redaktion.byg(ud, redaktion.hent(), {str(r["cvr"]) for r in sider if r["reklamebeskyttet"]}, lambda u: u in steder or u.startswith("/virksomhed/") and u[12:] in firmaer, skriv)
+    analyser = medie.byg(ud, puls, alle, brancher, frisk, d.get("dato") or date.today().isoformat(), skriv, artikler)
     historier.oversigt(skriv, art, analyser, lambda sti: sti.removeprefix("/virksomhed/") in firmaer or (ud / (sti[1:] + ".html")).exists())
     typ, gemt = typisk(alle, frisk), 0
     for x in grupper.values():

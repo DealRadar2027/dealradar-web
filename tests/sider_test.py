@@ -33,7 +33,11 @@ trin = lambda c: {"form": "trin", "titel": f"Prøvelektion {c}", "ord": "koncern
 art = {"historier": [["2027-01-06", "Quiz", "laer", "/skole/quiz-a"], ["2027-01-05", "Liste", "national", "/erhvervspulsen/liste-a"], ["2027-01-04", "Nyt", "nyhed", "/virksomhed/11111111"]],
        "sider": {"/erhvervspulsen/liste-a": top((1, 2, 3, 4, 57), "Liste A"), "/erhvervspulsen/liste-b": top((57, 58, 1, 2), "Liste B"), "/skole/quiz-a": trin((1, 2)), "/skole/quiz-b": trin((1, 57)),
                  "/erhvervspulsen/aar-a": {"form": "aar", "titel": "År A", "ord": "egenkapital", "afgr": "Kun prøver.", "aar": ["2024", "2025"], "raekker": [[90000001, "Prøve 1 ApS", 10, 30], [90000002, "Prøve 2 ApS", 20, 25], [90000003, "Prøve 3 ApS", 5, 6]], "kilde": "Kilde: Prøve.", "dag": "2027-01-05"}}}
-b.MINDST, b.hent = 1, lambda n: {"brancher.json": [["it", "IT"], ["banker", "Banker"], ["byggeri", "Byggeri"], ["alle", "Alle"]], "puls.json": puls, "fremgang.json": frem, "artikler.json": art}.get(n, tom)
+ra = lambda slug, **x: {"slug": slug, "titel": f"Artikel {slug}", "seo": f"Artikel om {slug} med tal", "meta": "En beskrivelse, der er lang nok til, at Google kan bruge den.", "ind": "64 % har overskud.", "dag": "2027-01-04", "periode": ["2025-06-30", "2027-01-01"], "metode": ["Metode."], "graenser": ["Grænse <b>."], "kilde": "Kilde: Prøve.",
+     "andre": ["artikel-b", "findes-ikke", "nye-virksomheder"], "dele": [{"h": "Graf", "graf": {"enhed": "%", "dec": 1, "p": [["A & B", 50.0], ["C", 25.5]]}}, {"h": "Tabel", "tabel": {"hoved": ["Sted", "Antal"], "r": [[{"t": "Prøve-By", "u": "/kommune/proeve-by"}, "9 t.DKK"], [{"t": "Ukendt", "u": "/kommune/ukendt"}, "7"]]}, "link": [["Ordbogen", "/ordbog/egenkapital"], ["Væk", "/ordbog/findes-ikke"]]}]} | x
+firmaliste = lambda c: [{"h": "Liste", "tabel": {"hoved": ["Selskab", "Tal"], "r": [[{"t": "X", "u": f"/virksomhed/{90000000 + i}"}, "1"] for i in c]}}]
+red = {"artikler": [ra("artikel-a"), ra("artikel-b"), ra("typisk-regnskab"), ra("../ond"), ra("med-skjult", cvr=[1], dele=firmaliste((57, 58, 1, 2, 3)))]}
+b.MINDST, b.hent = 1, lambda n: {"brancher.json": [["it", "IT"], ["banker", "Banker"], ["byggeri", "Byggeri"], ["alle", "Alle"]], "puls.json": puls, "fremgang.json": frem, "artikler.json": art, "redaktion.json": red}.get(n, tom)
 b.BYG = set()
 with tempfile.TemporaryDirectory() as t:
     (Path(t) / "d.json").write_text(json.dumps({"felter": F, "v": virk}))
@@ -87,6 +91,13 @@ with tempfile.TemporaryDirectory() as t:
     csv = (ud / "analyse/nye-virksomheder.csv").read_text(); assert csv.count("\n") == 37 and "2026-12" not in csv   # den måned, vi er i, er ikke med
     for f in (ud / "analyse").glob("*.*"): assert "Prøve 1" not in f.read_text() and "9000000" not in f.read_text(), f
     assert "Ikke oplyst" in side("presse") and "Nye og lukkede i tre år" in side("kommune/proeve-by")
+    # Godkendte artikler: links kun til sider, vi har, graf og tabel, og med i oversigten. En liste med for få tilbage bliver ikke vist
+    import redaktion as rd
+    a = side("analyse/artikel-a"); assert "/kommune/proeve-by" in a and "/kommune/ukendt" not in a and "Ukendt" in a and "/ordbog/findes-ikke" not in a and "/analyse/artikel-b" in a and "/analyse/findes-ikke" not in a and "A &amp; B" in a and "width=25.5 " in a and "25,5 %" in a and "Grænse &lt;b&gt;" in a and "9&nbsp;t.DKK" in a
+    assert "/analyse/artikel-a<" in kort and "/analyse/artikel-a" in side("analyse") and "/analyse/artikel-a" in o and not (ud / "analyse/med-skjult.html").exists() and "Artikel typisk" not in side("analyse") and "Sted;Antal" in (ud / "analyse/artikel-a.csv").read_text() and not list(ud.glob("ond*"))
+    for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', a): json.loads(x)
+    assert len(rd.uden_skjulte(ra("x", cvr=[1], dele=firmaliste(range(1, 8))), {"90000002"})["dele"][0]["tabel"]["r"]) == 6 and rd.uden_skjulte(ra("x"), {"1"})
+    with um.patch.object(b, "hent", side_effect=OSError): assert rd.hent() == []
     # Kontrollen skal finde fejlene
     for fil, fra, til in (("virksomhed/90000001", "/virksomheder", "/findes-ikke"), ("virksomhed/90000002", "<h1>", "<h2>"), ("virksomhed/90000003", "canonical href=https://regnskabskompasset.dk/virksomhed/90000003", "canonical href=/x"),
                           ("virksomhed/90000004", "<meta charset", '<meta name="robots" content="noindex"><meta charset')):
