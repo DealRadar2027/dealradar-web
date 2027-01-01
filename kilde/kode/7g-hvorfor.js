@@ -1,6 +1,6 @@
 
 /* "Hvorfor er den ikke med?": prøver ét krav ad gangen på den valgte virksomhed med præcis den samme søgning som listen. */
-const HVPROC = v => v == null ? "ikke oplyst" : fmt(v) + " %", HVTAL = f => r => r.tjek_tal ? "skjult, fordi regnskabet ser forkert ud" : r[f] == null ? "ikke oplyst" : kr(r[f]);
+const HVPROC = v => v == null ? "ikke oplyst" : pt(v), HVTAL = f => r => r.tjek_tal ? "skjult, fordi regnskabet ser forkert ud" : r[f] == null ? "ikke oplyst" : kr(r[f]);
 const HVNU = {   // det, virksomheden selv har. Vises ved siden af kravet
   q:r => r.navn, branche:r => r.branche ? `${r.branche} (${r.branchekode})` : "ingen branche oplyst", uden:r => `${r.branche} (${r.branchekode})`, form:r => r.form, udenForm:r => r.proces ? PROCES[r.proces] || r.form : r.form,
   sted:r => [r.postnr, r.bynavn].filter(Boolean).join(" ") || "ikke oplyst", omr:r => r.kommune ? penKommune(r.kommune) : "ikke oplyst",

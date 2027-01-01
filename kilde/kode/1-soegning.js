@@ -95,10 +95,12 @@ function stedOpslag(st){
   const s = k ? k[1] : st; return {kom:a.filter(x => har(x.kommune, s)).map(x => x.kommune), nr:a.filter(x => har(x.bynavn, s)).map(x => x.postnr), s};
 }
 // Postnumre inden for km fra det skrevne sted. Findes stedet flere gange (Nykøbing), tæller alle. Svaret er spænd af postnumre, så adressen ikke bliver for lang
+const kmMellem = ([b, l], [b2, l2]) => { const R = Math.PI / 180; return 12742 * Math.asin(Math.sqrt(Math.sin((b - b2) * R / 2) ** 2 + Math.cos(b * R) * Math.cos(b2 * R) * Math.sin((l - l2) * R / 2) ** 2)); };
+const kmFra = o => { const egne = new Set(o.kom); return [...new Set(o.nr.length ? o.nr : steder.filter(x => egne.has(x.kommune)).map(x => x.postnr))].map(n => punkter[n]).filter(Boolean); };
 function kmKrav(st, km){
   if (!steder || !punkter) throw new Error("Afstanden kan ikke bruges lige nu. Prøv igen om lidt.");
-  const o = stedOpslag(st), egne = new Set(o.kom), fra = [...new Set(o.nr.length ? o.nr : steder.filter(x => egne.has(x.kommune)).map(x => x.postnr))].map(n => punkter[n]).filter(Boolean); if (!fra.length) throw new Error("KM");
-  const R = Math.PI / 180, tal = Number(km), naer = ([b, l]) => fra.some(([b2, l2]) => 12742 * Math.asin(Math.sqrt(Math.sin((b - b2) * R / 2) ** 2 + Math.cos(b * R) * Math.cos(b2 * R) * Math.sin((l - l2) * R / 2) ** 2)) <= tal), spaend = []; let aaben = false;
+  const fra = kmFra(stedOpslag(st)); if (!fra.length) throw new Error("KM");
+  const tal = Number(km), naer = a => fra.some(b => kmMellem(a, b) <= tal), spaend = []; let aaben = false;
   for (const n of Object.keys(punkter).sort()) if (naer(punkter[n])){ if (aaben) spaend.at(-1)[1] = n; else spaend.push([n, n]); aaben = true; } else aaben = false;
   return `(${spaend.map(([a, b]) => a === b ? `postnr.eq.${a}` : `and(postnr.gte.${a},postnr.lte.${b})`).join(",")})`;
 }
@@ -171,6 +173,20 @@ function kravDele(f){   // [felt, tekst] for hvert krav, der er slået til
   if (f.skjul) k.push(["skjul", "Reklamebeskyttede skjult"]);
   if (f.gemte) k.push(["gemte", "Kun mine gemte"]);
   return k;
+}
+/* Virksomhedens egne tal for de krav, der er valgt, men som ikke har en kolonne i listen. Samme tal som i "Derfor passer den".
+   Er tallet ikke oplyst eller skjult, står der ingenting. Så påstår vi aldrig, at et krav er opfyldt uden et tal. */
+// Procenter stopper ved 100.000 i databasen (LOFT i noegletal.py). Så er det rigtige tal mindst så stort
+const pt = v => (v >= 100000 ? "mindst " : "") + fmt(v) + " %", EGNE = [   // [krav, navn, tallet, skriv, kun på mobil, fordi computeren har en kolonne]
+  [["minSol"], "Soliditetsgrad", "soliditet", pt], [["minEbit"], "Primært resultat", "ebit", "k"], [["minBal","maxBal"], "Balance", "balance", "k"], [["minBrutto","maxBrutto"], "Bruttofortjeneste", "brutto", "k", 1],
+  [["minLikv"], "Likviditetsgrad", "likv", pt], [["minAfk"], "Afkastningsgrad", "afk", pt], [["minResV"], "Vækst i årets resultat", "res_vaekst", pt], [["traek"], "Overskud", "overskud_aar", v => v + " år i træk"],
+  [["minGaeldV"], "Vækst i gæld", "gaeld_vaekst", pt], [["minAnlV"], "Vækst i anlæg", "anlaeg_vaekst", pt], [["minBankV"], "Vækst i bankgæld", "bank_vaekst", pt], [["minLagerV"], "Vækst i varelager", "lager_vaekst", pt],
+  [["minLikvider"], "Likvide midler", "likvider", "k"], [["minPapir"], "Værdipapirer", "papirer", "k"], [["fraAar","tilAar"], "Stiftet", "startdato", v => dato(v)], [["off","syv","tredive"], "Offentliggjort", "offentliggjort", v => dato(v)], [["bank"], "Bank", "bank", v => v.join(", ")]];
+function egneTal(f, r, fra){
+  const u = EGNE.filter(([id, , felt, skriv]) => id.some(i => f[i] !== "" && f[i] != null && f[i] !== false) && r[felt] != null && r[felt] !== "" && r[felt].length !== 0 && !(r.tjek_tal && !["startdato","offentliggjort","bank"].includes(felt)))
+    .map(([, navn, felt, skriv, mobil]) => `<span${mobil ? ' class="kunmobil"' : ""}>${navn} <b>${esc(skriv === "k" ? kr(r[felt]) : skriv(r[felt]))}</b></span>`);
+  const p = fra && punkter[r.postnr]; if (p) u.push((k => k < 1 ? "<span>I samme postnummer</span>" : `<span><b>Ca. ${k} km</b> fra ${esc(f.sted)}</span>`)(Math.round(Math.min(...fra.map(b => kmMellem(p, b))))));
+  return u.length ? `<span class="egne">${u.join("")}</span>` : "";
 }
 const kravTekst = f => kravDele(f).map(x => x[1]).join(" · ");
 const kravKnap = ([id, t]) => `<button type="button" class="kravk" data-fjern="${id}" aria-label="Fjern kravet: ${esc(t)}">${esc(t)}<span aria-hidden="true">×</span></button>`;
@@ -390,6 +406,7 @@ function render(fejl = soegFejl){   // fejl: vi fik intet svar, så vi ved ikke,
   if (/^\d{8}$/.test(mq.replace(/\s/g, ""))) $("info").textContent = `Søger i CVR efter ${mq}…`, visNummer(mq);
   else if (mq) hentForslag(mq).then(l => { if (l.length && !rows.length && $("personer").hidden && $("q").value.trim() === mq) $("info").innerHTML = "Ingen selskaber matcher filtrene. Mente du " + l.slice(0, 3).map(r => `<a href="#${esc(r.cvr)}">${esc(r.navn)}</a>`).join(", ") + "?"; }).catch(() => {});
   const af = readForm(), bibK = af.bib && af.branche && brancher ? new Set(brancher.filter(x => iBranche(x, rens(af.branche))).map(x => x.branchekode)) : null, ak = af.arb && (af.sted || af.omr) && steder && (af.sted || kommuner) ? arbKommuner(af) : null;
+  const kfra = kmValgt(af) && steder && punkter ? kmFra(stedOpslag(af.sted)) : null;
   $("tomt").hidden = !!rows.length || !$("tomKrav").children.length;
   $("rows").innerHTML = rows.map(r => {
     const v = r.vaekst;
@@ -399,10 +416,10 @@ function render(fejl = soegFejl){   // fejl: vi fik intet svar, så vi ved ikke,
     const sted = [r.postnr, r.bynavn].filter(Boolean).join(" ");
     const navn = `<a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "Ukendt")}</a>`;
     const tt = r.tjek_tal ? '<span class="rb tt" title="Beløbene i regnskabet ser forkerte ud og er skjult. Åbn regnskabet, og se selv efter.">Tjek tal</span>' : valMaerke(r);
-    const kort = [["Resultat, t.DKK", res], ["Egenkap., t.DKK", bel(r.egenkapital)], ["Bruttovækst", vt]];
+    const kort = [["Resultat, t.DKK", res], ["Egenkap., t.DKK", bel(r.egenkapital)], ["Brutto&shy;vækst", vt]];
     const kortHtml = kort.some(x => x[1]) ? `<span class="kort">${kort.map(x => `<span><small>${x[0]}</small><b>${x[1] || '<span class="io">Ikke oplyst</span>'}</b></span>`).join("")}</span>` : "";
     return `<tr>
-      <td>${navn} ${rb}${tt}${nyt?.[r.cvr_nummer] ? `<span class="maerke kunde">${nyt[r.cvr_nummer]}</span>` : ""}${paaListe ? listeKnap(r) : ""}${kortHtml}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.form && !/^(Anpartsselskab|Aktieselskab)$/.test(r.form) ? " · " + esc(r.form.replace("Kommanditaktieselskab/Partnerselskab", "Partnerselskab")) : ""}${r.klasse ? " · klasse " + esc(r.klasse) : ""}${kortHtml ? "" : '<span class="kunmobil"> · Regnskabstal ikke oplyst</span>'}</span></td>
+      <td>${navn} ${rb}${tt}${nyt?.[r.cvr_nummer] ? `<span class="maerke kunde">${nyt[r.cvr_nummer]}</span>` : ""}${paaListe ? listeKnap(r) : ""}${kortHtml}${egneTal(af, r, kfra?.length ? kfra : null)}<span class="meta">CVR ${esc(r.cvr_nummer)}${r.form && !/^(Anpartsselskab|Aktieselskab)$/.test(r.form) ? " · " + esc(r.form.replace("Kommanditaktieselskab/Partnerselskab", "Partnerselskab")) : ""}${r.klasse ? " · klasse " + esc(r.klasse) : ""}${kortHtml ? "" : '<span class="kunmobil"> · Regnskabstal ikke oplyst</span>'}</span></td>
       <td class="sted">${esc(r.branche)}${bibK && !bibK.has(r.branchekode) ? `<b class="arbn">Bibranche: ${esc((r.bib || []).filter(x => bibK.has(x)).map(bibNavn).join(", "))}</b>` : ""}<span class="meta">${esc(sted)}${r.ansatte == null ? "" : `<span class="kunmobil">${sted ? " · " : ""}${fmt(r.ansatte)} ansat${r.ansatte == 1 ? "" : "te"}</span>`}${ak ? `<b class="arbn">${esc(arbTekst(r, ak))}</b>` : ""}</span></td>
       <td class="n">${res}</td><td class="n">${bel(r.egenkapital)}</td><td class="n">${vt}</td>
       <td class="n">${bel(r.brutto)}</td><td class="n">${fmt(r.ansatte)}</td>
