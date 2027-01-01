@@ -61,7 +61,7 @@ const PULSDATA = (() => { const nu = new Date(), mdr = Array.from({length:37}, (
   return {dato:dag(0), udato:dag(0), mdr, o:{dk:{...sted(1000, 1100, 900), u:{konkurs:7000, likvidation:1900, rekonstruktion:12}, ub:{"41-43":900}}, "r-midtjylland":sted(30, 25, 22), "k-SILKEBORG":{...sted(10, 15, 12), u:{konkurs:12, likvidation:3}, ub:{"41-43":6, "01-03":4}}, "k-AARHUS":{...sted(20, 10, 10), u:{}, ub:{}}}}; })();
 // Ansatte pr. område: 36 måneder. Silkeborg stiger 10 % det sidste år, og Aarhus falder 5 %
 const ANSATTE = (() => { const mdr = Array.from({length:36}, (_, i) => { const x = 2023 * 12 + 9 + i; return `${Math.floor(x / 12)}-${String(x % 12 + 1).padStart(2, "0")}`; }), l = (a, f) => mdr.map((_, i) => Math.round(i < 24 ? a : a * f));
-  return {dato:"2027-01-01", mdr, o:{dk:l(3000000, 1.01), "r-midtjylland":l(700000, 1), "k-SILKEBORG":l(40000, 1.1), "k-AARHUS":l(230000, .95)}, b:{"k-SILKEBORG":{"41-43":[4400, 4000], "46-47":[7600, 8000]}}}; })();
+  return {dato:"2027-01-01", mdr, o:{dk:l(3000000, 1.01), "r-midtjylland":l(700000, 1), "k-SILKEBORG":l(40000, 1.1), "k-AARHUS":l(230000, .95), "k-LEJRE":l(10000, 1.4)}, spring:{"k-LEJRE":["2026-07", 26]}, b:{"k-SILKEBORG":{"41-43":[4400, 4000], "46-47":[7600, 8000]}}}; })();
 const TOP = {
   brancher:[["alle", "Alle brancher", []], ["toemrere", "Tømrere", ["4332"]], ["malere", "Malere", ["43341"]]],
   alle:{dato:dag(0), s:[[90000001, "Prøve Tømrer ApS", "SILKEBORG", 0, 0, null], [90000005, "Prøve Beskyttet ApS", "SILKEBORG", 1, 0, null], [90000002, "Prøve Afrunding ApS", "SILKEBORG", 0, 0, null]], o:{dk:LISTE(), jylland:LISTE(), "r-midtjylland":LISTE(), "k-SILKEBORG":LISTE()}},
