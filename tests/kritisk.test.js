@@ -737,7 +737,7 @@ for (const bredde of [320, 1300]) T("Erhvervspulsen: ansatte på arbejdspladsern
 
 for (const bredde of [320, 1300]) T("Erhvervspulsen: kapitalforhøjelser, bredde " + bredde, {bredde, tema:bredde === 320 ? "moerk" : "lys"}, async d => {
   await d.gaa("#puls/k-SILKEBORG"); await d.p.waitForSelector("#puKapital"); const t = await d.tekst("#puKapital");
-  ok.match(t, /Forhøjelser 144 \+20 % mod året før/i, "måneden, vi er i, må ikke tælle med"); ok.match(t, /Nedsættelser 3 Ingen året før/i); ok.match(t, /Bygge og anlæg 60 \+50 % Handel 9 –/); ok.doesNotMatch(t, /Industri|NaN|undefined|999|DKK/);
+  ok.match(t, /Forhøjelser 144 \+20 % mod året før/i, "den nyeste hele måned og den, vi er i, må ikke tælle med"); ok.match(t, /Nedsættelser 3 Ingen året før/i); ok.match(t, /Bygge og anlæg 60 \+50 % Handel 9 –/); ok.doesNotMatch(t, /Industri|NaN|undefined|999|DKK/);
   ok.ok(await d.bred() <= 0, "for bred"); if (process.env.BILLEDE) await d.p.locator("#puKapital").screenshot({path:`${process.env.BILLEDE}/ka${bredde}.png`});
   await d.p.selectOption("#puSted", "k-AARHUS"); await d.p.waitForFunction(() => /Aarhus/.test(document.querySelector("#puside .intro")?.textContent)); ok.equal(await d.p.locator("#puKapital").count(), 0);
 });
