@@ -495,7 +495,7 @@ T("Bibrancher: slås til i søgningen og vises på listen og hos virksomheden", 
   await d.gaa("#soeg"); await d.p.waitForSelector("#rows a"); const navne = () => d.p.evaluate(() => [...new Set([...document.querySelectorAll('#rows a[href^="#9"]')].map(a => a.hash))]);
   const saet = async x => { await d.p.evaluate(x => { sted.value = ""; branche.value = "433200"; document.querySelector("#bib").checked = x; document.querySelector("#f").requestSubmit(); }, x); await d.p.waitForTimeout(500); };
   await saet(false); ok.ok(!(await navne()).includes("#90000009")); await saet(true); ok.ok((await navne()).includes("#90000009")); ok.match(await d.tekst("#rows"), /Bibranche: Tømrer/); ok.match(await d.tekst("#krav"), /Også bibrancher/); ok.ok(await d.p.isVisible("#bibVis")); ok.ok(await d.bred() <= 0, "for bred");
-  await d.gaa("#90000009"); await d.p.waitForSelector("#bibL", {state:"attached"}); await d.p.waitForTimeout(300); ok.match(await d.p.textContent("#bibL"), /Tømrer/);
+  await d.gaa("#90000009"); await d.p.waitForFunction(() => /Tømrer/.test(document.getElementById("bibL")?.textContent), null, {timeout:10000}); ok.match(await d.p.textContent("#bibL"), /Tømrer/);
 });
 
 T("Toplisten viser, hvem der er rykket siden sidste uge", {bredde:390}, async d => {
