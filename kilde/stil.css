@@ -572,3 +572,4 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 @media(max-width:640px){#marketing .mkk .dkt{min-width:520px}.mknav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mknav button{flex:none}}
 #mkVej .btn svg{stroke:currentColor;stroke-linecap:round}
 .mkalle{margin:4px 0 16px}.mkalle>.btn,.mkalle .mkkn .btn{min-height:52px;padding:0 24px;font-size:17px}#mkAlleJa{border:2px solid var(--champ);border-radius:var(--r);padding:6px 16px}.mkgod{font-weight:600}.mkgod:empty{display:none}
+.mkai .dkt{min-width:760px;table-layout:fixed}.mkai .dkt th:first-child{width:220px}#marketing .mkpr{font-size:14px;white-space:nowrap}

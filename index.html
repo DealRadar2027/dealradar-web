@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-v4SMQ4vDsVtMeTvYqBKG3gtv6/MnLQvBvKk3W3a8BkE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-GeqcwVEOuJQtlzrFbploptvLEW8xC3qHKLFRYu0V+oE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -614,6 +614,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 @media(max-width:640px){#marketing .mkk .dkt{min-width:520px}.mknav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mknav button{flex:none}}
 #mkVej .btn svg{stroke:currentColor;stroke-linecap:round}
 .mkalle{margin:4px 0 16px}.mkalle>.btn,.mkalle .mkkn .btn{min-height:52px;padding:0 24px;font-size:17px}#mkAlleJa{border:2px solid var(--champ);border-radius:var(--r);padding:6px 16px}.mkgod{font-weight:600}.mkgod:empty{display:none}
+.mkai .dkt{min-width:760px;table-layout:fixed}.mkai .dkt th:first-child{width:220px}#marketing .mkpr{font-size:14px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -5145,7 +5146,7 @@ function mkSoeg(s){
 function mkFart(f){ return `<h4>Hastighed på telefonen</h4>${f ? `<p>Google giver forsiden ${fmt(f.point.performance)} af 100 for fart. Det største på siden er fremme efter ${esc(f.lcp.toLocaleString("da-DK"))} sekunder.</p>` : "<p>Ikke tilgængeligt. Det kræver en gratis nøgle fra Google.</p>"}`; }
 function mkGeo(obs){
   const l = (obs || []).filter(x => x.slags === "ai"), sidst = new Map(); for (const x of l){ const n = x.emne + "|" + x.data.tjeneste; if (!sidst.has(n)) sidst.set(n, x); }
-  return `<p>Spørg AI-tjenesterne selv, og skriv svaret her. Vi kan ikke måle det automatisk uden at betale.</p>${obs ? mkTabel(["Spørgsmål", ...MKAI], MKSPOERG.map(q => [esc(q), ...MKAI.map(a => { const x = sidst.get(q + "|" + a); return x ? `${x.data.naevnt ? "<b>Nævnt</b>" : "Ikke nævnt"}<br><span class="note">${esc(dato(x.dato))}</span>` : '<span class="note">Ikke prøvet</span>'; })])) : "<p>Ikke tilgængeligt. Den er ikke slået til endnu.</p>"}
+  return `<p>Spørg AI-tjenesterne selv, og skriv svaret her. Vi kan ikke måle det automatisk uden at betale. Tryk på "Ikke prøvet" for at skrive et svar.</p><p class="note">Nævner den os kun, fordi den kender dig, så svar nej. Brug helst en midlertidig chat, så den ikke kender dig.</p>${obs ? `<div class="mkai">${mkTabel(["Spørgsmål", ...MKAI], MKSPOERG.map(q => [esc(q), ...MKAI.map(a => { const x = sidst.get(q + "|" + a); return x ? `${x.data.naevnt ? "<b>Nævnt</b>" : "Ikke nævnt"}<br><span class="note">${esc(dato(x.dato))}</span>` : `<button type="button" class="link mkpr" data-q="${esc(q)}" data-a="${esc(a)}" aria-label="Skriv svar fra ${esc(a)}: ${esc(q)}">Ikke prøvet</button>`; })]))}</div>` : "<p>Ikke tilgængeligt. Den er ikke slået til endnu.</p>"}
     ${obs ? `<form id="mkAi"><label>Spørgsmål<select name="q">${MKSPOERG.map(q => `<option>${esc(q)}</option>`).join("")}</select></label><label>Tjeneste<select name="a">${MKAI.map(a => `<option>${esc(a)}</option>`).join("")}</select></label><label>Blev vi nævnt?<select name="n"><option value="">Vælg</option><option value="1">Ja</option><option value="0">Nej</option></select></label><label>Hvem blev nævnt? (kan springes over)<input name="t" maxlength="300"></label><button class="btn">Gem svaret</button><p role="status" class="note"></p></form>` : ""}
     <p class="note">Det er dine egne prøver. En anden kan få et andet svar, og det siger ikke noget om i morgen.</p>`;
 }
@@ -5194,6 +5195,7 @@ function mkKnapper(P, tegn){
     };
   }
   for (const b of P.querySelectorAll("[data-svar]")) b.onclick = async () => { const l = b.closest("[data-f]"); b.disabled = true; try { await min("rpc/forslag_klaret", "POST", {p_forslag:l.dataset.f, p_svar:b.dataset.svar}); mkD.d.forbedringer = mkD.d.forbedringer.filter(x => x.id !== l.dataset.f); tegn(); } catch { b.disabled = false; b.textContent = "Ikke gemt. Prøv igen"; } };
+  for (const b of P.querySelectorAll(".mkpr")) b.onclick = () => { const F = P.querySelector("#mkAi"); F.q.value = b.dataset.q; F.a.value = b.dataset.a; F.n.value = ""; F.scrollIntoView({block:"center"}); F.n.focus({preventScroll:true}); };
   const form = (id, f) => { const F = P.querySelector(id); if (!F) return; F.onsubmit = async e => { e.preventDefault(); const s = F.querySelector("[role=status]"), v = Object.fromEntries(new FormData(F)), fejl = f.tjek?.(v); if (fejl){ s.textContent = fejl; return; } F.querySelector("button").disabled = true; try { await gem(...f.til(v)); mkD.obs = (await mkHent()).obs; tegn(); } catch { s.textContent = "Det blev ikke gemt. Prøv igen."; F.querySelector("button").disabled = false; } }; };
   form("#mkAi", {tjek:v => v.n ? "" : "Vælg, om vi blev nævnt.", til:v => ["ai", v.q, "", "", {tjeneste:v.a, naevnt:v.n === "1", andre:v.t}]});
   form("#mkKo", {tjek:v => v.k && !mkUrl(v.k) ? "Linket skal begynde med https://" : "", til:v => ["konkurrent", v.e, v.k || "", v.t, {slags:v.s}]});

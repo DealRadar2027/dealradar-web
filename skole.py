@@ -81,11 +81,38 @@ def guide():
             ("Sammenlign", 'Et tal alene siger ikke ret meget. Se på flere år, og se på <a href="/virksomheder">andre i samme branche</a>. En butik og en softwarevirksomhed har helt forskellige tal, uden at den ene er dårligere.')]
     krop = "".join(f"<h2>{i}. {n}</h2><p>{t}</p>" for i, (n, t) in enumerate(trin, 1))
     return f"""<nav><a href="/skole">Regnskabsskolen</a></nav><h1>{GUIDE[1]}</h1><p>Du behøver ikke læse det hele. Fem trin giver dig et godt overblik.</p>{krop}
+<p>Vil du i dybden, så <a href="/skole/undersoeg-en-virksomheds-oekonomi">undersøg virksomhedens økonomi i fem trin</a>.</p>
 <h2>Det kan et regnskab ikke fortælle</h2><div class="boks"><p>Det viser, hvordan det gik, og hvordan det så ud, da året sluttede. Der kan være sket meget siden. Mangler et tal, skriver vi "Ikke oplyst". Det betyder ikke nul.</p></div>
 <p><a class="k" href="/skole/fra-salg-til-overskud">Prøv selv: opgave med facit</a></p><p class="m">Artiklen er undervisning og ikke rådgivning.</p>"""
 
 
+# Sider, der svarer direkte på det, folk spørger Google og AI-tjenester om. Svaret står først. Den officielle kilde bliver altid nævnt.
+def svarsider():
+    find = f"""<p>Du kan finde danske virksomheders regnskaber gratis to steder. Den originale årsrapport ligger i CVR hos Erhvervsstyrelsen. På <a href="/#soeg">Regnskabskompasset</a> kan du se tallene år for år og åbne årsrapporten. Ingen af stederne kræver, at du betaler eller logger ind.</p>
+<h2>Sådan finder du et regnskab</h2><ol><li>Skriv virksomhedens navn eller CVR-nummer i <a href="/#soeg">søgefeltet</a>.</li><li>Vælg virksomheden på listen. Er der flere med næsten samme navn, så se på byen og CVR-nummeret.</li><li>Se tallene, eller åbn årsrapporten.</li></ol>
+<h2>Hvad er forskellen på de to steder?</h2><ul><li><b>CVR hos Erhvervsstyrelsen</b> er det officielle register. Her ligger den originale årsrapport.</li><li><b>Regnskabskompasset</b> bruger tallene fra CVR. Vi viser dem år for år, forklarer dem på almindeligt dansk og sammenligner med branchen, når der er tal nok.</li></ul>
+<p>Skal du bruge regnskabet som dokumentation, så brug originalen fra CVR.</p>
+<h2>Hvorfor kan jeg ikke finde et regnskab?</h2><ul><li><b>Det er en enkeltmandsvirksomhed.</b> Den skal normalt ikke offentliggøre sit regnskab.</li><li><b>Selskabet er nyt.</b> Det første regnskab kommer først, når det første regnskabsår er slut.</li><li><b>Tallene mangler hos os.</b> Nogle regnskaber kan ikke læses automatisk. Så skriver vi "Ikke oplyst".</li></ul>
+<h2>Hvorfor er der ingen omsætning?</h2><p>Mindre selskaber må gerne nøjes med at vise {O("bruttofortjenesten", "bruttofortjeneste")}. Det er ikke en fejl. Læs mere om {O("omsætning", "omsaetning")}.</p>"""
+    raekker = [("aarets-resultat", "Årets resultat", "Tjener virksomheden penge?"), ("bruttofortjeneste", "Bruttofortjeneste", "Går det frem eller tilbage?"), ("ebit", "EBIT", "Giver driften overskud, før renter og skat?"), ("egenkapital", "Egenkapital", "Hvor meget er tilbage, når gælden er trukket fra?"), ("soliditetsgrad", "Soliditetsgrad", "Hvor stor en del har virksomheden selv betalt?"), ("likviditetsgrad", "Likviditetsgrad", "Kan den betale det, der snart forfalder?"), ("kortfristet-gaeld", "Kortfristet gæld", "Hvad skal betales inden for et år?")]
+    oek = f"""<p>Du undersøger en dansk virksomheds økonomi ved at se på tre til fem års regnskaber og sammenligne dem med andre i samme branche. Tallene er gratis. Du finder dem på <a href="/#soeg">Regnskabskompasset</a> eller som årsrapport i CVR hos Erhvervsstyrelsen.</p>
+<h2>1. Find den rigtige virksomhed</h2><p>Brug CVR-nummeret, hvis du har det. Mange navne ligner hinanden. Se også, om firmaet er en del af en {O("koncern", "koncern")}. Så kan pengene ligge i et andet selskab.</p>
+<h2>2. Se på de her tal</h2><ul>{"".join(f"<li><b>{O(n, s)}:</b> {q}</li>" for s, n, q in raekker)}</ul>
+<h2>3. Se på flere år</h2><p>Ét år kan være påvirket af noget, der kun sker én gang, for eksempel et salg af en bygning. Se, om tallene går samme vej over flere år. Tjek, at {O("regnskabsperioden", "regnskabsperiode")} er lige lang hvert år.</p>
+<h2>4. Sammenlign med branchen</h2><p>En butik og et softwarefirma har helt forskellige tal. Se <a href="/virksomheder">brancher og områder</a>, og brug de typiske tal som målestok.</p>
+<h2>5. Læs det, tallene ikke viser</h2><p>Læs ledelsens beretning i årsrapporten og revisorens erklæring, hvis der er en. Der kan stå noget om usikkerhed, gæld eller ting, der er sket efter årets slutning.</p>
+<h2>Det skal du passe på</h2><ul><li>Et regnskab er et billede af fortiden. Der kan være sket meget siden.</li><li>Et tal, der mangler, er ikke det samme som nul.</li><li>Et godt nøgletal er ikke en garanti. Brug regnskabet sammen med andre oplysninger.</li></ul>
+<p><a href="/skole/{GUIDE[0]}">{GUIDE[1]}</a></p>"""
+    return [("find-regnskaber-gratis", "Hvor finder jeg danske virksomheders regnskaber gratis?", "Find danske virksomheders regnskaber gratis", "Danske regnskaber er gratis i CVR og på Regnskabskompasset. Se trin for trin, hvordan du finder dem, og hvorfor nogle virksomheder ikke har et.", find),
+            ("undersoeg-en-virksomheds-oekonomi", "Hvordan undersøger jeg en dansk virksomheds økonomi?", "Undersøg en dansk virksomheds økonomi i fem trin", "Fem trin til at undersøge en dansk virksomheds økonomi: find regnskabet, se på syv tal, sammenlign over flere år og med branchen.", oek)]
+
+
 def byg(skriv, art):
+    svar = svarsider()
+    for slug, navn, titel, tekst, krop in svar:
+        sti = "/skole/" + slug
+        ld = {"@context": "https://schema.org", "@type": "LearningResource", "name": navn, "description": tekst, "url": b.URL + sti, "inLanguage": "da", "isAccessibleForFree": True, "learningResourceType": "Vejledning", "educationalLevel": "Begynder", "publisher": {"@type": "Organization", "name": "Regnskabskompasset", "url": b.URL}}
+        skriv(sti, b.side(sti, titel, tekst, f'<nav><a href="/skole">Regnskabsskolen</a></nav><h1>{navn}</h1>{krop}<p><a class="k" href="/#soeg">Find en virksomhed</a></p><p class="m">Siden er en vejledning og ikke rådgivning.</p>', b.ldjson(ld) + b.krumme(("Regnskabsskolen", "/skole"), (navn, sti)), "deling/skole.png"))
     sti = "/skole/" + GUIDE[0]
     ld = {"@context": "https://schema.org", "@type": "LearningResource", "name": GUIDE[1], "description": GUIDE[2], "url": b.URL + sti, "inLanguage": "da", "isAccessibleForFree": True, "learningResourceType": "Vejledning", "educationalLevel": "Begynder", "publisher": {"@type": "Organization", "name": "Regnskabskompasset", "url": b.URL}}
     skriv(sti, b.side(sti, "Sådan læser du et årsregnskab på fem minutter", "Fem trin til at forstå en virksomheds regnskab: hvad tallene dækker, om den tjener penge, hvor stærk den er, og hvordan du sammenligner.", guide(), b.ldjson(ld) + b.krumme(("Regnskabsskolen", "/skole"), (GUIDE[1], sti)), "deling/skole.png"))
@@ -94,7 +121,7 @@ def byg(skriv, art):
     sag = sager()
     punkt = "".join(f'<li><a href="/skole/{x[0]}">{x[1]}</a><br>{x[2]}</li>' for x in sag)
     skriv("/skole", b.side("/skole", "Regnskabsskolen: lær at læse et regnskab med opgaver", "Gratis opgaver i at læse et regnskab, med opdigtede tal, regnestykker og facit. Til undervisning og til dig, der vil lære det selv.",
-          f"""<h1>Regnskabsskolen</h1><p>Lær at læse et regnskab med små opgaver. Hver opgave tager cirka 10 minutter. Tallene er opdigtede, og der er facit til det hele.</p><h2>Start her</h2><p><a href="/skole/{GUIDE[0]}">{GUIDE[1]}</a><br>{GUIDE[2]}</p><h2>Opgaver</h2><ol>{punkt}</ol>{rigtige}
+          f"""<h1>Regnskabsskolen</h1><p>Lær at læse et regnskab med små opgaver. Hver opgave tager cirka 10 minutter. Tallene er opdigtede, og der er facit til det hele.</p><h2>Start her</h2><p><a href="/skole/{GUIDE[0]}">{GUIDE[1]}</a><br>{GUIDE[2]}</p>{"".join(f'<p><a href="/skole/{x[0]}">{x[1]}</a></p>' for x in svar)}<h2>Opgaver</h2><ol>{punkt}</ol>{rigtige}
 <h2>Prøv bagefter med et rigtigt regnskab</h2><p>Find en virksomhed, du kender. Se, om du kan genkende tallene.</p><p><a class="k" href="/#soeg">Find en virksomhed</a></p>
 <h2>Til undervisere</h2><p>Du må gerne bruge opgaverne i undervisning. Skriv: <b>Kilde: Regnskabskompasset.dk</b>. Ordene bliver forklaret i <a href="/ordbog">Regnskabsordbogen</a>.</p>""", billede="deling/skole.png"))
     for nr, (slug, navn, kort, start, tabeller, spm, laer, ekstra, svar) in enumerate(sag):
