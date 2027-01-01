@@ -79,6 +79,17 @@ T("Marketingkompasset: du godkender præcis det, du har læst, og siden godkende
   await d.p.click('[data-svar="gjort"]'); await d.p.waitForFunction(() => !document.querySelector("[data-svar]")); ok.deepEqual(d.skrevet.at(-1)[2], {p_forslag:"ctr-x", p_svar:"gjort"});
 });
 
+T("Marketingkompasset: godkend alle spørger først, giver hvert opslag sin egen dag og stopper ved en fejl", {inde:true, bredde:390}, async d => {
+  d.rapport = mkRap({google:{dato:dag(0), kilde:"Aflæst", indekseret:1, ikke_indekseret:1, visninger:1510, klik:18, soeg:{fra:"2026-12-26", til:"2026-12-30", aflaest:"2027-01-01", placering:16, soegninger:320}}}); d.obs = [];
+  d.indhold = [mkOpslagK({id:"o1", aftryk:"b".repeat(16)}), mkKladde({id:"a1"}), mkOpslagK({id:"o2", status:"venter"}), mkKladde({id:"a2", status:"ide"}), mkOpslagK({id:"o3", status:"godkendt", plan:dag(3)})];
+  await d.gaa("#watchlist/konto"); await d.p.waitForSelector("#mkVej:not([hidden])"); if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/vej.png`}); ok.ok((await d.p.locator("#mkVej a").boundingBox()).height >= 56, "knappen skal ligne en knap");
+  await d.p.click("#mkVej a"); await d.p.waitForSelector("#mkAlle"); let t = await d.tekst("#marketing"); ok.match(t, /18 klik fra Google 26\.12\.2026 til 30\.12\.2026, aflæst i hånden/i); ok.match(t, /1\.510 visninger i Google/i);
+  await d.p.click("#mkAlle"); t = await d.tekst("#mkAlleJa"); ok.match(t, /1 artikel og 2 opslag/); ok.equal(d.skrevet.filter(x => /beslut/.test(x[1])).length, 0, "først efter ja"); if (process.env.BILLEDE) await d.p.locator("#mk-3").screenshot({path:`${process.env.BILLEDE}/alle.png`});
+  await d.p.click("#mkAlleNej"); ok.equal(await d.p.locator("#mkAlleJa").isVisible(), false); d.nejTak = true; await d.p.click("#mkAlle"); await d.p.click("#mkAlleGo"); await d.p.waitForFunction(() => /0 af 3 er godkendt/.test(document.querySelector("#mkAlleS")?.textContent)); ok.equal(d.skrevet.filter(x => /beslut/.test(x[1])).length, 1, "stopper ved første fejl");
+  d.nejTak = false; d.skrevet.length = 0; await d.p.click("#mkAlle"); await d.p.click("#mkAlleGo"); await d.p.waitForFunction(() => /3 er godkendt/.test(document.querySelector("#marketing").textContent));
+  ok.deepEqual(d.skrevet.filter(x => /beslut/.test(x[1])).map(x => [x[2].p_id, x[2].p_plan, x[2].p_aftryk[0]]), [["a1", null, "a"], ["o1", dag(4), "b"], ["o2", dag(6), "a"]]); ok.equal(d.indhold.find(x => x.id === "a2").status, "ide"); ok.ok(await d.bred() <= 0);
+});
+
 T("Marketingkompasset: dine egne prøver, de andre og filen fra Google", {inde:true, bredde:320}, async d => {
   d.rapport = mkRap(); d.indhold = []; d.obs = [{id:1, dato:dag(-1), slags:"konkurrent", emne:"X " + HUL, kilde:"javascript:alert(1)", tekst:"", data:{hvad:"Beløbene er ændret.", foer:[100], nu:[200], slags:"mulighed", hvorfor:"H.", laere:"L.", goer:"G.", effekt:"lille"}}];
   await d.gaa("#marketing"); await d.p.waitForSelector("#mkAi"); const t = await d.tekst("#marketing");
