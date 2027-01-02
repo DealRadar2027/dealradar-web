@@ -195,10 +195,15 @@ def typisk(alle, frisk):
             g[r["branche"]].append(r)
     ud = {}
     for b, x in g.items():
-        sol = [r["soli"] for r in x if r["soli"] is not None and r["b"] != "banker"]
+        sol = [r["soli"] for r in x if r["soli"] is not None and not kundernes(r)]
         if len(x) >= MINDST_TAL:
             ud[b] = len(x), median(r["resultat"] for r in x), median(sol) if len(sol) >= MINDST_TAL else None
     return ud
+
+
+def kundernes(r):
+    """Banker, forsikring og pension: det meste af værdierne er kundernes penge, så soliditet og omsætning siger noget andet end hos andre."""
+    return r["b"] == "banker" or bool(r.get("kunder"))
 
 
 def fakta_om(x, frisk):
@@ -207,7 +212,7 @@ def fakta_om(x, frisk):
     egne = [r for r in nye if sammenlign(r, frisk) and r["klasse"] != "IFRS"]
     if len(egne) < MINDST_TAL:
         return ""
-    sol = [r["soli"] for r in egne if r["soli"] is not None and r["b"] != "banker"]
+    sol = [r["soli"] for r in egne if r["soli"] is not None and not kundernes(r)]
     over = 100 * sum(r["resultat"] > 0 for r in egne) / len(egne)
     rk = [("Virksomheder med ansatte og regnskab hos os", tal(len(nye))), ("Har overskud", tal(over) + " %"), ("Typisk årsresultat", kr(median(r["resultat"] for r in egne)))]
     if len(sol) >= MINDST_TAL:
@@ -276,7 +281,7 @@ def kort_fortalt(r):
         u.append("Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ.")
     elif s is not None and s <= 100:
         u.append("Næsten alt er virksomhedens eget. Den har stort set ingen gæld." if s >= 99.5
-                 else f"{tal(s)} % af værdierne er virksomhedens egne. " + ("Resten er mest kundernes penge og lån. Sådan er det hos banker." if r["b"] == "banker" else "Resten er lån og anden gæld."))
+                 else f"{tal(s)} % af værdierne er virksomhedens egne. " + ("Resten er mest kundernes penge og lån. Sådan er det hos banker." if r["b"] == "banker" else "Resten er mest penge, der er sat af til kunderne. Sådan er det hos forsikring og pension." if kundernes(r) else "Resten er lån og anden gæld."))
     n = r["ansatte"]
     if n is not None:
         u.append(f"Selve selskabet har {tal(n)} ansat{'' if n == 1 else 'te'}. Datterselskaber er ikke talt med." if r["klasse"] == "IFRS"
@@ -293,7 +298,7 @@ def firma(r, brancher, naboer, har_liste, typ=None, google=True):
     branche = brancher[r["b"]]
     raekker = [("Årets resultat", kr(r["resultat"])), ("Resultat året før", kr(r["resultat_forrige"])), ("Egenkapital", kr(r["egenkapital"])),
                ("Balance", kr(r["balance"])), ("Soliditetsgrad", "Ikke oplyst" if r["soli"] is None else tal(r["soli"], 1) + " %"),
-               *([] if r["b"] == "banker" else [("Bruttofortjeneste", kr(r["brutto"])), ("Omsætning", kr(r["omsaetning"]))])]
+               *([] if kundernes(r) else [("Bruttofortjeneste", kr(r["brutto"])), ("Omsætning", kr(r["omsaetning"]))])]
     noter = []
     if r["klasse"] == "IFRS":
         # IFRS er kun et regelsæt. Først når filen selv viser en koncern, siger vi det

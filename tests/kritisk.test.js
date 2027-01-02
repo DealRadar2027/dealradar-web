@@ -30,6 +30,13 @@ T("Søgning: krav bliver sendt rigtigt og giver de rigtige virksomheder", {}, as
   await krav(d, "#sted", "Aarhus"); ok.equal(await d.p.locator("#rows tr").count(), 1); ok.match(await d.tekst("#rows"), /Prøve Maler ApS/);
 });
 
+T("Forsikring og pension: ingen sammenligning på soliditet, og teksten siger ikke bank", {}, async d => {
+  FIRMAER.push({...FIRMAER[0], cvr_nummer:90000011, navn:"Prøve Forsikring A/S", branchekode:"651200", branche:"Anden forsikring", form:"Aktieselskab", brutto:null, brutto_forrige:null, vaekst:null, balance:90000, soliditet:3.3, bank:[]});
+  try{
+    await d.p.goto(d.U + "#90000011"); await d.p.waitForTimeout(1500); const t = await d.p.locator("body").innerText();
+    ok.match(t, /Prøve Forsikring A\/S/); ok.match(t, /sat af til kunde/); ok.doesNotMatch(t, /hos banker|Likviditetsgrad|Overskudsgrad/);
+  } finally { FIRMAER.pop(); }
+});
 T("Bank: listen og forklaringen", {}, async d => {
   await soeg(d); ok.equal(await d.p.isVisible("#bankNote"), false); await d.p.selectOption("#bank", "Jyske Bank"); await d.p.waitForTimeout(900);
   ok.equal(await d.p.isVisible("#bankNote"), true); ok.equal(await d.tekst("#bankPct"), "20", "andelen skal følge de tal, der bliver talt op om natten"); ok.equal(await d.p.locator("#rows tr").count(), 1);

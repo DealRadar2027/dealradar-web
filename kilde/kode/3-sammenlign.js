@@ -141,6 +141,7 @@ let smAaben = null;
 async function sammenlign(r, soli, her, g2){
   if (!r.periode_slut || soli == null || r.tjek_tal) return;
   const vis = h => { if (her() && $("sammen")) $("sammen").innerHTML = `<div class="boks">${h}</div>`; }, p1 = v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %";
+  if (erForsikring(r)) return vis("<p>Forsikring og pension bliver ikke sammenlignet med andre brancher på soliditetsgrad. Resten af pengene er mest sat af til kunderne.</p>");
   if (erBank(r)) return vis("<p>Banker og sparekasser bliver ikke sammenlignet med andre brancher på soliditetsgrad. Resten af pengene i en bank er mest kundernes penge og lån.</p>");
   const kode = r.branchekode || ""; if (kode.length !== 6) return;
   try{

@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-OnhDcDniFvzpuaTNs1A4aZ7QGHmo+eASD03eDinIyK4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-OWea/O3Eubea1FqPaUEYU0874qktTc6e8EoUfJUA9zo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -1664,7 +1664,8 @@ const lignLi = r => `<li><span><a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "
 
 // Regnskabet i almindelige ord. Kun fakta fra tallene, ingen vurdering.
 // Banker, realkredit og sparekasser. Deres regnskab har hverken bruttofortjeneste eller omsætning
-const erBank = r => /^(6419|6492[12])0+$/.test(r.branchekode || "");
+// Forsikring og pension er som banker her: det meste af værdierne er kundernes penge, så soliditet og omsætning kan ikke sammenlignes med andre
+const erForsikring = r => /^65/.test(r.branchekode || ""), erBank = r => /^(6419|6492[12])0+$/.test(r.branchekode || "") || erForsikring(r);
 function kortFortalt(r, g, soli, likv){
   if (r.tjek_tal || r.resultat == null) return "";
   const kilder = [], K = (navn, art, tekst) => kilder.push([navn, art, tekst]), aar = r.periode_slut ? `regnskab til ${dato(r.periode_slut)}` : "nyeste regnskab", bal = r.balance ?? g.balance;   // hver linje kan føres til en post og et år
@@ -1681,7 +1682,7 @@ function kortFortalt(r, g, soli, likv){
   const v = r.brutto > 0 && !erBank(r) ? r.vaekst : null;
   if (v != null) u.push(`Bruttofortjenesten ${v ? `${v > 0 ? "steg" : "faldt"} med ${fmt(Math.abs(v))} % til` : "var næsten den samme som året før,"} <b>${esc(kr(r.brutto))}</b>`);
   if (v != null){ K("Bruttofortjeneste", "Fra regnskabet", `${kr(r.brutto)}. Posten “Bruttofortjeneste”, ${aar}`); K("Ændring i bruttofortjenesten", "Beregnet", r.brutto_forrige > 0 ? `(${kr(r.brutto)} − ${kr(r.brutto_forrige)}) delt med ${kr(r.brutto_forrige)}` : "I forhold til året før i samme regnskab"); }
-  if (soli != null) u.push(soli < 0 ? "Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ." : soli >= 99.5 && soli <= 100 ? "Næsten alt er virksomhedens eget. Den har stort set ingen gæld." : soli <= 100 ? `<b>${fmt(Math.round(soli))} %</b> af værdierne er virksomhedens egne. ${erBank(r) ? "Resten er mest kundernes penge og lån. Sådan er det hos banker, så tallet kan ikke sammenlignes med andre brancher." : "Resten er lån og anden gæld."}` : "");
+  if (soli != null) u.push(soli < 0 ? "Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ." : soli >= 99.5 && soli <= 100 ? "Næsten alt er virksomhedens eget. Den har stort set ingen gæld." : soli <= 100 ? `<b>${fmt(Math.round(soli))} %</b> af værdierne er virksomhedens egne. ${erBank(r) ? erForsikring(r) ? "Resten er mest penge, der er sat af til kunderne. Sådan er det hos forsikring og pension, så tallet kan ikke sammenlignes med andre brancher." : "Resten er mest kundernes penge og lån. Sådan er det hos banker, så tallet kan ikke sammenlignes med andre brancher." : "Resten er lån og anden gæld."}` : "");
   if (soli != null && soli <= 100) K("Virksomhedens egen andel", "Beregnet", `Soliditetsgrad: egenkapital ${kr(r.egenkapital)} delt med aktiver i alt ${kr(bal)}, ${aar}`);
   if (likv > 0 && likv <= 1000) K("Det, der snart skal betales", "Beregnet", `Likviditetsgrad: omsætningsaktiver delt med kortfristet gæld, ${aar}`);
   if (r.ansatte > 0) K("Ansatte", "Fra CVR eller regnskabet", "Vi bruger tallet fra CVR. Mangler det, bruger vi tallet i det nyeste regnskab");
@@ -1847,7 +1848,7 @@ async function visFirma(cvr, skift = false){
     <h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
     <div id="femaar"></div>
-    ${r.fraRapport ? `<p class="note">Banker sender ofte deres regnskab som PDF. Derfor har vi læst tallene fra bankens egen rapport hos Erhvervsstyrelsen.</p>` : ""}
+    ${r.fraRapport ? `<p class="note">${erForsikring(r) ? "Forsikringsselskaber og pensionskasser" : "Banker"} sender ofte deres regnskab som PDF. Derfor har vi læst tallene fra ${erForsikring(r) ? "den originale" : "bankens egen"} rapport hos Erhvervsstyrelsen.</p>` : ""}
     <details><summary>Hvad betyder nøgletallene?</summary>
       <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle selskabets værdier. Den viser, hvor meget selskabet selv ejer, og hvor meget der er lånt.</p>
       <p class="note"><b>Likviditetsgrad</b> er omsætningsaktiver i procent af den kortfristede gæld. Over 100 % betyder, at selskabet har nok til at betale det, der snart forfalder.</p>
@@ -3082,6 +3083,7 @@ let smAaben = null;
 async function sammenlign(r, soli, her, g2){
   if (!r.periode_slut || soli == null || r.tjek_tal) return;
   const vis = h => { if (her() && $("sammen")) $("sammen").innerHTML = `<div class="boks">${h}</div>`; }, p1 = v => v.toLocaleString("da-DK", {maximumFractionDigits:1}) + " %";
+  if (erForsikring(r)) return vis("<p>Forsikring og pension bliver ikke sammenlignet med andre brancher på soliditetsgrad. Resten af pengene er mest sat af til kunderne.</p>");
   if (erBank(r)) return vis("<p>Banker og sparekasser bliver ikke sammenlignet med andre brancher på soliditetsgrad. Resten af pengene i en bank er mest kundernes penge og lån.</p>");
   const kode = r.branchekode || ""; if (kode.length !== 6) return;
   try{

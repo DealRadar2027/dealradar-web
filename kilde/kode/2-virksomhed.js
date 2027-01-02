@@ -18,7 +18,8 @@ const lignLi = r => `<li><span><a href="#${esc(r.cvr_nummer)}">${esc(r.navn || "
 
 // Regnskabet i almindelige ord. Kun fakta fra tallene, ingen vurdering.
 // Banker, realkredit og sparekasser. Deres regnskab har hverken bruttofortjeneste eller omsætning
-const erBank = r => /^(6419|6492[12])0+$/.test(r.branchekode || "");
+// Forsikring og pension er som banker her: det meste af værdierne er kundernes penge, så soliditet og omsætning kan ikke sammenlignes med andre
+const erForsikring = r => /^65/.test(r.branchekode || ""), erBank = r => /^(6419|6492[12])0+$/.test(r.branchekode || "") || erForsikring(r);
 function kortFortalt(r, g, soli, likv){
   if (r.tjek_tal || r.resultat == null) return "";
   const kilder = [], K = (navn, art, tekst) => kilder.push([navn, art, tekst]), aar = r.periode_slut ? `regnskab til ${dato(r.periode_slut)}` : "nyeste regnskab", bal = r.balance ?? g.balance;   // hver linje kan føres til en post og et år
@@ -35,7 +36,7 @@ function kortFortalt(r, g, soli, likv){
   const v = r.brutto > 0 && !erBank(r) ? r.vaekst : null;
   if (v != null) u.push(`Bruttofortjenesten ${v ? `${v > 0 ? "steg" : "faldt"} med ${fmt(Math.abs(v))} % til` : "var næsten den samme som året før,"} <b>${esc(kr(r.brutto))}</b>`);
   if (v != null){ K("Bruttofortjeneste", "Fra regnskabet", `${kr(r.brutto)}. Posten “Bruttofortjeneste”, ${aar}`); K("Ændring i bruttofortjenesten", "Beregnet", r.brutto_forrige > 0 ? `(${kr(r.brutto)} − ${kr(r.brutto_forrige)}) delt med ${kr(r.brutto_forrige)}` : "I forhold til året før i samme regnskab"); }
-  if (soli != null) u.push(soli < 0 ? "Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ." : soli >= 99.5 && soli <= 100 ? "Næsten alt er virksomhedens eget. Den har stort set ingen gæld." : soli <= 100 ? `<b>${fmt(Math.round(soli))} %</b> af værdierne er virksomhedens egne. ${erBank(r) ? "Resten er mest kundernes penge og lån. Sådan er det hos banker, så tallet kan ikke sammenlignes med andre brancher." : "Resten er lån og anden gæld."}` : "");
+  if (soli != null) u.push(soli < 0 ? "Virksomheden skylder mere, end den ejer. Egenkapitalen er altså negativ." : soli >= 99.5 && soli <= 100 ? "Næsten alt er virksomhedens eget. Den har stort set ingen gæld." : soli <= 100 ? `<b>${fmt(Math.round(soli))} %</b> af værdierne er virksomhedens egne. ${erBank(r) ? erForsikring(r) ? "Resten er mest penge, der er sat af til kunderne. Sådan er det hos forsikring og pension, så tallet kan ikke sammenlignes med andre brancher." : "Resten er mest kundernes penge og lån. Sådan er det hos banker, så tallet kan ikke sammenlignes med andre brancher." : "Resten er lån og anden gæld."}` : "");
   if (soli != null && soli <= 100) K("Virksomhedens egen andel", "Beregnet", `Soliditetsgrad: egenkapital ${kr(r.egenkapital)} delt med aktiver i alt ${kr(bal)}, ${aar}`);
   if (likv > 0 && likv <= 1000) K("Det, der snart skal betales", "Beregnet", `Likviditetsgrad: omsætningsaktiver delt med kortfristet gæld, ${aar}`);
   if (r.ansatte > 0) K("Ansatte", "Fra CVR eller regnskabet", "Vi bruger tallet fra CVR. Mangler det, bruger vi tallet i det nyeste regnskab");
@@ -201,7 +202,7 @@ async function visFirma(cvr, skift = false){
     <h3>Nøgletal</h3>
     <div class="tal">${t("Soliditetsgrad", grad(soli), soli < 0 ? "neg" : "") + (erBank(r) ? "" : t("Likviditetsgrad", grad(likv)) + t("Overskudsgrad", grad(over), over < 0 ? "neg" : ""))}</div>
     <div id="femaar"></div>
-    ${r.fraRapport ? `<p class="note">Banker sender ofte deres regnskab som PDF. Derfor har vi læst tallene fra bankens egen rapport hos Erhvervsstyrelsen.</p>` : ""}
+    ${r.fraRapport ? `<p class="note">${erForsikring(r) ? "Forsikringsselskaber og pensionskasser" : "Banker"} sender ofte deres regnskab som PDF. Derfor har vi læst tallene fra ${erForsikring(r) ? "den originale" : "bankens egen"} rapport hos Erhvervsstyrelsen.</p>` : ""}
     <details><summary>Hvad betyder nøgletallene?</summary>
       <p class="note"><b>Soliditetsgrad</b> er egenkapitalen i procent af alle selskabets værdier. Den viser, hvor meget selskabet selv ejer, og hvor meget der er lånt.</p>
       <p class="note"><b>Likviditetsgrad</b> er omsætningsaktiver i procent af den kortfristede gæld. Over 100 % betyder, at selskabet har nok til at betale det, der snart forfalder.</p>
