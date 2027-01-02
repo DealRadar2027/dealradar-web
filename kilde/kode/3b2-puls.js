@@ -25,7 +25,7 @@ async function puFold(D, spring = 0){
   const li = d.l.map(x => `<li><a href="#${esc(x.cvr)}">${esc(x.navn || "CVR " + x.cvr)}</a>${x.rb ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}<small>${esc([x.form, x.by, x.t].filter(Boolean).join(" · "))}</small></li>`).join(""); let U = B.querySelector("ul");
   if (!spring){ const uden = s === "l" ? tal - d.antal : 0; B.innerHTML = (uden > 0 ? `<p class="note">${d.antal ? `${fmt(d.antal)} selskaber. ` : ""}${uden === 1 ? "Én enkeltmandsvirksomhed står" : `${fmt(uden)} enkeltmandsvirksomheder står`} ikke på listen. Navnet er ofte en persons eget.</p>` : "") + (li ? "<ul></ul>" : uden > 0 ? "" : '<p class="note">Ingen selskaber at vise.</p>'); U = B.querySelector("ul"); }
   U?.insertAdjacentHTML("beforeend", li); if (spring) U?.children[spring]?.querySelector("a")?.focus({preventScroll:true});
-  if (d.flere) B.insertAdjacentHTML("beforeend", `<button type="button" class="ghost" data-pm="${d.naeste}">Vis flere</button>`);
+  if (d.flere && d.naeste <= 9000) B.insertAdjacentHTML("beforeend", `<button type="button" class="ghost" data-pm="${d.naeste}">Vis flere</button>`);
 }
 $("puside").addEventListener("toggle", e => { const D = e.target; if (!D.matches?.(".pusd")) return; const id = [puNu.o, D.dataset.s, D.dataset.k, D.dataset.g || ""].join(); if (D.open){ puAaben = id; if (!D.querySelector(".pusl").childElementCount) puFold(D); } else if (puAaben === id) puAaben = ""; }, true);
 $("puside").addEventListener("click", e => { const b = e.target.closest("[data-pm]"); if (b) puFold(b.closest(".pusd"), Number(b.dataset.pm)); });
