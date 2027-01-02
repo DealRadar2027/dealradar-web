@@ -178,7 +178,7 @@ function visHvem(){   // de samme regler, som toplisterne bliver lavet efter
   const b = valg.b, bank = b === "banker";
   $("hvemTekst").innerHTML = `<p class="note">For at komme på denne liste skal en virksomhed have:</p><ul class="note">${[
     valg.o === "dk" ? "adresse i Danmark" : `adresse ${iSted(valg.o)}, som den står i CVR`,
-    b === "alle" ? "en anden branche end bank, finans, forsikring, holding og ejendomme. Et stort moderselskab med mindst 50 ansatte kan være med på listerne for resultat, egenkapital og fremgang i kroner" : `branchen "${$("tBranche").selectedOptions[0].text}" som sin hovedbranche i CVR`,
+    b === "alle" ? "en anden branche end finans, forsikring, holding og ejendomme. Banker og et stort moderselskab med mindst 50 ansatte kan være med på listerne for resultat, egenkapital og fremgang i kroner" : `branchen "${$("tBranche").selectedOptions[0].text}" som sin hovedbranche i CVR`,
     bank ? "mindst 1 ansat, eller være en af de banker, vi selv har læst" : "mindst 1 ansat",
     `et regnskab, der slutter inden for de sidste ${HOEJST_DAGE} dage, og som vi har læst`, HVEM[valg.m], ...(valg.m === "mp" ? ["to regnskabsår, der kan sammenlignes: " + SAMMENLIGN] : valg.m === "fem" ? ["fem regnskabsår på cirka 12 måneder, som følger lige efter hinanden. Holdingselskaber, forsikring og koncernregnskaber er ikke med, og det er regnskaber i fremmed valuta heller ikke"] : [])].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     <p class="note">En koncern står kun én gang på listen, når vi kender ejerskabet. Andre holdingselskaber og personligt ejede virksomheder er ikke med. Det er heller ikke regnskaber, hvor tallene ser forkerte ud.</p>`;
