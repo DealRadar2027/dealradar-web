@@ -14,7 +14,7 @@ SLAGS = {"national": "Landsliste", "kommune": "Kommuner", "branche": "Branche", 
 BILLED = {"pulsen": "Erhvervspulsen", "pulsen-stoerste-overskud-koncerner": "De største overskud i danske koncerner", "pulsen-stoerste-overskud-driftsselskaber": "De største overskud i danske driftsselskaber",
           "pulsen-stoerste-egenkapital-holdingselskaber": "De største egenkapitaler i holdingselskaber", "pulsen-flest-ansatte": "Selskaberne med flest ansatte", "pulsen-stoerste-omsaetning-koncerner": "De største omsætninger i koncerner",
           "pulsen-stoerste-fremgang-driftsselskaber": "Den største fremgang på et år", "pulsen-stoerste-egenkapital-driftsselskaber": "De største egenkapitaler i driftsselskaber", "pulsen-overskud-fem-aar-i-traek": "Stort overskud fem år i træk",
-          "pulsen-stoerste-egenkapital-koncerner": "De største egenkapitaler i koncerner", "pulsen-egenkapital": "Fem års egenkapital i store koncerner",
+          "pulsen-stoerste-egenkapital-koncerner": "De største egenkapitaler i koncerner", "pulsen-egenkapital": "Fem års egenkapital i store koncerner", "pulsen-overskud-i-banker": "Overskud i danske banker",
           **{"pulsen-stoerste-overskud-region-" + g[2:]: "De største overskud i " + n for g, n in (("r-hovedstaden", "Region Hovedstaden"), ("r-sjaelland", "Region Sjælland"), ("r-syddanmark", "Region Syddanmark"), ("r-midtjylland", "Region Midtjylland"), ("r-nordjylland", "Region Nordjylland"))},
           "skole-koncern-eller-selskab": "Koncern eller selskab?", "skole-quiz-stoerste-egenkapital": "Quiz: Hvem har den største egenkapital?", "skole-laes-et-regnskab-med-fire-tal": "Læs et regnskab med fire tal"}
 
