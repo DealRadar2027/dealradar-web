@@ -119,10 +119,12 @@ const BENCH = [
   ["bpa", "Bruttofortjeneste pr. ansat", (r, soli, g) => r.brutto != null && g?.ansatte >= 1 ? r.brutto / g.ansatte : null, v => kr(v), "bruttofortjeneste delt med ansatte i regnskabet"],
   ["vb", "Vækst i bruttofortjeneste", r => r.vaekst, v => fmt(Math.round(v)) + " %", "ændring fra året før"],
 ];
-function benchRaekke([, navn, tag, skriv], v, [q1, m, q3, n]){
+// Hvem et tal bygger på: "Bredere branchegruppe 28 · 335 selskaber · 2026". Antallet er for netop det nøgletal. str er den valgte størrelse
+const benchGrundlag = ({g, trin, kode, aar, str}, n) => [trin < 6 ? `Bredere branchegruppe ${kode.slice(0, trin)}` : `Branchekode ${kode}`, {k:"hele koncerner", h:"holdingselskaber"}[g], str && BRSTR[str], `${fmt(n)} selskaber`, aar].filter(Boolean).join(" · ");
+function benchRaekke([, navn, tag, skriv], v, [q1, m, q3, n], gr){
   const bred = Math.max(q3 - q1, Math.abs(m) * .1, 1), a = q1 - 1.2 * bred, b = q3 + 1.2 * bred, x = t => Math.max(1.5, Math.min(98.5, 100 * (t - a) / (b - a))).toFixed(1);
   const hvor = v > q3 ? "i den øverste fjerdedel" : v < q1 ? "i den nederste fjerdedel" : skriv(v) === skriv(m) ? "lige i midten" : v > m ? "over midten" : "under midten";
-  return `<li><span class="bnavn">${navn}</span><b>${esc(skriv(v))}</b><div class="bb" aria-hidden="true"><i style="left:${x(q1)}%;width:${(x(q3) - x(q1)).toFixed(1)}%"></i><s style="left:${x(m)}%"></s><u style="left:${x(v)}%"></u></div><small>Ligger ${hvor}. Midten er ${esc(skriv(m))}, og halvdelen ligger mellem ${esc(skriv(q1))} og ${esc(skriv(q3))}. ${fmt(n)} selskaber.</small></li>`;
+  return `<li><span class="bnavn">${navn}</span><b>${esc(skriv(v))}</b><div class="bb" aria-hidden="true"><i style="left:${x(q1)}%;width:${(x(q3) - x(q1)).toFixed(1)}%"></i><s style="left:${x(m)}%"></s><u style="left:${x(v)}%"></u></div><small>Ligger ${hvor}. Midten er ${esc(skriv(m))}, og halvdelen ligger mellem ${esc(skriv(q1))} og ${esc(skriv(q3))}.${gr ? "" : ` ${fmt(n)} selskaber.`}</small>${gr ? `<small class="bgr">${esc(benchGrundlag(gr, n))}</small>` : ""}</li>`;
 }
 function benchGruppe(r, B){   // {g, trin, t} for den mindste branchegruppe med nok selskaber, eller null
   const kode = r.branchekode || "", aar = (r.periode_slut || "").slice(0, 4); if (kode.length !== 6 || !B) return null;
@@ -132,7 +134,7 @@ function benchGruppe(r, B){   // {g, trin, t} for den mindste branchegruppe med 
 async function samStr(r, soli, g2, her){   // kun selskaber i branchen med omtrent lige så mange ansatte
   const kode = r.branchekode, v = strGr(g2?.ansatte ?? r.ansatte), S = $("smStr"); S.innerHTML = '<p class="note" role="status">Henter…</p>'; const G = await brFil(kode); if (!her() || !S.isConnected) return;
   const aar = r.periode_slut.slice(0, 4), n = brTrin(G, kode, x => x.aar === aar && x.s[v]), l = n ? BENCH.map(x => [x, x[2](r, soli, g2), G[n].s[v][x[0]]]).filter(([, a, q]) => a != null && q) : [];
-  S.innerHTML = l.length ? `<h4>Kun dem med ${BRSTR[v]}</h4><ul class="bench">${l.map(x => benchRaekke(...x)).join("")}</ul><p class="note">Regnskaber, der slutter i ${aar}.${brBred(n, kode)}</p>` : "<p>Der er for få af samme størrelse med regnskab fra samme år.</p>";
+  S.innerHTML = l.length ? `<h4>Kun dem med ${BRSTR[v]}</h4><ul class="bench">${l.map(x => benchRaekke(...x, {g:kode.startsWith("642") ? "h" : "d", trin:n.length, kode, aar, str:v})).join("")}</ul><p class="note">Her er kun selskaber med ${BRSTR[v]} med.${brBred(n, kode)}</p>` : "<p>Der er for få af samme størrelse med regnskab fra samme år.</p>";
 }
 document.addEventListener("click", e => { if (e.target.id === "smKnap") smAaben?.(); });
 let smAaben = null;
@@ -149,7 +151,7 @@ async function sammenlign(r, soli, her, g2){
     if (bg){
       const {trin, t} = bg, l = BENCH.map(x => [x, x[2](r, soli, g2), t[x[0]]]).filter(([, v, q]) => v != null && q);
       smAaben = () => samStr(r, soli, g2, her);
-      if (l.length) return vis(`<h3 class="bover">Sammenlignet med branchen</h3><ul class="bench">${l.map(x => benchRaekke(...x)).join("")}</ul><p class="note"><span class="bforkl"><u></u> selskabet <s></s> midten <i></i> den midterste halvdel</span></p>${g === "k" ? "" : `<p><a class="domw" href="#branche/${kode}">Se branchen, og hvem der skiller sig ud</a></p>`}${g !== "k" && strGr(g2?.ansatte ?? r.ansatte) && (g === "h") === kode.startsWith("642") ? `<div id="smStr"><button type="button" class="link" id="smKnap">Sammenlign kun med samme størrelse</button></div>` : ""}
+      if (l.length) return vis(`<h3 class="bover">Sammenlignet med branchen</h3><ul class="bench">${l.map(x => benchRaekke(...x, {g, trin, kode, aar})).join("")}</ul>${trin < 6 ? `<p class="note bbred"><b>Gruppen er udvidet.</b> Der er under ${MED_MINDST} sammenlignelige selskaber med præcis samme branchekode og regnskab fra ${aar}.</p>` : ""}<p class="note"><span class="bforkl"><u></u> selskabet <s></s> midten <i></i> den midterste halvdel</span></p>${g === "k" ? "" : `<p><a class="domw" href="#branche/${kode}">Se branchen, og hvem der skiller sig ud</a></p>`}${g !== "k" && strGr(g2?.ansatte ?? r.ansatte) && (g === "h") === kode.startsWith("642") ? `<div id="smStr"><button type="button" class="link" id="smKnap">Sammenlign kun med samme størrelse</button></div>` : ""}
         <details><summary>Hvem sammenligner vi med?</summary><p class="note">Gruppen er ${{k:"regnskaber for hele koncernen", h:"holdingselskaber", d:"almindelige selskaber, ikke holdingselskaber eller koncerner"}[g]}, ${trin === 6 ? `i branchen "${esc(r.branche)}"` : `i brancher, der ligner. Deres branchekode begynder med ${kode.slice(0, trin)}, fordi der er for få i præcis samme branche`}. Regnskaberne slutter i ${aar}. Selskabet selv er talt med, og hvert tal kræver mindst ${MED_MINDST} selskaber.</p><p class="note">${l.map(([x]) => `${x[1]}: ${x[4]}`).join(". ")}. Det er ikke en kreditvurdering.</p></details>`);
     }
     const d = (await hentTop("medianer")).g, n = [6, 4, 2].find(n => d[g + kode.slice(0, n)]?.[aar]?.[1] >= MED_MINDST);
@@ -157,7 +159,7 @@ async function sammenlign(r, soli, her, g2){
     if (!n) return vis(`<p>Der er for få regnskaber fra ${aar} i samme branche til en rimelig sammenligning. Vi kræver mindst ${MED_MINDST}.</p>`);
     const [m, antal] = d[g + kode.slice(0, n)][aar], x = Math.round(soli * 10) / 10;
     vis(`<p><b>Branchens midterste soliditetsgrad er ${p1(m)}.</b> ${x === m ? "Selskabet ligger lige i midten" : `Selskabet ligger ${x > m ? "over" : "under"} med ${p1(x)}`}.</p>
-      <p class="note">Halvdelen af de ${fmt(antal)} selskaber ligger over, og halvdelen ligger under. Selskabet selv er talt med.</p>
+      <p class="note bgr">${esc(benchGrundlag({g, trin:n, kode, aar}, antal))}</p><p class="note">Halvdelen af de ${fmt(antal)} selskaber ligger over, og halvdelen ligger under. Selskabet selv er talt med.</p>
       <p class="note">Gruppen er ${type}, ${n === 6 ? `i branchen "${esc(r.branche)}"` : `i brancher, der ligner. Deres branchekode begynder med ${kode.slice(0, n)}, fordi der er for få i præcis samme branche`}. Regnskaberne slutter i ${aar}. Det er ikke en kreditvurdering.</p>`);
   }catch{}
 }

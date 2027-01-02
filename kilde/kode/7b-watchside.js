@@ -1,22 +1,19 @@
 /* ---------- Siden om Watchlist og siden "Så meget er med" ---------- */
-const DEMO = ["Nyt regnskab", "Tallene", "Ændring", "Opfølg"]; let demoNr = -1, demoTid = 0;
+// Eksemplet før login. Firmaet og tallene er opdigtede, i t.DKK. Regnestykket er nettoArb (5c2-regler.js), så det passer med Nøgletal. Intet bliver gemt eller sendt
+const DEMO = {nye_poster:true, valuta:"DKK", klasse:"B", periode_start:"2026-01-01", periode_slut:"2026-12-31", maaneder_f:12, varelager:3007, varelager_f:3265, debitorer:3056, debitorer_f:2152, leverandoerer:448, leverandoerer_f:941, brutto:7943, brutto_f:6750};
+const DEMOPOST = {debitorer:"Penge til gode hos kunder", varelager:"Varelager", leverandoerer:"Gæld til leverandører"}, demoPlus = v => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v));
+// Højst én ændring ad gangen. Rammer begge regler, viser vi kun den, der også tager gælden til leverandører med
+function demoValg(p){ const n = nettoArb(p), g = regelEmner(p).bundet; return n.ja ? {id:"netto", foer:n.foer, nu:n.nu} : g ? {id:"bundet", foer:g[0], nu:g[1]} : null; }
 const roligt = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 function visOmWatch(){
   const P = $("omwatch"), inde = !!login();
   if (!P.dataset.klar){
-    P.dataset.klar = 1; const sj = [31, 42, 38, 55, 74];
-    P.innerHTML = `<section class="ohero"><div class="ohtekst"><h2>Følg de virksomheder, der betyder noget for dig</h2>
-        <p>Kunder, leverandører, konkurrenter eller naboens firma. Saml dem på en Watchlist, og se, når der sker noget nyt.</p>
+    P.dataset.klar = 1;
+    P.innerHTML = `<section class="ohero"><div class="ohtekst"><h2>Hvad vil du spørge om på næste kundemøde?</h2>
+        <p>Se, hvad der er ændret i regnskabet. Forstå tallet. Tag ét godt spørgsmål med.</p>
         <p class="ohk"><a class="btn" id="omLogin" href="#watchlist"></a><a class="link" href="#soeg">Find en virksomhed først</a></p>
-        <p class="ohn">Gratis. Regnskabskompasset er ikke et bogføringsprogram. Vi gør offentlige regnskaber lette at forstå.</p></div>
-      <div class="demo" id="demo" role="group" aria-label="Eksempel på Watchlist"><p class="dtop"><b>Sådan virker det</b><span>Opdigtet eksempel</span></p>
-        <div class="dkort">
-          <div data-trin="0"><span class="maerke">Ny</span><b>Eksempel Byg ApS</b><p>Nyt regnskab er kommet</p></div>
-          <div data-trin="1"><small>Årets resultat</small><b class="dtal" data-til="7400">7.400 t.DKK</b><svg viewBox="0 0 200 80" aria-hidden="true">${sj.map((h, i) => `<rect x="${i * 41 + 2}" y="${80 - h}" width="32" height="${h}" rx="3" style="--i:${i}"/>`).join("")}</svg></div>
-          <div data-trin="2"><small>Hvad er ændret?</small><ul><li>Årets resultat <b class="pos">+1.900 t.DKK</b></li><li>Egenkapital <b class="pos">+1.200 t.DKK</b></li><li>Ansatte <b>+4</b></li></ul></div>
-          <div data-trin="3"><small>Din opfølgning</small><b>Skriv en note, og vælg en dato</b><p><span class="maerke">Følg op 12.01.</span></p></div>
-        </div>
-        <div class="dtrin" role="group" aria-label="Trin i eksemplet">${DEMO.map((t, i) => `<button type="button" data-t="${i}">${t}</button>`).join("")}</div></div></section>
+        <p class="ohn">Gratis. Du kan søge og læse regnskaber uden at logge ind.</p></div>
+      ${demoHtml()}</section>
       <h3>Det kan du med din Watchlist</h3>
       <div class="bento">
         <section class="stor"><h4>Se, hvad der er nyt</h4><p>Nye regnskaber, nyt navn, ny adresse og ændringer i ledelse og ejere. Vi tjekker CVR hver dag.</p><ul class="bfeed"><li><b>Nyt regnskab</b><span>i dag</span></li><li><b>Ændring i ledelsen</b><span>i går</span></li><li><b>Flyttet til ny adresse</b><span>12. dec.</span></li></ul></section>
@@ -27,21 +24,26 @@ function visOmWatch(){
       </div>
       <h3>Godt at vide</h3><ul class="gv"><li>Tallene kommer direkte fra Erhvervsstyrelsen. Det er ikke en kreditvurdering.</li><li>Du behøver ingen bruger for at søge og læse regnskaber.</li><li>Watchlist er ny. Skriv ikke om rigtige kunder i noterne endnu, og aldrig noget følsomt eller fortroligt.</li><li>Mange virksomheder har sagt nej tak til reklame. Det står tydeligt på dem.</li></ul>
       <p><a href="#daekning">Se, hvor mange virksomheder der er med</a></p>`;
-    $("demo").onclick = e => { const t = e.target.dataset.t; if (t != null){ clearTimeout(demoTid); demoVis(+t); } };
+    $("demo").addEventListener("click", e => { const u = e.target.dataset.du; if (u != null) demoOpfoelg(+u); });
     const syn = new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting){ x.target.classList.add("set"); syn.unobserve(x.target); } }), {threshold:.15});
     if (!roligt()) P.querySelectorAll(".bento section").forEach(x => { x.classList.add("kom"); syn.observe(x); });
   }
   $("omLogin").textContent = inde ? "Åbn din Watchlist" : "Opret en gratis bruger"; if (!inde) $("omLogin").onclick = () => logindVis(true); else $("omLogin").onclick = null;
-  clearTimeout(demoTid); demoVis(0); if (!roligt()) demoTid = setTimeout(demoNaeste, 2600);
 }
-function demoNaeste(){ if ($("omwatch").hidden) return; if (document.hidden){ demoTid = setTimeout(demoNaeste, 2600); return; } demoVis(demoNr + 1); if (demoNr < DEMO.length - 1) demoTid = setTimeout(demoNaeste, 3000); }   // kører én gang og stopper
-function demoVis(n){
-  demoNr = n; const D = $("demo");
-  for (const x of D.querySelectorAll("[data-trin]")) x.classList.toggle("paa", +x.dataset.trin === n);
-  for (const b of D.querySelectorAll("[data-t]")) b.setAttribute("aria-pressed", +b.dataset.t === n);
-  const t = D.querySelector(".dtal"), til = +t.dataset.til, vis = v => { t.textContent = kr(v); };
-  if (n !== 1 || roligt()) return vis(til);
-  const fra = performance.now(), trin = nu => { const k = Math.min(1, (nu - fra) / 900); vis(til * (1 - (1 - k) ** 3)); if (k < 1 && demoNr === 1) requestAnimationFrame(trin); else vis(til); }; requestAnimationFrame(trin);
+function demoHtml(){
+  const n = nettoArb(DEMO), v = demoValg(DEMO), stoerst = Math.max(v.foer, v.nu), aar = [[2025, v.foer], [2026, v.nu]];
+  return `<div class="demo" id="demo" role="group" aria-label="Opdigtet eksempel: fra regnskab til spørgsmål"><p class="dtop"><b>Eksempel Maskiner ApS</b><span>Opdigtet eksempel</span></p>
+    <h3 class="dh">Penge bundet i den daglige drift</h3><p class="dtal">${demoPlus(v.nu - v.foer)} t.DKK</p>
+    <ul class="daar">${aar.map(([a, t]) => `<li><span>${a}</span><i aria-hidden="true"><u style="width:${(100 * t / stoerst).toFixed(1)}%"></u></i><b>${kr(t)}</b></li>`).join("")}</ul>
+    <details class="dregn"><summary>Se regnestykket</summary><table><thead><tr><th scope="col">t.DKK</th><th scope="col">2025</th><th scope="col">2026</th><th scope="col">Betyder</th></tr></thead><tbody>${NETTO.map(([k], i) => `<tr><th scope="row">${DEMOPOST[k]}</th><td>${fmt(DEMO[k + "_f"])}</td><td>${fmt(DEMO[k])}</td><td>${demoPlus(n.dele[i])}</td></tr>`).join("")}</tbody><tfoot><tr><th scope="row">Bundet i alt</th><td>${fmt(n.foer)}</td><td>${fmt(n.nu)}</td><td>${demoPlus(n.aendring)}</td></tr></tfoot></table>
+      <p>Lager plus penge til gode hos kunder, minus gæld til leverandører. Det er steget ${hrP1(n.pct)} %.</p><p>Gælden til leverandører er mindre. Derfor er der bundet flere af virksomhedens egne penge.</p></details>
+    <div class="dspm"><h3 class="dh">Spørg på mødet</h3><p>“Hvad lå bag de større tilgodehavender ved årets slutning, og hvad er kommet ind siden?”</p><small>Tallet viser én dag og siger ikke hvorfor. Det ved kunden.</small></div>
+    <div class="dopf"><h3 class="dh">Hvornår vil du følge op?</h3><p class="dknap"><button type="button" data-du="7" aria-pressed="false">Om 1 uge</button><button type="button" data-du="30" aria-pressed="false">Om 30 dage</button></p><p class="dsvar" id="demoSvar" role="status">Prøv at trykke. Intet bliver gemt.</p></div></div>`;
+}
+function demoOpfoelg(dage){   // kun tekst på skærmen. Trykker man igen på det samme, er valget væk
+  const k = [...$("demo").querySelectorAll("[data-du]")], til = k.find(x => +x.dataset.du === dage), paa = til.getAttribute("aria-pressed") !== "true";
+  for (const x of k) x.setAttribute("aria-pressed", x === til && paa);
+  $("demoSvar").textContent = paa ? `Følg op ${dato(omDage(dage))}. Det er kun en prøve. Intet er gemt.` : "Prøv at trykke. Intet bliver gemt.";
 }
 async function visDaekning(){
   const P = $("daekning"), top = "<h2>Så meget er med</h2>"; if (P.dataset.klar) return;

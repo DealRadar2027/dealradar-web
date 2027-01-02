@@ -15,5 +15,9 @@
     "vaekstek": {"navn": "Vækst uden mere egenkapital", "type": "vaekstek", "poster": ["brutto", "egenkapital"], "andel": 0.2, "mindst": 500},
     "kortgaeld": {"navn": "Kortfristet gæld er steget", "type": "steget", "poster": ["kortfristet_gaeld"], "andel": 0.25, "mindst": 500},
     "faldtraek": {"navn": "Resultatet er faldet flere år i træk", "type": "traek", "poster": ["resultat"], "andel": 0.25, "mindst": 500, "aar": 2}
+  },
+  "proever": {
+    "om": "Regler, der kun bliver afprøvet. De står uden for emner, så hverken siden, natkørslen eller mails bruger dem",
+    "nettoarb": {"navn": "Mere bundet i den daglige drift", "andel": 0.25, "mindst": 500}
   }
 }

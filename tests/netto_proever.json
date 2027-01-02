@@ -1,0 +1,590 @@
+{
+ "om": "Opdigtede tal. Hjemmesiden (nettoArb) og muligheder.nettoarb skal give det samme svar. gammel er svaret fra reglen bundet",
+ "proever": [
+  {
+   "hvad": "Det aftalte eksempel: kun den nye regel rammer",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 3265,
+    "varelager": 3007,
+    "debitorer_f": 2152,
+    "debitorer": 3056,
+    "leverandoerer_f": 941,
+    "leverandoerer": 448,
+    "brutto_f": 6750,
+    "brutto": 7943
+   },
+   "gammel": false,
+   "ny": [
+    4476,
+    5615,
+    true
+   ]
+  },
+  {
+   "hvad": "Modsat: mere leverandørgæld opvejer et større lager. Kun den gamle regel rammer",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 2000,
+    "varelager": 3200,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 500,
+    "leverandoerer": 1700,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "ny": [
+    2500,
+    2500,
+    false
+   ]
+  },
+  {
+   "hvad": "Begge regler rammer",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 2000,
+    "varelager": 3200,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 500,
+    "leverandoerer": 500,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "ny": [
+    2500,
+    3700,
+    true
+   ]
+  },
+  {
+   "hvad": "Præcis 25 % og over 500",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 2000,
+    "varelager": 2750,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 0,
+    "leverandoerer": 0,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "ny": [
+    3000,
+    3750,
+    true
+   ]
+  },
+  {
+   "hvad": "Lige under 25 %",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 2000,
+    "varelager": 2749,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 0,
+    "leverandoerer": 0,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": false,
+   "ny": [
+    3000,
+    3749,
+    false
+   ]
+  },
+  {
+   "hvad": "Præcis 500 og 25 %",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 1000,
+    "varelager": 1500,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 0,
+    "leverandoerer": 0,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "ny": [
+    2000,
+    2500,
+    true
+   ]
+  },
+  {
+   "hvad": "499 er for lidt",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 1000,
+    "varelager": 1499,
+    "debitorer_f": 900,
+    "debitorer": 900,
+    "leverandoerer_f": 0,
+    "leverandoerer": 0,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": false,
+   "ny": [
+    1900,
+    2399,
+    false
+   ]
+  },
+  {
+   "hvad": "Lager mangler i år",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 1000,
+    "varelager": null,
+    "debitorer_f": 1000,
+    "debitorer": 3000,
+    "leverandoerer_f": 200,
+    "leverandoerer": 200,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "stop": "mangler"
+  },
+  {
+   "hvad": "Lager mangler året før",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": null,
+    "varelager": 1000,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 200,
+    "leverandoerer": 200,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": false,
+   "stop": "mangler"
+  },
+  {
+   "hvad": "Leverandørgæld mangler. Den gamle regel bruger den ikke",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 1000,
+    "varelager": 2000,
+    "debitorer_f": 1000,
+    "debitorer": 2000,
+    "leverandoerer_f": null,
+    "leverandoerer": 200,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "stop": "mangler"
+  },
+  {
+   "hvad": "Et rigtigt nul er et tal",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 0,
+    "varelager": 0,
+    "debitorer_f": 1000,
+    "debitorer": 2000,
+    "leverandoerer_f": 0,
+    "leverandoerer": 0,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "ny": [
+    1000,
+    2000,
+    true
+   ]
+  },
+  {
+   "hvad": "Fra nul: ingen procent",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 500,
+    "varelager": 1500,
+    "debitorer_f": 500,
+    "debitorer": 500,
+    "leverandoerer_f": 1000,
+    "leverandoerer": 1000,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "ny": [
+    0,
+    1000,
+    false
+   ]
+  },
+  {
+   "hvad": "Fra minus: ingen procent",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 100,
+    "varelager": 1500,
+    "debitorer_f": 100,
+    "debitorer": 500,
+    "leverandoerer_f": 1000,
+    "leverandoerer": 1000,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "ny": [
+    -800,
+    1000,
+    false
+   ]
+  },
+  {
+   "hvad": "Til minus",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 1000,
+    "varelager": 1000,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 500,
+    "leverandoerer": 3000,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": false,
+   "ny": [
+    1500,
+    -1000,
+    false
+   ]
+  },
+  {
+   "hvad": "Forskudt regnskabsår kan sammenlignes",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2025-07-01",
+    "periode_slut": "2026-06-30",
+    "maaneder_f": 12,
+    "varelager_f": 1000,
+    "varelager": 2000,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 0,
+    "leverandoerer": 0,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "ny": [
+    2000,
+    3000,
+    true
+   ]
+  },
+  {
+   "hvad": "52 uger kan sammenlignes",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-05",
+    "periode_slut": "2027-01-03",
+    "maaneder_f": 12,
+    "varelager_f": 1000,
+    "varelager": 2000,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 0,
+    "leverandoerer": 0,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "ny": [
+    2000,
+    3000,
+    true
+   ]
+  },
+  {
+   "hvad": "Kort år i år",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-07-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 1000,
+    "varelager": 2000,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 0,
+    "leverandoerer": 0,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "stop": "periode"
+  },
+  {
+   "hvad": "Kort år året før",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 6,
+    "varelager_f": 1000,
+    "varelager": 2000,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 0,
+    "leverandoerer": 0,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "stop": "periode"
+  },
+  {
+   "hvad": "Året før er 18 måneder",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 18,
+    "varelager_f": 1000,
+    "varelager": 2000,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 0,
+    "leverandoerer": 0,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "stop": "periode"
+  },
+  {
+   "hvad": "Længden på året før er ukendt",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": null,
+    "varelager_f": 1000,
+    "varelager": 2000,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 0,
+    "leverandoerer": 0,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "stop": "periode"
+  },
+  {
+   "hvad": "Hele koncernen",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "IFRS",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 1000,
+    "varelager": 2000,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 0,
+    "leverandoerer": 0,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "stop": "koncern"
+  },
+  {
+   "hvad": "IFRS, men kun selskabet selv",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "IFRS selskab",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 1000,
+    "varelager": 2000,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 0,
+    "leverandoerer": 0,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": true,
+   "ny": [
+    2000,
+    3000,
+    true
+   ]
+  },
+  {
+   "hvad": "Euro",
+   "p": {
+    "nye_poster": true,
+    "valuta": "EUR",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 1000,
+    "varelager": 2000,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 0,
+    "leverandoerer": 0,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": false,
+   "stop": "valuta"
+  },
+  {
+   "hvad": "Ældre læsning af regnskabet",
+   "p": {
+    "nye_poster": false,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 1000,
+    "varelager": 2000,
+    "debitorer_f": 1000,
+    "debitorer": 1000,
+    "leverandoerer_f": 0,
+    "leverandoerer": 0,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": false,
+   "stop": "mangler"
+  },
+  {
+   "hvad": "Før afrunding er stigningen 499,5. Af afrundede tal ville den blive 500",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 1000.4,
+    "varelager": 1500.4,
+    "debitorer_f": 1000.4,
+    "debitorer": 999.9,
+    "leverandoerer_f": 0.4,
+    "leverandoerer": 0.4,
+    "brutto_f": 1000,
+    "brutto": 1000
+   },
+   "gammel": false,
+   "ny": [
+    2000.4,
+    2499.9,
+    false
+   ]
+  }
+ ]
+}

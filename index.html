@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-n/MqC/epK3BgFhLlRrvylbRDrpDRJGo8D1jJ/e6XPhs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-wK7Qcor8mNULCTqMZZpqdD2sDAS7WH5LGi1Lpqyzs10='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -449,14 +449,15 @@ footer .tema{margin:0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;ali
 #omwatch,#daekning{min-height:100svh}#omwatch h3,#daekning h3{font-size:22px;margin:36px 0 14px}#omwatch>p a,#omwatch .bento .link,#raadgiver .intro a{color:var(--bronze)}
 .ohero{background:var(--head);color:#fff;border-radius:var(--r);padding:28px 20px;display:grid;gap:28px;align-items:center}.ohero h2{font-size:clamp(28px,4.4vw,44px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}.ohero p{font-size:18px;color:var(--headsvag);margin:14px 0}.ohero .ohk{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}.ohero .btn{background:var(--champ);border-color:var(--champ);color:#101F35;display:inline-flex;align-items:center;min-height:50px;border-radius:var(--r2);text-decoration:none}.ohero .link{color:#fff;font-size:16px}.ohero .ohn{font-size:14px;margin-bottom:0}.ohero :is(a,button):focus-visible{outline:3px solid var(--champ);outline-offset:3px}
 .demo{background:var(--panel);color:var(--ink);border-radius:var(--r);padding:16px;border:1px solid var(--line)}.demo .dtop{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 12px;font-size:15px;color:var(--ink)}.dtop span{font-size:13px;font-weight:600;color:var(--gul);background:var(--gulbund);border-radius:99px;padding:2px 10px}
-.dkort{display:grid;min-height:190px}.dkort>div{grid-area:1/1;visibility:hidden;opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s,visibility 0s .35s;border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--skygge);align-self:center}.dkort>.paa{visibility:visible;opacity:1;transform:none;transition:opacity .35s,transform .35s}.dkort b{font-size:18px}.dkort small{display:block;color:var(--muted);font-size:14px}.demo .dkort p{color:var(--muted);font-size:16px;margin:8px 0 0}.dkort .maerke{margin-right:8px}.dkort .dtal{font-size:28px;font-variant-numeric:tabular-nums}.dkort svg{display:block;width:100%;max-width:260px;margin-top:10px}.dkort rect{fill:var(--m1);transform-origin:bottom;transform-box:fill-box}.dkort .paa rect{animation:gro .5s calc(var(--i)*70ms) both cubic-bezier(.2,.8,.3,1)}@keyframes gro{from{transform:scaleY(0)}}.dkort ul{list-style:none;margin:6px 0 0;padding:0}.dkort li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.dkort li:last-child{border:0}.dkort li b{font-size:16px}.dkort .pos{color:var(--up)}
-.dtrin{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}.dtrin button{border:0;border-top:3px solid var(--line);border-radius:0;background:none;color:var(--muted);font-size:13px;font-weight:600;padding:6px 2px;cursor:pointer;min-height:44px}.dtrin [aria-pressed=true]{border-color:var(--bronze);color:var(--ink)}
+.demo :is(h3,p){color:inherit}#omwatch .demo .dh{font-size:16px;margin:0;color:var(--muted);font-weight:600}.demo .dtop b{font-size:18px}.demo .dtal{font-size:36px;font-weight:700;line-height:1.15;margin:2px 0 12px;font-variant-numeric:tabular-nums}.daar{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}.daar li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:17px}.daar b{font-variant-numeric:tabular-nums}.daar i{height:14px}.daar u{display:block;height:100%;background:var(--m1);border-radius:3px;transform-origin:left;animation:dbred .6s both cubic-bezier(.2,.8,.3,1)}.daar li:first-child u{opacity:.55}@keyframes dbred{from{transform:scaleX(0)}}
+.dregn{border:1px solid var(--line);border-radius:var(--r2);padding:0 12px}.dregn summary{min-height:48px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;cursor:pointer}.dregn summary::before{content:"+";font-size:20px}.dregn[open] summary::before{content:"−"}.demo .dregn table{display:table}.demo .dregn tbody{display:table-row-group}.demo .dregn thead{display:table-header-group}.demo .dregn tr{display:table-row;background:none;border:0;box-shadow:none;margin:0;padding:0}.ohero>*{min-width:0}.dregn table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.demo .dregn :is(th,td){display:table-cell;white-space:normal;padding:8px 4px;text-align:right;border-bottom:1px solid var(--line);font-weight:400;background:none;color:inherit}.demo .dregn th:first-child{text-align:left;width:37%;overflow-wrap:break-word;hyphens:auto}.dregn tfoot :is(th,td){font-weight:700;border:0}.demo .dregn p{font-size:16px;margin:10px 0}
+.dspm{border-left:4px solid var(--champ);padding:4px 0 4px 14px;margin:18px 0}.demo .dspm p{font-size:19px;line-height:1.4;font-weight:600;margin:4px 0 8px}.dspm small{display:block;font-size:15px;color:var(--muted)}.demo .dknap{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.dknap button{min-height:48px;padding:0 18px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}.dknap [aria-pressed=true]{background:var(--gulbund);border-color:var(--bronze)}.demo .dsvar{font-size:16px;margin:0;min-height:3em}.demo :is(summary,button):focus-visible{outline-color:var(--bronze)}
 .bento{display:grid;gap:14px}.bento section{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--skygge)}.bento h4{font-size:18px;margin:0 0 6px}.bento p{margin:0;color:var(--muted)}.bento .kom{opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s}.bento .kom.set{opacity:1;transform:none}.bfeed{list-style:none;padding:0;margin:16px 0 0}.bfeed li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.bfeed span{color:var(--muted);font-size:14px}
 .gv{padding-left:20px;max-width:70ch}.gv li{margin:8px 0}.domw{color:#fff;display:inline-flex;min-height:44px;align-items:center;margin-left:14px}
 @media(min-width:760px){.ohero{padding:44px}.bento{grid-template-columns:repeat(3,1fr)}.bento .stor{grid-row:span 2}.bento .bred{grid-column:auto}}@media(min-width:900px){.ohero{grid-template-columns:1.1fr 1fr}}
-@media(prefers-reduced-motion:reduce){.dkort>div{transition:none}.dkort .paa rect{animation:none}}
+@media(prefers-reduced-motion:reduce){.daar u{animation:none}}
 .dkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}.dkg div{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}.dkg b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.dkg span{color:var(--muted);font-size:14px}.dkt{max-width:760px}#daekning h2{font-size:clamp(26px,4vw,36px);margin-top:16px}
-@media(max-width:360px){.dtrin{grid-template-columns:1fr 1fr}.demo .dtop{flex-wrap:wrap}}
+@media(max-width:360px){.demo .dtop{flex-wrap:wrap}.dregn{padding:0 8px}.dregn table{font-size:14px}}
 /* Levende dele på forsiden */
 .linje{display:flex;align-items:center;height:46px;background:var(--head);color:#fff;border-radius:var(--r);overflow:hidden;margin:14px 0 18px;font-size:15px}@media(max-width:700px){.linje{margin-bottom:12px}.ikmob{display:none}}.ltit{flex:none;padding:0 14px;font-size:14px;color:var(--champ);height:100%;display:flex;align-items:center;border-right:1px solid #ffffff2e}.lrude{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.lrude::-webkit-scrollbar{display:none}#linjeSpor{display:flex;width:max-content}#linjeSpor ul{display:flex;list-style:none;margin:0;padding:0}#linjeSpor a{display:flex;gap:8px;align-items:center;min-height:46px;padding:0 18px;color:#fff;text-decoration:none;white-space:nowrap}#linjeSpor a:hover b{text-decoration:underline}#linjeSpor b{font-weight:600}#linjeSpor span{color:var(--champ);font-variant-numeric:tabular-nums}#linjeSpor a:focus-visible,#linjePause:focus-visible{outline:2px solid var(--champ);outline-offset:-4px}#linjePause{flex:none;width:46px;height:46px;border:0;border-left:1px solid #ffffff2e;background:none;color:#fff;font-size:12px;cursor:pointer}
 .koer .lrude{overflow:hidden}.koer #linjeSpor{animation:linje 80s linear infinite}@keyframes linje{to{transform:translateX(-50%)}}.koer.stop #linjeSpor,.koer.ude #linjeSpor,.koer .lrude:is(:hover,:focus-within) #linjeSpor{animation-play-state:paused}.koer.stop .lrude{overflow-x:auto}
@@ -561,7 +562,7 @@ svg.smaa text{font-size:10.5px}
 .sig summary{min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:600;cursor:pointer}.sig ul{margin:0;padding:0 14px 12px 32px}.sig li{margin:4px 0}#sig h4{margin:16px 0 0;font-size:16px}
 .minliste .sigm{font-size:14px;color:var(--muted)}.minliste .sigm b{color:var(--bronze);font-weight:600}
 form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}.hvl li{border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;background:var(--panel);display:grid;gap:2px;justify-items:start;overflow-wrap:anywhere}.hvl span{color:var(--muted)}
-.bench{list-style:none;margin:0;padding:0;display:grid;gap:16px}.bench li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}.bench .bb,.bench small{grid-column:1/-1}.bench small{color:var(--muted);font-size:14px}
+.bench{list-style:none;margin:0;padding:0;display:grid;gap:16px}.bench li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}.bench .bb,.bench small{grid-column:1/-1}.bench small{color:var(--muted);font-size:14px}.bench .bgr{color:var(--ink);font-weight:600}
 .bb{position:relative;height:22px}.bb::before{content:"";position:absolute;inset:9px 0;background:var(--line);border-radius:4px}.bb i,.bforkl i{background:var(--champ);border-radius:4px}.bb i{position:absolute;top:6px;height:10px}.bb s,.bforkl s{background:var(--muted);width:2px}.bb s{position:absolute;top:3px;height:16px;margin-left:-1px}
 .bb u,.bforkl u{width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--panel);box-sizing:border-box}.bb u{position:absolute;top:4px;margin-left:-7px}.bforkl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.bforkl *{display:inline-block}.bforkl s{height:14px;margin-left:10px}.bforkl i{width:22px;height:10px;margin-left:10px}
 .bb s{background:#101F35}.boks .bover{margin:0 0 12px}
@@ -1054,7 +1055,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 
 <div id="nyUdgave" class="nyudg" role="status" hidden><span>Der er en ny udgave af siden.</span><button type="button" class="btn" id="nyUdgaveJa">Opdater</button><button type="button" class="ghost" id="nyUdgaveNej">Senere</button></div>
 <script>
-const REGLER = {"om": "Grænserne for ændringer i regnskaber. Hjemmesiden (5c2-regler.js) og den natlige kørsel (muligheder.py) læser begge denne fil. Beløb i t.DKK. Ret kun her, og kopier filen til dealradar", "emner": {"invest": {"navn": "Investering i anlæg", "type": "steget", "poster": ["anlaeg"], "andel": 0.25, "mindst": 500}, "bundet": {"navn": "Flere penge er bundet", "type": "steget", "poster": ["varelager", "debitorer"], "andel": 0.25, "mindst": 500, "over_brutto": 0.1}, "likvid": {"navn": "Mange likvide penge", "type": "likvid", "poster": ["likvider"], "andel": 0.25, "mindst": 1000}, "bank": {"navn": "Stigende bankgæld", "type": "steget", "poster": ["bankgaeld"], "andel": 0.25, "mindst": 500}, "renter": {"navn": "Højere finansielle udgifter", "type": "steget", "poster": ["renter"], "andel": 0.5, "mindst": 100}, "vaekst": {"navn": "Vækst", "type": "steget", "poster": ["brutto"], "andel": 0.2, "mindst": 500, "fra": 1000}, "fald": {"navn": "Faldende indtjening", "type": "faldet", "poster": ["resultat"], "andel": 0.25, "mindst": 500}, "ansatte": {"navn": "Flere ansatte", "type": "steget", "poster": ["ansatte"], "andel": 0.2, "mindst": 3}, "udbytte": {"navn": "Ændret udbytte", "type": "aendret", "poster": ["udbytte"], "andel": 0.5, "mindst": 500}, "likvfald": {"navn": "Færre likvide penge", "type": "faldet", "poster": ["likvider"], "andel": 0.4, "mindst": 500, "fra": 1000, "gulv": 0}, "kort": {"navn": "Kortfristet gæld fylder mere end omsætningsaktiverne", "type": "kort", "poster": ["omsaetningsaktiver", "kortfristet_gaeld"], "andel": 0.2, "mindst": 500}, "vaekstek": {"navn": "Vækst uden mere egenkapital", "type": "vaekstek", "poster": ["brutto", "egenkapital"], "andel": 0.2, "mindst": 500}, "kortgaeld": {"navn": "Kortfristet gæld er steget", "type": "steget", "poster": ["kortfristet_gaeld"], "andel": 0.25, "mindst": 500}, "faldtraek": {"navn": "Resultatet er faldet flere år i træk", "type": "traek", "poster": ["resultat"], "andel": 0.25, "mindst": 500, "aar": 2}}};
+const REGLER = {"om": "Grænserne for ændringer i regnskaber. Hjemmesiden (5c2-regler.js) og den natlige kørsel (muligheder.py) læser begge denne fil. Beløb i t.DKK. Ret kun her, og kopier filen til dealradar", "emner": {"invest": {"navn": "Investering i anlæg", "type": "steget", "poster": ["anlaeg"], "andel": 0.25, "mindst": 500}, "bundet": {"navn": "Flere penge er bundet", "type": "steget", "poster": ["varelager", "debitorer"], "andel": 0.25, "mindst": 500, "over_brutto": 0.1}, "likvid": {"navn": "Mange likvide penge", "type": "likvid", "poster": ["likvider"], "andel": 0.25, "mindst": 1000}, "bank": {"navn": "Stigende bankgæld", "type": "steget", "poster": ["bankgaeld"], "andel": 0.25, "mindst": 500}, "renter": {"navn": "Højere finansielle udgifter", "type": "steget", "poster": ["renter"], "andel": 0.5, "mindst": 100}, "vaekst": {"navn": "Vækst", "type": "steget", "poster": ["brutto"], "andel": 0.2, "mindst": 500, "fra": 1000}, "fald": {"navn": "Faldende indtjening", "type": "faldet", "poster": ["resultat"], "andel": 0.25, "mindst": 500}, "ansatte": {"navn": "Flere ansatte", "type": "steget", "poster": ["ansatte"], "andel": 0.2, "mindst": 3}, "udbytte": {"navn": "Ændret udbytte", "type": "aendret", "poster": ["udbytte"], "andel": 0.5, "mindst": 500}, "likvfald": {"navn": "Færre likvide penge", "type": "faldet", "poster": ["likvider"], "andel": 0.4, "mindst": 500, "fra": 1000, "gulv": 0}, "kort": {"navn": "Kortfristet gæld fylder mere end omsætningsaktiverne", "type": "kort", "poster": ["omsaetningsaktiver", "kortfristet_gaeld"], "andel": 0.2, "mindst": 500}, "vaekstek": {"navn": "Vækst uden mere egenkapital", "type": "vaekstek", "poster": ["brutto", "egenkapital"], "andel": 0.2, "mindst": 500}, "kortgaeld": {"navn": "Kortfristet gæld er steget", "type": "steget", "poster": ["kortfristet_gaeld"], "andel": 0.25, "mindst": 500}, "faldtraek": {"navn": "Resultatet er faldet flere år i træk", "type": "traek", "poster": ["resultat"], "andel": 0.25, "mindst": 500, "aar": 2}}, "proever": {"om": "Regler, der kun bliver afprøvet. De står uden for emner, så hverken siden, natkørslen eller mails bruger dem", "nettoarb": {"navn": "Mere bundet i den daglige drift", "andel": 0.25, "mindst": 500}}};
 {
 const COLS = [
   ["navn","Selskab"],["branche","Branche og sted"],["resultat","Årets resultat"],["egenkapital","Egenkapital"],["vaekst","Vækst i bruttofortj."],
@@ -3056,10 +3057,12 @@ const BENCH = [
   ["bpa", "Bruttofortjeneste pr. ansat", (r, soli, g) => r.brutto != null && g?.ansatte >= 1 ? r.brutto / g.ansatte : null, v => kr(v), "bruttofortjeneste delt med ansatte i regnskabet"],
   ["vb", "Vækst i bruttofortjeneste", r => r.vaekst, v => fmt(Math.round(v)) + " %", "ændring fra året før"],
 ];
-function benchRaekke([, navn, tag, skriv], v, [q1, m, q3, n]){
+// Hvem et tal bygger på: "Bredere branchegruppe 28 · 335 selskaber · 2026". Antallet er for netop det nøgletal. str er den valgte størrelse
+const benchGrundlag = ({g, trin, kode, aar, str}, n) => [trin < 6 ? `Bredere branchegruppe ${kode.slice(0, trin)}` : `Branchekode ${kode}`, {k:"hele koncerner", h:"holdingselskaber"}[g], str && BRSTR[str], `${fmt(n)} selskaber`, aar].filter(Boolean).join(" · ");
+function benchRaekke([, navn, tag, skriv], v, [q1, m, q3, n], gr){
   const bred = Math.max(q3 - q1, Math.abs(m) * .1, 1), a = q1 - 1.2 * bred, b = q3 + 1.2 * bred, x = t => Math.max(1.5, Math.min(98.5, 100 * (t - a) / (b - a))).toFixed(1);
   const hvor = v > q3 ? "i den øverste fjerdedel" : v < q1 ? "i den nederste fjerdedel" : skriv(v) === skriv(m) ? "lige i midten" : v > m ? "over midten" : "under midten";
-  return `<li><span class="bnavn">${navn}</span><b>${esc(skriv(v))}</b><div class="bb" aria-hidden="true"><i style="left:${x(q1)}%;width:${(x(q3) - x(q1)).toFixed(1)}%"></i><s style="left:${x(m)}%"></s><u style="left:${x(v)}%"></u></div><small>Ligger ${hvor}. Midten er ${esc(skriv(m))}, og halvdelen ligger mellem ${esc(skriv(q1))} og ${esc(skriv(q3))}. ${fmt(n)} selskaber.</small></li>`;
+  return `<li><span class="bnavn">${navn}</span><b>${esc(skriv(v))}</b><div class="bb" aria-hidden="true"><i style="left:${x(q1)}%;width:${(x(q3) - x(q1)).toFixed(1)}%"></i><s style="left:${x(m)}%"></s><u style="left:${x(v)}%"></u></div><small>Ligger ${hvor}. Midten er ${esc(skriv(m))}, og halvdelen ligger mellem ${esc(skriv(q1))} og ${esc(skriv(q3))}.${gr ? "" : ` ${fmt(n)} selskaber.`}</small>${gr ? `<small class="bgr">${esc(benchGrundlag(gr, n))}</small>` : ""}</li>`;
 }
 function benchGruppe(r, B){   // {g, trin, t} for den mindste branchegruppe med nok selskaber, eller null
   const kode = r.branchekode || "", aar = (r.periode_slut || "").slice(0, 4); if (kode.length !== 6 || !B) return null;
@@ -3069,7 +3072,7 @@ function benchGruppe(r, B){   // {g, trin, t} for den mindste branchegruppe med 
 async function samStr(r, soli, g2, her){   // kun selskaber i branchen med omtrent lige så mange ansatte
   const kode = r.branchekode, v = strGr(g2?.ansatte ?? r.ansatte), S = $("smStr"); S.innerHTML = '<p class="note" role="status">Henter…</p>'; const G = await brFil(kode); if (!her() || !S.isConnected) return;
   const aar = r.periode_slut.slice(0, 4), n = brTrin(G, kode, x => x.aar === aar && x.s[v]), l = n ? BENCH.map(x => [x, x[2](r, soli, g2), G[n].s[v][x[0]]]).filter(([, a, q]) => a != null && q) : [];
-  S.innerHTML = l.length ? `<h4>Kun dem med ${BRSTR[v]}</h4><ul class="bench">${l.map(x => benchRaekke(...x)).join("")}</ul><p class="note">Regnskaber, der slutter i ${aar}.${brBred(n, kode)}</p>` : "<p>Der er for få af samme størrelse med regnskab fra samme år.</p>";
+  S.innerHTML = l.length ? `<h4>Kun dem med ${BRSTR[v]}</h4><ul class="bench">${l.map(x => benchRaekke(...x, {g:kode.startsWith("642") ? "h" : "d", trin:n.length, kode, aar, str:v})).join("")}</ul><p class="note">Her er kun selskaber med ${BRSTR[v]} med.${brBred(n, kode)}</p>` : "<p>Der er for få af samme størrelse med regnskab fra samme år.</p>";
 }
 document.addEventListener("click", e => { if (e.target.id === "smKnap") smAaben?.(); });
 let smAaben = null;
@@ -3086,7 +3089,7 @@ async function sammenlign(r, soli, her, g2){
     if (bg){
       const {trin, t} = bg, l = BENCH.map(x => [x, x[2](r, soli, g2), t[x[0]]]).filter(([, v, q]) => v != null && q);
       smAaben = () => samStr(r, soli, g2, her);
-      if (l.length) return vis(`<h3 class="bover">Sammenlignet med branchen</h3><ul class="bench">${l.map(x => benchRaekke(...x)).join("")}</ul><p class="note"><span class="bforkl"><u></u> selskabet <s></s> midten <i></i> den midterste halvdel</span></p>${g === "k" ? "" : `<p><a class="domw" href="#branche/${kode}">Se branchen, og hvem der skiller sig ud</a></p>`}${g !== "k" && strGr(g2?.ansatte ?? r.ansatte) && (g === "h") === kode.startsWith("642") ? `<div id="smStr"><button type="button" class="link" id="smKnap">Sammenlign kun med samme størrelse</button></div>` : ""}
+      if (l.length) return vis(`<h3 class="bover">Sammenlignet med branchen</h3><ul class="bench">${l.map(x => benchRaekke(...x, {g, trin, kode, aar})).join("")}</ul>${trin < 6 ? `<p class="note bbred"><b>Gruppen er udvidet.</b> Der er under ${MED_MINDST} sammenlignelige selskaber med præcis samme branchekode og regnskab fra ${aar}.</p>` : ""}<p class="note"><span class="bforkl"><u></u> selskabet <s></s> midten <i></i> den midterste halvdel</span></p>${g === "k" ? "" : `<p><a class="domw" href="#branche/${kode}">Se branchen, og hvem der skiller sig ud</a></p>`}${g !== "k" && strGr(g2?.ansatte ?? r.ansatte) && (g === "h") === kode.startsWith("642") ? `<div id="smStr"><button type="button" class="link" id="smKnap">Sammenlign kun med samme størrelse</button></div>` : ""}
         <details><summary>Hvem sammenligner vi med?</summary><p class="note">Gruppen er ${{k:"regnskaber for hele koncernen", h:"holdingselskaber", d:"almindelige selskaber, ikke holdingselskaber eller koncerner"}[g]}, ${trin === 6 ? `i branchen "${esc(r.branche)}"` : `i brancher, der ligner. Deres branchekode begynder med ${kode.slice(0, trin)}, fordi der er for få i præcis samme branche`}. Regnskaberne slutter i ${aar}. Selskabet selv er talt med, og hvert tal kræver mindst ${MED_MINDST} selskaber.</p><p class="note">${l.map(([x]) => `${x[1]}: ${x[4]}`).join(". ")}. Det er ikke en kreditvurdering.</p></details>`);
     }
     const d = (await hentTop("medianer")).g, n = [6, 4, 2].find(n => d[g + kode.slice(0, n)]?.[aar]?.[1] >= MED_MINDST);
@@ -3094,7 +3097,7 @@ async function sammenlign(r, soli, her, g2){
     if (!n) return vis(`<p>Der er for få regnskaber fra ${aar} i samme branche til en rimelig sammenligning. Vi kræver mindst ${MED_MINDST}.</p>`);
     const [m, antal] = d[g + kode.slice(0, n)][aar], x = Math.round(soli * 10) / 10;
     vis(`<p><b>Branchens midterste soliditetsgrad er ${p1(m)}.</b> ${x === m ? "Selskabet ligger lige i midten" : `Selskabet ligger ${x > m ? "over" : "under"} med ${p1(x)}`}.</p>
-      <p class="note">Halvdelen af de ${fmt(antal)} selskaber ligger over, og halvdelen ligger under. Selskabet selv er talt med.</p>
+      <p class="note bgr">${esc(benchGrundlag({g, trin:n, kode, aar}, antal))}</p><p class="note">Halvdelen af de ${fmt(antal)} selskaber ligger over, og halvdelen ligger under. Selskabet selv er talt med.</p>
       <p class="note">Gruppen er ${type}, ${n === 6 ? `i branchen "${esc(r.branche)}"` : `i brancher, der ligner. Deres branchekode begynder med ${kode.slice(0, n)}, fordi der er for få i præcis samme branche`}. Regnskaberne slutter i ${aar}. Det er ikke en kreditvurdering.</p>`);
   }catch{}
 }
@@ -4509,6 +4512,20 @@ function regelTekst(id){
   if (r.type === "vaekstek") return "Bruttofortjenesten er steget som under Vækst, men egenkapitalen er den samme eller mindre.";
   return r.type === "likvid" ? `Mindst ${m}, mindst ${p} af balancen og mere end den kortfristede gæld.` : `${r.type === "steget" ? "Steget" : r.type === "faldet" ? "Faldet" : "Ændret"} mindst ${p} og mindst ${m}.`;
 }
+/* Nettoarbejdskapital: varelager + tilgodehavender fra salg − leverandørgæld. Samme regnestykke som i Nøgletal (2b-regnskab.js).
+   KUN EN PRØVE. Bruges af det opdigtede eksempel på #om-watchlist. Ingen signaler, lister eller mails bruger den. Samme svar som muligheder.nettoarb i den natlige kørsel.
+   p er en række fra radar_poster og maaneder_f, som er længden på året før (findes i regnskab_historik).
+   Kan tallene ikke bruges, er svaret {stop:hvorfor}. Et tomt felt er aldrig 0. pct er tom, når tallet før ikke er over 0 */
+const NETTO = [["debitorer", 1], ["varelager", 1], ["leverandoerer", -1]];
+function nettoArb(p){
+  const r = REGLER.proever.nettoarb, dage = (Date.parse(p.periode_slut) - Date.parse(p.periode_start)) / 864e5 + 1;
+  if (!p.nye_poster || NETTO.some(([k]) => p[k] == null || p[k + "_f"] == null)) return {stop:"mangler"};
+  if (p.valuta && p.valuta !== "DKK") return {stop:"valuta"};
+  if (p.klasse === "IFRS") return {stop:"koncern"};
+  if (!(dage >= 350 && dage <= 380) || !(p.maaneder_f >= 11 && p.maaneder_f <= 13)) return {stop:"periode"};
+  const sum = e => NETTO.reduce((s, [k, f]) => s + f * p[k + e], 0), foer = sum("_f"), nu = sum("");
+  return {foer, nu, aendring:nu - foer, pct:foer > 0 ? 100 * (nu - foer) / foer : null, dele:NETTO.map(([k, f]) => f * (p[k] - p[k + "_f"])), ja:steget(foer, nu, r.andel, r.mindst)};
+}
 
 /* Grænserne for de emner, databasen også finder, står i kilde/regler.json og bliver brugt af 5c2-regler.js.
    "Værd at se på": regler, der finder ændringer i to regnskaber i træk. Kun i Watchlist, når man er logget ind.
@@ -4704,7 +4721,7 @@ async function visMoede(cvr){
     ${moKort("noegle", "Nøgletal", r.periode_slut ? moTal([["Soliditetsgrad", r.tjek_tal ? "Skjult" : pr(soli), soli < 0], ...(erBank(r) ? [] : [["Likviditetsgrad", r.tjek_tal ? "Skjult" : pr(likv ?? null)], ["Overskudsgrad", r.tjek_tal ? "Skjult" : pr(andel(r.ebit, r.omsaetning))], ["Afkastningsgrad", r.tjek_tal ? "Skjult" : pr(andel(r.ebit, bal))]])]) + '<p class="note">Flere nøgletal og regnestykkerne finder du under Regnskab.</p>' : "<p>Ikke oplyst</p>")}
     ${(h => h && moKort("aar", "Udviklingen år for år", h))(moAar(r, g, hist))}
     ${moKort("bank", "Bankforbindelse", r.bank?.length ? `<p><b>${esc(r.bank.join(" og "))}</b></p><p class="note">Står i årsrapporten for ${esc((r.bank_slut || "").slice(0, 4))}. Den kan være skiftet siden.</p>` : '<p>Ikke oplyst</p><p class="note">De fleste virksomheder skriver ikke deres bank i årsrapporten.</p>')}
-    ${bl.length ? moKort("branche", "Sammenlignet med branchen", `<ul class="bench">${bl.map(y => benchRaekke(...y)).join("")}</ul>`) : ""}
+    ${bl.length ? moKort("branche", "Sammenlignet med branchen", `<ul class="bench">${bl.map(y => benchRaekke(...y, {...bg, kode:r.branchekode, aar:r.periode_slut.slice(0, 4)})).join("")}</ul>`) : ""}
     ${moKort("aendr", "Væsentlige ændringer", `<b class="kmrk">Fakta</b>${nyt.length ? `<ul>${nyt.slice(0, 8).map(n => `<li>${esc(dato(n.dato))}: ${esc(NYT[n.type](n))}</li>`).join("")}</ul>` : ""}<div id="moAn">${r.periode_slut && !erBank(r) && !r.tjek_tal ? moVent : nyt.length ? "" : "<p>Vi har ikke fundet nogen.</p>"}</div>`)}
     ${moKort("anl", "Mulige anledninger til en snak", lukket ? nej : emner.length ? emner.map(e => `<div class="kemne"><h4>${EMNER[e.id].navn}</h4><b class="kmrk">Fakta</b><ul>${e.fakta.map(y => `<li>${esc(y)}</li>`).join("")}</ul></div>`).join("") + '<p class="note">En ændring i regnskabet viser ikke, at virksomheden mangler noget.</p>' : `<p>${r.proces ? "Virksomheden er under lukning eller rekonstruktion. Derfor viser vi ingen." : "Vi fandt ingen store ændringer i det nyeste regnskab."}</p>`)}
     ${moKort("spm", "Forslag til spørgsmål", lukket ? '<p class="note">Vises kun, når I kender hinanden.</p>' : spm.length ? `<ol class="mospm">${spm.map(y => `<li><b>${esc(y.spm)}</b><small>Fordi: ${esc(y.fakta)}</small></li>`).join("")}</ol><p class="note">Spørgsmålene er vores forslag. De bliver valgt efter faste regler ud fra oplysningen under hvert af dem.</p>` : "<p>Der er ikke noget i tallene, der giver et særligt spørgsmål.</p>")}
@@ -5615,24 +5632,21 @@ $("hoved").addEventListener("click", e => {
 });
 
 /* ---------- Siden om Watchlist og siden "Så meget er med" ---------- */
-const DEMO = ["Nyt regnskab", "Tallene", "Ændring", "Opfølg"]; let demoNr = -1, demoTid = 0;
+// Eksemplet før login. Firmaet og tallene er opdigtede, i t.DKK. Regnestykket er nettoArb (5c2-regler.js), så det passer med Nøgletal. Intet bliver gemt eller sendt
+const DEMO = {nye_poster:true, valuta:"DKK", klasse:"B", periode_start:"2026-01-01", periode_slut:"2026-12-31", maaneder_f:12, varelager:3007, varelager_f:3265, debitorer:3056, debitorer_f:2152, leverandoerer:448, leverandoerer_f:941, brutto:7943, brutto_f:6750};
+const DEMOPOST = {debitorer:"Penge til gode hos kunder", varelager:"Varelager", leverandoerer:"Gæld til leverandører"}, demoPlus = v => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v));
+// Højst én ændring ad gangen. Rammer begge regler, viser vi kun den, der også tager gælden til leverandører med
+function demoValg(p){ const n = nettoArb(p), g = regelEmner(p).bundet; return n.ja ? {id:"netto", foer:n.foer, nu:n.nu} : g ? {id:"bundet", foer:g[0], nu:g[1]} : null; }
 const roligt = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 function visOmWatch(){
   const P = $("omwatch"), inde = !!login();
   if (!P.dataset.klar){
-    P.dataset.klar = 1; const sj = [31, 42, 38, 55, 74];
-    P.innerHTML = `<section class="ohero"><div class="ohtekst"><h2>Følg de virksomheder, der betyder noget for dig</h2>
-        <p>Kunder, leverandører, konkurrenter eller naboens firma. Saml dem på en Watchlist, og se, når der sker noget nyt.</p>
+    P.dataset.klar = 1;
+    P.innerHTML = `<section class="ohero"><div class="ohtekst"><h2>Hvad vil du spørge om på næste kundemøde?</h2>
+        <p>Se, hvad der er ændret i regnskabet. Forstå tallet. Tag ét godt spørgsmål med.</p>
         <p class="ohk"><a class="btn" id="omLogin" href="#watchlist"></a><a class="link" href="#soeg">Find en virksomhed først</a></p>
-        <p class="ohn">Gratis. Regnskabskompasset er ikke et bogføringsprogram. Vi gør offentlige regnskaber lette at forstå.</p></div>
-      <div class="demo" id="demo" role="group" aria-label="Eksempel på Watchlist"><p class="dtop"><b>Sådan virker det</b><span>Opdigtet eksempel</span></p>
-        <div class="dkort">
-          <div data-trin="0"><span class="maerke">Ny</span><b>Eksempel Byg ApS</b><p>Nyt regnskab er kommet</p></div>
-          <div data-trin="1"><small>Årets resultat</small><b class="dtal" data-til="7400">7.400 t.DKK</b><svg viewBox="0 0 200 80" aria-hidden="true">${sj.map((h, i) => `<rect x="${i * 41 + 2}" y="${80 - h}" width="32" height="${h}" rx="3" style="--i:${i}"/>`).join("")}</svg></div>
-          <div data-trin="2"><small>Hvad er ændret?</small><ul><li>Årets resultat <b class="pos">+1.900 t.DKK</b></li><li>Egenkapital <b class="pos">+1.200 t.DKK</b></li><li>Ansatte <b>+4</b></li></ul></div>
-          <div data-trin="3"><small>Din opfølgning</small><b>Skriv en note, og vælg en dato</b><p><span class="maerke">Følg op 12.01.</span></p></div>
-        </div>
-        <div class="dtrin" role="group" aria-label="Trin i eksemplet">${DEMO.map((t, i) => `<button type="button" data-t="${i}">${t}</button>`).join("")}</div></div></section>
+        <p class="ohn">Gratis. Du kan søge og læse regnskaber uden at logge ind.</p></div>
+      ${demoHtml()}</section>
       <h3>Det kan du med din Watchlist</h3>
       <div class="bento">
         <section class="stor"><h4>Se, hvad der er nyt</h4><p>Nye regnskaber, nyt navn, ny adresse og ændringer i ledelse og ejere. Vi tjekker CVR hver dag.</p><ul class="bfeed"><li><b>Nyt regnskab</b><span>i dag</span></li><li><b>Ændring i ledelsen</b><span>i går</span></li><li><b>Flyttet til ny adresse</b><span>12. dec.</span></li></ul></section>
@@ -5643,21 +5657,26 @@ function visOmWatch(){
       </div>
       <h3>Godt at vide</h3><ul class="gv"><li>Tallene kommer direkte fra Erhvervsstyrelsen. Det er ikke en kreditvurdering.</li><li>Du behøver ingen bruger for at søge og læse regnskaber.</li><li>Watchlist er ny. Skriv ikke om rigtige kunder i noterne endnu, og aldrig noget følsomt eller fortroligt.</li><li>Mange virksomheder har sagt nej tak til reklame. Det står tydeligt på dem.</li></ul>
       <p><a href="#daekning">Se, hvor mange virksomheder der er med</a></p>`;
-    $("demo").onclick = e => { const t = e.target.dataset.t; if (t != null){ clearTimeout(demoTid); demoVis(+t); } };
+    $("demo").addEventListener("click", e => { const u = e.target.dataset.du; if (u != null) demoOpfoelg(+u); });
     const syn = new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting){ x.target.classList.add("set"); syn.unobserve(x.target); } }), {threshold:.15});
     if (!roligt()) P.querySelectorAll(".bento section").forEach(x => { x.classList.add("kom"); syn.observe(x); });
   }
   $("omLogin").textContent = inde ? "Åbn din Watchlist" : "Opret en gratis bruger"; if (!inde) $("omLogin").onclick = () => logindVis(true); else $("omLogin").onclick = null;
-  clearTimeout(demoTid); demoVis(0); if (!roligt()) demoTid = setTimeout(demoNaeste, 2600);
 }
-function demoNaeste(){ if ($("omwatch").hidden) return; if (document.hidden){ demoTid = setTimeout(demoNaeste, 2600); return; } demoVis(demoNr + 1); if (demoNr < DEMO.length - 1) demoTid = setTimeout(demoNaeste, 3000); }   // kører én gang og stopper
-function demoVis(n){
-  demoNr = n; const D = $("demo");
-  for (const x of D.querySelectorAll("[data-trin]")) x.classList.toggle("paa", +x.dataset.trin === n);
-  for (const b of D.querySelectorAll("[data-t]")) b.setAttribute("aria-pressed", +b.dataset.t === n);
-  const t = D.querySelector(".dtal"), til = +t.dataset.til, vis = v => { t.textContent = kr(v); };
-  if (n !== 1 || roligt()) return vis(til);
-  const fra = performance.now(), trin = nu => { const k = Math.min(1, (nu - fra) / 900); vis(til * (1 - (1 - k) ** 3)); if (k < 1 && demoNr === 1) requestAnimationFrame(trin); else vis(til); }; requestAnimationFrame(trin);
+function demoHtml(){
+  const n = nettoArb(DEMO), v = demoValg(DEMO), stoerst = Math.max(v.foer, v.nu), aar = [[2025, v.foer], [2026, v.nu]];
+  return `<div class="demo" id="demo" role="group" aria-label="Opdigtet eksempel: fra regnskab til spørgsmål"><p class="dtop"><b>Eksempel Maskiner ApS</b><span>Opdigtet eksempel</span></p>
+    <h3 class="dh">Penge bundet i den daglige drift</h3><p class="dtal">${demoPlus(v.nu - v.foer)} t.DKK</p>
+    <ul class="daar">${aar.map(([a, t]) => `<li><span>${a}</span><i aria-hidden="true"><u style="width:${(100 * t / stoerst).toFixed(1)}%"></u></i><b>${kr(t)}</b></li>`).join("")}</ul>
+    <details class="dregn"><summary>Se regnestykket</summary><table><thead><tr><th scope="col">t.DKK</th><th scope="col">2025</th><th scope="col">2026</th><th scope="col">Betyder</th></tr></thead><tbody>${NETTO.map(([k], i) => `<tr><th scope="row">${DEMOPOST[k]}</th><td>${fmt(DEMO[k + "_f"])}</td><td>${fmt(DEMO[k])}</td><td>${demoPlus(n.dele[i])}</td></tr>`).join("")}</tbody><tfoot><tr><th scope="row">Bundet i alt</th><td>${fmt(n.foer)}</td><td>${fmt(n.nu)}</td><td>${demoPlus(n.aendring)}</td></tr></tfoot></table>
+      <p>Lager plus penge til gode hos kunder, minus gæld til leverandører. Det er steget ${hrP1(n.pct)} %.</p><p>Gælden til leverandører er mindre. Derfor er der bundet flere af virksomhedens egne penge.</p></details>
+    <div class="dspm"><h3 class="dh">Spørg på mødet</h3><p>“Hvad lå bag de større tilgodehavender ved årets slutning, og hvad er kommet ind siden?”</p><small>Tallet viser én dag og siger ikke hvorfor. Det ved kunden.</small></div>
+    <div class="dopf"><h3 class="dh">Hvornår vil du følge op?</h3><p class="dknap"><button type="button" data-du="7" aria-pressed="false">Om 1 uge</button><button type="button" data-du="30" aria-pressed="false">Om 30 dage</button></p><p class="dsvar" id="demoSvar" role="status">Prøv at trykke. Intet bliver gemt.</p></div></div>`;
+}
+function demoOpfoelg(dage){   // kun tekst på skærmen. Trykker man igen på det samme, er valget væk
+  const k = [...$("demo").querySelectorAll("[data-du]")], til = k.find(x => +x.dataset.du === dage), paa = til.getAttribute("aria-pressed") !== "true";
+  for (const x of k) x.setAttribute("aria-pressed", x === til && paa);
+  $("demoSvar").textContent = paa ? `Følg op ${dato(omDage(dage))}. Det er kun en prøve. Intet er gemt.` : "Prøv at trykke. Intet bliver gemt.";
 }
 async function visDaekning(){
   const P = $("daekning"), top = "<h2>Så meget er med</h2>"; if (P.dataset.klar) return;

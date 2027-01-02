@@ -56,3 +56,17 @@ function regelTekst(id){
   if (r.type === "vaekstek") return "Bruttofortjenesten er steget som under Vækst, men egenkapitalen er den samme eller mindre.";
   return r.type === "likvid" ? `Mindst ${m}, mindst ${p} af balancen og mere end den kortfristede gæld.` : `${r.type === "steget" ? "Steget" : r.type === "faldet" ? "Faldet" : "Ændret"} mindst ${p} og mindst ${m}.`;
 }
+/* Nettoarbejdskapital: varelager + tilgodehavender fra salg − leverandørgæld. Samme regnestykke som i Nøgletal (2b-regnskab.js).
+   KUN EN PRØVE. Bruges af det opdigtede eksempel på #om-watchlist. Ingen signaler, lister eller mails bruger den. Samme svar som muligheder.nettoarb i den natlige kørsel.
+   p er en række fra radar_poster og maaneder_f, som er længden på året før (findes i regnskab_historik).
+   Kan tallene ikke bruges, er svaret {stop:hvorfor}. Et tomt felt er aldrig 0. pct er tom, når tallet før ikke er over 0 */
+const NETTO = [["debitorer", 1], ["varelager", 1], ["leverandoerer", -1]];
+function nettoArb(p){
+  const r = REGLER.proever.nettoarb, dage = (Date.parse(p.periode_slut) - Date.parse(p.periode_start)) / 864e5 + 1;
+  if (!p.nye_poster || NETTO.some(([k]) => p[k] == null || p[k + "_f"] == null)) return {stop:"mangler"};
+  if (p.valuta && p.valuta !== "DKK") return {stop:"valuta"};
+  if (p.klasse === "IFRS") return {stop:"koncern"};
+  if (!(dage >= 350 && dage <= 380) || !(p.maaneder_f >= 11 && p.maaneder_f <= 13)) return {stop:"periode"};
+  const sum = e => NETTO.reduce((s, [k, f]) => s + f * p[k + e], 0), foer = sum("_f"), nu = sum("");
+  return {foer, nu, aendring:nu - foer, pct:foer > 0 ? 100 * (nu - foer) / foer : null, dele:NETTO.map(([k, f]) => f * (p[k] - p[k + "_f"])), ja:steget(foer, nu, r.andel, r.mindst)};
+}

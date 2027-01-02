@@ -881,6 +881,41 @@ T("Erhvervspulsen: uden tal for ansatte vises resten stadig", {}, async d => {
 T("Erhvervspulsen: siger til, når tallene mangler", {}, async d => {
   await d.p.route(/toplister\/puls\.json/, r => r.fulfill({status:400, contentType:"application/json", body:"{}"})); await d.gaa("#puls"); await d.p.waitForFunction(() => /ikke klar lige nu/.test(document.querySelector("#puside").textContent));
 });
+test("Nettoarbejdskapital (kun en prøve): samme svar som den natlige kørsel, og reglen er ikke i drift", () => {
+  const laes = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8"), REGLER = JSON.parse(laes("kilde/regler.json")), P = JSON.parse(laes("tests/netto_proever.json")).proever;
+  const {regelEmner, nettoArb} = new Function("REGLER", "fmt", laes("kilde/kode/5c2-regler.js") + "\nreturn {regelEmner, nettoArb};")(REGLER, x => String(x)), taet = (a, b) => Math.abs(a - b) < 1e-6; ok.ok(P.length >= 25);
+  for (const x of P){
+    const s = nettoArb(x.p), r = regelEmner(x.p); ok.equal(!!r.bundet, x.gammel, x.hvad); ok.ok(!("nettoarb" in r)); if (x.stop){ ok.deepEqual(s, {stop:x.stop}, x.hvad); continue; }
+    ok.ok(taet(s.foer, x.ny[0]) && taet(s.nu, x.ny[1]), x.hvad); ok.equal(s.ja, x.ny[2], x.hvad); ok.equal(s.pct == null, x.ny[0] <= 0, x.hvad); ok.ok(taet(s.dele.reduce((a, b) => a + b, 0), s.aendring), x.hvad);
+  }
+  // Det samme tal som under Nøgletal. Dér er det nok med én af posterne lager og tilgodehavender. Her kræver vi dem alle
+  r2b = laes("kilde/kode/2b-regnskab.js"), fra = (a, b) => r2b.slice(r2b.indexOf(a), r2b.indexOf(b)), hrN = new Function(`${fra("const hrFind =", "const HR_AFSKR")}${fra("const HR_AFSKR", "const HR_DANSK")}\nreturn (s, i) => hrN(s, HR_NOEGLE.find(x => x[0] === "Nettoarbejdskapital"), i);`)(), post = (tag, a, b) => ({navn:tag, celler:[{tag, v:a * 1000}, {tag, v:b * 1000}]});
+  for (const {p, hvad} of P.filter(x => x.ny)){ const s = {aar:[{valuta:"DKK", dage:365}, {valuta:"DKK", dage:365}], afsnit:{aktiver:[post("Inventories", p.varelager, p.varelager_f), post("ShorttermTradeReceivables", p.debitorer, p.debitorer_f)], passiver:[post("ShorttermTradePayables", p.leverandoerer, p.leverandoerer_f)]}}, n = nettoArb(p); ok.ok(taet(hrN(s, 0) / 1000, n.nu) && taet(hrN(s, 1) / 1000, n.foer), hvad); }
+  ok.ok(!("nettoarb" in REGLER.emner)); const brug = fs.readdirSync(path.join(__dirname, "../kilde/kode")).filter(f => /nettoArb\(/.test(laes("kilde/kode/" + f))); ok.deepEqual(brug, ["5c2-regler.js", "7b-watchside.js"], "kun eksemplet må bruge prøven");
+});
+for (const [bredde, tema] of [[320, "lys"], [390, "lys"], [390, "moerk"], [1300, "lys"], [1300, "moerk"]]) T(`Eksemplet på #om-watchlist før login: tal, regnestykke, spørgsmål og en prøve på opfølgning (${bredde} ${tema})`, {bredde, tema}, async d => {
+  await d.gaa("#om-watchlist"); await d.p.waitForSelector("#demo"); ok.match(await d.tekst("#omwatch h2"), /Hvad vil du spørge om på næste kundemøde\?/); const t = await d.tekst("#demo");
+  ok.match(t, /Opdigtet eksempel/); ok.match(t, /\+1\.139 t\.DKK.*2025.*4\.476 t\.DKK.*2026.*5\.615 t\.DKK/); ok.match(t, /Hvad lå bag de større tilgodehavender ved årets slutning, og hvad er kommet ind siden\?/); ok.doesNotMatch(t, /betaler for sent|mangler penge|behov for lån|kreditvurdering af/);
+  ok.ok(!await d.p.isVisible("#demo table")); await d.p.focus("#demo summary"); await d.p.keyboard.press("Enter"); ok.ok(await d.p.isVisible("#demo table")); const r = await d.tekst("#demo table");
+  ok.match(r, /hos kunder 2\.152 3\.056 \+904/); ok.match(r, /Varelager 3\.265 3\.007 −258/); ok.match(r, /leverandører 941 448 \+493/); ok.match(r, /i alt 4\.476 5\.615 \+1\.139/); ok.match(await d.tekst("#demo .dregn"), /steget 25,4 %/); ok.ok(await d.bred() <= 0, "for bred");
+  if (process.env.BILLEDE) await d.p.screenshot({path:`${process.env.BILLEDE}/demo-${bredde}-${tema}.png`, fullPage:bredde < 700});
+  const foer = await d.p.evaluate(() => JSON.stringify(localStorage)), n = d.kald.length; await d.p.focus('#demo [data-du="7"]'); await d.p.keyboard.press("Space"); ok.match(await d.tekst("#demoSvar"), /Følg op \d\d\.\d\d\.\d{4}\. Det er kun en prøve\. Intet er gemt\./);
+  await d.p.click('#demo [data-du="30"]'); ok.equal(await d.p.locator('#demo [aria-pressed="true"]').count(), 1); await d.p.click('#demo [data-du="30"]'); ok.equal(await d.p.locator('#demo [aria-pressed="true"]').count(), 0);
+  ok.equal(await d.p.evaluate(() => JSON.stringify(localStorage)), foer); ok.equal(d.kald.length, n, "eksemplet må ikke hente eller sende noget"); ok.deepEqual(d.skrevet, []);
+  // Rammer begge regler, står der kun én ændring.
+  const DEMO = JSON.parse(fs.readFileSync(path.join(__dirname, "netto_proever.json"), "utf8")).proever[0].p, v = await d.p.evaluate(DEMO => [{}, {varelager:5265, leverandoerer:941}, {varelager:5265, leverandoerer:3500}, {debitorer:2152, leverandoerer:941}].map(x => demoValg({...DEMO, ...x})?.id ?? null), DEMO); ok.deepEqual(v, ["netto", "netto", "bundet", null]);
+  await d.p.click("#omLogin"); await d.p.waitForSelector("#logind", {state:"visible"});
+});
+for (const bredde of [320, 390, 1300]) T(`Medianen viser, hvem tallet bygger på (${bredde})`, {bredde}, async d => {
+  const aabn = async g => { await d.p.route(/toplister\/benchmark\.json/, r => r.fulfill({status:200, contentType:"application/json", body:JSON.stringify({dato:dag(0), g})})); await d.p.goto("about:blank"); await d.gaa("#90000001"); await d.p.waitForSelector("#sammen .bench"); return d.tekst("#sammen"); };
+  const q = {sol:[20, 30, 45, 200], afk:[2, 8, 15, 180]}; let t = await aabn({d433200:{2025:q}});
+  ok.match(t, /Branchekode 433200 · 200 selskaber · 2025/); ok.match(t, /Branchekode 433200 · 180 selskaber · 2025/); ok.doesNotMatch(t, /Bredere|udvidet/);
+  await d.p.unroute(/toplister\/benchmark\.json/); t = await aabn({d43:{2025:{sol:[20, 46.5, 60, 335], afk:[2, 8, 15, 301]}}});
+  ok.match(t, /Midten er 46,5 %.*Bredere branchegruppe 43 · 335 selskaber · 2025/); ok.match(t, /Bredere branchegruppe 43 · 301 selskaber · 2025/); ok.equal(t.split("Gruppen er udvidet").length, 2, "forklaringen står én gang"); ok.ok(await d.bred() <= 0, "for bred");
+  if (process.env.BILLEDE) await d.p.locator("#sammen").screenshot({path:`${process.env.BILLEDE}/median-${bredde}.png`});
+  await d.p.click("#smKnap"); await d.p.waitForSelector("#smStr .bench"); ok.match(await d.tekst("#smStr"), /Branchekode 433200 · 10 til 49 ansatte · 60 selskaber · \d{4}.*Her er kun selskaber med 10 til 49 ansatte/); ok.ok(await d.bred() <= 0, "for bred");
+  if (process.env.BILLEDE) await d.p.locator("#sammen").screenshot({path:`${process.env.BILLEDE}/median-str-${bredde}.png`});
+});
 test("Reglerne: hjemmesiden svarer det samme som den natlige kørsel på de fælles prøver", () => {
   const kode = fs.readFileSync(path.join(__dirname, "..", "kilde/kode/5c2-regler.js"), "utf8"), REGLER = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "kilde/regler.json"), "utf8")), P = JSON.parse(fs.readFileSync(path.join(__dirname, "regler_proever.json"), "utf8")).proever;
   const {regelEmner, regelTekst} = new Function("REGLER", "fmt", kode + "\nreturn {regelEmner, regelTekst};")(REGLER, x => String(x)); ok.ok(P.length > 60);
