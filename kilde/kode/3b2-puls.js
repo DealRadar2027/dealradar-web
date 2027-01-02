@@ -4,10 +4,35 @@ const PULS = /^#puls(?:\/([\p{L}-]+))?$/u, PUMDR = ["januar", "februar", "marts"
 const PUFORM = {APS:"Anpartsselskaber", AS:"Aktieselskaber", ENK:"Enkeltmandsvirksomheder"}, PUAARSAG = [["konkurs", "Efter konkurs"], ["tvang", "Tvangsopløst"], ["likvidation", "Frivillig likvidation"], ["erklaering", "Lukket ved erklæring"], ["fusion", "Lagt sammen med en anden"], ["spaltning", "Delt op i andre"]];
 const PUUNDER = [["konkurs", "Under konkurs"], ["tvang", "Under tvangsopløsning"], ["likvidation", "Under frivillig likvidation"], ["rekonstruktion", "Under rekonstruktion"], ["genaabnet", "Ved at blive genåbnet"]];
 const PUMINDST = 50;   // så mange skal der være året før, når kommuner bliver sammenlignet i procent
+// En linje, der kan foldes ud til selskaberne. slags er "u" (sag i gang, fra vores egen tabel) eller "l" (lukket, slået op i CVR)
+const puRk = (slags, k, navn, tal, under = "", gr = "") => `<li><details class="pusd" data-s="${slags}" data-k="${k}"${gr ? ` data-g="${gr}"` : ""}><summary><span>${navn}</span><b>${fmt(tal)}</b>${under ? `<small>${under}</small>` : ""}</summary><div class="pusl" aria-live="polite"></div></details></li>`;
+const PUSIDE = 25; let puAaben = "";
+async function puHent(slags, k, gr, spring){   // -> {l:[{cvr, navn, by, form, dato, rb}], antal, flere, naeste}
+  const {o, mdr} = puNu, n = mdr.length - 1;
+  if (slags === "l"){
+    const s = await fetch(`${SUPABASE_URL}/functions/v1/clever-api?` + new URLSearchParams({lukkede:k, sted:o, til:mdr[n], spring}), {headers:{apikey:SUPABASE_KEY}, signal:AbortSignal.timeout(15000)}); if (!s.ok) throw s.status;
+    const d = await s.json(); if (!Number.isInteger(d.antal)) throw 0; return {antal:d.antal, flere:d.flere, naeste:d.naeste, l:d.firmaer.map(x => ({cvr:x.cvr, navn:x.navn, by:x.by, form:x.form, rb:x.reklamebeskyttet, dato:x.lukket, t:x.lukket ? "Lukket " + dato(x.lukket) : "Åbnet igen"}))};
+  }
+  const p = new URLSearchParams({select:"cvr_nummer,navn,form,bynavn,reklamebeskyttet,proces_siden", order:"proces_siden.desc.nullslast,cvr_nummer.asc", limit:PUSIDE + 1, offset:spring}); p.append("proces", "eq." + k); if (o !== "dk") p.append("kommune", liste(omrKommuner(o)));
+  if (gr){ const [a, b] = gr.split("-").map(Number); p.append("or", `(${Array.from({length:b - a + 1}, (_, i) => `branchekode.like.${String(a + i).padStart(2, "0")}*`).join(",")})`); }
+  const d = await (await api(p, {}, "radar_alle", AbortSignal.timeout(20000))).json(), l = d.slice(0, PUSIDE);
+  return {flere:d.length > PUSIDE, naeste:spring + l.length, l:l.map(x => ({cvr:x.cvr_nummer, navn:x.navn, by:x.bynavn, form:x.form, rb:x.reklamebeskyttet, t:x.proces_siden ? "Siden " + dato(x.proces_siden) : ""}))};
+}
+async function puFold(D, spring = 0){
+  const B = D.querySelector(".pusl"), {s, k, g = ""} = D.dataset, nr = puNr, tal = Number(D.querySelector("summary b").textContent.replace(/\D/g, "")); B.querySelector("button")?.remove(); if (!spring) B.innerHTML = ""; B.insertAdjacentHTML("beforeend", '<p class="note puv">Henter…</p>');
+  let d; try { d = await puHent(s, k, g, spring); } catch { d = null; } if (nr !== puNr || !D.isConnected) return; B.querySelector(".puv")?.remove();
+  if (!d){ B.insertAdjacentHTML("beforeend", `<p class="note puv">Listen kan ikke hentes lige nu. <button type="button" class="link" data-pm="${spring}">Prøv igen</button></p>`); return; }
+  const li = d.l.map(x => `<li><a href="#${esc(x.cvr)}">${esc(x.navn || "CVR " + x.cvr)}</a>${x.rb ? '<span class="rb ro">Reklamebeskyttet</span>' : ""}<small>${esc([x.form, x.by, x.t].filter(Boolean).join(" · "))}</small></li>`).join(""); let U = B.querySelector("ul");
+  if (!spring){ const uden = s === "l" ? tal - d.antal : 0; B.innerHTML = (uden > 0 ? `<p class="note">${d.antal ? `${fmt(d.antal)} selskaber. ` : ""}${uden === 1 ? "Én enkeltmandsvirksomhed står" : `${fmt(uden)} enkeltmandsvirksomheder står`} ikke på listen. Navnet er ofte en persons eget.</p>` : "") + (li ? "<ul></ul>" : uden > 0 ? "" : '<p class="note">Ingen selskaber at vise.</p>'); U = B.querySelector("ul"); }
+  U?.insertAdjacentHTML("beforeend", li); if (spring) U?.children[spring]?.querySelector("a")?.focus({preventScroll:true});
+  if (d.flere && d.naeste <= 9000) B.insertAdjacentHTML("beforeend", `<button type="button" class="ghost" data-pm="${d.naeste}">Vis flere</button>`);
+}
+$("puside").addEventListener("toggle", e => { const D = e.target; if (!D.matches?.(".pusd")) return; const id = [puNu.o, D.dataset.s, D.dataset.k, D.dataset.g || ""].join(); if (D.open){ puAaben = id; if (!D.querySelector(".pusl").childElementCount) puFold(D); } else if (puAaben === id) puAaben = ""; }, true);
+$("puside").addEventListener("click", e => { const b = e.target.closest("[data-pm]"); if (b) puFold(b.closest(".pusd"), Number(b.dataset.pm)); });
 function puUnder(P, x, o){   // sager, der er i gang lige nu. x.u kommer fra den samme tabel som advarslen på virksomhedens egen side
-  if (!P.udato || !x.u) return ""; const l = PUUNDER.filter(([k]) => x.u[k]), sum = l.reduce((a, [k]) => a + x.u[k], 0), b = Object.entries(x.ub || {}).map(([k, n]) => [HOVED.find(h => h[0] === k)?.[1], n]).filter(y => y[0] && y[1] >= 5).sort((a, c) => c[1] - a[1]).slice(0, 5);
-  return `<div class="boks" id="puUnder"><h3 class="bover">Sager, der er i gang lige nu</h3>${l.length ? `<ul class="pus2">${l.map(([k, t]) => `<li><span>${t}</span><b>${fmt(x.u[k])}</b></li>`).join("")}<li><span>I alt</span><b>${fmt(sum)}</b></li></ul>` : `<p>Ingen selskaber ${iOmr(o)} har en sag i gang.</p>`}
-    ${b.length ? `<h4>Flest under konkurs, efter branche</h4><ul class="pus2">${b.map(([t, n]) => `<li><span>${esc(t)}</span><b>${fmt(n)}</b></li>`).join("")}</ul>` : ""}<p class="note">Kun selskaber, der stadig er aktive i CVR. Enkeltmandsvirksomheder er ikke talt med. En sag kan vare flere år. Talt op ${esc(dato(P.udato))}.</p></div>`;
+  if (!P.udato || !x.u) return ""; const l = PUUNDER.filter(([k]) => x.u[k]), sum = l.reduce((a, [k]) => a + x.u[k], 0), b = Object.entries(x.ub || {}).map(([k, n]) => [HOVED.find(h => h[0] === k)?.[1], n, k]).filter(y => y[0] && y[1] >= 5).sort((a, c) => c[1] - a[1]).slice(0, 5);
+  return `<div class="boks" id="puUnder"><h3 class="bover">Sager, der er i gang lige nu</h3>${l.length ? `<p class="note">Tryk på en linje for at se selskaberne.</p><ul class="pus2">${l.map(([k, t]) => puRk("u", k, t, x.u[k])).join("")}<li><span>I alt</span><b>${fmt(sum)}</b></li></ul>` : `<p>Ingen selskaber ${iOmr(o)} har en sag i gang.</p>`}
+    ${b.length ? `<h4>Flest under konkurs, efter branche</h4><ul class="pus2">${b.map(([t, n, g]) => puRk("u", "konkurs", esc(t), n, "", g)).join("")}</ul>` : ""}<p class="note">Kun selskaber, der stadig er aktive i CVR. Enkeltmandsvirksomheder er ikke talt med. En sag kan vare flere år. Talt op ${esc(dato(P.udato))}.</p></div>`;
 }
 const PUFLEST = 5;
 function puFrem(F, o, reg){   // hvor stor en del af selskaberne der forbedrede årets resultat (fremgang.json fra dealradar/fremgang.py)
@@ -40,7 +65,7 @@ async function visPuls(o){
   const S = $("puside"), nr = ++puNr; document.title = "Erhvervspulsen · Regnskabskompasset"; S.innerHTML = '<h2>Erhvervspulsen</h2><p role="status">Henter…</p>';
   let P, F, A, K, Z; try { [P, F, A, K, Z] = await Promise.all([hentTop("puls"), hentTop("fremgang").catch(() => null), hentTop("beskaeftigelse").catch(() => null), hentTop("kapital").catch(() => null), hentTop("skifttal").catch(() => null), topKlar.catch(() => {}), listerKlar().catch(() => {})]); } catch { if (nr === puNr) S.innerHTML = "<h2>Erhvervspulsen</h2><p>Tallene er ikke klar lige nu. De bliver talt op om natten. Prøv igen i morgen.</p>"; return; }
   if (nr !== puNr) return; if (!o) o = hjemO(); if (!P.o[o]) o = "dk";
-  const x = P.o[o], n = P.mdr.length - 1, sted = o === "dk" ? "hele Danmark" : omrNavn(o); puNu = {x, mdr:P.mdr};
+  const x = P.o[o], n = P.mdr.length - 1, sted = o === "dk" ? "hele Danmark" : omrNavn(o); puNu = {x, mdr:P.mdr, o};
   const s = (l, k) => puSum(x[l], n - 12 * (k + 1), n - 12 * k), nye = s("nye", 0), nyeF = s("nye", 1), luk = s("luk", 0), lukF = s("luk", 1), net = nye - luk, op = l => l.map(k => `<option value="${esc(k)}" ${k === o ? "selected" : ""}>${esc(k === "dk" ? "Hele Danmark" : omrNavn(k))}</option>`).join("");
   const steder = Object.keys(P.o), periode = `${puMd(P.mdr[n - 12])} til ${puMd(P.mdr[n - 1])}`, kom = steder.filter(k => k.startsWith("k-") && OMR[k]).sort((a, b) => OMR[a].localeCompare(OMR[b], "da"));
   const brancher = Object.entries(x.b).map(([k, a]) => [HOVED.find(h => h[0] === k)?.[1], a]).filter(b => b[0] && b[1][0] + b[1][2] >= 5).sort((a, b) => b[1][0] - a[1][0]);
@@ -57,10 +82,10 @@ async function visPuls(o){
     ${m ? `<h3>Kommuner med størst ændring i nye virksomheder</h3><div class="brto"><section class="boks"><h4>Mest op</h4>${kl(l.slice(0, m))}</section><section class="boks"><h4>Mest ned</h4>${kl(l.slice(-m).reverse())}</section></div><p class="note">Kommuner med mindst ${PUMINDST} nye året før.</p>` : ""}
     <div class="brto puto">${brancher.length ? `<div class="boks"><h3 class="bover">Brancher</h3>${puTabel("Branche", brancher)}<p class="note">Procenten er mod året før. En streg betyder, at der var under 20.</p></div>` : ""}
     <div>${former.length ? `<div class="boks"><h3 class="bover">Virksomhedsformer</h3>${puTabel("Form", former)}</div>` : ""}
-    ${kendt ? `<div class="boks"><h3 class="bover">Sådan lukkede de</h3><ul class="pus2">${PUAARSAG.filter(([k]) => x.s[k]?.[0]).map(([k, t]) => `<li><span>${t}</span><b>${fmt(x.s[k][0])}</b><small>${puTegn(...x.s[k])}</small></li>`).join("")}${luk > kendt ? `<li><span>Ophørt på anden vis</span><b>${fmt(luk - kendt)}</b><small>CVR oplyser ikke mere</small></li>` : ""}</ul></div>` : ""}${puUnder(P, x, o)}</div></div>${puAnsatte(A, o, iReg)}${puFrem(F, o, iReg)}${puKapital(K, o)}${puSkift(Z, o, iReg)}
+    ${kendt ? `<div class="boks"><h3 class="bover">Sådan lukkede de</h3><p class="note">Tryk på en linje for at se selskaberne.</p><ul class="pus2">${PUAARSAG.filter(([k]) => x.s[k]?.[0]).map(([k, t]) => puRk("l", k, t, x.s[k][0], puTegn(...x.s[k]))).join("")}${luk > kendt ? puRk("l", "andet", "Ophørt på anden vis", luk - kendt, "CVR oplyser ikke mere") : ""}</ul></div>` : ""}${puUnder(P, x, o)}</div></div>${puAnsatte(A, o, iReg)}${puFrem(F, o, iReg)}${puKapital(K, o)}${puSkift(Z, o, iReg)}
     <p class="note"><a href="/erhvervspulsen">Læs historierne med toplister, nye regnskaber og analyser</a></p>
     <details><summary>Hvad er talt med?</summary><p class="note"><b>Ny</b> betyder, at stiftelsesdatoen i CVR ligger i måneden. En virksomhed, der åbner igen, er ikke ny. <b>Lukket</b> betyder, at virksomheden er ophørt i CVR med en dato i måneden. Er den åbnet igen senere, er den stadig talt med.</p><p class="note">Alle virksomhedsformer er med, også holdingselskaber og foreninger. En ny virksomhed er ikke altid en ny forretning. Den kan være et nyt selskab i en gammel. Sted og branche er dem, der står i CVR i dag. Mangler kommunen, tæller den kun i hele Danmark. Grønland er ikke med.</p><p class="note">De seneste måneder kan stige lidt endnu, for nogle bliver først skrevet ind i CVR senere. Kilde: CVR hos Erhvervsstyrelsen. Talt op ${esc(dato(P.dato))}.</p></details>`;
-  document.title = `Erhvervspulsen ${iOmr(o)} · Regnskabskompasset`; puLaes(n - 1); if (paNu) paLaes(paNu.l.length - 1);
+  document.title = `Erhvervspulsen ${iOmr(o)} · Regnskabskompasset`; puLaes(n - 1); if (puAaben) for (const D of S.querySelectorAll(".pusd")) if ([o, D.dataset.s, D.dataset.k, D.dataset.g || ""].join() === puAaben) D.open = true; if (paNu) paLaes(paNu.l.length - 1);
 }
 $("puside").addEventListener("change", e => { if (e.target.id === "puSted"){ history.replaceState(null, "", "#puls/" + encodeURIComponent(e.target.value)); visPuls(e.target.value).then(() => $("puSted")?.focus()); } });
 $("puside").addEventListener("pointermove", puPeg); $("puside").addEventListener("pointerdown", puPeg);

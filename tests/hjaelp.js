@@ -113,6 +113,10 @@ async function aabn(b, {bredde = 1300, tema, inde, nede} = {}){
       if (u.searchParams.has("koncern")) return sv(r, 200, {valgt:"c90000001", hentet:new Date().toISOString(), status:{op:"ok", ned:"ok", enk:"ok"},
         noder:[["1", "Prøve Tømrer ApS"], ["2", "Prøve Afrunding ApS", 1], ["4", "Prøve Mangler ApS"], ["6", "Prøve Konkurs ApS"]].map(([n, navn, holding]) => ({id:"c9000000" + n, cvr:9000000 + n, navn, art:"firma", form:"Anpartsselskab", holding:!!holding, by:"Silkeborg"})),
         kanter:[["2", "1", "100 %"], ["1", "4", "60 %"], ["1", "6", "100 %"]].map(([a, b, andel]) => ({fra:"c9000000" + a, til:"c9000000" + b, type:"ejer", andel, stemmer:andel, siden:"2020-01-01"}))});
+      if (u.searchParams.has("lukkede")){   // 27 lukkede selskaber efter konkurs. Den sidste er åbnet igen
+        if (d.lukFejl) return sv(r, 502, {}); const fra = Number(u.searchParams.get("spring")), antal = {konkurs:27, andet:0}[u.searchParams.get("lukkede")] ?? 1;
+        return sv(r, 200, {antal, flere:fra + 25 < antal, naeste:fra + 25, firmaer:Array.from({length:antal}, (_, i) => ({cvr:91000000 + i, navn:`Lukket Prøve ${i + 1} ApS`, by:"Silkeborg", form:"Anpartsselskab", lukket:i === 26 ? null : "2026-11-03", reklamebeskyttet:i === 0})).slice(fra, fra + 25)});
+      }
       if (v.endsWith("/clever-api")) return sv(r, 200, {ejere:[], direktion:[], bestyrelse:[], stiftere:[], ansvarlige:[], personer:[], firmaer:[]});
       if (v.endsWith("/regnskab") && (u.searchParams.get("cvr") === "90000001" || d.live?.includes(u.searchParams.get("cvr")))) return sv(r, 200, d.aendr ? d.aendr(REGNSKAB) : REGNSKAB);
       return sv(r, 404, {});
