@@ -16,6 +16,9 @@ const SIGNALER = [
     [`Gæld og hensættelser er steget fra ${P.kr(a)} til ${P.kr(b)}${aendr(a, b)}`, ...(P.R.kortgaeld ? [`Heraf kortfristet gæld: fra ${P.kr(P.kortfristet_gaeld_f)} til ${P.kr(P.kortfristet_gaeld)}${aendr(P.kortfristet_gaeld_f, P.kortfristet_gaeld)}`] : []), ...(P.har("bankgaeld") && P.bankgaeld > P.bankgaeld_f ? [`Heraf gæld til kreditinstitutter: fra ${P.kr(P.bankgaeld_f)} til ${P.kr(P.bankgaeld)}${aendr(P.bankgaeld_f, P.bankgaeld)}`] : [])]; }},
   {id:"bundet", navn:REGLER.emner.bundet.navn, f:P => { const n = ["varelager", "debitorer"].filter(k => P.har(k)), x = P.R.bundet; return x &&
     [`${n.length > 1 ? "Varelager og penge til gode fra salg" : n[0] === "varelager" ? "Varelageret" : "Penge til gode fra salg"} er steget fra ${P.kr(x[0])} til ${P.kr(x[1])}${aendr(x[0], x[1])}`]; }},
+  {id:"netto", navn:REGLER.emner.netto.navn, f:P => { const x = P.R.netto; return x &&
+    [`Lager og penge til gode fra salg, minus gæld til leverandører, er steget fra ${P.kr(x[0])} til ${P.kr(x[1])}${aendr(x[0], x[1])}`,
+      ...[["debitorer", "Penge til gode fra salg"], ["varelager", "Varelager"], ["leverandoerer", "Gæld til leverandører"]].map(([k, n]) => `${n}: fra ${P.kr(P[k + "_f"])} til ${P.kr(P[k])}${aendr(P[k + "_f"], P[k])}`)]; }},
   {id:"bank", navn:REGLER.emner.bank.navn, f:P => P.R.bank && !(P.har("balance", "egenkapital") && steget(P.balance_f - P.egenkapital_f, P.balance - P.egenkapital, .25, 500)) &&   // ellers står bankgælden allerede under "Gælden er steget"
     [`Gæld til kreditinstitutter er steget fra ${P.kr(P.bankgaeld_f)} til ${P.kr(P.bankgaeld)}${aendr(P.bankgaeld_f, P.bankgaeld)}`]},
   {id:"fald", navn:REGLER.emner.fald.navn, f:P => P.R.fald && !P.R.faldtraek && [`Årets resultat er faldet fra ${P.kr(P.resultat_f)} til ${P.kr(P.resultat)}${aendr(P.resultat_f, P.resultat)}`]},

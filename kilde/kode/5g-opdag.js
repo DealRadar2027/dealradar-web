@@ -5,6 +5,7 @@ const opFra = (navn, m) => `${navn} er steget fra ${kr(m.foer)} til ${kr(m.nu)}$
 const OPD = {
   invest:[REGLER.emner.invest.navn, m => opFra("Materielle anlæg", m), "Nye maskiner, biler eller bygninger bliver ofte betalt over flere år."],
   bundet:[REGLER.emner.bundet.navn, m => opFra("Varelager og penge til gode fra salg", m), "Når lager og ubetalte regninger vokser, bliver der færre penge til den daglige drift."],
+  netto:[REGLER.emner.netto.navn, m => opFra("Lager og penge til gode fra salg, minus gæld til leverandører,", m), "Der er bundet flere af virksomhedens egne penge. Tallet viser kun den dag, regnskabet slutter."],
   likvid:[REGLER.emner.likvid.navn, m => `Likvide beholdninger er ${kr(m.nu)}. Det er mere end den kortfristede gæld${m.foer == null ? "" : `. Året før var de ${kr(m.foer)}${aendr(m.foer, m.nu)}`}`, "Pengene kan bruges til for eksempel investering, afdrag eller udbytte."],
   bank:[REGLER.emner.bank.navn, m => opFra("Gæld til kreditinstitutter", m), "Større lån kan betyde nye planer eller behov for at se vilkårene efter."],
   renter:[REGLER.emner.renter.navn, m => opFra("Finansielle omkostninger", m), "Lånene fylder mere i regnskabet end året før."],
@@ -23,7 +24,7 @@ const OPD = {
 };
 const OPUDENBELOEB = ["ansatte", "arb", "ledelse", "ejere"], OPCVR = {arb:"Set første gang", ledelse:"Skiftet", ejere:"Skiftet"}, OPSIDE = 60;
 const OPANS = {"1-9":[1, 9], "10-49":[10, 49], "50-249":[50, 249], "250":[250, null]}, OPBAL = {"0-5000":[0, 4999], "5000-50000":[5000, 49999], "50000-250000":[50000, 249999], "250000":[250000, null]};
-const OPSENERE = ["ledelse", "ejere", "udbytte", "likvfald", "kort", "vaekstek", "kortgaeld", "faldtraek"]; let opEmner = [];   // emner, der først bliver vist, når databasen har dem (daekning.json)
+const OPSENERE = ["ledelse", "ejere", "udbytte", "likvfald", "kort", "vaekstek", "kortgaeld", "faldtraek", "netto"]; let opEmner = [];   // emner, der først bliver vist, når databasen har dem (daekning.json)
 let opd = null, opNr = 0, opListe = new Map(), opFlere = false, opAntal = 0, kOmraade = "mine";
 function opSti(f, fra){
   const q = ["select=*", "order=offentliggjort.desc.nullslast,cvr.asc,emne.asc", `limit=${OPSIDE + 1}`, `offset=${fra}`], mm = (k, [a, b]) => { q.push(`${k}=gte.${a}`); if (b != null) q.push(`${k}=lte.${b}`); };

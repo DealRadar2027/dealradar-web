@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-OWea/O3Eubea1FqPaUEYU0874qktTc6e8EoUfJUA9zo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VbAgBONZ8uilNHJpD20j/2LRvTcf/4n0bth4Dby729o=' 'sha256-9vTlweWCTd4iHgb6ykmgf0myuUWecf/IB8o3Opudw4s=' 'sha256-tEZhbZ2JSAMGmAHfKGVF4Rvl4QjVvc2QMuv2KZtyj4s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dczaokqolbcdsktqnjzk.supabase.co; frame-src blob: https://dczaokqolbcdsktqnjzk.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101F35%22/%3E%3Cg%20transform%3D%22translate%288%208%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23EAC887%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219.5%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M24%2010v2.5M38%2024h-2.5M24%2038v-2.5M10%2024h2.5%22%20stroke-width%3D%222.5%22%20stroke-opacity%3D%22.6%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36.5%2011.5%2028%2028%2020%2020Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M11.5%2036.5%2020%2020%2028%2028Z%22%20fill%3D%22%23EAC887%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222.4%22%20fill%3D%22%23101F35%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="kompas.png">
@@ -1058,7 +1058,7 @@ form.hv{max-width:480px;margin:8px 0;padding:0;background:none;border:0}.hvl{lis
 
 <div id="nyUdgave" class="nyudg" role="status" hidden><span>Der er en ny udgave af siden.</span><button type="button" class="btn" id="nyUdgaveJa">Opdater</button><button type="button" class="ghost" id="nyUdgaveNej">Senere</button></div>
 <script>
-const REGLER = {"om": "Grænserne for ændringer i regnskaber. Hjemmesiden (5c2-regler.js) og den natlige kørsel (muligheder.py) læser begge denne fil. Beløb i t.DKK. Ret kun her, og kopier filen til dealradar", "emner": {"invest": {"navn": "Investering i anlæg", "type": "steget", "poster": ["anlaeg"], "andel": 0.25, "mindst": 500}, "bundet": {"navn": "Flere penge er bundet", "type": "steget", "poster": ["varelager", "debitorer"], "andel": 0.25, "mindst": 500, "over_brutto": 0.1}, "likvid": {"navn": "Mange likvide penge", "type": "likvid", "poster": ["likvider"], "andel": 0.25, "mindst": 1000}, "bank": {"navn": "Stigende bankgæld", "type": "steget", "poster": ["bankgaeld"], "andel": 0.25, "mindst": 500}, "renter": {"navn": "Højere finansielle udgifter", "type": "steget", "poster": ["renter"], "andel": 0.5, "mindst": 100}, "vaekst": {"navn": "Vækst", "type": "steget", "poster": ["brutto"], "andel": 0.2, "mindst": 500, "fra": 1000}, "fald": {"navn": "Faldende indtjening", "type": "faldet", "poster": ["resultat"], "andel": 0.25, "mindst": 500}, "ansatte": {"navn": "Flere ansatte", "type": "steget", "poster": ["ansatte"], "andel": 0.2, "mindst": 3}, "udbytte": {"navn": "Ændret udbytte", "type": "aendret", "poster": ["udbytte"], "andel": 0.5, "mindst": 500}, "likvfald": {"navn": "Færre likvide penge", "type": "faldet", "poster": ["likvider"], "andel": 0.4, "mindst": 500, "fra": 1000, "gulv": 0}, "kort": {"navn": "Kortfristet gæld fylder mere end omsætningsaktiverne", "type": "kort", "poster": ["omsaetningsaktiver", "kortfristet_gaeld"], "andel": 0.2, "mindst": 500}, "vaekstek": {"navn": "Vækst uden mere egenkapital", "type": "vaekstek", "poster": ["brutto", "egenkapital"], "andel": 0.2, "mindst": 500}, "kortgaeld": {"navn": "Kortfristet gæld er steget", "type": "steget", "poster": ["kortfristet_gaeld"], "andel": 0.25, "mindst": 500}, "faldtraek": {"navn": "Resultatet er faldet flere år i træk", "type": "traek", "poster": ["resultat"], "andel": 0.25, "mindst": 500, "aar": 2}}, "proever": {"om": "Regler, der kun bliver afprøvet. De står uden for emner, så hverken siden, natkørslen eller mails bruger dem", "nettoarb": {"navn": "Mere bundet i den daglige drift", "andel": 0.25, "mindst": 500}}};
+const REGLER = {"om": "Grænserne for ændringer i regnskaber. Hjemmesiden (5c2-regler.js) og den natlige kørsel (muligheder.py) læser begge denne fil. Beløb i t.DKK. Ret kun her, og kopier filen til dealradar", "emner": {"invest": {"navn": "Investering i anlæg", "type": "steget", "poster": ["anlaeg"], "andel": 0.25, "mindst": 500}, "bundet": {"navn": "Flere penge er bundet", "type": "steget", "poster": ["varelager", "debitorer"], "andel": 0.25, "mindst": 500, "over_brutto": 0.1}, "netto": {"navn": "Mere bundet i den daglige drift", "type": "netto", "poster": ["debitorer", "varelager", "leverandoerer"], "andel": 0.25, "mindst": 500}, "likvid": {"navn": "Mange likvide penge", "type": "likvid", "poster": ["likvider"], "andel": 0.25, "mindst": 1000}, "bank": {"navn": "Stigende bankgæld", "type": "steget", "poster": ["bankgaeld"], "andel": 0.25, "mindst": 500}, "renter": {"navn": "Højere finansielle udgifter", "type": "steget", "poster": ["renter"], "andel": 0.5, "mindst": 100}, "vaekst": {"navn": "Vækst", "type": "steget", "poster": ["brutto"], "andel": 0.2, "mindst": 500, "fra": 1000}, "fald": {"navn": "Faldende indtjening", "type": "faldet", "poster": ["resultat"], "andel": 0.25, "mindst": 500}, "ansatte": {"navn": "Flere ansatte", "type": "steget", "poster": ["ansatte"], "andel": 0.2, "mindst": 3}, "udbytte": {"navn": "Ændret udbytte", "type": "aendret", "poster": ["udbytte"], "andel": 0.5, "mindst": 500}, "likvfald": {"navn": "Færre likvide penge", "type": "faldet", "poster": ["likvider"], "andel": 0.4, "mindst": 500, "fra": 1000, "gulv": 0}, "kort": {"navn": "Kortfristet gæld fylder mere end omsætningsaktiverne", "type": "kort", "poster": ["omsaetningsaktiver", "kortfristet_gaeld"], "andel": 0.2, "mindst": 500}, "vaekstek": {"navn": "Vækst uden mere egenkapital", "type": "vaekstek", "poster": ["brutto", "egenkapital"], "andel": 0.2, "mindst": 500}, "kortgaeld": {"navn": "Kortfristet gæld er steget", "type": "steget", "poster": ["kortfristet_gaeld"], "andel": 0.25, "mindst": 500}, "faldtraek": {"navn": "Resultatet er faldet flere år i træk", "type": "traek", "poster": ["resultat"], "andel": 0.25, "mindst": 500, "aar": 2}}};
 {
 const COLS = [
   ["navn","Selskab"],["branche","Branche og sted"],["resultat","Årets resultat"],["egenkapital","Egenkapital"],["vaekst","Vækst i bruttofortj."],
@@ -4494,16 +4494,18 @@ const steget = (a, b, andel, mindst) => a != null && b != null && a > 0 && b - a
 // Lægger resultatet for to, tre og fire år siden på p. aar er rækkerne fra regnskab_historik. Skæve år, koncerntal og huller stopper.
 // Som i den natlige kørsel (muligheder.tidligere_aar): kun selskaber med mindst fire tidligere år i kroner
 function tidligereAar(p, aar){
-  const md = d => +d.slice(0, 4) * 12 + +d.slice(5, 7); if (!aar || aar.length < 4 || !p.periode_slut) return p;
-  const ud = {...p}, nu = md(p.periode_slut);
+  const md = d => +d.slice(0, 4) * 12 + +d.slice(5, 7); if (!aar?.length || !p.periode_slut) return p;
+  const nu = md(p.periode_slut), ud = {...p, maaneder_f:aar.find(a => a[0] && md(a[0]) === nu - 12)?.[1] ?? null}; if (aar.length < 4) return ud;
   for (const i of [2, 3, 4]){
     const x = aar.find(a => a[0] && md(a[0]) === nu - 12 * i); if (!x || x[2] == null || x[6] || !(x[1] >= 11 && x[1] <= 13) || x[3] != null && x[4] != null && x[3] > 1.05 * Math.max(x[4], 0) + 10) break;
     ud["resultat_" + i] = x[2];
   }
   return ud;
 }
+// Er alt, selskabet ejer, 300 til 3.000 gange større eller mindre end året før, er det ene år næsten altid skrevet i tusinder. Så bruger vi ikke de to år
+const enhedSkifter = p => p.balance > 0 && p.balance_f > 0 && (f => f >= 300 && f <= 3000)(Math.max(p.balance, p.balance_f) / Math.min(p.balance, p.balance_f));
 function regelEmner(p){
-  const ud = {}; if (!p?.nye_poster || p.valuta && p.valuta !== "DKK") return ud;
+  const ud = {}; if (!p?.nye_poster || p.valuta && p.valuta !== "DKK" || enhedSkifter(p)) return ud;
   for (const [id, r] of Object.entries(REGLER.emner)){
     const k = r.poster.filter(x => p[x] != null && p[x + "_f"] != null), sum = e => k.reduce((s, x) => s + p[x + e], 0), a = k.length ? sum("_f") : null, b = k.length ? sum("") : null;
     let ja = false;
@@ -4523,6 +4525,10 @@ function regelEmner(p){
       if (ud.vaekst && p.egenkapital_f > 0 && p.egenkapital != null && p.egenkapital <= p.egenkapital_f) ud[id] = [p.egenkapital_f, p.egenkapital];
       continue;
     }
+    else if (r.type === "netto"){   // tager også gælden til leverandører med. Så siger "bundet" det samme med færre tal og kommer ikke med
+      const s = nettoArb(p); if (s.ja){ ud[id] = [s.foer, s.nu]; delete ud.bundet; }
+      continue;
+    }
     else if (r.type === "traek"){   // [før det første fald, nu, antal år med fald]. resultat_2 er for to år siden. Se tidligereAar
       const t = [p.resultat, p.resultat_f, p.resultat_2, p.resultat_3, p.resultat_4]; let n = 0; while (n < 4 && t[n] != null && t[n + 1] != null && t[n] < t[n + 1]) n++;
       if (n >= r.aar && t[n] > 0 && t[n] - t[0] >= Math.max(r.mindst, r.andel * t[n])) ud[id] = [t[n], t[0], n];
@@ -4538,20 +4544,22 @@ function aendr(a, b, enhed = kr){ return a == null || b == null || a === b ? "" 
 function regelTekst(id){
   const r = REGLER.emner[id], p = fmt(100 * r.andel) + " %", m = id === "ansatte" ? `${r.mindst} personer` : `${fmt(r.mindst)} t.DKK`;
   if (r.type === "kort") return `Kortfristet gæld er mindst ${m} større end omsætningsaktiverne, som dækker under ${fmt(100 - 100 * r.andel)} % af gælden.`;
+  if (r.type === "netto") return `Lager og penge til gode fra salg, minus gæld til leverandører, er steget mindst ${p} og mindst ${m}. Alle tre tal skal stå i regnskabet i begge år.`;
   if (r.type === "traek") return `Årets resultat er faldet mindst ${r.aar} år i træk, i alt mindst ${p} og mindst ${m}. Kræver regnskaber for fem år.`;
   if (r.type === "vaekstek") return "Bruttofortjenesten er steget som under Vækst, men egenkapitalen er den samme eller mindre.";
   return r.type === "likvid" ? `Mindst ${m}, mindst ${p} af balancen og mere end den kortfristede gæld.` : `${r.type === "steget" ? "Steget" : r.type === "faldet" ? "Faldet" : "Ændret"} mindst ${p} og mindst ${m}.`;
 }
 /* Nettoarbejdskapital: varelager + tilgodehavender fra salg − leverandørgæld. Samme regnestykke som i Nøgletal (2b-regnskab.js).
-   KUN EN PRØVE. Bruges af det opdigtede eksempel på #om-watchlist. Ingen signaler, lister eller mails bruger den. Samme svar som muligheder.nettoarb i den natlige kørsel.
+   Samme svar som muligheder.nettoarb i den natlige kørsel.
    p er en række fra radar_poster og maaneder_f, som er længden på året før (findes i regnskab_historik).
    Kan tallene ikke bruges, er svaret {stop:hvorfor}. Et tomt felt er aldrig 0. pct er tom, når tallet før ikke er over 0 */
 const NETTO = [["debitorer", 1], ["varelager", 1], ["leverandoerer", -1]];
 function nettoArb(p){
-  const r = REGLER.proever.nettoarb, dage = (Date.parse(p.periode_slut) - Date.parse(p.periode_start)) / 864e5 + 1;
+  const r = REGLER.emner.netto, dage = (Date.parse(p.periode_slut) - Date.parse(p.periode_start)) / 864e5 + 1;
   if (!p.nye_poster || NETTO.some(([k]) => p[k] == null || p[k + "_f"] == null)) return {stop:"mangler"};
   if (p.valuta && p.valuta !== "DKK") return {stop:"valuta"};
   if (p.klasse === "IFRS") return {stop:"koncern"};
+  if (enhedSkifter(p)) return {stop:"enhed"};
   if (!(dage >= 350 && dage <= 380) || !(p.maaneder_f >= 11 && p.maaneder_f <= 13)) return {stop:"periode"};
   const sum = e => NETTO.reduce((s, [k, f]) => s + f * p[k + e], 0), foer = sum("_f"), nu = sum("");
   return {foer, nu, aendring:nu - foer, pct:foer > 0 ? 100 * (nu - foer) / foer : null, dele:NETTO.map(([k, f]) => f * (p[k] - p[k + "_f"])), ja:steget(foer, nu, r.andel, r.mindst)};
@@ -4574,6 +4582,9 @@ const SIGNALER = [
     [`Gæld og hensættelser er steget fra ${P.kr(a)} til ${P.kr(b)}${aendr(a, b)}`, ...(P.R.kortgaeld ? [`Heraf kortfristet gæld: fra ${P.kr(P.kortfristet_gaeld_f)} til ${P.kr(P.kortfristet_gaeld)}${aendr(P.kortfristet_gaeld_f, P.kortfristet_gaeld)}`] : []), ...(P.har("bankgaeld") && P.bankgaeld > P.bankgaeld_f ? [`Heraf gæld til kreditinstitutter: fra ${P.kr(P.bankgaeld_f)} til ${P.kr(P.bankgaeld)}${aendr(P.bankgaeld_f, P.bankgaeld)}`] : [])]; }},
   {id:"bundet", navn:REGLER.emner.bundet.navn, f:P => { const n = ["varelager", "debitorer"].filter(k => P.har(k)), x = P.R.bundet; return x &&
     [`${n.length > 1 ? "Varelager og penge til gode fra salg" : n[0] === "varelager" ? "Varelageret" : "Penge til gode fra salg"} er steget fra ${P.kr(x[0])} til ${P.kr(x[1])}${aendr(x[0], x[1])}`]; }},
+  {id:"netto", navn:REGLER.emner.netto.navn, f:P => { const x = P.R.netto; return x &&
+    [`Lager og penge til gode fra salg, minus gæld til leverandører, er steget fra ${P.kr(x[0])} til ${P.kr(x[1])}${aendr(x[0], x[1])}`,
+      ...[["debitorer", "Penge til gode fra salg"], ["varelager", "Varelager"], ["leverandoerer", "Gæld til leverandører"]].map(([k, n]) => `${n}: fra ${P.kr(P[k + "_f"])} til ${P.kr(P[k])}${aendr(P[k + "_f"], P[k])}`)]; }},
   {id:"bank", navn:REGLER.emner.bank.navn, f:P => P.R.bank && !(P.har("balance", "egenkapital") && steget(P.balance_f - P.egenkapital_f, P.balance - P.egenkapital, .25, 500)) &&   // ellers står bankgælden allerede under "Gælden er steget"
     [`Gæld til kreditinstitutter er steget fra ${P.kr(P.bankgaeld_f)} til ${P.kr(P.bankgaeld)}${aendr(P.bankgaeld_f, P.bankgaeld)}`]},
   {id:"fald", navn:REGLER.emner.fald.navn, f:P => P.R.fald && !P.R.faldtraek && [`Årets resultat er faldet fra ${P.kr(P.resultat_f)} til ${P.kr(P.resultat)}${aendr(P.resultat_f, P.resultat)}`]},
@@ -4624,7 +4635,7 @@ const sigHtml = (l, r) => `<div class="sig">${l.map(s => `<details><summary>${es
 const KSKJUL = "dealradar_kompas";   // det, man har skjult. Kun i denne browser og kun for netop det regnskab
 const EMNER = {
   invest:{navn:REGLER.emner.invest.navn, sig:["invest", "slid"], spm:"Er der planer om flere investeringer, og hvordan bliver de betalt?"},
-  drift:{navn:REGLER.emner.bundet.navn, sig:["bundet", "vaekst", "vaekstek"], spm:"Hvor hurtigt betaler kunderne, og passer lageret til salget?"},
+  drift:{navn:REGLER.emner.bundet.navn, sig:["bundet", "netto", "vaekst", "vaekstek"], spm:"Hvor hurtigt betaler kunderne, og passer lageret til salget?"},
   gaeld:{navn:"Gæld og renter", sig:["gaeld", "bank", "renter", "kort", "kortgaeld"], spm:"Hvad er gælden brugt til, og er vilkårene set efter for nylig?"},
   likvid:{navn:"Likvide penge og udbytte", sig:["likvid", "likvfald", "udbytte"], spm:"Er der en plan for pengene, for eksempel investering, afdrag eller udbytte?"},
   frem:{navn:"Vækst og fremgang", regel:kFrem, spm:"Hvad ligger bag fremgangen, og hvad kræver det at fortsætte?"},
@@ -4775,6 +4786,7 @@ const opFra = (navn, m) => `${navn} er steget fra ${kr(m.foer)} til ${kr(m.nu)}$
 const OPD = {
   invest:[REGLER.emner.invest.navn, m => opFra("Materielle anlæg", m), "Nye maskiner, biler eller bygninger bliver ofte betalt over flere år."],
   bundet:[REGLER.emner.bundet.navn, m => opFra("Varelager og penge til gode fra salg", m), "Når lager og ubetalte regninger vokser, bliver der færre penge til den daglige drift."],
+  netto:[REGLER.emner.netto.navn, m => opFra("Lager og penge til gode fra salg, minus gæld til leverandører,", m), "Der er bundet flere af virksomhedens egne penge. Tallet viser kun den dag, regnskabet slutter."],
   likvid:[REGLER.emner.likvid.navn, m => `Likvide beholdninger er ${kr(m.nu)}. Det er mere end den kortfristede gæld${m.foer == null ? "" : `. Året før var de ${kr(m.foer)}${aendr(m.foer, m.nu)}`}`, "Pengene kan bruges til for eksempel investering, afdrag eller udbytte."],
   bank:[REGLER.emner.bank.navn, m => opFra("Gæld til kreditinstitutter", m), "Større lån kan betyde nye planer eller behov for at se vilkårene efter."],
   renter:[REGLER.emner.renter.navn, m => opFra("Finansielle omkostninger", m), "Lånene fylder mere i regnskabet end året før."],
@@ -4793,7 +4805,7 @@ const OPD = {
 };
 const OPUDENBELOEB = ["ansatte", "arb", "ledelse", "ejere"], OPCVR = {arb:"Set første gang", ledelse:"Skiftet", ejere:"Skiftet"}, OPSIDE = 60;
 const OPANS = {"1-9":[1, 9], "10-49":[10, 49], "50-249":[50, 249], "250":[250, null]}, OPBAL = {"0-5000":[0, 4999], "5000-50000":[5000, 49999], "50000-250000":[50000, 249999], "250000":[250000, null]};
-const OPSENERE = ["ledelse", "ejere", "udbytte", "likvfald", "kort", "vaekstek", "kortgaeld", "faldtraek"]; let opEmner = [];   // emner, der først bliver vist, når databasen har dem (daekning.json)
+const OPSENERE = ["ledelse", "ejere", "udbytte", "likvfald", "kort", "vaekstek", "kortgaeld", "faldtraek", "netto"]; let opEmner = [];   // emner, der først bliver vist, når databasen har dem (daekning.json)
 let opd = null, opNr = 0, opListe = new Map(), opFlere = false, opAntal = 0, kOmraade = "mine";
 function opSti(f, fra){
   const q = ["select=*", "order=offentliggjort.desc.nullslast,cvr.asc,emne.asc", `limit=${OPSIDE + 1}`, `offset=${fra}`], mm = (k, [a, b]) => { q.push(`${k}=gte.${a}`); if (b != null) q.push(`${k}=lte.${b}`); };

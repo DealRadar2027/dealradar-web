@@ -4,7 +4,7 @@
 const KSKJUL = "dealradar_kompas";   // det, man har skjult. Kun i denne browser og kun for netop det regnskab
 const EMNER = {
   invest:{navn:REGLER.emner.invest.navn, sig:["invest", "slid"], spm:"Er der planer om flere investeringer, og hvordan bliver de betalt?"},
-  drift:{navn:REGLER.emner.bundet.navn, sig:["bundet", "vaekst", "vaekstek"], spm:"Hvor hurtigt betaler kunderne, og passer lageret til salget?"},
+  drift:{navn:REGLER.emner.bundet.navn, sig:["bundet", "netto", "vaekst", "vaekstek"], spm:"Hvor hurtigt betaler kunderne, og passer lageret til salget?"},
   gaeld:{navn:"Gæld og renter", sig:["gaeld", "bank", "renter", "kort", "kortgaeld"], spm:"Hvad er gælden brugt til, og er vilkårene set efter for nylig?"},
   likvid:{navn:"Likvide penge og udbytte", sig:["likvid", "likvfald", "udbytte"], spm:"Er der en plan for pengene, for eksempel investering, afdrag eller udbytte?"},
   frem:{navn:"Vækst og fremgang", regel:kFrem, spm:"Hvad ligger bag fremgangen, og hvad kræver det at fortsætte?"},

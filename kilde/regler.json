@@ -3,6 +3,7 @@
   "emner": {
     "invest": {"navn": "Investering i anlæg", "type": "steget", "poster": ["anlaeg"], "andel": 0.25, "mindst": 500},
     "bundet": {"navn": "Flere penge er bundet", "type": "steget", "poster": ["varelager", "debitorer"], "andel": 0.25, "mindst": 500, "over_brutto": 0.1},
+    "netto": {"navn": "Mere bundet i den daglige drift", "type": "netto", "poster": ["debitorer", "varelager", "leverandoerer"], "andel": 0.25, "mindst": 500},
     "likvid": {"navn": "Mange likvide penge", "type": "likvid", "poster": ["likvider"], "andel": 0.25, "mindst": 1000},
     "bank": {"navn": "Stigende bankgæld", "type": "steget", "poster": ["bankgaeld"], "andel": 0.25, "mindst": 500},
     "renter": {"navn": "Højere finansielle udgifter", "type": "steget", "poster": ["renter"], "andel": 0.5, "mindst": 100},
@@ -15,9 +16,5 @@
     "vaekstek": {"navn": "Vækst uden mere egenkapital", "type": "vaekstek", "poster": ["brutto", "egenkapital"], "andel": 0.2, "mindst": 500},
     "kortgaeld": {"navn": "Kortfristet gæld er steget", "type": "steget", "poster": ["kortfristet_gaeld"], "andel": 0.25, "mindst": 500},
     "faldtraek": {"navn": "Resultatet er faldet flere år i træk", "type": "traek", "poster": ["resultat"], "andel": 0.25, "mindst": 500, "aar": 2}
-  },
-  "proever": {
-    "om": "Regler, der kun bliver afprøvet. De står uden for emner, så hverken siden, natkørslen eller mails bruger dem",
-    "nettoarb": {"navn": "Mere bundet i den daglige drift", "andel": 0.25, "mindst": 500}
   }
 }

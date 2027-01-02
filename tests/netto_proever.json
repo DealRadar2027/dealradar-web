@@ -27,6 +27,29 @@
    ]
   },
   {
+   "hvad": "Året før er skrevet i tusinder, så stigningen er ikke rigtig",
+   "p": {
+    "nye_poster": true,
+    "valuta": "DKK",
+    "klasse": "B",
+    "periode_start": "2026-01-01",
+    "periode_slut": "2026-12-31",
+    "maaneder_f": 12,
+    "varelager_f": 0,
+    "varelager": 332,
+    "debitorer_f": 3,
+    "debitorer": 3303,
+    "leverandoerer_f": 1,
+    "leverandoerer": 986,
+    "brutto_f": 6750,
+    "brutto": 7943,
+    "balance": 9000,
+    "balance_f": 9
+   },
+   "gammel": false,
+   "stop": "enhed"
+  },
+  {
    "hvad": "Modsat: mere leverandørgæld opvejer et større lager. Kun den gamle regel rammer",
    "p": {
     "nye_poster": true,
